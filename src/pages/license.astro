@@ -1,19 +1,17 @@
 ---
-import Layout from '../components/Layout.astro';
+import Layout from "../components/Layout.astro";
 ---
 
-<Layout title="John the Dev | License">
+<Layout title="License | John the Dev">
   <main class="w-full h-full bg-black text-gray-100 p-10 flex flex-col gap-4">
     <div>
-      <img
-        src="/favicon.ico"
-        alt="JM"
-        title="JM"
-        class="w-6 h-auto"
-      />
+      <img src="/favicon.ico" alt="JM" title="JM" class="w-6 h-auto" />
     </div>
     <section>
-      <h1>MIT License Copyright (c) 2023 John Maurer McGuinness</h1>
+      <h1>
+        MIT License Copyright (c) 2023-{new Date().getFullYear()} John Maurer
+        McGuinness
+      </h1>
     </section>
     <section>
       Permission is hereby granted, free of charge, to any person obtaining a

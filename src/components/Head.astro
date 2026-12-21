@@ -1,46 +1,42 @@
 ---
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/nunito";
 import ShowOnScrollObserver from "../scripts/ShowOnScrollObserver.astro";
+
+export interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
+const url = new URL(path, Astro.site);
+const image = new URL("/og-2026.png", Astro.site);
 ---
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width" />
-  <meta
-    name="description"
-    content="John the Dev: An online portfolio by John McGuinness"
-  />
-  <meta property="image" content="/johnthedev_preview.png" />
-  <meta property="og:image" content="/johnthedev_preview.png" />
-
-  <!-- Facebook Meta Tags -->
-  <meta property="og:url" content="https://johnthedev.com" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="John the Dev" />
-  <meta
-    property="og:description"
-    content="John the Dev: An online portfolio by John McGuinness"
-  />
-
-  <!-- Twitter Meta Tags -->
-  <meta name="twitter:card" content="/johnthedev_preview.png" />
-  <meta property="twitter:domain" content="johnthedev.com" />
-  <meta property="twitter:url" content="https://johnthedev.com" />
-  <meta name="twitter:title" content="John the Dev" />
-  <meta
-    name="twitter:description"
-    content="John the Dev: An online portfolio by John McGuinness"
-  />
-  <meta name="twitter:image" content="/johnthedev_preview.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;400;600;800&display=swap"
-    rel="stylesheet"
-  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={url} />
+  <link rel="sitemap" href="/sitemap-index.xml" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+  <meta property="og:url" content={url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={image} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="John McGuinness, John the Dev, with a cartoon portrait"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <ShowOnScrollObserver />
-  <ViewTransitions />
+  <ClientRouter />
   <slot />
 </head>

@@ -1,15 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
-export function useDebounce(fn, delay) {
-  let timeoutId;
-  return function (...args) {
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-    timeoutId = setTimeout(() => {
-      fn(...args);
-      timeoutId = null;
-    }, delay);
+export function useDebounce(fn: () => void, delay: number) {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  return () => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(fn, delay);
   };
 }
 
@@ -22,9 +17,9 @@ export function useWindowSize(debounceMs = 250) {
   }, debounceMs);
 
   useEffect(() => {
-    window.addEventListener('resize', debouncedHandleResize);
+    window.addEventListener("resize", debouncedHandleResize);
     debouncedHandleResize();
-    return () => window.removeEventListener('resize', debouncedHandleResize);
+    return () => window.removeEventListener("resize", debouncedHandleResize);
   }, []);
 
   const [width, height] = size;

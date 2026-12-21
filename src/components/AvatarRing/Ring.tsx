@@ -1,51 +1,52 @@
-import React, { useEffect, useRef } from 'react';
-import RingLink from './RingLink.tsx';
-import codeSvg from '../../svg/code.svg';
-import codepenSvg from '../../svg/codepen.svg';
-import resumeSvg from '../../svg/resume.svg';
-import linkedinSvg from '../../svg/linkedin.svg';
+import { useEffect, useRef } from "react";
+import RingLink from "./RingLink.tsx";
+import codeSvg from "../../svg/code.svg";
+import unfurlSvg from "../../svg/unfurl.svg";
+import resumeSvg from "../../svg/resume.svg";
+import linkedinSvg from "../../svg/linkedin.svg";
 import coffeeBeansSvg from "../../svg/coffeeBeans.svg";
 
-import './Ring.css';
-import { useWindowSize } from '../../hooks.tsx';
+import "./Ring.css";
+import { useWindowSize } from "../../hooks.tsx";
 
 const links = [
   {
-    id: 'github',
-    label: 'GitHub',
+    id: "github",
+    label: "GitHub",
     icon: codeSvg,
-    color: '#636e72',
-    url: 'https://github.com/johnmmcg',
+    color: "#636e72",
+    url: "https://github.com/johnmmcg",
   },
   {
-    id: 'codepen',
-    label: 'CodePen',
-    icon: codepenSvg,
-    color: '#6c5ce7',
-    url: 'https://codepen.io/johnmmcg',
+    id: "unfurl",
+    label: "unfurl",
+    icon: unfurlSvg,
+    color: "#f6f1e7",
+    url: "https://playunfurl.com",
   },
   {
-    id: 'coffee',
-    label: 'Coffee',
+    id: "coffee",
+    label: "Coffee",
     icon: coffeeBeansSvg,
-    color: '#d63031',
-    url: '/coffee',
-    target: '_self',
+    color: "#d63031",
+    url: "/coffee",
+    target: "_self",
   },
   {
-    id: 'linkedin',
-    label: 'LinkedIn',
+    id: "linkedin",
+    label: "LinkedIn",
     icon: linkedinSvg,
-    color: '#a29bfe',
-    url: 'https://www.linkedin.com/in/johnmmcg/',
+    color: "#a29bfe",
+    url: "https://www.linkedin.com/in/johnmmcg/",
   },
   {
-    id: 'resume',
-    label: 'Resume',
+    id: "resume",
+    label: "Resume",
     icon: resumeSvg,
-    color: '#00b894',
-    url: '/John_McGuinness_Resume.pdf',
-    title: 'Resume Icon by Adrien Coquet',
+    color: "#00b894",
+    url: "/resume",
+    target: "_self",
+    title: "Resume Icon by Adrien Coquet",
   },
 ];
 
@@ -61,8 +62,8 @@ export default function Ring() {
       let angle = 360 - 90;
       let dangle = 360 / links.length;
       let translateSize = isSmallScreen
-      ? ringGraph.clientWidth / 2 - 20
-      : ringGraph.clientWidth / 2 + 20;
+        ? ringGraph.clientWidth / 2 - 20
+        : ringGraph.clientWidth / 2 + 20;
       for (let i = 0; i < links.length; i++) {
         if (!links[i]) continue;
         let circle = links[i] as HTMLElement;
@@ -73,15 +74,9 @@ export default function Ring() {
   }, [isSmallScreen]);
 
   return (
-    <div
-      id="ringContainer"
-      ref={ringRef}
-    >
+    <div id="ringContainer" ref={ringRef}>
       {links.map((data) => (
-        <RingLink
-          data={data}
-          key={data.id}
-        />
+        <RingLink data={data} key={data.id} />
       ))}
     </div>
   );

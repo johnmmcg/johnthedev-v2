@@ -1,23 +1,31 @@
-import React from 'react';
-import './RingLink.css';
+import "./RingLink.css";
 
-export default function RingLink({ data }) {
+export type RingLinkData = {
+  id: string;
+  label: string;
+  icon: { src: string };
+  color: string;
+  url: string;
+  target?: string;
+  title?: string;
+};
+
+export default function RingLink({ data }: { data: RingLinkData }) {
   return (
     <a
       id={data.id}
       href={data.url}
       className="ring-link flex items-center justify-center"
       style={{ background: data.color }}
-      data-astro-reload
-      target={data.target || '_blank'}
+      target={data.target || "_blank"}
     >
-      <h3 className="text-xs text-indigo-100 md:text-base">{data.label}</h3>
+      <span className="text-xs text-indigo-100 md:text-base">{data.label}</span>
       <img
         src={data.icon.src}
-        alt={data.title}
+        alt=""
         title={data.title}
-        width="90px"
-        height="90px"
+        width="90"
+        height="90"
       />
     </a>
   );

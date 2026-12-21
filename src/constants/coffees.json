@@ -53,7 +53,7 @@
     "name": "Paredón Natural",
     "notes": [
       "Red Fruits",
-      "Current",
+      "Currant",
       "Muscat Grape"
     ],
     "process": "Natural and Honey",
@@ -108,7 +108,7 @@
     "region": "Piendamó, Cauca",
     "roaster": {
       "location": "Rotterdam, Netherlands",
-      "name": "Mahattan Coffee Roasters",
+      "name": "Manhattan Coffee Roasters",
       "url": "https://manhattancoffeeroasters.com/"
     },
     "variety": "Geisha",
@@ -224,7 +224,7 @@
     "roaster": {
       "location": "Reykjavik, Iceland",
       "name": "Reykjavik Roasters",
-      "url": "https://www.seycoffee.com/"
+      "url": "https://reykjavikroasters.is/"
     },
     "variety": "Bourbon and Caturra",
     "harvest_year": "2022"

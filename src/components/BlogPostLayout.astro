@@ -4,24 +4,34 @@ const { frontmatter } = Astro.props;
 const { title, description, author, date } = frontmatter;
 ---
 
-<Layout title="John the Dev Blog">
+<Layout
+  title={`${title} | John the Dev`}
+  description={description ?? `${title}, by ${author}.`}
+>
   <a
     href="/blog"
     class="sticky top-10 self-start px-2 text-left hover:underline sm:px-6"
   >
     &larr; Blog Posts
   </a>
-  <article
-    class="prose prose-stone prose-invert flex w-full flex-col bg-slate-800 p-4 text-left text-slate-300"
-  >
+  <article class="prose prose-stone prose-invert flex w-full flex-col bg-slate-800 p-4 text-left text-slate-300">
     <header class="flex flex-col gap-2">
-      <h1 class="m-0 text-pretty" transition:name="blog-title">{title}</h1>
-      <h2 class="m-0 text-slate-300 text-pretty" transition:name="blog-description">
-        {description}
-      </h2>
+      <h1 class="m-0 text-pretty" transition:name="blog-title">
+        {title}
+      </h1>
+      {description && (
+        <p
+          class="text-2xl font-bold m-0 text-slate-300 text-pretty"
+          transition:name="blog-description"
+        >
+          {description}
+        </p>
+      )}
       <div class="flex flex-row justify-between">
         <p class="m-0 text-slate-300">{author}</p>
-        <p class="m-0 text-slate-300" transition:name="blog-date">{date}</p>
+        <p class="m-0 text-slate-300" transition:name="blog-date">
+          {date}
+        </p>
       </div>
       <hr class="my-1" />
     </header>
@@ -30,6 +40,9 @@ const { title, description, author, date } = frontmatter;
   </article>
   <div class="flex gap-1 self-center p-4" transition:name="blog-posts-header">
     <p>&larr;</p>
-    <a href={`/blog`} class="hover:underline"> Blog Posts 👨🏼‍💻</a>
+    <a href={`/blog`} class="hover:underline">
+      {" "}
+      Blog Posts 👨🏼‍💻
+    </a>
   </div>
 </Layout>

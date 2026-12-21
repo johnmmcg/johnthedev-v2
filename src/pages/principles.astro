@@ -1,93 +1,85 @@
 ---
 import Layout from "../components/Layout.astro";
 import Greeting from "../components/Greeting.astro";
-import "../input.css";
 ---
 
-<Layout title="John the Dev">
+<Layout
+  title="Guiding Principles | John the Dev"
+  description="Honesty, ownership, mindfulness and eagerness: the principles John McGuinness works by."
+>
   <main class="flex max-w-2xl flex-col gap-8 p-6">
-    <Greeting />
-    <h2
+    <Greeting heading="p" />
+    <h1
       transition:name="principles"
-      class="inline-bock text-slate- w-fit self-center bg-gradient-to-tr from-teal-600 to-green-400 p-4 py-2 text-2xl font-bold shadow sm:text-3xl"
+      class="inline-block w-fit self-center bg-gradient-to-tr from-teal-600 to-green-400 p-4 py-2 text-2xl font-bold shadow sm:text-3xl"
     >
       My Guiding Principles
-    </h2>
+    </h1>
     <section class="flex h-full w-full flex-col items-center gap-6">
-      <ul
-        class="flex w-full flex-col gap-0 text-left text-base text-white sm:text-lg"
-      >
-        {
-          [
-            {
-              title: "Honesty",
-              description: [
-                "I value facts and the truth.",
-                "I oppose lying and keeping secrets.",
-              ],
-            },
-            {
-              title: "Ownership",
-              description: [
-                "I value taking responsibility and fully understanding & apologizing for any short-comings.",
-                "I oppose finger-pointing and blame-shifting.",
-              ],
-            },
-            {
-              title: "Mindfulness",
-              description: [
-                "I value treating everyone with respect, care, and understanding.",
-                "I oppose any form of slander and belittlement.",
-              ],
-            },
-            {
-              title: "Eagerness",
-              description: [
-                "I value moving forward with willingness to grow, learn, and change behavior for the better.",
-                "I oppose complacency and unrepentance.",
-              ],
-            },
-          ].map(({ title, description }) => (
-            <li>
-              <h3 class="flex items-center gap-1 text-2xl tracking-widest sm:text-3xl">
-                <span
-                  class="flex aspect-square w-16 items-center justify-center bg-white p-4 text-4xl font-bold tracking-normal text-slate-700"
-                  transition:name={`principle-${title[0]}`}
-                >
-                  {title[0]}
-                </span>
-                {title.slice(1)}
-              </h3>
-              <div class="ml-8 border-l-2 border-l-white p-4 pl-6">
-                {description.map((paragraph) => (
-                  <p>{paragraph}</p>
-                ))}
-              </div>
-            </li>
-          ))
-        }
+      <ul class="flex w-full flex-col gap-0 text-left text-base text-white sm:text-lg">
+        {[
+          {
+            title: "Honesty",
+            description: [
+              "I value facts and the truth.",
+              "I oppose lying and keeping secrets.",
+            ],
+          },
+          {
+            title: "Ownership",
+            description: [
+              "I value taking responsibility and fully understanding & apologizing for any short-comings.",
+              "I oppose finger-pointing and blame-shifting.",
+            ],
+          },
+          {
+            title: "Mindfulness",
+            description: [
+              "I value treating everyone with respect, care, and understanding.",
+              "I oppose any form of slander and belittlement.",
+            ],
+          },
+          {
+            title: "Eagerness",
+            description: [
+              "I value moving forward with willingness to grow, learn, and change behavior for the better.",
+              "I oppose complacency and unrepentance.",
+            ],
+          },
+        ].map(({ title, description }) => (
+          <li>
+            <h2 class="flex items-center gap-1 text-2xl tracking-widest sm:text-3xl">
+              <span
+                class="flex aspect-square w-16 items-center justify-center bg-white p-4 text-4xl font-bold tracking-normal text-slate-700"
+                transition:name={`principle-${title[0]}`}
+              >
+                {title[0]}
+              </span>
+              {title.slice(1)}
+            </h2>
+            <div class="ml-8 border-l-2 border-l-white p-4 pl-6">
+              {description.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </li>
+        ))}
         <li class="flex flex-col items-center gap-4 border-2 border-white p-6">
           <ul class="flex flex-row items-center justify-center gap-2">
-            {
-              "HOME"
-                .split("")
-                .map((letter) => (
-                  <li class="flex aspect-square w-16 items-center justify-center bg-white p-4 text-4xl font-bold tracking-normal text-slate-700">
-                    {letter}
-                  </li>
-                ))
-            }
+            {"HOME".split("").map((letter) => (
+              <li class="flex aspect-square w-16 items-center justify-center bg-white p-4 text-4xl font-bold tracking-normal text-slate-700">
+                {letter}
+              </li>
+            ))}
           </ul>
-          <p
-            class="text-center text-base font-extrabold tracking-widest text-white sm:text-lg"
-          >
+          <p class="text-center text-base font-extrabold tracking-widest text-white sm:text-lg">
             Honesty - Ownership - Mindfulness - Eagerness
           </p>
         </li>
       </ul>
     </section>
-    <a href="/#principles" data-astro-reload>
-      &#8592; <span class="underline">Back</span></a
-    >
+    <a href="/#principles">
+      &#8592; <span class="underline">Back</span>
+    </a>
   </main>
 </Layout>
