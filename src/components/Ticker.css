@@ -1,6 +1,7 @@
 .tickerContainer {
     height: 44px;
     width: 318px;
+    max-width: 100vw;
     position: relative;
     overflow: hidden;
     background: white;

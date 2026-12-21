@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import "./Ticker.css";
 
 const SPECIALTIES = [
   "building user interfaces 💻",
   "React ⚛",
   "TypeScript & JavaScript",
-  "implementing API's",
+  "implementing APIs",
   "CSS flexbox & grid",
   "CSS animations 🎨",
   "global state management 🌐",
@@ -16,7 +16,7 @@ const SPECIALTIES = [
   "getting the job done 😎",
 ];
 
-export const SPECIALTIES_REVERSED = SPECIALTIES.reverse();
+const SPECIALTIES_REVERSED = [...SPECIALTIES].reverse();
 
 const SCROLL_TO_BOTTOM_TIMING = {
   easing: "cubic-bezier(0.68, -0.6, 0.32, 1)",
@@ -25,70 +25,61 @@ const SCROLL_TO_BOTTOM_TIMING = {
 };
 
 export default function Ticker({ items = SPECIALTIES_REVERSED }) {
-  const containerRef = useRef<HTMLUListElement>(null);
-  const [hover, setHover] = useState(false);
-  const [tickInterval, setTickInterval] =
-    useState<ReturnType<typeof setInterval>>();
+  const listRef = useRef<HTMLUListElement>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
-  const bottomPercentage = `-${items.length * 100 - 100}%`;
-  const scrollToBottom = (ref: React.MutableRefObject<HTMLUListElement>) => {
-    if (!ref.current) return;
-    const el = ref.current;
+  const bottom = `-${items.length * 100 - 100}%`;
 
-    el.animate(
+  // With reduced motion on, the text swaps without sliding.
+  const move = (keyframes: Keyframe[], timing: KeyframeAnimationOptions) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    listRef.current?.animate(keyframes, timing);
+  };
+
+  const scrollToBottom = (el: HTMLUListElement) => {
+    move(
       [
         { top: "0%", filter: "blur(0px)" },
         { filter: "blur(2px)" },
-        { top: bottomPercentage, filter: "blur(0px)" },
+        { top: bottom, filter: "blur(0px)" },
       ],
       SCROLL_TO_BOTTOM_TIMING,
     );
-    el.style.top = bottomPercentage;
+    el.style.top = bottom;
   };
 
-  const scrollToNext = (ref: React.MutableRefObject<HTMLUListElement>) => {
-    if (!ref.current) return;
-    const el = ref.current;
-    if (el.style.top === "0%") {
-      scrollToBottom(containerRef);
-    } else {
-      const nextTopPosition = `${parseInt(el.style.top) + 100}%`;
-      el.animate([{ top: el.style.top }, { top: nextTopPosition }], {
-        easing: "cubic-bezier(0.68, -0.6, 0.32, 1)",
-        duration: 1000,
-      });
-      el.style.top = nextTopPosition;
-    }
+  const scrollToNext = () => {
+    const el = listRef.current;
+    if (!el) return;
+    if (el.style.top === "0%") return scrollToBottom(el);
+
+    const next = `${parseInt(el.style.top) + 100}%`;
+    move([{ top: el.style.top }, { top: next }], {
+      easing: "cubic-bezier(0.68, -0.6, 0.32, 1)",
+      duration: 1000,
+    });
+    el.style.top = next;
+  };
+
+  const restartInterval = () => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(scrollToNext, 4000);
   };
 
   useEffect(() => {
-    if (containerRef.current) {
-      scrollToBottom(containerRef);
-      containerRef.current.style.top = bottomPercentage;
-    }
-    startNewTickInterval(containerRef);
-  }, [containerRef, bottomPercentage]);
-
-  const startNewTickInterval = (
-    ref: React.MutableRefObject<HTMLUListElement>,
-  ) => {
-    clearInterval(tickInterval);
-    const newInterval = setInterval(() => {
-      if (ref.current) {
-        scrollToNext(ref);
-      }
-    }, 4000);
-    setTickInterval(newInterval);
-  };
+    if (listRef.current) scrollToBottom(listRef.current);
+    restartInterval();
+    return () => clearInterval(intervalRef.current);
+  }, [bottom]);
 
   const handleClick = () => {
-    scrollToNext(containerRef);
-    startNewTickInterval(containerRef);
+    scrollToNext();
+    restartInterval();
   };
 
   return (
     <button className="tickerContainer" onClick={handleClick}>
-      <ul className="ticker" ref={containerRef}>
+      <ul className="ticker" ref={listRef}>
         {items.map((item) => (
           <li
             key={item}
@@ -98,12 +89,6 @@ export default function Ticker({ items = SPECIALTIES_REVERSED }) {
           </li>
         ))}
       </ul>
-      <div
-        id="hover-field"
-        className="absolute left-0 top-0 z-10 h-full w-full"
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-      />
     </button>
   );
 }

@@ -8,7 +8,7 @@ module.exports = {
   ],
   theme: {
     fontFamily: {
-      'sans': ["'Nunito'", ...defaultTheme.fontFamily.sans],
+      'sans': ["'Nunito Variable'", ...defaultTheme.fontFamily.sans],
     },
     extend: {
       textShadow: {
@@ -59,5 +59,4 @@ module.exports = {
       )
     }),
   ],
-  variants: ['motion-safe']
 }

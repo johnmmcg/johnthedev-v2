@@ -6,7 +6,7 @@ tags: [career, software, engineering, bootcamp]
 date: September 18th, 2023
 ---
 
-**Hi folks** 👋🏼 First things first, let me introduce myself. I'm John McGuinness, a Senior Software Engineer with a deep love for frontend development and a passion for crafting top-notch code and delightful user experiences. I’d like to share with you a journey through my career as a software engineer, from my no-code beginnings to where I am now—a confident Senior Software Engineer. So, grab a cup of coffee, sit back, and let's dive into my story.
+**Hi folks** 👋🏼 First things first, let me introduce myself. I'm John McGuinness, a Senior Software Engineer with a deep love for frontend development and a passion for crafting top-notch code and delightful user experiences. I’d like to share with you a journey through my career as a software engineer, from my no-code beginnings to where I am now: a confident Senior Software Engineer. So, grab a cup of coffee, sit back, and let's dive into my story.
 
 ### Growing Up Tech Savvy 🎮
 
@@ -30,7 +30,7 @@ Then came my stint at Music Choice in early 2020, where I continued to expand my
 
 ### Joining Spotify and Facing Adversity 🎶
 
-With even more luck and preparation, I landed a role at Spotify as a Web Engineer II working on the Desktop and Web Player in the autumn of 2022. It did not come easy. I put more effort than ever into studying and preparing for interviews. In my first month, I felt like I learned a year’s worth of knowledge! I got to work together with some of the brightest, friendliest engineers I had ever met. It was a dream come true—contributing to a world-class product with an amazing new team.
+With even more luck and preparation, I landed a role at Spotify as a Web Engineer II working on the Desktop and Web Player in the autumn of 2022. It did not come easy. I put more effort than ever into studying and preparing for interviews. In my first month, I felt like I learned a year’s worth of knowledge! I got to work together with some of the brightest, friendliest engineers I had ever met. It was a dream come true, contributing to a world-class product with an amazing new team.
 
 However, life threw me a curveball at the end of January 2023 when I got laid off (along with all my immediate teammates and ~600 others) only four months after beginning my role at Spotify. It was a devastating blow. Frankly, a time filled with a lot of self-doubt and depression. Nonetheless, I pressed on, studying even harder than ever before, with the much-needed support of my family, friends, and former colleagues.
 
@@ -40,7 +40,7 @@ After several months of unemployment and a truly drudging job search, I found a 
 
 ### Embracing the Journey 💫
 
-So, there you have it—my journey from coding bootcamp to a confident Senior Software Engineer. It has certainly had its ups and downs, but each experience has been a stepping stone towards personal and professional growth.
+So, there you have it, my journey from coding bootcamp to a confident Senior Software Engineer. It has certainly had its ups and downs, but each experience has been a stepping stone towards personal and professional growth.
 
 I remind myself that a career is a journey. It’s okay, better yet, expected to stumble along the way. It’s fine to not know things. The key is to keep learning, keep growing, and never stop pursuing your passions in the field. Who knows where your journey might take you next?
 

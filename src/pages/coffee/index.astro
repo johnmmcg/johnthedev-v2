@@ -5,7 +5,10 @@ import CoffeeBeansSvg from "../../svg/coffeeBeans.svg";
 import coffees from "../../constants/coffees.json";
 ---
 
-<Layout title="John the Dev">
+<Layout
+  title="Coffee | John the Dev"
+  description="The favorite coffees John McGuinness has tasted, with origins, roasters and tasting notes."
+>
   <main class="flex w-full max-w-4xl flex-col items-center gap-6 p-4">
     <div class="flex flex-col gap-2">
       <div
@@ -14,33 +17,41 @@ import coffees from "../../constants/coffees.json";
       >
         <img
           src={CoffeeBeansSvg.src}
+          alt=""
           class="m-auto h-full w-full place-self-center"
         />
       </div>
-      <h1 class="text-2xl" transition:name="coffees-header">Coffee</h1>
+      <h1 class="text-2xl" transition:name="coffees-header">
+        Coffee
+      </h1>
     </div>
     <div class="flex max-w-2xl flex-col gap-4">
       <p class="text-lg">
         In 2014, I took my first sip of a pourover brewed coffee from Ethiopia.
         My mind was blown as I tasted sweet and clear notes of blueberries and
         lavender.
-
         <br />
-         I've been hooked ever since!
+        I've been hooked ever since!
       </p>
       <p class="text-lg">
-        You can check out what I'm currently brewing @<a
+        You can check out what I'm currently brewing @
+        <a
           href="https://www.instagram.com/light_roast.heavy_lifts/"
           target="_blank"
-          class="underline">light_roast.heavy_lifts</a
-        >.
+          class="underline"
+        >
+          light_roast.heavy_lifts
+        </a>
+        .
       </p>
       <p class="text-lg">
         Here's a curated list of my favorite coffees I've ever tasted:
       </p>
     </div>
     <ul class="grid w-full grid-cols-1 gap-2 md:grid-cols-2 xl:gap-4">
-      {coffees.map((coffee) => <CoffeeListItem coffee={coffee} />)}
+      {coffees.map((coffee) => (
+        <CoffeeListItem coffee={coffee} />
+      ))}
     </ul>
   </main>
 </Layout>

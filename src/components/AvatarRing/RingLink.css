@@ -31,7 +31,7 @@
   transition: all 0.25s ease-in-out;
 }
 
-.ring-link > h3 {
+.ring-link > span {
   position: absolute;
   opacity: 0;
   scale: 0.25;
@@ -40,7 +40,7 @@
   transition: 0.2s ease;
 }
 
-.ring-link:hover > h3 {
+.ring-link:hover > span {
   opacity: 1;
   scale: 1;
   translate: 0px calc(var(--ring-link-size) / 2 + 10px);
@@ -53,7 +53,7 @@
     --ring-link-size: 90px;
   }
 
-  .ring-link:hover > h3 {
+  .ring-link:hover > span {
     opacity: 1;
     scale: 1;
     translate: 0px calc(var(--ring-link-size) / 2 + 16px);
@@ -62,7 +62,7 @@
 }
 
 @media (max-width: 500px) {
-  .ring-link > h3 {
+  .ring-link > span {
     opacity: 1;
     scale: 1;
     translate: 0px calc(var(--ring-link-size) / 2 + 10px);

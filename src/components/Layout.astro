@@ -4,19 +4,23 @@ import Head from "./Head.astro";
 import ScrollProgress from "./ScrollProgress.astro";
 import StickyLogo from "./StickyLogo.astro";
 import Header from "./Header.astro";
-import ScrollPosition from "src/scripts/ScrollPosition.astro";
+import ScrollPosition from "../scripts/ScrollPosition.astro";
+import "../input.css";
 
 export interface Props {
   title: string;
+  description?: string;
 }
 
-const { title } = Astro.props as Props;
+const {
+  title,
+  description = "John McGuinness builds web products in Denver, Colorado.",
+} = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en" class="h-screen">
-  <Head>
-    <title>{title}</title>
+  <Head title={title} description={description}>
     <ScrollPosition />
   </Head>
   <body

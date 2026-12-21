@@ -4,41 +4,42 @@ import Layout from "@components/Layout.astro";
 import Greeting from "@components/Greeting.astro";
 
 const musicEntries = await getCollection("music");
-
-export const prerender = true;
 ---
 
-<Layout title="John the Dev - Music Picks">
+<Layout
+  title="Music Picks | John the Dev"
+  description="John McGuinness's favorite albums and tracks, year by year."
+>
   <main class="flex w-full max-w-4xl flex-col gap-4">
-    <Greeting />
+    <Greeting heading="p" />
     <br />
-    <h3 class="text-4xl" transition:name="music-posts-header">Music Picks 🎶</h3>
+    <h1 class="text-4xl" transition:name="music-posts-header">
+      Music Picks 🎶
+    </h1>
     <ul class="flex w-full flex-col gap-2 p-4">
-      {
-        musicEntries.map(({ data, slug }) => {
-          const { title, date } = data;
-          return (
-            <li class="flex h-auto w-full">
-              <a
-                href={`/music/${slug}`}
-                class="flex h-full w-full flex-col gap-2 rounded bg-slate-700 p-4 text-left text-2xl transition-colors hover:bg-slate-600"
-              >
-                <div class="flex w-full flex-row justify-between items-center">
-                  <h2 class="text-2xl font-bold" transition:name="music-title">
-                    {title}
-                  </h2>
-                  <p
-                    class="text-base text-slate-300"
-                    transition:name="music-date"
-                  >
-                    {date}
-                  </p>
-                </div>
-              </a>
-            </li>
-          );
-        })
-      }
+      {musicEntries.map(({ data, id }) => {
+        const { title, date } = data;
+        return (
+          <li class="flex h-auto w-full">
+            <a
+              href={`/music/${id}`}
+              class="flex h-full w-full flex-col gap-2 rounded bg-slate-700 p-4 text-left text-2xl transition-colors hover:bg-slate-600"
+            >
+              <div class="flex w-full flex-row justify-between items-center">
+                <h2 class="text-2xl font-bold" transition:name="music-title">
+                  {title}
+                </h2>
+                <p
+                  class="text-base text-slate-300"
+                  transition:name="music-date"
+                >
+                  {date}
+                </p>
+              </div>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </main>
 </Layout>
