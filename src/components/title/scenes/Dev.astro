@@ -3,6 +3,11 @@ import dev from "../../../assets/drawings/title/dev.webp";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
+
+/* The wall behind him is a commit graph. It is a fixed sample, one digit per square for
+   how dark it is, top to bottom and then left to right. */
+const shades =
+  "322301223322222232324233223443344412212110111112213412344323443221111012231113412";
 ---
 
 <TitleScene
@@ -11,6 +16,11 @@ import TitleScene from "../TitleScene.astro";
   link={{ href: "#dev", label: "The dev work" }}
 >
   <SceneFigure class="wide" ratio={1.0861} ledge={{ at: 0.1048, line: 0.0035 }}>
+    <div class="graph" slot="behind" aria-hidden="true">
+      {[...shades].map((shade) => (
+        <i data-shade={shade} />
+      ))}
+    </div>
     <Drawing
       src={dev}
       alt="A drawing of John at a desk, smiling at the reader, typing on a blue laptop. The Quatrefoil Studio mark is on its lid."
@@ -24,9 +34,61 @@ import TitleScene from "../TitleScene.astro";
 </TitleScene>
 
 <style>
+  /* From the table up to --clear below the top of the art space. 81 squares make 9 rows
+     of 9. Where the space is wider than tall they go 7 high instead. --tall is the height
+     of the graph and the gap under it, counted in squares. */
+  .graph {
+    --clear: 0.25rem;
+    --rows: 9;
+    --tall: 11.22;
+    --widest: 8.9cqw;
+    --table: calc(var(--figure-width) / var(--ratio) * var(--ledge-at));
+    --cell: min(
+      var(--widest),
+      (100cqh - var(--table) - var(--clear)) / var(--tall)
+    );
+    --gap: calc(var(--cell) * 0.24);
+    position: absolute;
+    bottom: calc(var(--table) + 1.25 * var(--gap));
+    left: 50%;
+    display: grid;
+    grid-template-rows: repeat(var(--rows), var(--cell));
+    grid-auto-columns: var(--cell);
+    grid-auto-flow: column;
+    gap: var(--gap);
+    translate: -50% 0;
+  }
+  @container art (min-aspect-ratio: 5 / 4) {
+    .graph {
+      --rows: 7;
+      --tall: 8.74;
+      --widest: 6.6cqw;
+    }
+  }
+  .graph i {
+    --shade: 4%;
+    border-radius: 22%;
+    background: color-mix(in srgb, #1d3a63 var(--shade), transparent);
+  }
+  .graph [data-shade="1"] {
+    --shade: 7%;
+  }
+  .graph [data-shade="2"] {
+    --shade: 11%;
+  }
+  .graph [data-shade="3"] {
+    --shade: 16%;
+  }
+  .graph [data-shade="4"] {
+    --shade: 22%;
+  }
   @container stage (min-width: 56rem) {
     .wide {
       --figure-width: min(84cqh * var(--ratio), 92cqw);
+    }
+    .graph {
+      /* Clear of the menu. */
+      --clear: 4.5rem;
     }
   }
   .lid {

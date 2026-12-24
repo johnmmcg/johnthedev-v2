@@ -1,9 +1,398 @@
 ---
+import designer from "../../../assets/drawings/title/designer.webp";
+import Drawing from "../../ui/Drawing.astro";
+import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
+
+/* Five steps that ask things twice. Simplify folds them into one: the answers arrive from
+   the property manager, one is corrected, and each gets a tick.
+
+   `asks` is the label in the long form. `wrong` is what arrived before the correction. */
+const fields = [
+  { label: "Name", value: "Sam Rivera" },
+  {
+    asks: "Name again",
+    label: "Address",
+    value: "12 Elm St",
+    wrong: "21 Elm St",
+  },
+  { label: "Email", value: "sam@example.com" },
+  { asks: "Email again", label: "Move-in", value: "March 15" },
+];
 ---
 
 <TitleScene
   title="designer"
   line="With product and design, I simplify how renters enroll and the messages they get."
   link={{ href: "#design", label: "The design work" }}
-/>
+>
+  <SceneFigure class="desk" ratio={1.2059} ledge={{ at: 0.1257, line: 0.0052 }}>
+    <Drawing
+      src={designer}
+      alt="A drawing of John in profile at a standing desk, facing his monitor."
+      sizes="(min-width: 56rem) 58vw, 104vw"
+    />
+    <div class="form" data-form>
+      <span class="sheet back far" aria-hidden="true"></span>
+      <span class="sheet back" aria-hidden="true"></span>
+      <div class="sheet front">
+        <p class="step" role="status" data-step>
+          Step 1 of 5
+        </p>
+        <span class="dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <div class="source">
+          <p role="status">
+            <span>
+              Prefilled<span class="by"> from your property's system</span>
+            </span>
+          </p>
+        </div>
+        <div class="fields" aria-hidden="true">
+          {fields.map(({ asks, label, value, wrong }, i) => (
+            <span class:list={["field", { twice: asks }]} style={`--i: ${i}`}>
+              <b>
+                {asks && <span class="asks">{asks}</span>}
+                <span class="label">{label}</span>
+              </b>
+              <span class="box">
+                <span class="value">
+                  {wrong && <s>{wrong}</s>}
+                  <span class:list={{ right: wrong }}>{value}</span>
+                </span>
+                <svg viewBox="-7 -7 14 14">
+                  <path d="M-4.6 .4L-1.4 3.6 4.8 -3.4"></path>
+                </svg>
+              </span>
+            </span>
+          ))}
+        </div>
+        <button class="go" type="button" data-simplify>
+          Simplify
+        </button>
+      </div>
+    </div>
+  </SceneFigure>
+</TitleScene>
+
+<script>
+  import { registerScene } from "../../../lib/scenes";
+
+  registerScene("designer", (scene) => {
+    const form = scene.querySelector<HTMLElement>("[data-form]")!;
+    const button = form.querySelector<HTMLElement>("[data-simplify]")!;
+    const step = form.querySelector<HTMLElement>("[data-step]")!;
+
+    function show(short: boolean) {
+      form.toggleAttribute("data-short", short);
+      button.textContent = short ? "Start over" : "Simplify";
+      step.textContent = short ? "Step 1 of 1" : "Step 1 of 5";
+    }
+    button.addEventListener("click", () =>
+      show(!form.hasAttribute("data-short")),
+    );
+    return { leave: () => show(false) };
+  });
+</script>
+
+<style>
+  .desk {
+    --figure-width: min(100cqh * var(--ratio), 104cqw);
+    --ledge-left: calc(50cqw + var(--figure-width) / 2 - 2px);
+  }
+
+  /* The hand on the mouse reaches 22.5% up the drawing, so the form floats clear of it. */
+  .form {
+    position: absolute;
+    bottom: 26.5%;
+    left: 42%;
+    width: 31%;
+    height: 66%;
+    --red: #a3202f;
+  }
+  .sheet {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--on-field);
+    border-radius: 0.75rem;
+    background: var(--on-field-paper);
+  }
+  .back {
+    --out: 1;
+    translate: calc(var(--out) * 5%) calc(var(--out) * var(--rise, -4%));
+    transition:
+      translate var(--t3) var(--ease),
+      opacity var(--t1) linear calc(var(--t3) - var(--t1));
+  }
+  .far {
+    --out: 2;
+  }
+  [data-short] .back {
+    --out: 0;
+    opacity: 0;
+  }
+  .front {
+    display: flex;
+    flex-direction: column;
+    padding: max(0.625rem, 1.9cqw) max(0.5rem, 1.6cqw) max(0.5rem, 1.6cqw);
+  }
+  .step {
+    font-size: max(0.8125rem, 2cqw);
+    font-weight: 650;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .dots {
+    display: flex;
+    gap: 3px;
+    margin-top: 0.4375rem;
+  }
+  .dots i {
+    flex: 1 1 0;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--on-field);
+    opacity: 0.22;
+    transition:
+      flex-grow var(--t3) var(--ease),
+      opacity var(--t2) var(--ease),
+      margin var(--t3) var(--ease);
+  }
+  .dots i:first-child {
+    opacity: 1;
+  }
+  [data-short] .dots i:not(:first-child) {
+    flex-grow: 0;
+    margin-left: -3px;
+    opacity: 0;
+  }
+
+  /* Where the answers came from. It opens once the form is one step. */
+  .source {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--t3) var(--ease),
+      opacity var(--t2) var(--ease),
+      visibility 0s linear var(--t3);
+  }
+  [data-short] .source {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+  .source p {
+    min-height: 0;
+    overflow: hidden;
+    font-size: max(0.75rem, 1.9cqw);
+    font-weight: 500;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .source p > span {
+    display: block;
+    padding-top: 0.4375rem;
+  }
+
+  .fields {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+    min-height: 0;
+  }
+  .field {
+    display: grid;
+    gap: 0.1875rem;
+  }
+  .field b {
+    display: grid;
+    padding-top: 0.3125rem;
+    font-size: max(0.8125rem, 2cqw);
+    font-weight: 500;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .field b > span {
+    grid-area: 1 / 1;
+    transition: opacity var(--t2) var(--ease);
+  }
+  .asks {
+    color: var(--red);
+    font-weight: 650;
+  }
+  .twice .label,
+  [data-short] .asks {
+    opacity: 0;
+  }
+  [data-short] .label {
+    opacity: 1;
+  }
+  .box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: max(1.25rem, 3.4cqw);
+    padding: 0 0.3125rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    box-shadow: inset 0 0 0 1.25px var(--on-field);
+    font-size: max(0.75rem, 1.9cqw);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: box-shadow var(--t2) var(--ease);
+  }
+  .form:not([data-short]) .twice .box {
+    box-shadow: inset 0 0 0 1.5px var(--red);
+  }
+
+  /* The answers arrive one by one. Then the wrong one is put right and they are ticked. */
+  .value {
+    display: grid;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--t2) var(--ease);
+  }
+  [data-short] .value {
+    clip-path: inset(0);
+    transition-duration: 420ms;
+    transition-delay: calc(260ms + var(--i) * 90ms);
+  }
+  .value > * {
+    grid-area: 1 / 1;
+  }
+  .value s {
+    text-decoration-color: transparent;
+  }
+  .right {
+    opacity: 0;
+  }
+  [data-short] .value s {
+    opacity: 0;
+    text-decoration-color: var(--red);
+    transition:
+      text-decoration-color var(--t1) linear 1100ms,
+      opacity var(--t1) linear 1600ms;
+  }
+  [data-short] .right {
+    opacity: 1;
+    transition: opacity var(--t1) linear 1700ms;
+  }
+  .box svg {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: #0c4532;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .box path {
+    stroke-dasharray: 14;
+    stroke-dashoffset: 14;
+  }
+  [data-short] .box path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--t2) var(--ease)
+      calc(1900ms + var(--i) * 90ms);
+  }
+
+  .go {
+    position: relative;
+    flex: none;
+    min-height: max(2.75rem, 6.4cqw);
+    padding: 0 0.25rem;
+    border-radius: 0.5rem;
+    background: var(--on-field);
+    color: var(--on-field-paper);
+    font-size: max(0.875rem, 2.1cqw);
+    font-weight: 700;
+    transition:
+      transform var(--t1) var(--ease),
+      background-color var(--t1) var(--ease);
+  }
+  .go:hover {
+    background: #3b352d;
+  }
+  .go:active {
+    transform: scale(0.96);
+  }
+  :global(html:not([data-js])) .go {
+    visibility: hidden;
+  }
+
+  @container figure (max-width: 34rem) {
+    .field:nth-child(n + 3) {
+      display: none;
+    }
+  }
+  @container figure (max-width: 22rem) {
+    .form {
+      left: 40%;
+      width: 35%;
+      height: 74%;
+    }
+    .back {
+      --rise: -2%;
+    }
+    .front {
+      padding: 0.5rem 0.4375rem 0.4375rem;
+    }
+    .field b {
+      font-size: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+    .go {
+      min-height: 2rem;
+    }
+    .go::after {
+      content: "";
+      position: absolute;
+      inset: -0.375rem 0;
+    }
+  }
+  @container figure (max-width: 16.5rem) {
+    .form {
+      height: 77%;
+    }
+    [data-short] :is(.step, .dots) {
+      display: none;
+    }
+    .source p > span {
+      padding: 0 0 0.25rem;
+      font-weight: 650;
+    }
+    .by {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @container figure (max-width: 14rem) {
+    .form {
+      height: 86%;
+    }
+    .back {
+      display: none;
+    }
+  }
+
+  @container stage (min-width: 56rem) {
+    .desk {
+      --figure-width: min(88cqh * var(--ratio), 100cqw + 2rem);
+      --figure-left: calc(100cqw - var(--figure-width));
+      --ledge-left: 100cqw;
+    }
+  }
+</style>
