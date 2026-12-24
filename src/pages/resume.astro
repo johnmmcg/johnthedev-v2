@@ -1,65 +1,79 @@
 ---
-import Layout from "@components/Layout.astro";
 import companies from "../constants/companies.json";
+import { links } from "../data/site";
+import Page from "../layouts/Page.astro";
 
 const [{ role }] = companies;
 ---
 
-<Layout
+<Page
   title="Resume | John McGuinness"
   description="Work history and education for John McGuinness, full-stack engineer and technical lead in Denver, Colorado."
 >
-  <main class="flex w-full max-w-3xl flex-col gap-10 p-6 text-left">
-    <header class="flex flex-col gap-3">
-      <h1 class="text-4xl font-extrabold sm:text-5xl">John McGuinness</h1>
-      <p class="text-xl font-bold">{role} in Denver, Colorado</p>
-      <p class="text-lg text-slate-300">
-        Full-stack engineer and technical lead with 8+ years of experience
-        building production web products. Does best with ambiguous problems that
-        involve customers' money and regulated decisions: define the work,
-        release it in small, safe steps, measure it, and improve it.
-      </p>
-    </header>
-    <section class="flex flex-col gap-8">
-      <h2 class="text-2xl font-bold">Experience</h2>
-      {companies.map((job) => (
-        <article class="flex flex-col gap-1">
-          <h3 class="text-xl font-bold">
-            {job.role}, {job.company}
-            {job.note && ` (${job.note})`}
-          </h3>
-          <p class="text-slate-300">{job.dates}</p>
-          <p class="mt-1 text-lg">{job.summary}</p>
-          <p class="text-slate-300">{job.stack}</p>
-        </article>
-      ))}
-    </section>
-    <section class="flex flex-col gap-1">
-      <h2 class="mb-2 text-2xl font-bold">Projects</h2>
-      <h3 class="text-xl font-bold">
-        <a
-          href="https://playunfurl.com"
-          target="_blank"
-          class="underline hover:text-blue-200"
-        >
-          unfurl
-        </a>
-      </h3>
-      <p class="text-lg">
-        Designed, launched and runs a free daily puzzle game on the web, live
-        since November 2026.
-      </p>
-      <p class="text-slate-300">TypeScript, Astro, SQL, Stripe</p>
-    </section>
-    <section class="flex flex-col gap-2">
-      <h2 class="text-2xl font-bold">Education</h2>
-      <p class="text-lg">
-        Launch Academy, full-stack bootcamp (Ruby on Rails, JavaScript, React)
-      </p>
-      <p class="text-lg">
-        Temple University, B.A. Media Studies &amp; Production (Music
-        Technology), summa cum laude
-      </p>
-    </section>
-  </main>
-</Layout>
+  <h1>John McGuinness</h1>
+  <p class="role">{role} in Denver, Colorado</p>
+  <p>
+    Full-stack engineer and technical lead with 8+ years of experience building
+    production web products. Does best with ambiguous problems that involve
+    customers' money and regulated decisions: define the work, release it in
+    small, safe steps, measure it, and improve it.
+  </p>
+  <section>
+    <h2>Experience</h2>
+    {companies.map((job) => (
+      <article>
+        <h3>
+          {job.role}, {job.company}
+          {job.note && ` (${job.note})`}
+        </h3>
+        <p class="quiet">{job.dates}</p>
+        <p>{job.summary}</p>
+        <p class="quiet">{job.stack}</p>
+      </article>
+    ))}
+  </section>
+  <section>
+    <h2>Projects</h2>
+    <h3>
+      <a href={links.unfurl}>unfurl</a>
+    </h3>
+    <p>
+      Designed, launched and runs a free daily puzzle game on the web, live
+      since November 2026.
+    </p>
+    <p class="quiet">TypeScript, Astro, SQL, Stripe</p>
+  </section>
+  <section>
+    <h2>Education</h2>
+    <p>
+      Launch Academy, full-stack bootcamp (Ruby on Rails, JavaScript, React)
+    </p>
+    <p>
+      Temple University, B.A. Media Studies &amp; Production (Music Technology),
+      summa cum laude
+    </p>
+  </section>
+</Page>
+
+<style>
+  .role {
+    font-size: var(--text-2);
+    font-weight: 650;
+  }
+  article p,
+  h3 + p {
+    margin-top: 0.375rem;
+  }
+  .quiet {
+    margin-top: 0.375rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  h3 a {
+    display: inline-block;
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+</style>

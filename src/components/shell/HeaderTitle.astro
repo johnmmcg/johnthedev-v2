@@ -1,0 +1,66 @@
+---
+import { menuSections } from "../../data/site";
+import TitleWord from "../title/TitleWord.astro";
+
+/* What the header calls the place you are in: "John the dev" with that title's mark, or
+   a section's own name. Every name is here and SiteHeader's script shows one. */
+const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+---
+
+<span class="names" data-header-title>
+  {menuSections.map(({ id, name, title }) => (
+    <span data-name={id} hidden>
+      {title ? (
+        <Fragment>
+          {"John the "}
+          <TitleWord title={title} />
+        </Fragment>
+      ) : (
+        capital(name)
+      )}
+    </span>
+  ))}
+</span>
+
+<style>
+  .names {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+  }
+  /* On paper the marks take the theme's own colors. */
+  .names {
+    --highlight: color-mix(in srgb, var(--field-product) 78%, transparent);
+  }
+  :global([data-theme="dark"]) .names {
+    --highlight: color-mix(in srgb, var(--field-product) 42%, transparent);
+    --mark-blue: var(--accent-dev);
+    --mark-red: var(--accent-designer);
+    --mark-coffee: var(--accent-coffee);
+  }
+  /* The cursor stands outside the word's own box. */
+  .names :global([data-mark="dev"]) {
+    margin-right: 0.55em;
+  }
+  /* The mark is drawn once the title lands. */
+  .names :global(.title-mark::after) {
+    transition: clip-path var(--t2) var(--ease);
+  }
+  :global(html[data-flying]) .names {
+    opacity: 0;
+  }
+  :global(html[data-flying])
+    .names
+    :global(.title-mark:not([data-mark="dev"])::after) {
+    clip-path: inset(-1em 110% -1em -0.2em);
+    transition: none;
+  }
+  @media (max-width: 22.49rem) {
+    .names {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

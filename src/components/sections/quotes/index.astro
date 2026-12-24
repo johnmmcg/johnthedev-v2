@@ -1,0 +1,25 @@
+---
+import Section from "../../ui/Section.astro";
+---
+
+<Section id="quotes" class="on-band quotes" empty>
+  <h2 id="quotes-heading">What it's like to work with me</h2>
+</Section>
+
+<style>
+  .quotes {
+    background: var(--unfurl-ink);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 9.4vw, 4rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  @media (min-width: 60rem) {
+    h2 {
+      font-size: clamp(3.5rem, 5vw, 4.25rem);
+    }
+  }
+</style>

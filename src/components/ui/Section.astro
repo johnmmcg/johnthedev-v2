@@ -1,0 +1,60 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { sectionInfo, type SectionId } from "../../data/site";
+
+/* One homepage section. Each lives in components/sections/<id>/index.astro and starts
+   with <Section id="..."><Kicker id="..." /> ... </Section>.
+
+   This sets up everything the header, the menu, jumps and the scroll settle need, from
+   data/site.ts, so a section never does that itself. The grid has named columns:
+     main    the centered column. Children land here by default.
+     full    edge to edge, for a color field: grid-column: full
+   For more columns, set grid-template-columns on your own class and keep those names.
+   Your scoped styles reach the <section> itself and win over the ones here.
+
+   Colors: add class="on-field" or "on-band" on a colored section. --accent and --field
+   are this section's title colors, when it has a title.
+   `empty` holds the place of a section that isn't built yet. Remove it when it is. */
+interface Props extends Omit<HTMLAttributes<"section">, "id" | "style"> {
+  id: SectionId;
+  empty?: boolean;
+}
+const { id, class: className, empty = false, ...rest } = Astro.props;
+const { name, title, under } = sectionInfo(id);
+---
+
+<section
+  id={id}
+  class:list={["section", className, { empty }]}
+  aria-labelledby={`${id}-heading`}
+  data-section={id}
+  data-menu={under ?? id}
+  data-label={name}
+  data-settle={title ? "" : undefined}
+  style={
+    title && `--accent: var(--accent-${title}); --field: var(--field-${title})`
+  }
+  {...rest}
+>
+  <slot />
+</section>
+
+<style>
+  :where(.section) {
+    display: grid;
+    grid-template-columns: [full-start] var(--side) [main-start] minmax(
+        0,
+        1fr
+      ) [main-end] var(--side) [full-end];
+    padding-block: var(--section-y);
+    /* A jump stops just under the header. */
+    scroll-margin-top: var(--bar-h);
+  }
+  :where(.section) > :global(*) {
+    grid-column: main;
+  }
+  :where(.empty) {
+    align-content: start;
+    min-height: 70svh;
+  }
+</style>

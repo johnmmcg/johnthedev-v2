@@ -1,85 +1,81 @@
 ---
-import Layout from "../components/Layout.astro";
-import Greeting from "../components/Greeting.astro";
+import Print from "../components/ui/Print.astro";
+import Page from "../layouts/Page.astro";
+
+const principles = [
+  {
+    title: "Honesty",
+    field: "lead",
+    lines: [
+      "I value facts and the truth.",
+      "I oppose lying and keeping secrets.",
+    ],
+  },
+  {
+    title: "Ownership",
+    field: "product",
+    lines: [
+      "I value taking responsibility and fully understanding & apologizing for any short-comings.",
+      "I oppose finger-pointing and blame-shifting.",
+    ],
+  },
+  {
+    title: "Mindfulness",
+    field: "dev",
+    lines: [
+      "I value treating everyone with respect, care, and understanding.",
+      "I oppose any form of slander and belittlement.",
+    ],
+  },
+  {
+    title: "Eagerness",
+    field: "designer",
+    lines: [
+      "I value moving forward with willingness to grow, learn, and change behavior for the better.",
+      "I oppose complacency and unrepentance.",
+    ],
+  },
+] as const;
 ---
 
-<Layout
+<Page
   title="Guiding Principles | John the Dev"
   description="Honesty, ownership, mindfulness and eagerness: the principles John McGuinness works by."
+  back={{ href: "/#principles", label: "Back" }}
 >
-  <main class="flex max-w-2xl flex-col gap-8 p-6">
-    <Greeting heading="p" />
-    <h1
-      transition:name="principles"
-      class="inline-block w-fit self-center bg-gradient-to-tr from-teal-600 to-green-400 p-4 py-2 text-2xl font-bold shadow sm:text-3xl"
-    >
-      My Guiding Principles
-    </h1>
-    <section class="flex h-full w-full flex-col items-center gap-6">
-      <ul class="flex w-full flex-col gap-0 text-left text-base text-white sm:text-lg">
-        {[
-          {
-            title: "Honesty",
-            description: [
-              "I value facts and the truth.",
-              "I oppose lying and keeping secrets.",
-            ],
-          },
-          {
-            title: "Ownership",
-            description: [
-              "I value taking responsibility and fully understanding & apologizing for any short-comings.",
-              "I oppose finger-pointing and blame-shifting.",
-            ],
-          },
-          {
-            title: "Mindfulness",
-            description: [
-              "I value treating everyone with respect, care, and understanding.",
-              "I oppose any form of slander and belittlement.",
-            ],
-          },
-          {
-            title: "Eagerness",
-            description: [
-              "I value moving forward with willingness to grow, learn, and change behavior for the better.",
-              "I oppose complacency and unrepentance.",
-            ],
-          },
-        ].map(({ title, description }) => (
-          <li>
-            <h2 class="flex items-center gap-1 text-2xl tracking-widest sm:text-3xl">
-              <span
-                class="flex aspect-square w-16 items-center justify-center bg-white p-4 text-4xl font-bold tracking-normal text-slate-700"
-                transition:name={`principle-${title[0]}`}
-              >
-                {title[0]}
-              </span>
-              {title.slice(1)}
-            </h2>
-            <div class="ml-8 border-l-2 border-l-white p-4 pl-6">
-              {description.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-            </div>
-          </li>
-        ))}
-        <li class="flex flex-col items-center gap-4 border-2 border-white p-6">
-          <ul class="flex flex-row items-center justify-center gap-2">
-            {"HOME".split("").map((letter) => (
-              <li class="flex aspect-square w-16 items-center justify-center bg-white p-4 text-4xl font-bold tracking-normal text-slate-700">
-                {letter}
-              </li>
-            ))}
-          </ul>
-          <p class="text-center text-base font-extrabold tracking-widest text-white sm:text-lg">
-            Honesty - Ownership - Mindfulness - Eagerness
-          </p>
-        </li>
-      </ul>
-    </section>
-    <a href="/#principles">
-      &#8592; <span class="underline">Back</span>
-    </a>
-  </main>
-</Layout>
+  <h1>My Guiding Principles</h1>
+  <ul role="list">
+    {principles.map(({ title, field, lines }) => (
+      <li id={title.toLowerCase()}>
+        <Print letter={title[0]} field={field} />
+        <div>
+          <h2>{title}</h2>
+          {lines.map((line) => (
+            <p>{line}</p>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Page>
+
+<style>
+  ul {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: clamp(5rem, 22vw, 9rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
+  }
+  li h2 {
+    margin: 0;
+  }
+  li p {
+    margin-top: 0.5rem;
+  }
+</style>
