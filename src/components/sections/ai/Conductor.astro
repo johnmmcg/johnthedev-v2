@@ -15,6 +15,11 @@ import Simulation from "../../ui/Simulation.astro";
 import Swap from "../../ui/Swap.astro";
 import Agent from "./Agent.astro";
 
+interface Props {
+  /** Open on the written plan, one press from handing it off, instead of a blank one. */
+  rest?: boolean;
+}
+const { rest } = Astro.props;
 const faces = { plan, cue, conduct, hold, finale };
 const steps = {
   plan: "Plan",
@@ -30,6 +35,7 @@ const [first] = tasks;
   class="demo on-raise"
   data-state="planned"
   data-written="done out jobs edges"
+  data-rest={rest}
 >
   <div class="podium on-field">
     <div class="score">

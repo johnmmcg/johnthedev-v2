@@ -6,11 +6,21 @@ import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
 import Experiments from "./Experiments.astro";
 import RealProblem from "./RealProblem.astro";
+
+interface Props {
+  /** The claim, the proof and the demo, and the demo opens partway in. */
+  brief?: boolean;
+}
+const { brief = false } = Astro.props;
 ---
 
 <Section id="product" class="product">
   <Kicker id="product" />
-  <p class="claim">I want to know why before anything gets built.</p>
+  <p class="claim">
+    {brief
+      ? "I ask why before anything gets built."
+      : "I want to know why before anything gets built."}
+  </p>
   <div class="field on-field" data-listening>
     <div class="art">
       <Drawing
@@ -26,15 +36,18 @@ import RealProblem from "./RealProblem.astro";
     </div>
   </div>
   <p class="proof">
-    I work closely with product managers on what to build and why. When one has
-    been on leave, I've stepped in and done the job myself.
+    {brief
+      ? "I plan with product managers, and I've done the job myself when one was on leave."
+      : "I work closely with product managers on what to build and why. When one has been on leave, I've stepped in and done the job myself."}
   </p>
   <div class="demo">
-    <RealProblem />
+    <RealProblem rest={brief ? 2 : undefined} />
   </div>
-  <CloserLook title="Experiments" class="closer-look">
-    <Experiments />
-  </CloserLook>
+  {!brief && (
+    <CloserLook title="Experiments" class="closer-look">
+      <Experiments />
+    </CloserLook>
+  )}
 </Section>
 
 <script>

@@ -1,5 +1,5 @@
 ---
-import { sectionInfo, titleNames, type SectionId } from "../../data/site";
+import { sectionInfo, titleNames } from "../../data/site";
 
 /* The heading of a section: "John the dev", "Under the hood". Pass a slot for one with
    its own words: <Kicker id="ai">How I work with <b>AI</b></Kicker>.
@@ -7,10 +7,10 @@ import { sectionInfo, titleNames, type SectionId } from "../../data/site";
    The header already says "John the ..." on screen, so for the six titles this is for
    screen readers only, unless there is no script and so no header. */
 interface Props {
-  id: SectionId;
+  id: string;
 }
 const { id } = Astro.props;
-const { title } = sectionInfo(id);
+const { title } = sectionInfo(id, Astro.locals.sections);
 ---
 
 <h2 id={`${id}-heading`} class:list={["kicker", { quiet: title }]}>

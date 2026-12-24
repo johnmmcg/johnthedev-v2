@@ -207,6 +207,11 @@ class SimplifyDemo extends HTMLElement {
         this.dataset.moved = "";
         show();
       });
+    if (this.hasAttribute("data-only")) {
+      tab = "messages";
+      show();
+      find("status").textContent = "";
+    }
   }
 }
 

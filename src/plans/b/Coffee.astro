@@ -1,0 +1,66 @@
+---
+import smell from "../../assets/drawings/coffee/smell.webp";
+import Drawing from "../../components/ui/Drawing.astro";
+import TextLink from "../../components/ui/TextLink.astro";
+import { coffeeCount, favorites } from "../../data/favorites";
+import Panel from "../Panel.astro";
+
+const numbers = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+const count = numbers[coffeeCount - 10] ?? coffeeCount;
+---
+
+<Panel id="coffee" split="wide-words" flush>
+  <p class="claim">One cup in 2014 and I was hooked.</p>
+  <p class="proof">
+    It was an Ethiopian pourover that tasted like blueberries and lavender.
+  </p>
+  <h3>Three favorites</h3>
+  <ul role="list">
+    {favorites.map(({ name, country }) => (
+      <li>
+        <b>{name}</b> {country}
+      </li>
+    ))}
+  </ul>
+  <TextLink href="/coffee" arrow="right">
+    All {count} coffees
+  </TextLink>
+  <div class="art" slot="side">
+    <Drawing
+      src={smell}
+      alt="A drawing of John in headphones, eyes closed, smelling a steaming mug he holds in both hands."
+      sizes="(min-width: 60rem) 352px, 200px"
+      widths={[200, 352, 520, 704]}
+    />
+  </div>
+</Panel>
+
+<style>
+  h3 {
+    margin-top: 1.25rem;
+    font-weight: 700;
+  }
+  ul {
+    margin-top: 0.25rem;
+    line-height: 1.5;
+  }
+  b {
+    font-weight: 600;
+  }
+  .art {
+    display: grid;
+    justify-items: center;
+    align-content: end;
+  }
+  .art :global(picture) {
+    width: 11rem;
+  }
+  .art :global(img) {
+    width: 100%;
+  }
+  @media (min-width: 60rem) {
+    .art :global(picture) {
+      width: 20rem;
+    }
+  }
+</style>

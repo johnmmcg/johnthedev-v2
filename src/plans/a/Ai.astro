@@ -1,0 +1,68 @@
+---
+import Conductor from "../../components/sections/ai/Conductor.astro";
+import ReviewBoard from "../../components/sections/ai/ReviewBoard.astro";
+import Skills from "../../components/sections/ai/Skills.astro";
+import Kicker from "../../components/ui/Kicker.astro";
+import Section from "../../components/ui/Section.astro";
+import AiWords from "../AiWords.astro";
+import Standard from "../Standard.astro";
+---
+
+<Section id="ai" class="ai">
+  <Kicker id="ai">
+    How I work with <b>AI</b>
+  </Kicker>
+  <AiWords />
+  <Conductor rest />
+  <div class="board">
+    <h3>A designer comments, and Claude fixes.</h3>
+    <p>
+      Claude posts the screenshots from my pull request on a FigJam board. Each
+      comment comes back as a commit and a new screenshot.
+    </p>
+    <ReviewBoard rest />
+  </div>
+  <Standard />
+  <div class="kit">
+    <Skills />
+  </div>
+</Section>
+
+<style>
+  .ai {
+    --accent: var(--accent-dev);
+  }
+  .board,
+  .kit {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .board h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .board p {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .kit :global(h3) {
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.2;
+  }
+  .kit :global(.note) {
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.45;
+  }
+  .kit :global(.note a) {
+    padding-block: 0.75rem;
+    color: var(--ink);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+</style>

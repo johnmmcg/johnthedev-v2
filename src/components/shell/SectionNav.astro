@@ -1,8 +1,11 @@
 ---
-import { menuSections, type SectionInfo } from "../../data/site";
+import { menuOf, type SectionInfo } from "../../data/site";
 
 /* The list of sections. From 73rem wide it is a row in the header. Below that it is a
    panel under the header, opened by the title. SiteHeader's script runs both. */
+const listed = menuOf(Astro.locals.sections).filter(
+  ({ unlisted }) => !unlisted,
+);
 const dot = ({ id, title }: SectionInfo) =>
   title
     ? `var(--field-${title})`
@@ -21,7 +24,7 @@ const onChip = (section: SectionInfo) =>
 
 <nav class="nav" id="section-menu" aria-label="Sections" data-section-nav>
   <ol role="list">
-    {menuSections.map((section) => (
+    {listed.map((section) => (
       <li>
         <a
           href={`#${section.id}`}

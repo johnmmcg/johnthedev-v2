@@ -1,0 +1,87 @@
+---
+import conduct from "../assets/drawings/ai/conduct.webp";
+import desk from "../assets/drawings/dev/desk.webp";
+import Quotes from "../components/sections/quotes/index.astro";
+import TeamCall from "../components/sections/lead/TeamCall.astro";
+import Drawing from "../components/ui/Drawing.astro";
+import Also from "../plans/c/Also.astro";
+import Band from "../plans/c/Band.astro";
+import Lineup from "../plans/Lineup.astro";
+import PlanPage from "../plans/PlanPage.astro";
+
+/* Plan C: a short home. Each title is one band with a link to its own page. Only the lead
+   page is built, so the others go to their section on plan B. */
+---
+
+<PlanPage plan="c">
+  <Lineup />
+  <Band
+    id="lead"
+    claim="I set direction, coach, and still build."
+    proof="My team is a staff engineer, two senior engineers, a designer, and me."
+    href="/plan-c-lead"
+    more="How I lead"
+  >
+    <TeamCall />
+  </Band>
+  <Band
+    id="dev"
+    claim="I turn complicated systems into simple ones."
+    proof="I made checkout faster, and completion rose ~7.5%."
+    href="/plan-b#dev"
+    more="What I build"
+    flush
+  >
+    <div class="desk">
+      <Drawing
+        src={desk}
+        alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code. A mug of coffee sits on his right."
+        sizes="(min-width: 60rem) 620px, 100vw"
+        widths={[400, 620, 780, 1170]}
+      />
+    </div>
+  </Band>
+  <Band
+    id="ai"
+    heading="How I work with AI"
+    claim="I plan the work, then conduct the agents."
+    proof="I led the Human in the Loop standard for AI at Greenlight Rent."
+    href="/plan-b#ai"
+    more="How I work with AI"
+    flush
+  >
+    <div class="conduct">
+      <Drawing
+        src={conduct}
+        alt="A drawing of John conducting with a baton."
+        sizes="(min-width: 60rem) 400px, 260px"
+        widths={[260, 400, 520, 800]}
+      />
+    </div>
+  </Band>
+  <Quotes />
+  <Also />
+</PlanPage>
+
+<style>
+  .desk,
+  .conduct {
+    width: 100%;
+  }
+  .conduct {
+    max-width: 16rem;
+    margin-inline: auto;
+  }
+  .desk :global(img),
+  .conduct :global(img) {
+    width: 100%;
+  }
+  :global(#ai .panel.panel) {
+    background: var(--field-puzzle);
+  }
+  @media (min-width: 60rem) {
+    .conduct {
+      max-width: 25rem;
+    }
+  }
+</style>

@@ -68,6 +68,12 @@ class RealProblem extends HTMLElement {
       go.focus({ preventScroll: true });
       startOver();
     });
+    if (this.dataset.rest) {
+      at = Number(this.dataset.rest);
+      show();
+      // Nobody asked yet, so there is nothing to announce.
+      find("status").textContent = "";
+    }
   }
 }
 

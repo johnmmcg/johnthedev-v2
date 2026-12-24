@@ -7,9 +7,15 @@ import BrushButton from "../../ui/BrushButton.astro";
 import AppScreen from "./AppScreen.astro";
 import Simulation from "../../ui/Simulation.astro";
 import Swap from "../../ui/Swap.astro";
+
+interface Props {
+  /** Open on a finished review, before and after, instead of an empty frame. */
+  rest?: boolean;
+}
+const { rest } = Astro.props;
 ---
 
-<review-board class="demo on-raise" data-state="idle">
+<review-board class="demo on-raise" data-state="idle" data-rest={rest}>
   <div class="fig" data-board>
     <div class="shot" data-shot="pr">
       <p class="caption">PR screenshots</p>
@@ -73,6 +79,7 @@ import Swap from "../../ui/Swap.astro";
           busy: "Claude is on it",
           review: "Approve the changes",
           approved: "Start over",
+          ...(rest && { rest: "Try it yourself" }),
         }}
       />
     </BrushButton>

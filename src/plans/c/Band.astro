@@ -1,0 +1,32 @@
+---
+import TextLink from "../../components/ui/TextLink.astro";
+import Panel from "../Panel.astro";
+
+/* One title on plan C: a claim, a picture, a proof, and a link to the whole story. */
+interface Props {
+  id: string;
+  claim: string;
+  proof: string;
+  href: string;
+  more: string;
+  flush?: boolean;
+  heading?: string;
+}
+const { id, claim, proof, href, more, flush, heading } = Astro.props;
+---
+
+<Panel id={id} split="wide-side" flush={flush} heading={heading} class="band">
+  <p class="claim">{claim}</p>
+  <p class="proof">{proof}</p>
+  <TextLink class="more" href={href} arrow="right">
+    {more}
+  </TextLink>
+  <slot slot="side" />
+</Panel>
+
+<style>
+  :global(.band .more) {
+    margin-top: 0.75rem;
+    font-size: var(--text-1);
+  }
+</style>

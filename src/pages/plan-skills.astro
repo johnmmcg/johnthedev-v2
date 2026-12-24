@@ -1,0 +1,81 @@
+---
+import { jstack } from "../data/ai";
+import Page from "../layouts/Page.astro";
+import { skillGroups } from "../plans/skills";
+
+/* The skills page plan B links to, by type. */
+---
+
+<Page
+  title="Skills John wrote | Plan B"
+  back={{ href: "/plan-b#ai", label: "How I work with AI" }}
+  wide
+  noindex
+>
+  <h1>Skills I wrote</h1>
+  <p class="intro">
+    A skill is a small instruction file that teaches an agent how I work. Most
+    of these, and more, are in <a href={jstack}>JStack on GitHub</a>.
+  </p>
+  <div class="types">
+    {skillGroups.map(({ type, skills }) => (
+      <section aria-labelledby={`type-${type}`}>
+        <h2 id={`type-${type}`}>{type}</h2>
+        <dl>
+          {skills.map(({ name, does, credit }) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>
+                {does}
+                {credit && <span set:html={` ${credit}`} />}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+</Page>
+
+<style>
+  .intro {
+    max-width: 40rem;
+    font-size: var(--text-1);
+  }
+  .types {
+    display: grid;
+    margin-top: 2rem;
+  }
+  section {
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  .types h2 {
+    margin: 0;
+    font-size: var(--text-2);
+  }
+  dl {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    line-height: 1.5;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+  @media (min-width: 48rem) {
+    section {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: 2rem;
+      padding-block: 1.75rem;
+    }
+    dl {
+      margin-top: 0.125rem;
+    }
+  }
+</style>

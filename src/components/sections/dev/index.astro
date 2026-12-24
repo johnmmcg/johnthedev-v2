@@ -6,6 +6,13 @@ import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
 import TextLink from "../../ui/TextLink.astro";
 import FlowDemo from "./FlowDemo.astro";
+
+interface Props {
+  proof?: string;
+}
+const {
+  proof = "At Greenlight Rent I replaced several enrollment flows with one. It launched in late 2025, and that business has more than doubled since.",
+} = Astro.props;
 ---
 
 <Section id="dev" class="dev">
@@ -26,10 +33,7 @@ import FlowDemo from "./FlowDemo.astro";
       </svg>
     </div>
   </div>
-  <p class="proof">
-    At Greenlight Rent I replaced several enrollment flows with one. It launched
-    in late 2025, and that business has more than doubled since.
-  </p>
+  <p class="proof">{proof}</p>
   <div class="more">
     <CloserLook title="The stack and tools">
       <dl>

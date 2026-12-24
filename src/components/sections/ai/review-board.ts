@@ -32,6 +32,7 @@ class ReviewBoard extends HTMLElement {
       else if (this.#state === "review") this.#approve();
       else this.#startOver();
     });
+    if (this.hasAttribute("data-rest")) this.#rest();
   }
   disconnectedCallback() {
     this.#timers.clear();
@@ -150,6 +151,21 @@ class ReviewBoard extends HTMLElement {
   #approve() {
     for (const pin of this.#commented) this.#mark(pin, "Approved", "approved");
     this.#set("approved", "Approved. The PR has its design review.");
+  }
+
+  /** A finished review, before anyone has touched it. */
+  #rest() {
+    for (const pin of this.#pins) this.#comment(pin);
+    for (const pin of this.#pins) {
+      pin.dataset.is = "done";
+      this.#mark(pin, pin.dataset.commit!, "commit");
+    }
+    this.#after.toggleAttribute("data-landed", true);
+    this.#screen.dataset.fixed = this.#pins
+      .map((pin) => pin.dataset.pin)
+      .join(" ");
+    this.#set("approved", "Three comments, and a commit for each.");
+    showLabel(this.#main, "rest");
   }
 
   #startOver() {

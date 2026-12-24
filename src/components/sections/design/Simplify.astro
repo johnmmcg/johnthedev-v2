@@ -21,10 +21,20 @@ import Messages from "./Messages.astro";
    one, and data-gathered once the messages are. The motion is CSS transitions between
    those, so pressing halfway turns a move around from where it is. The picture has one
    fixed height, so nothing below it moves. */
+interface Props {
+  /** Only the messages, with no tabs. */
+  messages?: boolean;
+}
+const { messages = false } = Astro.props;
 const title = "Simplify it";
 ---
 
-<simplify-demo role="group" aria-label={title} data-tab="form">
+<simplify-demo
+  role="group"
+  aria-label={title}
+  data-tab={messages ? "messages" : "form"}
+  data-only={messages || undefined}
+>
   <div class="tabs" role="radiogroup" aria-label={title}>
     <BrushChip name="simplify" value="form" checked autocomplete="off">
       Form
@@ -59,10 +69,10 @@ const title = "Simplify it";
         <b>5</b> screens, <b>11</b> questions
       </p>
       <div class="stage">
-        <div class="pane" data-pane="form">
+        <div class="pane" data-pane="form" hidden={messages}>
           <Form />
         </div>
-        <div class="pane" data-pane="messages" hidden>
+        <div class="pane" data-pane="messages" hidden={!messages}>
           <Messages />
         </div>
       </div>
@@ -101,6 +111,10 @@ const title = "Simplify it";
     width: min(20rem, 100% - 2 * var(--pad));
   }
   :global(html:not([data-js])) :is(.tabs, .actions) {
+    display: none;
+  }
+
+  [data-only] .tabs {
     display: none;
   }
 
@@ -202,6 +216,9 @@ const title = "Simplify it";
     }
     .devices {
       height: calc(var(--laptop) * 0.7814);
+    }
+    [data-only] .devices {
+      height: calc(var(--phone) * 1.34);
     }
     [data-tab="form"] .laptop {
       visibility: visible;
