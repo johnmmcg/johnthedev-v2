@@ -39,14 +39,10 @@ const onto = (from: Box, to: Box, rotate = "0deg") =>
   }px) scale(${to.w / from.w}) rotate(${rotate})`;
 const STAY = "translate(0px, 0px) scale(1) rotate(0deg)";
 const px = (n: number) => `${n}px`;
-/** The black line and the white mat of a print, for when it is drawn `scale` times as big. */
-const edge = (print: Element, scale = 1): Keyframe => {
-  const { borderTopWidth, paddingTop } = getComputedStyle(print);
-  return {
-    borderWidth: px(parseFloat(borderTopWidth) / scale),
-    padding: px(parseFloat(paddingTop) / scale),
-  };
-};
+/** The black line of a print, for when it is drawn `scale` times as big. */
+const edge = (print: Element, scale = 1): Keyframe => ({
+  borderWidth: px(parseFloat(getComputedStyle(print).borderTopWidth) / scale),
+});
 
 export function startZoom(section: HTMLElement) {
   const find = (selector: string) =>
