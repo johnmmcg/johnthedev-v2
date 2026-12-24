@@ -1,0 +1,252 @@
+---
+import "./wall.css";
+import { principles } from "../../../data/principles";
+import Print from "../../ui/Print.astro";
+import TextLink from "../../ui/TextLink.astro";
+
+/* The wall from up close: four letters with their words, filling the screen. It is the
+   whole of /principles, and what the homepage's wall zooms into.
+
+   Four in a row on a laptop, two by two on a tablet. On a phone it is one at a time: a
+   swipe, the arrow keys, or a small letter below. `level` is the level of its heading. */
+interface Props {
+  level?: 1 | 2;
+  headingId: string;
+}
+const { level = 1, headingId } = Astro.props;
+const Title = `h${level}` as const;
+const Name = `h${level + 1}` as "h2" | "h3";
+---
+
+<div class="close-up on-field" data-close-up>
+  <span class="wall" data-wall aria-hidden="true"></span>
+  <div class="top" data-top>
+    <TextLink href="/#principles" arrow="back" data-leave>
+      Homepage
+    </TextLink>
+    <Title id={headingId} class="title">
+      My principles
+    </Title>
+  </div>
+  <ul class="row" role="list" data-row>
+    {principles.map(({ id, title, field, lines }) => (
+      <li class="one" id={id} data-one>
+        <Print letter={title[0]} field={field} data-print />
+        <div class="words" data-words>
+          <Name class="name" tabindex="-1" data-name-of={id}>
+            {title}
+          </Name>
+          {lines.map((line) => (
+            <p>{line}</p>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ul>
+  <nav class="pager" aria-label="Principles" data-pager>
+    {principles.map(({ id, title, field }) => (
+      <a
+        class="small"
+        href={`#${id}`}
+        aria-label={title}
+        style={`--print: var(--field-${field})`}
+      >
+        <span aria-hidden="true">{title[0]}</span>
+      </a>
+    ))}
+  </nav>
+</div>
+
+<style>
+  .close-up {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: inherit;
+    padding-bottom: calc(var(--ledge) + 1.5rem);
+    --floor: 2.25rem;
+    --ledge: 3.75rem;
+  }
+  .wall {
+    --line: 3px;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: var(--bar-h);
+    padding-inline: var(--side);
+  }
+  .top :global(.link) {
+    justify-self: start;
+    font-size: var(--text-1);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .one :global(.print) {
+    border-width: 4px;
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  /* It takes focus so a screen reader starts here. It isn't a control. */
+  .name:focus {
+    outline: none;
+  }
+  .words p {
+    margin-top: 0.625rem;
+    font-size: var(--text-2);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  /* Phone: one at a time. */
+  @media (max-width: 43.99rem) {
+    .close-up {
+      grid-template-rows: auto 1fr auto;
+      padding-bottom: 0;
+    }
+    .row {
+      display: flex;
+      overflow: auto hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .one {
+      flex: 0 0 100%;
+      display: grid;
+      gap: 1.25rem;
+      align-content: center;
+      padding: 0.5rem var(--pad) 1.25rem;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .one :global(.print) {
+      width: min(100%, 17rem, max(6.5rem, (100svh - 28.5rem) * 0.769));
+    }
+    /* The same height of words on every page, so the letters hang in one line. */
+    .words {
+      min-height: 12.25rem;
+    }
+    /* The small letters hang clear of the baseboard. */
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.875rem;
+      height: 4.25rem;
+      margin-bottom: calc(var(--ledge) + clamp(0.625rem, 100svh - 35rem, 1rem));
+    }
+  }
+  @media (max-width: 22.5rem) {
+    .top {
+      grid-template-columns: auto 1fr;
+    }
+    .title {
+      font-size: var(--text-1);
+    }
+    .one {
+      gap: 0.875rem;
+    }
+    .name {
+      font-size: 1.625rem;
+    }
+    .words p {
+      font-size: var(--text-1);
+    }
+  }
+
+  .small {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 50 / 65;
+    border: 2.5px solid var(--on-field);
+    background: var(--on-field-paper);
+    text-decoration: none;
+    scale: 0.82;
+    transition: scale var(--t2) var(--ease);
+  }
+  .small::before {
+    content: "";
+    position: absolute;
+    inset: 0.25rem;
+    background: var(--print);
+    opacity: 0;
+    transition: opacity var(--t2) var(--ease);
+  }
+  /* A finger gets the space around it too. */
+  .small::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem -0.5rem;
+  }
+  .small span {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  .small[aria-current] {
+    scale: 1.12;
+  }
+  .small[aria-current]::before {
+    opacity: 1;
+  }
+  .small:active {
+    scale: 0.78;
+  }
+
+  /* Tablet: two by two. */
+  @media (min-width: 44rem) {
+    .pager {
+      display: none;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem clamp(2rem, 6vw, 4rem);
+      align-content: center;
+      padding: 1.5rem var(--side);
+    }
+    .one {
+      display: grid;
+      gap: 1.125rem;
+      align-content: start;
+    }
+    .one :global(.print) {
+      width: min(100%, 12.5rem);
+    }
+  }
+  /* Laptop: all four in a row. */
+  @media (min-width: 60rem) {
+    .close-up {
+      --text-1: 1.1875rem;
+    }
+    .row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1.5rem, 3vw, 2.75rem);
+    }
+    .one {
+      gap: 1.375rem;
+    }
+    .one :global(.print) {
+      width: min(100%, max(9.5rem, (100svh - 26rem) * 0.769));
+      border-width: 5px;
+    }
+    .words p {
+      font-size: var(--text-1);
+    }
+  }
+</style>

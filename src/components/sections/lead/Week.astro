@@ -1,0 +1,143 @@
+---
+import grin from "../../../assets/drawings/lead/grin.webp";
+import { week } from "../../../data/week";
+import Drawing from "../../ui/Drawing.astro";
+import Window from "../../ui/Window.astro";
+
+/* Six even cards, and Slack as a message from John. */
+---
+
+<Window title="What my weeks look like" class="week">
+  <ul role="list">
+    {week.map(({ title, line, field, icon }) => (
+      <li class="card">
+        <span
+          class="icon"
+          style={`background: var(--field-${field})`}
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 40 30">
+            <path d={icon} />
+          </svg>
+        </span>
+        <div>
+          <h4>{title}</h4>
+          <p>
+            {line
+              .split(/(C-suite)/)
+              .map((part) =>
+                part === "C-suite" ? <span class="whole">{part}</span> : part,
+              )}
+          </p>
+        </div>
+      </li>
+    ))}
+    <li class="message">
+      <span class="face">
+        <Drawing src={grin} alt="" sizes="48px" widths={[48, 96, 144]} />
+      </span>
+      <div>
+        <h4>Slack, all day</h4>
+        <p>
+          Ask me something and you'll hear back. Ask someone else and I may
+          still chime in. Trying not to use too many emojis 🙏
+        </p>
+      </div>
+    </li>
+  </ul>
+</Window>
+
+<style>
+  :global(.week.window) {
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+  ul {
+    display: grid;
+    gap: 1.25rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    align-content: start;
+  }
+  h4 {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  p {
+    margin-top: 0.125rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .whole {
+    white-space: nowrap;
+  }
+  .icon,
+  .face {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    color: var(--on-field);
+  }
+  svg {
+    width: 1.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .message {
+    padding: 1rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  .message p {
+    text-wrap: balance;
+  }
+  .face {
+    overflow: hidden;
+    background: var(--field-lead);
+  }
+  .face :global(img) {
+    width: 100%;
+    height: 3rem;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2rem;
+    }
+    .message {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 60rem) {
+    :global(.week.window) {
+      gap: 1.5rem;
+      padding: 1.75rem;
+    }
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem 2.25rem;
+    }
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .message {
+      align-items: center;
+      padding: 1.125rem 1.25rem;
+    }
+  }
+</style>
