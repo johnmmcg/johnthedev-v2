@@ -1,0 +1,67 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/* One choice in a set, a real radio button. Put a few with the same `name` in a
+   <fieldset> with a <legend>, or in a role="radiogroup" with a label. Reaching for it is a
+   light wash, choosing it brushes the ink in. */
+interface Props extends Omit<HTMLAttributes<"input">, "type"> {
+  name: string;
+  value: string;
+}
+const { class: className, ...input } = Astro.props;
+---
+
+<label class:list={["chip", "brush", className]}>
+  <input type="radio" {...input} />
+  <span>
+    <slot />
+  </span>
+</label>
+
+<style>
+  .chip {
+    --ring: 1.5px;
+    --coat: color-mix(in srgb, var(--c-ink) 13%, transparent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 1rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in srgb, var(--c-ink) 46%, transparent);
+    color: var(--c-ink);
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .chip:hover {
+    box-shadow: inset 0 0 0 1.5px var(--c-ink);
+  }
+  .chip:has(:checked) {
+    --on: 1;
+    --coat: var(--c-ink);
+    --ring: 0px;
+    box-shadow: inset 0 0 0 2px var(--c-ink);
+    color: var(--c-paper);
+  }
+  .chip:has(:focus-visible) {
+    outline: 3px solid var(--c-ink);
+    outline-offset: 3px;
+  }
+  .chip:has(:disabled) {
+    --on: 0;
+    color: var(--c-mute);
+    cursor: not-allowed;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+</style>

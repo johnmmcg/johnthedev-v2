@@ -1,0 +1,102 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Node from "./Node.astro";
+
+/* The site's button. With `href` it is a link, without it is a <button>.
+     solid   the main thing to do
+     quiet   an outline
+     play    unfurl's red, for playing the game
+   `node` adds the round arrow at the end. It draws with --c-ink and --c-paper, so it works
+   on paper, on a field and on the dark band. */
+interface Props
+  extends
+    Omit<HTMLAttributes<"a">, "type">,
+    Pick<HTMLAttributes<"button">, "type" | "disabled"> {
+  look?: "solid" | "quiet" | "play";
+  small?: boolean;
+  node?: boolean;
+}
+const {
+  look = "solid",
+  small = false,
+  node = false,
+  href,
+  type = "button",
+  class: className,
+  ...rest
+} = Astro.props;
+const Tag = href ? "a" : "button";
+---
+
+<Tag
+  class:list={["button", "brush", look, { small, "has-node": node }, className]}
+  href={href}
+  type={href ? undefined : type}
+  {...rest}
+>
+  <slot />
+  {node && <Node />}
+</Tag>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.375rem;
+    border-radius: 999px;
+    font-size: var(--text-1);
+    font-weight: 650;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .small {
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    font-size: var(--text-0);
+  }
+  .has-node {
+    padding-right: 0.5rem;
+  }
+
+  .solid,
+  .play {
+    background: var(--c-ink);
+    color: var(--c-paper);
+    --coat: color-mix(in srgb, var(--c-paper) 20%, var(--c-ink));
+  }
+  .play {
+    background: var(--unfurl-red);
+    color: var(--unfurl-cream);
+    --coat: color-mix(in srgb, var(--unfurl-ink) 26%, var(--unfurl-red));
+  }
+  .quiet {
+    --ring: 1.5px;
+    --coat: color-mix(in srgb, var(--c-ink) 13%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--c-ink);
+    color: var(--c-ink);
+  }
+  .solid :global([data-node]) {
+    background: var(--c-paper);
+    color: var(--c-ink);
+  }
+  .play :global([data-node]) {
+    background: var(--unfurl-cream);
+    color: var(--unfurl-red);
+  }
+
+  .button:is(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+    box-shadow: none;
+    color: var(--c-mute);
+    cursor: not-allowed;
+  }
+  .button:is(:disabled, [aria-disabled="true"]) :global([data-node]) {
+    background: none;
+    color: inherit;
+  }
+</style>

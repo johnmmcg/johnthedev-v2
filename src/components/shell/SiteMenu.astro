@@ -1,0 +1,160 @@
+---
+import { email, links } from "../../data/site";
+
+/* The round button at the top right of every page: email, résumé, theme. It is one fixed
+   element that stays put while the homepage's title turns into the header under it.
+   A <details>, so it opens without script. The theme row needs script and hides without. */
+---
+
+<details class="menu" data-menu-button>
+  <summary class="button">
+    <span class="sr-only">Menu</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 7h18"></path>
+      <path d="M3 12h18"></path>
+      <path d="M3 17h18"></path>
+    </svg>
+  </summary>
+  <ul class="list" role="list">
+    <li>
+      <a class="row" href={`mailto:${email}`}>
+        Email
+      </a>
+    </li>
+    <li>
+      <a class="row" href={links.resume}>
+        Résumé
+      </a>
+    </li>
+    <li class="theme">
+      <button class="row" type="button" data-theme-switch>
+        Dark mode<span class="state" aria-hidden="true"></span>
+      </button>
+    </li>
+  </ul>
+</details>
+
+<script>
+  import { dismissable } from "../../lib/dismiss";
+
+  const menu =
+    document.querySelector<HTMLDetailsElement>("[data-menu-button]")!;
+  const close = () => (menu.open = false);
+  dismissable(menu, {
+    isOpen: () => menu.open,
+    close,
+    opener: menu.querySelector("summary")!,
+  });
+  menu.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) close();
+  });
+</script>
+
+<style>
+  .menu {
+    position: fixed;
+    top: 0.375rem;
+    /* The icon, not its round hit area, lines up with the page margin. */
+    right: calc(var(--menu-side, var(--side)) - 0.625rem);
+    z-index: 30;
+    color: var(--menu-ink, var(--ink));
+    translate: 0 var(--menu-drop, 0);
+    /* Holds still while the page fades, and stays above the header. */
+    view-transition-name: menu;
+    transition:
+      color var(--t2) var(--ease),
+      right var(--t2) var(--ease),
+      translate var(--t2) var(--ease);
+  }
+  .button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    list-style: none;
+    cursor: pointer;
+    transition: background-color var(--t1) var(--ease);
+  }
+  .button::-webkit-details-marker {
+    display: none;
+  }
+  .button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .button:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -2px;
+  }
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  path {
+    transform-origin: 12px 12px;
+    transition:
+      transform var(--t2) var(--ease),
+      opacity var(--t1) linear;
+  }
+  .menu[open] path:nth-child(1) {
+    transform: rotate(45deg) translateY(5px);
+  }
+  .menu[open] path:nth-child(2) {
+    opacity: 0;
+  }
+  .menu[open] path:nth-child(3) {
+    transform: rotate(-45deg) translateY(-5px);
+  }
+
+  .list {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    width: 13rem;
+    padding: 0.375rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.875rem;
+    background: var(--raise);
+    color: var(--ink);
+    animation: open var(--t1) var(--ease);
+  }
+  @keyframes open {
+    from {
+      opacity: 0;
+    }
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .row:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+  .state {
+    color: var(--mute);
+    font-weight: 400;
+  }
+  .state::before {
+    content: "Off";
+  }
+  :global([data-theme="dark"]) .state::before {
+    content: "On";
+  }
+  :global(html:not([data-js])) .theme {
+    display: none;
+  }
+</style>

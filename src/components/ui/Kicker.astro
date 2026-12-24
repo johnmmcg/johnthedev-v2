@@ -1,0 +1,45 @@
+---
+import { sectionInfo, titleNames, type SectionId } from "../../data/site";
+
+/* The heading of a section: "John the dev", "Under the hood". Pass a slot for one with
+   its own words: <Kicker id="ai">How I work with <b>AI</b></Kicker>.
+
+   The header already says "John the ..." on screen, so for the six titles this is for
+   screen readers only, unless there is no script and so no header. */
+interface Props {
+  id: SectionId;
+}
+const { id } = Astro.props;
+const { title } = sectionInfo(id);
+---
+
+<h2 id={`${id}-heading`} class:list={["kicker", { quiet: title }]}>
+  <slot>
+    John the <b>{title && titleNames[title]}</b>
+  </slot>
+</h2>
+
+<style>
+  .kicker {
+    font-size: var(--text-2);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .kicker :global(b) {
+    color: var(--accent, var(--c-ink));
+    font-weight: 750;
+  }
+  @media (min-width: 60rem) {
+    .kicker {
+      font-size: var(--text-3);
+    }
+  }
+  :global(html[data-js]) .quiet {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

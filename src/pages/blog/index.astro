@@ -1,48 +1,17 @@
 ---
 import { getCollection } from "astro:content";
-import Layout from "@components/Layout.astro";
-import Greeting from "@components/Greeting.astro";
+import PostList from "../../components/ui/PostList.astro";
+import Page from "../../layouts/Page.astro";
 
-const blogEntries = await getCollection("blog");
+const posts = await getCollection("blog");
 ---
 
-<Layout
+<Page
   title="Blog | John the Dev"
   description="Posts by John McGuinness about building software."
 >
-  <main class="flex w-full max-w-4xl flex-col gap-4">
-    <Greeting heading="p" />
-    <br />
-    <h1 class="text-4xl" transition:name="blog-posts-header">
-      Blog Posts 👨🏼‍💻
-    </h1>
-    <ul class="flex w-full flex-col gap-2 p-4">
-      {blogEntries.map(({ data, id }) => {
-        const { title, description, date } = data;
-        return (
-          <li class="flex h-auto w-full">
-            <a
-              href={`/blog/${id}`}
-              class="flex h-full w-full flex-col gap-2 rounded bg-slate-700 p-4 text-left text-2xl transition-colors hover:bg-slate-600"
-            >
-              <div class="flex w-full flex-row justify-between">
-                <h2 class="text-2xl font-bold" transition:name="blog-title">
-                  {title}
-                </h2>
-                <p class="text-base text-slate-300" transition:name="blog-date">
-                  {date}
-                </p>
-              </div>
-              <p
-                class="text-lg text-slate-300"
-                transition:name="blog-description"
-              >
-                {description}
-              </p>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </main>
-</Layout>
+  <h1>Blog Posts 👨🏼‍💻</h1>
+  <PostList
+    posts={posts.map(({ id, data }) => ({ href: `/blog/${id}`, ...data }))}
+  />
+</Page>

@@ -1,0 +1,40 @@
+---
+import dev from "../../../assets/drawings/title/dev.webp";
+import Drawing from "../../ui/Drawing.astro";
+import SceneFigure from "../SceneFigure.astro";
+import TitleScene from "../TitleScene.astro";
+---
+
+<TitleScene
+  title="dev"
+  line="I build products end to end, and I ship almost every day."
+  link={{ href: "#dev", label: "The dev work" }}
+>
+  <SceneFigure class="wide" ratio={1.0861} ledge={{ at: 0.1048, line: 0.0035 }}>
+    <Drawing
+      src={dev}
+      alt="A drawing of John at a desk, smiling at the reader, typing on a blue laptop. The Quatrefoil Studio mark is on its lid."
+      sizes="(min-width: 56rem) 52vw, 100vw"
+      priority
+    />
+    <svg class="lid" viewBox="2 2 44 44" aria-hidden="true">
+      <path d="M33.742 14.258A10 10 0 1 1 33.742 33.742A10 10 0 1 1 14.258 33.742A10 10 0 1 1 14.258 14.258A10 10 0 1 1 33.742 14.258Z"></path>
+    </svg>
+  </SceneFigure>
+</TitleScene>
+
+<style>
+  @container stage (min-width: 56rem) {
+    .wide {
+      --figure-width: min(84cqh * var(--ratio), 92cqw);
+    }
+  }
+  .lid {
+    position: absolute;
+    top: 81.29%;
+    left: 49.89%;
+    width: 8.2%;
+    translate: -50% -50%;
+    fill: var(--unfurl-cream);
+  }
+</style>

@@ -1,0 +1,87 @@
+/* The brush: ink goes on from the left with a bristle edge and lifts off by fading.
+   It never runs backward.
+
+   .brush        A coat behind the label of a control. Set --coat to its color.
+   .brush-line   A tapered stroke over the underline of a link.
+
+   Both read --on, which is 1 while the control is hovered, focused or just tapped.
+   A finger has no hover, so lib/motion.ts sets data-tapped for a moment. */
+:root {
+  --brush-coat: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 48%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 0H104L108 0.0C118 0.2 126 1.3 126 2.2S116 4.0 108 4.2L115 4.4C135 4.6 143 5.7 143 6.5S133 8.4 115 8.6L113 8.7C124 8.9 132 10.0 132 10.9S122 12.7 113 12.9L111 13.1C141 13.3 149 14.4 149 15.3S139 17.1 111 17.3L109 17.5C113 17.7 121 18.8 121 19.6S111 21.5 109 21.6L116 21.8C130 22.0 138 23.1 138 24.0S128 25.8 116 26.0L114 26.2C139 26.4 147 27.5 147 28.4S137 30.2 114 30.4L112 30.5C120 30.7 128 31.9 128 32.7S118 34.6 112 34.7L110 34.9C133 35.1 141 36.2 141 37.1S131 38.9 110 39.1L108 39.3C110 39.5 118 40.6 118 41.5S108 43.3 108 43.5L115 43.6C126 43.8 134 44.9 134 45.8S124 47.7 115 47.8L104 48H0Z%22/%3E%3C/svg%3E");
+  --brush-line: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 8%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M.6 4.6C.4 2.8 2 1.6 5 1.3C22 .2 40 1.4 58 1C74 .7 88 1.6 99.6 3.2C88 3.6 78 4.4 62 5.2C44 6.1 24 6.6 6 7.1C2.4 7.2 .8 6.4 .6 4.6Z%22/%3E%3C/svg%3E");
+  --brush-stroke: 420ms;
+  --brush-lift: 200ms;
+}
+
+.brush,
+[data-brush] {
+  --on: 0;
+  --press: 0;
+}
+@media (hover: hover) {
+  .brush:hover,
+  [data-brush]:hover {
+    --on: 1;
+  }
+}
+.brush:is([data-tapped], :focus-visible, :has(:focus-visible)),
+[data-brush]:is([data-tapped], :focus-visible) {
+  --on: 1;
+}
+.brush:active {
+  --press: 1;
+}
+.brush:is(:disabled, [aria-disabled="true"]) {
+  --on: 0;
+  --press: 0;
+}
+
+.brush {
+  position: relative;
+  isolation: isolate;
+  transform: scale(calc(1 - var(--press) * 0.03));
+  transition:
+    transform var(--t1) var(--ease),
+    color var(--t1) var(--ease),
+    box-shadow var(--t1) var(--ease);
+}
+.brush::after {
+  content: "";
+  position: absolute;
+  inset: var(--ring, 0px);
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--coat);
+  opacity: var(--on);
+  pointer-events: none;
+  mask: var(--brush-coat) no-repeat calc((1 - var(--on)) * 300%) 0 / 150% 100%;
+  transition:
+    mask-position calc(var(--on) * var(--brush-stroke)) var(--ease)
+      calc((1 - var(--on)) * var(--brush-lift)),
+    opacity calc((1 - var(--on)) * var(--brush-lift)) linear,
+    background-color var(--t2) var(--ease);
+}
+
+.brush-line {
+  position: relative;
+  padding-bottom: 0.14em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px
+    no-repeat;
+}
+.brush-line::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  left: -1px;
+  height: 6px;
+  background: currentColor;
+  opacity: var(--on);
+  pointer-events: none;
+  mask: var(--brush-line) 0 0 / 100% 100%;
+  clip-path: inset(0 calc((1 - var(--on)) * 100%) 0 0);
+  transition:
+    clip-path calc(var(--on) * var(--brush-stroke)) var(--ease)
+      calc((1 - var(--on)) * var(--brush-lift)),
+    opacity calc((1 - var(--on)) * var(--brush-lift)) linear;
+}

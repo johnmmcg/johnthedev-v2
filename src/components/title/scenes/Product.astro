@@ -1,0 +1,22 @@
+---
+import SceneLink from "../SceneLink.astro";
+import TitleScene from "../TitleScene.astro";
+---
+
+<TitleScene
+  title="product"
+  line="Before anything ships, I get agreement on what counts as a win."
+>
+  <div class="beside">
+    <SceneLink href="#product">How I decide</SceneLink>
+  </div>
+</TitleScene>
+
+<style>
+  .beside {
+    position: absolute;
+    top: 50%;
+    left: var(--pad);
+    translate: 0 -50%;
+  }
+</style>

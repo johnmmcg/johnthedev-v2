@@ -1,11 +1,71 @@
 ---
-import Layout from "../components/Layout.astro";
-import Landing from "../components/Landing.astro";
+import SiteFooter from "../components/shell/SiteFooter.astro";
+import SiteHeader from "../components/shell/SiteHeader.astro";
+import SiteMenu from "../components/shell/SiteMenu.astro";
+import TitleStage from "../components/title/TitleStage.astro";
+import Ai from "../components/sections/ai/index.astro";
+import Coffee from "../components/sections/coffee/index.astro";
+import Design from "../components/sections/design/index.astro";
+import Dev from "../components/sections/dev/index.astro";
+import Hi from "../components/sections/hi/index.astro";
+import Hood from "../components/sections/hood/index.astro";
+import Lead from "../components/sections/lead/index.astro";
+import Principles from "../components/sections/principles/index.astro";
+import Product from "../components/sections/product/index.astro";
+import Puzzle from "../components/sections/puzzle/index.astro";
+import Quotes from "../components/sections/quotes/index.astro";
+import Resume from "../components/sections/resume/index.astro";
+import Base from "../layouts/Base.astro";
 ---
 
-<Layout
+<Base
   title="John McGuinness | John the Dev"
   description="John McGuinness is a full-stack engineer and technical lead in Denver, Colorado."
+  skipTo={{ href: "#dev", label: "Skip to the work" }}
 >
-  <Landing />
-</Layout>
+  <SiteHeader />
+  <SiteMenu />
+  <main>
+    <TitleStage />
+    <Dev />
+    <Ai />
+    <Lead />
+    <Quotes />
+    <Principles />
+    <Product />
+    <Design />
+    <Hood />
+    <Puzzle />
+    <Coffee />
+    <Resume />
+  </main>
+  <SiteFooter>
+    <Hi />
+  </SiteFooter>
+</Base>
+
+<script>
+  import { startJumps } from "../lib/jump";
+  import { startSections } from "../lib/sections";
+  import { startSettle } from "../lib/settle";
+
+  const refresh = startSections();
+  startJumps(
+    document.querySelector<HTMLElement>("[data-first-screen]")!,
+    refresh,
+  );
+  startSettle();
+</script>
+
+<style is:global>
+  /* Until the header arrives the menu sits on the first screen's color. */
+  html:not([data-lifted]) {
+    --menu-ink: var(--on-field);
+    --menu-drop: 0.25rem;
+  }
+  @media (min-width: 110.01rem) {
+    html:not([data-lifted]) {
+      --menu-side: var(--pad);
+    }
+  }
+</style>

@@ -1,0 +1,197 @@
+---
+import type { TitleId } from "../../data/site";
+import TitleWord from "./TitleWord.astro";
+import SceneLink from "./SceneLink.astro";
+import { titleNames } from "../../data/site";
+
+/* One of the six title scenes: the words, and a slot for the art.
+
+   What the art can count on, and what it must do:
+   1. It fills the default slot. The box is what the words leave over, so never set a
+      height, and never touch the address bar.
+   2. Size from the box. It is a size container named "art", so 100cqw and 100cqh are its
+      width and height. It has to work from a 320 by 568 phone up. SceneFigure does this
+      for a drawing.
+   3. It looks finished without script and with reduced motion.
+   4. If it moves, register enter() and leave() with lib/scenes.ts.
+   5. Looping motion stops while the stage has data-paused.
+   6. Drawings use <Drawing> and never set `loading`. The stage loads the ones in the
+      markup ahead of the wipe. It doesn't know about images a script adds later.
+   7. Anything you can tap is at least 44 pixels each way.
+   8. A sideways swipe changes the title. Put data-no-swipe on anything that is dragged.
+
+   Leave `link` out when the scene places its own link next to the art (SceneLink). */
+interface Props {
+  title: TitleId;
+  line: string;
+  link?: { href: string; label: string };
+}
+const { title, line, link } = Astro.props;
+const alone = !titleNames[title].includes(" ");
+---
+
+<div class="scene" data-scene={title} data-title={title}>
+  <div class="words title-frame">
+    <h2 class:list={["title", { alone }]}>
+      {/* Read aloud here. What you see is the one still "John the" in TitleStage. */}
+      <span class="title-john john">John the </span>
+      <span class="name">
+        <TitleWord title={title} split />
+      </span>
+    </h2>
+    <div class="say">
+      <p class="line">{line}</p>
+      {link && <SceneLink href={link.href}>{link.label}</SceneLink>}
+    </div>
+  </div>
+  <div class="art">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    background: var(--title-field);
+    color: var(--on-field);
+    --c-ink: var(--on-field);
+    --c-paper: var(--on-field-paper);
+  }
+  /* Which scene shows. With script, stage.ts puts data-live on it. Until that has run it
+     goes by <html data-title>, and with no script at all by the picker's radio button. */
+  .scene[data-live] {
+    display: grid;
+  }
+
+  .words {
+    position: relative;
+    z-index: 2;
+    transition: opacity var(--t2) var(--ease);
+  }
+  .john {
+    opacity: 0;
+  }
+  .name {
+    display: flex;
+    justify-content: center;
+    gap: 0.24em;
+    margin-top: calc(var(--john) * 0.32 + var(--word) * 0.16);
+    font-family: var(--font-display);
+    font-size: var(--word);
+    line-height: 1;
+    letter-spacing: calc(var(--word) * -0.03);
+    white-space: nowrap;
+  }
+  .alone .name {
+    font-size: var(--word-alone);
+  }
+  .alone :global(.title-mark:not([data-mark="dev"])::after) {
+    top: calc(100% + 0.08em);
+    height: 0.1em;
+  }
+  .say {
+    margin-top: 1.875rem;
+  }
+  [data-scene="product"] .say {
+    margin-top: 1.375rem;
+  }
+  .line {
+    max-width: 30rem;
+    margin-inline: auto;
+    font-size: var(--line);
+    line-height: 1.4;
+    text-wrap: balance;
+    text-box: trim-both cap alphabetic;
+  }
+
+  .art {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    margin-top: 0.75rem;
+    container: art / size;
+  }
+
+  /* The words are big enough here for their marks to reach the line. */
+  @container stage (min-width: 40rem) and (max-width: 55.99rem) {
+    .say {
+      margin-top: 2.625rem;
+    }
+  }
+  @container stage (min-width: 56rem) {
+    .scene {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .name {
+      flex-direction: column;
+      gap: calc(var(--word) * 0.36);
+      margin-top: calc(var(--word) * 0.42);
+    }
+    .say,
+    [data-scene="product"] .say {
+      margin-top: calc(var(--word) * 0.5);
+    }
+    .line {
+      max-width: 24em;
+      margin-inline: 0;
+    }
+    .art {
+      margin: 0;
+    }
+  }
+
+  /* dev types itself out and its cursor keeps blinking. The header's copy does neither. */
+  [data-scene="dev"] :global(.title-mark) {
+    animation: type 540ms steps(3) 600ms backwards;
+  }
+  [data-scene="dev"] :global(.title-mark::after) {
+    animation: blink 1.1s step-end 1.3s infinite;
+  }
+  @keyframes type {
+    from {
+      --typed: 0;
+    }
+    to {
+      --typed: 3;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* The wipe: the incoming scene is cut by a circle that grows from the title you chose.
+     --wipe is the one clock for all of it. */
+  .scene[data-wiping] {
+    clip-path: circle(
+      calc(var(--wipe) * var(--wipe-r, 150vmax)) at var(--wipe-x, 50%)
+        var(--wipe-y, 100%)
+    );
+    transition: --wipe var(--t3) var(--ease-wipe);
+    will-change: clip-path;
+  }
+  .scene[data-wiping] .name {
+    transform: translateX(
+      calc((1 - var(--wipe)) * var(--wipe-from, 1) * 1.75rem)
+    );
+  }
+  .scene[data-wiping] .say {
+    transform: translateX(
+      calc((1 - var(--wipe)) * var(--wipe-from, 1) * 0.875rem)
+    );
+  }
+  .scene[data-wiping] :global([data-figure]) {
+    transform: translateY(calc((1 - var(--wipe)) * 1.25rem));
+  }
+  .scene[data-covered] .words {
+    opacity: 0;
+    transition-duration: 110ms;
+  }
+</style>

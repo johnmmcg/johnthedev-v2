@@ -1,0 +1,74 @@
+---
+import { links } from "../../data/site";
+
+/* The end of every page. The homepage puts "Say hi" in the slot, above the last row. */
+const quiet = [
+  { label: "Blog", href: "/blog" },
+  { label: "Music", href: "/music" },
+  { label: "Coffee", href: "/coffee" },
+  { label: "unfurl", href: links.unfurl },
+  { label: "Source code", href: links.source },
+  { label: "License", href: "/license" },
+];
+---
+
+<footer>
+  <slot />
+  <div class="end">
+    <p>Working remotely from Denver, Colorado.</p>
+    <ul role="list">
+      {quiet.map(({ label, href }) => (
+        <li>
+          <a href={href} data-brush>
+            <span class="brush-line">{label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--rule);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-inline: var(--side);
+    padding-block: 0.75rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  footer:has(> :global([data-section])) .end {
+    border-top: 1px solid var(--rule);
+  }
+  p {
+    padding-block: 0.5rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  /* Two even rows on a phone, so no link is left alone. */
+  @media (max-width: 29.99rem) {
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+    }
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+</style>

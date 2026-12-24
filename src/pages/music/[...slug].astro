@@ -1,19 +1,16 @@
 ---
 import { getCollection, render } from "astro:content";
-import MusicPostLayout from "@components/MusicPostLayout.astro";
+import Post from "../../layouts/Post.astro";
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection("music");
-  return blogEntries.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  const posts = await getCollection("music");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
-const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { post } = Astro.props;
+const { Content } = await render(post);
 ---
 
-<MusicPostLayout frontmatter={entry.data}>
+<Post post={post.data} back={{ href: "/music", label: "Music Picks" }}>
   <Content />
-</MusicPostLayout>
+</Post>
