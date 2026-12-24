@@ -25,8 +25,9 @@ import Base from "../layouts/Base.astro";
   window.addEventListener("popstate", () => {
     if (location.pathname !== "/") return;
     // From its own address, so that this is a real visit and not a jump down the page.
+    const home = `/${location.search}#principles`;
     history.replaceState(null, "", "/principles");
-    location.replace("/#principles");
+    location.replace(home);
   });
   window.addEventListener("hashchange", () =>
     pages.show(pages.indexOf(location.hash)),
