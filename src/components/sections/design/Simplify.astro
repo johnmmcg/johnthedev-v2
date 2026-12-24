@@ -1,0 +1,117 @@
+---
+import { says } from "../../../data/enrollment";
+import BrushButton from "../../ui/BrushButton.astro";
+import BrushChip from "../../ui/BrushChip.astro";
+import OneOf from "../../ui/OneOf.astro";
+import Window from "../../ui/Window.astro";
+import Form from "./Form.astro";
+import Messages from "./Messages.astro";
+
+/* "Simplify it". Form: drop the repeated questions, then five screens become one that is
+   already filled in. Messages: six messages become one that keeps itself up to date.
+
+   simplify.ts only marks where each story is: data-joined once the screens are one, and
+   data-gathered once the messages are. The motion is CSS transitions between those, so
+   pressing halfway turns a move around from where it is. The picture has one fixed
+   height, so nothing below it moves. */
+const title = "Simplify it";
+---
+
+<simplify-demo role="group" aria-label={title}>
+  <Window title={title} note="Made-up enrollment">
+    <div class="tabs" role="radiogroup" aria-label={title}>
+      <BrushChip name="simplify" value="form" checked autocomplete="off">
+        Form
+      </BrushChip>
+      <BrushChip name="simplify" value="messages" autocomplete="off">
+        Messages
+      </BrushChip>
+    </div>
+    <div class="stage">
+      <p class="tally" data-tally>
+        <b>5</b> screens, <b>11</b> questions
+      </p>
+      <div class="pane" data-pane="form">
+        <Form />
+      </div>
+      <div class="pane" data-pane="messages" hidden>
+        <Messages />
+      </div>
+    </div>
+    <p class="say">
+      <OneOf lines={says} on={4} data-say />
+    </p>
+    <div class="actions">
+      <BrushButton node data-go>
+        <span data-label>Drop a repeat</span>
+      </BrushButton>
+    </div>
+  </Window>
+  <span class="sr-only" role="status" data-status></span>
+</simplify-demo>
+
+<script>
+  import "./simplify";
+</script>
+
+<style>
+  simplify-demo {
+    /* Red on the made-up screens, dark enough to read on cream. */
+    --fix: #a3202f;
+    position: relative;
+    display: block;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem;
+  }
+  /* The made-up screens stay light in both themes, like the drawings. */
+  .stage {
+    display: grid;
+    grid-template-rows: auto 17.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.875rem 0.75rem 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--field);
+    color: var(--unfurl-ink);
+  }
+  .tally {
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+  }
+  .tally :global(b) {
+    font-size: 1.625rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .pane {
+    display: grid;
+  }
+  .pane[hidden] {
+    display: none;
+  }
+  .say {
+    display: grid;
+    align-items: center;
+    min-height: calc(2 * 1.4em);
+    font-size: var(--text-0);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: grid;
+  }
+  @media (min-width: 26rem) {
+    .actions {
+      justify-content: start;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .stage {
+      padding-inline: 0.5rem;
+    }
+  }
+</style>

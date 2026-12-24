@@ -1,9 +1,127 @@
 ---
+import listening from "../../../assets/drawings/product/listening.webp";
+import CloserLook from "../../ui/CloserLook.astro";
+import Drawing from "../../ui/Drawing.astro";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
+import RealProblem from "./RealProblem.astro";
 ---
 
-<Section id="product" empty>
+<Section id="product" class="product">
   <Kicker id="product" />
   <p class="claim">I want to know why before anything gets built.</p>
+  <div class="field on-field" data-listening>
+    <div class="art">
+      <Drawing
+        src={listening}
+        alt="A drawing of John facing us, leaning in with his forearms on the desk, listening."
+        sizes="(min-width: 74rem) 512px, (min-width: 60rem) calc(84vw - 484px), min(66vw, 544px)"
+        widths={[260, 390, 520, 780, 1024, 1400]}
+      />
+      {/* The edge of the desk, carried on to both sides of the field. */}
+      <svg viewBox="0 0 1400 1320" aria-hidden="true">
+        <path d="M6 1220.3H-3000M1394 1220.3H4400"></path>
+      </svg>
+    </div>
+  </div>
+  <p class="proof">
+    I work closely with product managers on what to build and why. When one has
+    been on leave, I've stepped in and done the job myself.
+  </p>
+  <div class="demo">
+    <RealProblem />
+  </div>
+  <CloserLook title="Experiments" class="closer-look">
+    <dl>
+      <dt>Experiments</dt>
+      <dd>
+        I've led about 20, and wrote the sign-off every experiment at Greenlight
+        goes through.
+      </dd>
+    </dl>
+  </CloserLook>
 </Section>
+
+<script>
+  import { arrive } from "../../../lib/arrive";
+  arrive(document.querySelector<HTMLElement>("[data-listening]")!);
+</script>
+
+<style>
+  .field {
+    display: grid;
+    grid-column: full;
+    justify-items: center;
+    overflow: hidden;
+    margin-top: 1rem;
+    padding-top: 1.25rem;
+    background: var(--field);
+  }
+  .art {
+    position: relative;
+    width: min(66%, 34rem);
+    margin-bottom: 3%;
+    transition:
+      opacity var(--t3) var(--ease) 140ms,
+      transform var(--t3) var(--ease) 140ms;
+  }
+  [data-waiting] .art {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .art :global(img) {
+    width: 100%;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  path {
+    fill: none;
+    stroke: var(--on-field);
+    stroke-width: 4.9;
+  }
+  .demo {
+    max-width: 33rem;
+    margin-top: 1rem;
+  }
+  :global(html:not([data-js])) .demo {
+    display: none;
+  }
+  .product :global(.closer-look) {
+    margin-top: 0.75rem;
+  }
+  dt {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  @media (min-width: 60rem) {
+    .product {
+      grid-template-rows: repeat(5, auto) 1fr;
+      grid-template-columns:
+        [full-start] var(--side) [main-start] minmax(0, 1fr)
+        [text-start] minmax(0, 33rem) [main-end] var(--side) [full-end];
+    }
+    .product > :global(*) {
+      grid-column: text-start / main-end;
+      margin-left: 3.5rem;
+    }
+    /* He keeps you company while the words scroll past. */
+    .product > .field {
+      position: sticky;
+      top: calc(var(--bar-h) + 1rem);
+      grid-area: 1 / full-start / -1 / text-start;
+      align-self: start;
+      margin: 0;
+      padding-top: 2.5rem;
+    }
+    .art {
+      width: min(84%, 32rem);
+    }
+  }
+</style>

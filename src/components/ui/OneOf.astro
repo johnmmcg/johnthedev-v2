@@ -1,0 +1,33 @@
+---
+/* Several lines that take turns in one place. It is always as tall as its tallest line,
+   so changing the line never moves the page. `on` is the key of the first one up, and
+   showOne() in lib/one-of.ts brings up another. */
+interface Props {
+  lines: Record<string, string>;
+  on: string | number;
+  class?: string;
+}
+const { lines, on, class: className, ...rest } = Astro.props;
+---
+
+<span class:list={["one-of", className]} {...rest}>
+  {Object.entries(lines).map(([key, line]) => (
+    <span data-line={key} data-on={key === String(on) ? "" : null}>
+      {line}
+    </span>
+  ))}
+</span>
+
+<style>
+  .one-of {
+    display: grid;
+    align-items: center;
+  }
+  .one-of > span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .one-of > [data-on] {
+    visibility: visible;
+  }
+</style>
