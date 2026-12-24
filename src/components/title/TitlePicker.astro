@@ -28,6 +28,13 @@ import { titleIds, titleNames } from "../../data/site";
   </div>
 </fieldset>
 
+{/* A link to /?t=lead has lead picked before the page's own scripts arrive. */}
+<script is:inline>
+  document.getElementById(
+    "pick-" + document.documentElement.dataset.title,
+  ).checked = true;
+</script>
+
 <script>
   import { isTitleId, type TitleId } from "../../data/site";
   import { currentTitle, selectTitle } from "../../lib/title";

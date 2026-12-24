@@ -8,6 +8,7 @@
    wanted: a pointer, a finger or the keyboard reaching a title, or a swipe starting. If a
    picture is slow or fails, the wipe goes ahead after a short wait. */
 import { titleIds, type TitleId } from "../../data/site";
+import { whileInView } from "../../lib/in-view";
 import { reducedMotion } from "../../lib/motion";
 import { enterScene, leaveScene } from "../../lib/scenes";
 import { currentTitle, selectTitle } from "../../lib/title";
@@ -219,8 +220,9 @@ export function startStage(stage: HTMLElement) {
 
   let swipe: { x: number; y: number } | null = null;
   stage.addEventListener("pointerdown", (event) => {
+    const own = (event.target as Element).closest("[data-no-swipe]");
     swipe =
-      event.pointerType === "touch"
+      event.pointerType === "touch" && !own
         ? { x: event.clientX, y: event.clientY }
         : null;
   });
@@ -244,9 +246,7 @@ export function startStage(stage: HTMLElement) {
   stage.addEventListener("pointercancel", () => (swipe = null));
 
   // ---------- start ----------
-  new IntersectionObserver(([entry]) => {
-    stage.toggleAttribute("data-paused", !entry.isIntersecting);
-  }).observe(stage);
+  whileInView(stage);
 
   const first = currentTitle();
   cut(first);

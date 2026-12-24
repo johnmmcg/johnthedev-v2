@@ -55,5 +55,18 @@ export function startHeader(bar: HTMLElement) {
   // Late fonts and resizes move the links.
   new ResizeObserver(show).observe(nav);
 
-  startFlight(bar, { onReturn: () => setOpen(false) });
+  // After the listeners above: the flight checks which name they left showing.
+  const menu =
+    document.querySelector<HTMLDetailsElement>("[data-menu-button]")!;
+  startFlight(bar, {
+    onLeave(to) {
+      if (to === "first screen") setOpen(false);
+      if (!menu.open) return;
+      // Closing hides its links, so the keyboard goes back to the button.
+      if (menu.contains(document.activeElement)) {
+        menu.querySelector("summary")!.focus({ preventScroll: true });
+      }
+      menu.open = false;
+    },
+  });
 }

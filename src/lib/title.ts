@@ -20,17 +20,25 @@ export function currentTitle(): TitleId {
   return isTitleId(title) ? title : "dev";
 }
 
-export function selectTitle(title: TitleId) {
+function show(title: TitleId) {
   const previous = currentTitle();
   if (title === previous) return;
   document.documentElement.dataset.title = title;
-
-  const url = new URL(location.href);
-  if (title === "dev") url.searchParams.delete("t");
-  else url.searchParams.set("t", title);
-  history.replaceState(history.state, "", url);
-
   document.dispatchEvent(
     new CustomEvent("title:change", { detail: { title, previous } }),
   );
 }
+
+export function selectTitle(title: TitleId) {
+  const url = new URL(location.href);
+  if (title === "dev") url.searchParams.delete("t");
+  else url.searchParams.set("t", title);
+  history.replaceState(history.state, "", url);
+  show(title);
+}
+
+// Back and forward can land on an address with another title in it.
+window.addEventListener("popstate", () => {
+  const asked = new URLSearchParams(location.search).get("t");
+  show(isTitleId(asked) ? asked : "dev");
+});

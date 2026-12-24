@@ -14,6 +14,18 @@ import { sectionInfo, type SectionId } from "../../data/site";
 
    Colors: add class="on-field" or "on-band" on a colored section. --accent and --field
    are this section's title colors, when it has a title.
+   Dark mode in scoped styles: :global([data-theme="dark"]) .mine { ... }
+
+   What a section must do:
+   1. Look finished without script.
+   2. Ask reducedMotion() in lib/motion.ts at the moment something would move. CSS
+      motion is already off.
+   3. Run looping motion through whileInView() in lib/in-view.ts, so it stops off screen.
+   4. Have a heading with the id "<id>-heading". Kicker does that. Without a Kicker, put
+      it on your own h2.
+   To follow the page, listen on document for "section:change" (lib/sections.ts) and
+   "title:change" (lib/title.ts).
+
    `empty` holds the place of a section that isn't built yet. Remove it when it is. */
 interface Props extends Omit<HTMLAttributes<"section">, "id" | "style"> {
   id: SectionId;

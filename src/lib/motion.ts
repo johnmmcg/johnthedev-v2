@@ -1,7 +1,9 @@
-const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+export const motionQuery = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+);
 
 /** Read this at the moment something would move. The setting can change mid-visit. */
-export const reducedMotion = () => query.matches;
+export const reducedMotion = () => motionQuery.matches;
 
 const TAP_MS = 700;
 

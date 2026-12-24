@@ -54,13 +54,16 @@ function find(root: Element, word: string, after?: Spot): Spot | undefined {
   }
 }
 
+/** `onLeave` runs as the title leaves for the header or starts back from it. */
 export function startFlight(
   bar: HTMLElement,
-  { onReturn }: { onReturn: () => void },
+  { onLeave }: { onLeave: (to: "header" | "first screen") => void },
 ) {
   const root = document.documentElement;
   const john = document.querySelector<HTMLElement>("[data-title-john]")!;
   let copies: Copy[] = [];
+  /** The name in the header that the copies fly to. */
+  let target: HTMLElement | undefined;
   let progress = 0;
   let goal: 0 | 1 = 0;
   let frame = 0;
@@ -74,6 +77,7 @@ export function startFlight(
       (name) => name.getClientRects().length,
     );
     if (!title) return;
+    target = title;
     let after: Spot | undefined;
     for (const source of [john, ...words]) {
       const word = source.textContent!.trim();
@@ -160,7 +164,7 @@ export function startFlight(
   function go(to: 0 | 1, instant = false) {
     goal = to;
     bar.inert = !goal;
-    if (!goal) onReturn();
+    onLeave(goal ? "header" : "first screen");
     const gone = john.getBoundingClientRect().bottom < -window.innerHeight / 2;
     if (instant || reducedMotion() || gone) {
       finish();
@@ -182,12 +186,15 @@ export function startFlight(
     },
     { passive: true },
   );
-  // The words in flight would be the old ones.
-  const cutShort = () => {
+  window.addEventListener("resize", () => {
     if (frame) finish();
+  });
+  // Only when the header now says something else. A quick scroll also crosses into the
+  // section with the same name, and that must not cut the flight short.
+  const renamed = () => {
+    if (frame && target?.hidden) finish();
   };
-  window.addEventListener("resize", cutShort);
-  document.addEventListener("title:change", cutShort);
-  document.addEventListener("section:change", cutShort);
+  document.addEventListener("title:change", renamed);
+  document.addEventListener("section:change", renamed);
   go(wanted(), true);
 }

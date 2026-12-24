@@ -4,8 +4,8 @@
    you can follow. Further than that it fades out and in, about a quarter of a second, so
    nothing rushes past. With reduced motion it is simply there.
 
-   Links to any id inside a section work. If the target is, or is inside, a closed
-   <details>, it opens first. */
+   Links to any id inside a section work. Every closed <details> around the target
+   opens first. On a direct load of /#id the browser does that itself. */
 import { reducedMotion } from "./motion";
 import { sectionElements } from "./sections";
 
@@ -75,8 +75,11 @@ export function goTo(id: string) {
 
   stopGlide();
   loadPictures(el);
-  const details = el.closest("details");
-  if (details) details.open = true;
+  let details = el.closest("details");
+  while (details) {
+    details.open = true;
+    details = details.parentElement?.closest("details") ?? null;
+  }
 
   const hash = `#${id}`;
   if (location.hash !== hash) {

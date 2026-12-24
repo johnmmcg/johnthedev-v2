@@ -15,8 +15,10 @@ import { titleNames } from "../../data/site";
    3. It looks finished without script and with reduced motion.
    4. If it moves, register enter() and leave() with lib/scenes.ts.
    5. Looping motion stops while the stage has data-paused.
-   6. Drawings use <Drawing> and never set `loading`. The stage loads them.
+   6. Drawings use <Drawing> and never set `loading`. The stage loads the ones in the
+      markup ahead of the wipe. It doesn't know about images a script adds later.
    7. Anything you can tap is at least 44 pixels each way.
+   8. A sideways swipe changes the title. Put data-no-swipe on anything that is dragged.
 
    Leave `link` out when the scene places its own link next to the art (SceneLink). */
 interface Props {
