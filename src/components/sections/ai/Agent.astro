@@ -1,21 +1,20 @@
 ---
-/* An agent, drawn as a player in the orchestra: a violin, a trumpet or a drum. Its face
-   follows data-state on the .lane around it. */
+/* An agent, drawn as a little Claude block in the orchestra. They look the same and are
+   told apart by what they play: a violin, a trumpet or a drum. The face follows
+   data-state on the .lane around it. */
 interface Props {
   player: number;
 }
 const { player } = Astro.props;
-const color = ["#f4a6a0", "#f4cf5b", "#62b88f"][player];
 ---
 
 <svg class="agent" viewBox="0 0 66 64" aria-hidden="true">
   <g class="body">
     <path
-      fill={color}
-      d="M14 34c0-14 7-21 18-21s18 7 18 21v14a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"
+      fill="#d98a68"
+      d="M12 9h40v13h7v10h-7v19h-3v8h-7v-8H22v8h-7v-8h-3V32H5V22h7z"
     ></path>
-    <path d="M23 53v4.500h-2.500M41 53v4.500h2.500"></path>
-    <g class="eyes">
+    <g class="eyes" transform="translate(0 -9)">
       <path class="on" d="M26 27v7M38 27v7"></path>
       <path class="worried" d="M26 29v5M38 29v5M22 24l6-2M42 24l-6-2"></path>
       <path class="glad" d="M23 32l3-4 3 4M35 32l3-4 3 4"></path>
@@ -25,7 +24,7 @@ const color = ["#f4a6a0", "#f4cf5b", "#62b88f"][player];
         <g transform="rotate(-32 38 46)">
           <path d="M46 46h14" stroke-width="4" />
           <path
-            fill="#c8785a"
+            fill="#8f4a30"
             d="M22 46c0-5.500 4-8.500 8.500-7.500 2.500.6 4 1.200 6.500.5 5-1.400 10 1.500 10 7s-5 8.400-10 7c-2.500-.7-4-.1-6.500.5C26 54.500 22 51.500 22 46z"
           />
           <path d="M34 46h13" stroke-width="1.800" />

@@ -12,7 +12,7 @@ export const quotes: Quote[] = [
   },
   {
     name: "Robert Sliwa",
-    role: "Senior Systems Engineer, Comcast",
+    role: "Principal Engineer, Comcast",
     text: "John is one of the most creative front-end developers I ever worked with. When faced with the need to learn new technologies, he never hesitated and was very quick in getting himself up to speed. He is able to motivate teams, and everyone wants to work with him.",
     strong:
       "He is able to motivate teams, and everyone wants to work with him.",
