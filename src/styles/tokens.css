@@ -20,6 +20,11 @@
   --field-designer: #f4a6a0;
   --field-puzzle: #f1e7d0;
   --field-coffee: #cc8f58;
+  /* The menu's chip. A field this small needs a brighter green and brown, and a cream
+     that stands out from the paper. */
+  --chip-lead: #7fd1a8;
+  --chip-puzzle: #ecdcb6;
+  --chip-coffee: #dba06b;
 
   --accent-dev: #30527d;
   --accent-lead: #0c4532;
@@ -74,6 +79,9 @@
   --field-designer: #e08e88;
   --field-puzzle: #ddd1b6;
   --field-coffee: #b97d47;
+  --chip-lead: #6fc49b;
+  --chip-puzzle: #ddd1b6;
+  --chip-coffee: #cc925f;
 
   --accent-dev: #9dbbe6;
   --accent-lead: #7cc9a4;

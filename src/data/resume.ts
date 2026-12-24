@@ -51,7 +51,7 @@ export const stops: Stop[] = [
     when: "December 2025 to today",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
-      line: "I lead a squad of engineers and a designer, and I still build.",
+      line: "I run a team of three engineers and a designer, and I build and ship every day.",
     },
     gained: [
       "Experiment design",
@@ -76,7 +76,7 @@ export const stops: Stop[] = [
     ],
     titles: ["Senior", "Senior II", "Tech Lead Manager"],
     professional: [
-      "Tech lead for a squad of engineers and a designer, with regular 1:1s.",
+      "Tech lead for a team of three engineers and a designer, with regular 1:1s.",
       "Replaced several enrollment flows with one. It launched in late 2025.",
       "Lead A/B experiments from the first plan to the final call, with metrics and limits agreed before each one.",
       "Wrote the sign-off every experiment has to pass before it ships.",

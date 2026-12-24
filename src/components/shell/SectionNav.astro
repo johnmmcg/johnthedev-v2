@@ -5,10 +5,18 @@ import { menuSections, type SectionInfo } from "../../data/site";
    panel under the header, opened by the title. SiteHeader's script runs both. */
 const dot = ({ id, title }: SectionInfo) =>
   title
-    ? `--dot: var(--field-${title})`
+    ? `var(--field-${title})`
     : id === "hi"
-      ? "--dot: var(--field-dev)"
-      : "--dot: var(--unfurl-ink)";
+      ? "var(--field-dev)"
+      : "var(--unfurl-ink)";
+
+/* The chip behind a name in the row. A section with no color of its own gets a plain one. */
+const chip = ({ id, title }: SectionInfo) => {
+  if (title) return `var(--chip-${title}, var(--field-${title}))`;
+  return id === "ai" || id === "hi" ? "var(--field-dev)" : "var(--rule)";
+};
+const onChip = (section: SectionInfo) =>
+  chip(section) === "var(--rule)" ? "var(--ink)" : "var(--on-field)";
 ---
 
 <nav class="nav" id="section-menu" aria-label="Sections" data-section-nav>
@@ -19,7 +27,7 @@ const dot = ({ id, title }: SectionInfo) =>
           href={`#${section.id}`}
           data-to={section.id}
           data-brush
-          style={dot(section)}
+          style={`--dot: ${dot(section)}; --chip: ${chip(section)}; --on-chip: ${onChip(section)}`}
         >
           {section.title && <span class="sr-only">John the </span>}
           {section.name}
@@ -103,11 +111,14 @@ const dot = ({ id, title }: SectionInfo) =>
       min-width: 0;
     }
     ol {
+      position: relative;
+      z-index: 1;
       display: flex;
       gap: 0.25rem;
     }
     a {
       position: relative;
+      isolation: isolate;
       justify-content: center;
       min-width: 2.75rem;
       padding-inline: 0.5rem;
@@ -115,43 +126,58 @@ const dot = ({ id, title }: SectionInfo) =>
       font-size: var(--text-0);
       transition: color var(--t1) var(--ease);
     }
-    a:is(:hover, :focus-visible, [aria-current]) {
+    a:is(:hover, :focus-visible) {
       color: var(--ink);
     }
-    a:focus-visible {
-      border-radius: 4px;
-      outline-offset: 0;
+    a[aria-current] {
+      color: var(--on-chip);
     }
-    /* The same stroke twice: light where you reach, full where you are. */
+    a:focus-visible {
+      border-radius: 99px;
+      outline-offset: -2px;
+    }
+    /* A full chip where you are, and a wash of its color where you reach. */
     a::after,
     .mark {
       position: absolute;
-      bottom: 0.25rem;
-      height: 6px;
-      background: var(--ink);
+      top: 0.25rem;
+      height: 2.25rem;
+      border-radius: 99px;
       pointer-events: none;
-      mask: var(--brush-line) 0 0 / 100% 100%;
     }
     a::after {
       content: "";
-      right: 0.5rem;
-      left: 0.5rem;
-      opacity: calc(var(--on) * 0.4);
-      clip-path: inset(0 calc((1 - var(--on)) * 100%) 0 0);
-      transition:
-        clip-path calc(var(--on) * var(--brush-stroke)) var(--ease)
-          calc((1 - var(--on)) * var(--brush-lift)),
-        opacity calc((1 - var(--on)) * var(--brush-lift)) linear;
+      right: 0;
+      left: 0;
+      z-index: -1;
+      background: color-mix(in srgb, var(--chip) 36%, transparent);
+      opacity: var(--on);
+      transition: opacity var(--t1) var(--ease);
     }
     a[aria-current]::after {
-      display: none;
+      opacity: 0;
     }
     .mark {
       left: 0;
-      width: 100px;
-      transform: translateX(var(--mark-x, 0)) scaleX(var(--mark-width, 0));
-      transform-origin: 0 50%;
-      transition: transform var(--t2) var(--ease);
+      width: var(--mark-width, 0);
+      background: var(--mark);
+      transform: translateX(var(--mark-x, 0));
+      transition:
+        transform var(--t2) var(--ease),
+        width var(--t2) var(--ease),
+        background-color var(--t2) var(--ease);
+    }
+  }
+  @media (min-width: 80rem) {
+    a {
+      padding-inline: 0.6875rem;
+    }
+  }
+  /* High contrast mode paints over the chip. */
+  @media (min-width: 73rem) and (forced-colors: active) {
+    a[aria-current] {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
     }
   }
 </style>

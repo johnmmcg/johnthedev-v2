@@ -94,11 +94,9 @@ export function startHeader(bar: HTMLElement) {
       }
       link.setAttribute("aria-current", "true");
       opener.style.setProperty("--dot", link.style.getPropertyValue("--dot"));
-      nav.style.setProperty("--mark-x", `${link.offsetLeft + 8}px`);
-      nav.style.setProperty(
-        "--mark-width",
-        String((link.offsetWidth - 16) / 100),
-      );
+      nav.style.setProperty("--mark-x", `${link.offsetLeft}px`);
+      nav.style.setProperty("--mark-width", `${link.offsetWidth}px`);
+      nav.style.setProperty("--mark", link.style.getPropertyValue("--chip"));
     }
   }
 
