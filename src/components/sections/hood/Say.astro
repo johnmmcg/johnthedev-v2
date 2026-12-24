@@ -1,0 +1,37 @@
+---
+/* The line that reports what just happened. It is always as tall as the `longest` lines
+   need, at any width, so a new line never moves what is under it. */
+interface Props {
+  start: string;
+  longest?: string[];
+}
+const { start, longest = [start] } = Astro.props;
+---
+
+<div class="room">
+  {longest.map((line) => (
+    <span aria-hidden="true">{line}</span>
+  ))}
+  <p role="status" data-say>
+    {start}
+  </p>
+</div>
+
+<style>
+  .room {
+    display: grid;
+    margin-inline: 0.375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .room > * {
+    grid-area: 1 / 1;
+  }
+  span {
+    visibility: hidden;
+  }
+  :global(html:not([data-js])) .room {
+    display: none;
+  }
+</style>
