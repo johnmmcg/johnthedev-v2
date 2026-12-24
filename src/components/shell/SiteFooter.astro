@@ -3,19 +3,20 @@ import { links } from "../../data/site";
 
 /* The end of every page. The homepage puts "say hi" in the slot, above the last row. */
 const quiet = [
-  { label: "Blog", href: "/blog" },
-  { label: "Music", href: "/music" },
-  { label: "Coffee", href: "/coffee" },
+  { label: "coffee", href: "/coffee" },
   { label: "unfurl", href: links.unfurl },
-  { label: "Source code", href: links.source },
-  { label: "License", href: "/license" },
+  { label: "source code", href: links.source },
+  { label: "license", href: "/license" },
 ];
 ---
 
 <footer>
   <slot />
   <div class="end">
-    <p>Working remotely from Denver, Colorado.</p>
+    <p>
+      <span>Working remotely from Denver, Colorado&nbsp;🏔️</span>
+      <span>Philadelphian at heart&nbsp;💙</span>
+    </p>
     <ul role="list">
       {quiet.map(({ label, href }) => (
         <li>
@@ -46,7 +47,11 @@ const quiet = [
   footer:has(> :global([data-section])) .end {
     border-top: 1px solid var(--rule);
   }
+  /* On a phone each half keeps its own line. */
   p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
     padding-block: 0.5rem;
   }
   ul {
@@ -54,17 +59,10 @@ const quiet = [
     flex-wrap: wrap;
     gap: 0 1.25rem;
   }
-  /* Two even rows on a phone, so no link is left alone. */
-  @media (max-width: 29.99rem) {
-    ul {
-      display: grid;
-      grid-template-columns: repeat(3, auto);
-    }
-  }
   a {
     display: inline-flex;
     align-items: center;
-    min-width: 2.75rem;
+    min-width: 2.5rem;
     min-height: 2.75rem;
     text-decoration: none;
   }

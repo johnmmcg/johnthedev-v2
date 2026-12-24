@@ -16,7 +16,10 @@ const { resume = true } = Astro.props;
 <Section id="hi" class="hi">
   <div class="words">
     <h2 id="hi-heading">
-      say hi <span aria-hidden="true">👋</span>
+      say hi{" "}
+      <span class="wave" aria-hidden="true">
+        👋
+      </span>
     </h2>
     <div class="mail">
       <TextLink class="address" href={`mailto:${email}`} data-email>
@@ -110,6 +113,9 @@ const { resume = true } = Astro.props;
     font-size: clamp(3.75rem, 2rem + 9vw, 8rem);
     line-height: 0.9;
     letter-spacing: -0.045em;
+  }
+  .wave {
+    font-size: 0.72em;
   }
   .mail {
     display: flex;
