@@ -67,11 +67,21 @@ import Game from "./Game.astro";
 </Section>
 
 <script>
-  /* On a direct load of its address, Chrome opens the closer look but stays at the top. */
-  if (location.hash === "#how-to-play" && window.scrollY === 0) {
+  /* On a direct load of its address, Chrome opens the closer look but stays at the top,
+     and Safari scrolls to it before the page has settled. The words are centered, so they
+     also move while it opens. It opens at once here, and is placed again after loading. */
+  if (location.hash === "#how-to-play") {
     const panel = document.getElementById("how-to-play")!.closest("details")!;
+    const land = () => panel.scrollIntoView({ behavior: "instant" });
+    panel.dataset.atOnce = "";
     panel.open = true;
-    panel.scrollIntoView({ behavior: "instant" });
+    if (window.scrollY === 0) land();
+    window.addEventListener("load", () => {
+      // Further off than this, the visitor or a reload put the page there.
+      const off = Math.abs(panel.getBoundingClientRect().top);
+      if (off < window.innerHeight) land();
+      delete panel.dataset.atOnce;
+    });
   }
 </script>
 

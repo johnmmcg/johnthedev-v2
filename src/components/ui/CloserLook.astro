@@ -95,4 +95,8 @@ const Heading = `h${level}` as const;
   .closer[open]::details-content {
     height: auto;
   }
+  /* For a script that needs it fully open now. */
+  .closer[data-at-once]::details-content {
+    transition: none;
+  }
 </style>
