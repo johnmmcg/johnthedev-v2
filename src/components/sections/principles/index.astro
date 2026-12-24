@@ -1,15 +1,294 @@
 ---
+import desk from "../../../assets/drawings/principles/desk.webp";
+import mountains from "../../../assets/drawings/principles/mountains.webp";
+import { principles } from "../../../data/principles";
+import Drawing from "../../ui/Drawing.astro";
+import Print from "../../ui/Print.astro";
 import Section from "../../ui/Section.astro";
 import TextLink from "../../ui/TextLink.astro";
+import CloseUp from "./CloseUp.astro";
+
+/* HOME on a wall, one framed letter per principle, and John at work through the doorway.
+   Every link here goes to /principles. With script it zooms into the wall instead
+   (zoom.ts), and the address is the same. */
 ---
 
-<Section id="principles" empty>
-  <h2 id="principles-heading" class="sr-only">
-    Principles
-  </h2>
-  <p>
-    <TextLink href="/principles" arrow="right">
-      My principles
-    </TextLink>
-  </p>
+<Section id="principles" class="home">
+  <div class="room">
+    <span class="wall" data-wall aria-hidden="true"></span>
+    <div class="top on-field" data-top>
+      <h2 id="principles-heading" class="sr-only">
+        Principles
+      </h2>
+      <TextLink href="/principles" arrow="right" data-zoom="">
+        My principles
+      </TextLink>
+    </div>
+    <div
+      class="frames"
+      role="group"
+      aria-label="My principles, one by one"
+      data-frames
+    >
+      {principles.map(({ id, title, field }) => (
+        <a
+          class="frame"
+          href={`/principles#${id}`}
+          aria-label={title}
+          data-frame
+          data-zoom={id}
+        >
+          <Print letter={title[0]} field={field} />
+        </a>
+      ))}
+    </div>
+    <div class="door" data-door>
+      <div class="next-room">
+        <span class="window">
+          <Drawing
+            src={mountains}
+            alt="The window behind him looks out on the Rocky Mountains west of Denver, with snow on the peaks."
+            sizes="(min-width: 48rem) min(17vw, 224px), 112px"
+            widths={[225, 340, 450, 670]}
+          />
+        </span>
+        <span class="john">
+          <Drawing
+            src={desk}
+            alt="Through a doorway, a drawing of John at his desk in the next room, one hand on the laptop and a mug in the other, looking at his monitor."
+            sizes="(min-width: 48rem) min(25vw, 334px), 162px"
+            widths={[335, 490, 670, 1000]}
+          />
+        </span>
+      </div>
+    </div>
+  </div>
+  <dialog aria-labelledby="close-up-title" data-zoomed>
+    <CloseUp level={2} headingId="close-up-title" />
+  </dialog>
 </Section>
+
+<script>
+  import { arrive } from "../../../lib/arrive";
+  import { startZoom } from "./zoom";
+
+  startZoom(document.querySelector<HTMLElement>("#principles")!);
+
+  // The M hangs crooked until most of it is in view.
+  const frames = document.querySelector<HTMLElement>("[data-frames]")!;
+  arrive(frames, { watch: frames.children[2], share: 0.7 });
+</script>
+
+<style>
+  .room {
+    /* One size drives the doorway and all that is in it. */
+    --m: min(8.75rem, 37vw);
+    --floor: 1.25rem;
+    --ledge: calc(2rem + 2px);
+    grid-column: full;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    padding-inline: var(--pad);
+  }
+  .top {
+    grid-column: 1 / -1;
+    font-size: var(--text-1);
+    padding-block: 1.75rem 1.25rem;
+  }
+  .frames {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-self: start;
+    margin-top: calc(var(--m) * 0.12);
+  }
+  .frame {
+    display: block;
+    text-decoration: none;
+    transition: scale var(--t2) var(--ease);
+  }
+  @media (hover: hover) {
+    .frame:hover {
+      scale: 1.05;
+    }
+  }
+  .frame:focus-visible {
+    outline-color: var(--on-field);
+    outline-offset: 4px;
+    scale: 1.05;
+  }
+  .frame:active {
+    scale: 0.97;
+  }
+  .frame :global(.print) {
+    transition: rotate 900ms cubic-bezier(0.3, 1.5, 0.5, 1) 300ms;
+  }
+  [data-waiting] .frame:nth-child(3) :global(.print) {
+    rotate: 5deg;
+  }
+
+  .door {
+    align-self: end;
+    width: calc(var(--m) * 1.36);
+    height: calc(var(--m) * 2.05);
+    margin-bottom: var(--floor);
+    padding: calc(var(--m) * 0.075) calc(var(--m) * 0.075) 0;
+    border: solid var(--on-field);
+    border-width: 2.5px 2.5px 0;
+    background: var(--unfurl-cream);
+  }
+  .next-room {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border: solid var(--on-field);
+    border-width: 2.5px 2.5px 0;
+    background: linear-gradient(
+      to top,
+      var(--wood) 13%,
+      var(--on-field) 0 calc(13% + 2px),
+      var(--field-dev) 0
+    );
+  }
+  .john {
+    position: absolute;
+    bottom: 3%;
+    left: -5%;
+    width: 100%;
+  }
+  .john :global(img) {
+    width: 100%;
+  }
+  .window {
+    position: absolute;
+    top: 8%;
+    left: 10%;
+    width: 80%;
+    aspect-ratio: 900 / 660;
+    padding: calc(var(--m) * 0.03);
+    border: 2.5px solid var(--on-field);
+    background: var(--unfurl-cream);
+  }
+  .window :global(picture) {
+    height: 100%;
+  }
+  .window :global(img) {
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--on-field);
+    object-fit: cover;
+  }
+  /* The bar between the panes, and the sill. */
+  .window::before,
+  .window::after {
+    content: "";
+    position: absolute;
+    border: solid var(--on-field);
+    background: var(--unfurl-cream);
+  }
+  .window::before {
+    inset-block: calc(var(--m) * 0.03);
+    left: 28%;
+    width: max(0.4375rem, var(--m) * 0.04);
+    border-width: 0 2px;
+    translate: -50%;
+  }
+  .window::after {
+    inset-inline: -5%;
+    top: 100%;
+    height: calc(var(--m) * 0.045);
+    border-width: 2.5px;
+  }
+
+  @media (min-width: 48rem) {
+    .room {
+      --m: clamp(11rem, 21vw, 17.5rem);
+      --in: clamp(1.25rem, 4vw, 3.5rem);
+      grid-template-rows: auto 1fr;
+      grid-column: main;
+      padding-inline: var(--in);
+    }
+    .room > .wall {
+      border-radius: 1.75rem;
+    }
+    .top {
+      grid-column: 1;
+      padding-block: var(--in) 0;
+    }
+    .frames {
+      grid-area: 2 / 1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      align-self: center;
+      max-width: calc(var(--m) * 2.6);
+      margin: 1.5rem 0 5rem;
+    }
+    .door {
+      grid-area: 1 / 2 / 3;
+      margin-top: var(--in);
+    }
+  }
+  @media (min-width: 60rem) {
+    .top {
+      --text-1: 1.1875rem;
+    }
+  }
+  @media (min-width: 72rem) {
+    .room {
+      column-gap: 3.5rem;
+    }
+    .frames {
+      gap: 1.5rem;
+    }
+  }
+
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: none;
+    /* CloseUp fills this. */
+    min-height: 100%;
+  }
+  dialog::backdrop {
+    background: none;
+  }
+  :global(html:has(dialog[data-zoomed][open])) {
+    overflow: hidden;
+  }
+
+  /* While it zooms, the wall and all that hangs on it here is what you see, under the
+     header and over the rest of the page. The close-up lies on top with only its letters
+     and words. */
+  .home[data-moving] {
+    position: relative;
+    z-index: 19;
+  }
+  [data-moving] dialog {
+    overflow: hidden;
+  }
+  [data-moving] dialog :global(.wall),
+  [data-moving] .frame[data-lifted] {
+    visibility: hidden;
+  }
+  /* A row that scrolls would cut off a letter on its way in. */
+  @media (max-width: 43.99rem) {
+    [data-moving] dialog :global(.row) {
+      overflow: visible;
+    }
+    [data-moving] dialog :global(.one:not([data-current])) {
+      display: none;
+    }
+  }
+</style>

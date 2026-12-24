@@ -1,81 +1,44 @@
 ---
-import Print from "../components/ui/Print.astro";
-import Page from "../layouts/Page.astro";
-
-const principles = [
-  {
-    title: "Honesty",
-    field: "lead",
-    lines: [
-      "I value facts and the truth.",
-      "I oppose lying and keeping secrets.",
-    ],
-  },
-  {
-    title: "Ownership",
-    field: "product",
-    lines: [
-      "I value taking responsibility and fully understanding & apologizing for any short-comings.",
-      "I oppose finger-pointing and blame-shifting.",
-    ],
-  },
-  {
-    title: "Mindfulness",
-    field: "dev",
-    lines: [
-      "I value treating everyone with respect, care, and understanding.",
-      "I oppose any form of slander and belittlement.",
-    ],
-  },
-  {
-    title: "Eagerness",
-    field: "designer",
-    lines: [
-      "I value moving forward with willingness to grow, learn, and change behavior for the better.",
-      "I oppose complacency and unrepentance.",
-    ],
-  },
-] as const;
+import CloseUp from "../components/sections/principles/CloseUp.astro";
+import SiteMenu from "../components/shell/SiteMenu.astro";
+import Base from "../layouts/Base.astro";
 ---
 
-<Page
+<Base
   title="Guiding Principles | John the Dev"
   description="Honesty, ownership, mindfulness and eagerness: the principles John McGuinness works by."
-  back={{ href: "/#principles", label: "Back" }}
 >
-  <h1>My Guiding Principles</h1>
-  <ul role="list">
-    {principles.map(({ title, field, lines }) => (
-      <li id={title.toLowerCase()}>
-        <Print letter={title[0]} field={field} />
-        <div>
-          <h2>{title}</h2>
-          {lines.map((line) => (
-            <p>{line}</p>
-          ))}
-        </div>
-      </li>
-    ))}
-  </ul>
-</Page>
+  <SiteMenu />
+  <main id="content" aria-labelledby="principles-title">
+    <CloseUp headingId="principles-title" />
+  </main>
+</Base>
+
+<script>
+  import { startPages } from "../components/sections/principles/pages";
+
+  const pages = startPages(
+    document.querySelector<HTMLElement>("[data-close-up]")!,
+  );
+  pages.show(pages.indexOf(location.hash));
+  // Zoomed in from the homepage and then reloaded, Back only changes the address.
+  window.addEventListener("popstate", () => {
+    if (location.pathname !== "/") return;
+    // From its own address, so that this is a real visit and not a jump down the page.
+    history.replaceState(null, "", "/principles");
+    location.replace("/#principles");
+  });
+  window.addEventListener("hashchange", () =>
+    pages.show(pages.indexOf(location.hash)),
+  );
+</script>
 
 <style>
-  ul {
-    display: grid;
-    gap: 2.5rem;
-    margin-top: 2.5rem;
+  main {
+    min-height: 100svh;
   }
-  li {
-    display: grid;
-    grid-template-columns: clamp(5rem, 22vw, 9rem) minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: center;
-    scroll-margin-top: calc(var(--bar-h) + 1rem);
-  }
-  li h2 {
-    margin: 0;
-  }
-  li p {
-    margin-top: 0.5rem;
+  :global(body) {
+    --menu-ink: var(--on-field);
+    background: var(--wall);
   }
 </style>
