@@ -56,6 +56,8 @@ export function startSections() {
 
   window.addEventListener("scroll", ask, { passive: true });
   window.addEventListener("resize", ask);
+  // Something opened or closed, so the sections under it moved.
+  new ResizeObserver(ask).observe(document.body);
   update();
   return update;
 }

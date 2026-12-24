@@ -64,9 +64,19 @@ class QuoteDeck extends HTMLElement {
     const forward = () => show(this.#at + 1);
     const back = () => show(this.#at - 1);
 
-    next.addEventListener("click", forward);
-    previous.addEventListener("click", back);
-    dots.forEach((dot, i) => dot.addEventListener("click", () => show(i)));
+    /** Closing long quotes shortens the page, so scroll by as much. The button that was
+        pressed stays under the finger. */
+    const inPlace = (button: HTMLElement, turn: () => void) => {
+      button.addEventListener("click", () => {
+        const { top } = button.getBoundingClientRect();
+        turn();
+        const moved = button.getBoundingClientRect().top - top;
+        if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+      });
+    };
+    inPlace(next, forward);
+    inPlace(previous, back);
+    dots.forEach((dot, i) => inPlace(dot, () => show(i)));
     this.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return;

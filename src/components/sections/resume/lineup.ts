@@ -16,6 +16,7 @@ export function startLineup(section: HTMLElement) {
 
   let open = last;
   let hover = 0;
+  let pointed = -1;
   let width = 0;
   let ownScrollUntil = 0;
 
@@ -56,12 +57,18 @@ export function startLineup(section: HTMLElement) {
   }
   stops.forEach((stop, i) => {
     tabs[i].addEventListener("click", () => go(i));
-    stop.addEventListener("pointerenter", (event) => {
-      window.clearTimeout(hover);
+    // Only a mouse that moves. The page also scrolls past one that is resting.
+    stop.addEventListener("pointermove", (event) => {
       if (event.pointerType !== "mouse" || !wide.matches) return;
+      if (pointed === i || (!event.movementX && !event.movementY)) return;
+      pointed = i;
+      window.clearTimeout(hover);
       hover = window.setTimeout(mark, HOVER_MS, i);
     });
-    stop.addEventListener("pointerleave", () => window.clearTimeout(hover));
+    stop.addEventListener("pointerleave", () => {
+      pointed = -1;
+      window.clearTimeout(hover);
+    });
     // So the Back button finds the panel that was left open.
     stop
       .querySelector("a")!

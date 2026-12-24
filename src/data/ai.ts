@@ -31,7 +31,7 @@ export const tasks = [
       },
       {
         job: "Explain why it stopped",
-        edge: "The page is open when time runs out",
+        edge: "Time runs out on an open page",
       },
       { job: "Test fresh and old links", edge: "It ends in another time zone" },
     ],
@@ -149,7 +149,7 @@ export const skillTypes: { type: string; skills: Skill[] }[] = [
         name: "character-art",
         is: ["Image maker"],
         does: "Draws one consistent character in any pose. I use Google AI Studio for the images, and any image API key can be plugged in. Every drawing of me on this site came from it, picked and corrected over many rounds.",
-        saves: "a different face in every drawing.",
+        saves: "correcting a different face in every drawing.",
       },
       {
         name: "doc-pages",

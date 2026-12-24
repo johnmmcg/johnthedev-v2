@@ -17,12 +17,27 @@ body {
 :where(dd) {
   text-wrap: pretty;
 }
-:where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset) {
+:where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  blockquote,
+  fieldset
+) {
   margin: 0;
   padding: 0;
   border: 0;
 }
-:where(h1, h2, h3, h4) {
+:where(h1, h2, h3, h4, h5, h6) {
   font: inherit;
 }
 :where(ul, ol)[role="list"] {

@@ -86,7 +86,8 @@ class ReviewBoard extends HTMLElement {
     const left = spot.left - board.left + spot.width * x;
     const top = spot.top - board.top + spot.height * y;
     const furthest = board.width - this.#cursor.offsetWidth - 4;
-    this.#cursor.style.transform = `translate(${Math.min(left, furthest)}px, ${top}px)`;
+    const lowest = board.height - this.#cursor.offsetHeight - 4;
+    this.#cursor.style.transform = `translate(${Math.min(left, furthest)}px, ${Math.min(top, lowest)}px)`;
   }
 
   #handOver() {

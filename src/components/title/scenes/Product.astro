@@ -79,6 +79,7 @@ const face = {
     ];
     const figure = scene.querySelector<HTMLElement>("[data-figure]")!;
     const beside = scene.querySelector<HTMLElement>("[data-beside]")!;
+    const labels = beside.querySelectorAll<HTMLElement>("legend, a");
     const words = scene.querySelector<HTMLElement>(".words")!;
     const say = words.querySelector<HTMLElement>(".say")!;
     /* "John the" over all six scenes. It goes along to the other side. */
@@ -128,6 +129,18 @@ const face = {
               { opacity: 0, transform: "none", offset: 0.2 },
               { opacity: 0, transform: "none", offset: 0.6 },
               { opacity: 1, transform: "none" },
+            ],
+            { duration: 820 },
+          ),
+        ),
+        // He passes behind the small pages. The words around them are out of his way.
+        ...[...labels].map((el) =>
+          el.animate(
+            [
+              { opacity: 1 },
+              { opacity: 0, offset: 0.12 },
+              { opacity: 0, offset: 0.7 },
+              { opacity: 1 },
             ],
             { duration: 820 },
           ),

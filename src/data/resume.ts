@@ -250,7 +250,7 @@ export const stops: Stop[] = [
     inUse: ["Project lead", "React", "Node.js"],
     professional: [
       "Built reference apps for a real-time web chat SDK.",
-      "The front-end specialist on the team.",
+      "Was the front-end specialist on the team.",
       "Audited projects for accessibility and fixed what fell short.",
       "Worked with designers on layouts that could be built and that fit the brand.",
       "Explained technical choices to people outside engineering.",
