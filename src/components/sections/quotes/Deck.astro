@@ -1,0 +1,220 @@
+---
+import { quotes } from "../../../data/quotes";
+import Arrow from "../../ui/Arrow.astro";
+import BrushButton from "../../ui/BrushButton.astro";
+
+/* The seven quotes, one at a time: the arrows, a swipe, the arrow keys, or a dot. Dots
+   can be pressed from 48rem up, where each has 44 pixels. On a phone they only show
+   where you are. Without script all seven are on the page, one under the other. */
+const count = quotes.length;
+const split = (text: string, strong: string) => {
+  const at = text.indexOf(strong);
+  if (at < 0) throw new Error(`Not in the quote: ${strong}`);
+  return [text.slice(0, at), text.slice(at + strong.length)];
+};
+---
+
+<quote-deck
+  class="deck"
+  role="group"
+  aria-roledescription="carousel"
+  aria-label="Seven quotes"
+>
+  <ol class="list" role="list" data-list>
+    {quotes.map(({ name, role, text, strong }, i) => {
+      const [before, after] = split(text, strong);
+      return (
+        <li class="quote" data-quote={name} data-current={i === 0 ? "" : null}>
+          <figure>
+            <blockquote>
+              <p>
+                {/* In a list, so that no space gets in between. */}
+                {[`"${before}`, <b>{strong}</b>, `${after}"`]}
+              </p>
+            </blockquote>
+            <figcaption>
+              <b>{name}</b>
+              <span>{role}</span>
+            </figcaption>
+          </figure>
+        </li>
+      );
+    })}
+  </ol>
+  <div class="controls">
+    <BrushButton
+      look="quiet"
+      class="step"
+      aria-label="Previous quote"
+      aria-disabled="true"
+      data-previous
+    >
+      <Arrow to="left" />
+    </BrushButton>
+    <ol class="dots" role="list">
+      {quotes.map(({ name }, i) => (
+        <li class="dot">
+          <button
+            type="button"
+            aria-label={`Quote ${i + 1} of ${count}, ${name}`}
+            aria-current={i === 0 ? "true" : undefined}
+            data-dot
+          ></button>
+        </li>
+      ))}
+    </ol>
+    <BrushButton look="quiet" class="step" aria-label="Next quote" data-next>
+      <Arrow />
+    </BrushButton>
+    <span class="count" aria-hidden="true" data-count>
+      1 of {count}
+    </span>
+  </div>
+  <span class="sr-only" role="status" data-status></span>
+</quote-deck>
+
+<script>
+  import "./deck";
+</script>
+
+<style>
+  .deck {
+    display: block;
+    min-width: 0;
+  }
+  .list {
+    display: grid;
+    gap: 1.5rem;
+  }
+  blockquote p {
+    max-width: 31em;
+    color: var(--c-mute);
+    font-size: clamp(1.1875rem, 1rem + 1.05vw, 1.875rem);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    /* The opening quote mark hangs in the margin. */
+    text-indent: -0.27em;
+    text-wrap: pretty;
+  }
+  b {
+    color: var(--c-ink);
+    font-weight: 700;
+  }
+  figcaption {
+    display: grid;
+    margin-top: 0.75rem;
+    color: var(--c-mute);
+    font-size: var(--text-0);
+    line-height: 1.4;
+  }
+
+  /* All seven share one cell, so the controls never move. */
+  :global(html[data-js]) .list {
+    gap: 0;
+    touch-action: pan-y;
+  }
+  :global(html[data-js]) .quote {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(calc(var(--side-of, 1) * 2.5rem));
+    transition:
+      opacity var(--t2) var(--ease),
+      transform var(--t2) var(--ease),
+      visibility 0s linear var(--t2);
+  }
+  :global(html[data-js]) .quote[data-current] {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(var(--drag, 0));
+    transition-delay: 0s;
+  }
+  :global(html[data-js]) .quote[data-held] {
+    transition: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 1.125rem;
+  }
+  :global(html:not([data-js])) .controls {
+    display: none;
+  }
+  .controls :global(.step) {
+    flex: none;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+  .controls :global(.step .arrow) {
+    width: 1.375rem;
+    height: 1.375rem;
+    transform: rotate(var(--turn, 0deg)) translateX(calc(var(--on) * 3px));
+    transition: transform var(--t2) var(--ease);
+  }
+  /* On the last quote it points back to the first. */
+  .controls :global(.step[data-last]) {
+    --turn: -180deg;
+  }
+  .dots {
+    display: flex;
+  }
+  .dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(1.5rem, 6.6vw, 2.75rem);
+    height: 2.75rem;
+  }
+  .dot::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--c-ink);
+    transition:
+      transform var(--t2) cubic-bezier(0.34, 1.5, 0.64, 1),
+      box-shadow var(--t2) var(--ease);
+  }
+  @media (hover: hover) {
+    .dot:hover::before {
+      transform: scale(1.3);
+    }
+  }
+  .dot:has([aria-current])::before {
+    box-shadow: inset 0 0 0 0.3125rem var(--c-ink);
+    transform: scale(1.5);
+  }
+  .dot button {
+    position: absolute;
+    inset: 0;
+    display: none;
+    border-radius: 50%;
+  }
+  .dot button:focus-visible {
+    outline-offset: -4px;
+  }
+  .count {
+    margin-left: 0.25rem;
+    color: var(--c-mute);
+    font-size: var(--text-0);
+    white-space: nowrap;
+  }
+  @media (min-width: 60rem) {
+    .deck {
+      --text-0: 1rem;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .count {
+      display: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    .dot button {
+      display: block;
+    }
+  }
+</style>

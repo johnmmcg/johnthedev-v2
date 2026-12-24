@@ -1,11 +1,117 @@
 ---
+import CloserLook from "../../ui/CloserLook.astro";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
+import TeamCall from "./TeamCall.astro";
+import Week from "./Week.astro";
 ---
 
-<Section id="lead" empty>
-  <Kicker id="lead" />
-  <p class="claim">
-    I set direction, coach each engineer, and build alongside them.
-  </p>
+<Section id="lead" class="lead">
+  <div class="panel on-field">
+    <div class="words">
+      <Kicker id="lead" />
+      <p class="claim">
+        I set direction, coach each engineer, and build alongside them.
+      </p>
+    </div>
+    <div class="call">
+      <TeamCall />
+    </div>
+    <p class="proof team">
+      There are five on my team: a staff engineer, two senior engineers, a
+      designer and me.
+    </p>
+    <div class="week">
+      <Week />
+    </div>
+  </div>
+  <CloserLook title="Launches and shipping" class="closer-look">
+    <dl>
+      <div>
+        <dt>Launches</dt>
+        <dd>I led the launch of monthly payments at renewal.</dd>
+      </div>
+      <div>
+        <dt>How my team ships</dt>
+        <dd>In stages, behind feature flags.</dd>
+      </div>
+    </dl>
+  </CloserLook>
 </Section>
+
+<style>
+  .panel {
+    --accent: var(--on-field);
+    --in: var(--pad);
+    grid-column: full;
+    display: grid;
+    padding: 1.75rem var(--in) var(--in);
+    background: var(--field);
+  }
+  .call {
+    margin-top: 1.125rem;
+  }
+  .week {
+    margin-top: 1rem;
+  }
+  .lead :global(.closer-look) {
+    margin-top: 0.75rem;
+  }
+  dl {
+    display: grid;
+    gap: 0.875rem;
+  }
+  dt {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  @media (min-width: 48rem) {
+    .panel {
+      --in: clamp(1.25rem, 4vw, 3.5rem);
+      grid-column: main;
+      padding-top: clamp(2rem, 4vw, 3.5rem);
+      border-radius: 1.75rem;
+    }
+    .call {
+      margin-top: 1.5rem;
+    }
+    .team {
+      margin-top: 1rem;
+    }
+    .lead :global(.closer-look) {
+      margin-top: 1.5rem;
+    }
+  }
+  @media (min-width: 60rem) {
+    .lead {
+      /* The larger reading size of a wide screen, for everything in here. */
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      font-size: var(--text-1);
+    }
+  }
+  @media (min-width: 72rem) {
+    .panel {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      grid-template-rows: 1fr auto auto;
+      column-gap: clamp(1.5rem, 3vw, 2.5rem);
+      padding-top: var(--in);
+    }
+    .words {
+      align-self: end;
+    }
+    .call {
+      grid-area: 1 / 2 / 3;
+      margin-top: 0;
+    }
+    .team {
+      grid-area: 2 / 1;
+      margin-top: 1.25rem;
+    }
+    .week {
+      grid-column: 1 / -1;
+      margin-top: 1.5rem;
+    }
+  }
+</style>
