@@ -1,6 +1,11 @@
 ---
+import carafe from "../../../assets/drawings/title/lead-carafe.webp";
 import desk from "../../../assets/drawings/title/lead-desk.webp";
+import duck from "../../../assets/drawings/title/lead-duck.webp";
 import john from "../../../assets/drawings/title/lead-john.webp";
+import laptop from "../../../assets/drawings/title/lead-laptop.webp";
+import mug from "../../../assets/drawings/title/lead-mug.webp";
+import plant from "../../../assets/drawings/title/lead-plant.webp";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
@@ -43,6 +48,9 @@ const team = [
   },
 ];
 const mine = "Tech Lead Manager";
+
+/** One line of steam, from the rim up. */
+const wisp = "c-9 -14 9 -24 0 -39s9 -25 0 -41";
 ---
 
 <TitleScene
@@ -56,10 +64,51 @@ const mine = "Tech Lead Manager";
       {/* Phones see the middle half of it, so they get a smaller file than its full width asks for. */}
       <Drawing
         src={desk}
-        alt="A drawing of John's desk: a monitor with a video call on it, a laptop, a small blue rubber duck, a white mug of coffee and a glass carafe half full of coffee."
-        sizes="(min-width: 56rem) 76vw, 119vw"
+        alt="A drawing of John's desk: a monitor with a video call on it, a keyboard, a laptop, a houseplant, a small blue rubber duck, a white mug of coffee and a glass carafe half full of coffee."
+        sizes="(min-width: 56rem) 82vw, 119vw"
         widths={[780, 1080, 1400, 1971]}
       />
+    </div>
+    {/* Each thing on the desk stands on its own, so a wide screen can spread them out. */}
+    <div class="prop plant">
+      <Drawing src={plant} alt="" sizes="24vw" widths={[360, 540, 1000]} />
+    </div>
+    <div class="prop laptop">
+      <Drawing
+        src={laptop}
+        alt=""
+        sizes="(min-width: 56rem) 19vw, 28vw"
+        widths={[260, 420, 640, 900]}
+      />
+    </div>
+    <div class="prop duck">
+      <Drawing src={duck} alt="" sizes="6vw" widths={[112]} />
+    </div>
+    <div class="prop mug">
+      <Drawing
+        src={mug}
+        alt=""
+        sizes="(min-width: 56rem) 6vw, 8vw"
+        widths={[100, 200, 300]}
+      />
+      <svg class="steam" viewBox="0 0 128 117" aria-hidden="true">
+        {["M34 4", "M52 2", "M70 4"].map((from) => (
+          <path d={`${from}${wisp}`} pathLength="100" />
+        ))}
+      </svg>
+    </div>
+    <div class="prop carafe">
+      <Drawing
+        src={carafe}
+        alt=""
+        sizes="(min-width: 56rem) 9vw, 13vw"
+        widths={[160, 300, 440]}
+      />
+      <svg class="steam" viewBox="0 0 209 188" aria-hidden="true">
+        {["M72 0", "M98 -4", "M124 0"].map((from) => (
+          <path d={`${from}${wisp}`} pathLength="100" />
+        ))}
+      </svg>
     </div>
     <div
       class="call"
@@ -263,6 +312,95 @@ const mine = "Tech Lead Manager";
   .drawing :global(img) {
     width: 100%;
     user-select: none;
+  }
+
+  /* What stands on the desk. Places are in the drawing's own units, 1971 across and 1000
+     up: --x is the left side, --foot how far down it stands, --w how wide it is. */
+  .prop {
+    --u: calc(100cqw / 1971);
+    position: absolute;
+    bottom: calc((1000 - var(--foot)) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--w) * var(--u));
+    pointer-events: none;
+  }
+  .prop :global(img) {
+    width: 100%;
+    user-select: none;
+  }
+  .plant {
+    display: none;
+  }
+  .laptop {
+    --x: 200;
+    --foot: 790;
+    --w: 440;
+  }
+  .duck {
+    --x: 704;
+    --foot: 751;
+    --w: 112;
+  }
+  .mug {
+    --x: 1349;
+    --foot: 741;
+    --w: 128;
+  }
+  .carafe {
+    --x: 1482;
+    --foot: 769;
+    --w: 209;
+  }
+
+  /* Steam: each line is drawn from the rim up, lets go, and fades as it climbs. */
+  .steam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--on-field-paper);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-opacity: 0.85;
+  }
+  .steam path {
+    animation: steam 4.2s linear infinite;
+  }
+  .steam path:nth-child(2) {
+    animation-delay: -1.6s;
+  }
+  .steam path:nth-child(3) {
+    animation-delay: -2.9s;
+  }
+  .carafe .steam path {
+    animation-duration: 4.9s;
+  }
+  :global([data-paused]) .steam path {
+    animation-play-state: paused;
+  }
+  @keyframes steam {
+    from {
+      opacity: 0;
+      stroke-dasharray: 0 200;
+      stroke-dashoffset: 0;
+      transform: none;
+    }
+    12% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+      stroke-dasharray: 62 200;
+      stroke-dashoffset: -8;
+    }
+    to {
+      opacity: 0;
+      stroke-dasharray: 34 200;
+      stroke-dashoffset: -66;
+      transform: translateY(-12px);
+    }
   }
 
   /* A Google Meet window on the monitor. */
@@ -543,8 +681,31 @@ const mine = "Tech Lead Manager";
 
   @container stage (min-width: 56rem) {
     .desk {
-      --figure-width: min(130cqw, 88cqh * var(--ratio));
-      --figure-left: calc(100cqw - 0.93 * var(--figure-width));
+      --figure-width: min(136cqw, 84cqh * var(--ratio));
+      --figure-left: calc(100cqw - 1.02 * var(--figure-width));
+    }
+    .plant {
+      --x: -60;
+      --foot: 842;
+      --w: 460;
+      display: block;
+    }
+    .laptop {
+      --x: 385;
+      --foot: 812;
+      --w: 400;
+    }
+    .duck {
+      --x: 1400;
+      --foot: 752;
+    }
+    .mug {
+      --x: 1560;
+      --foot: 752;
+    }
+    .carafe {
+      --x: 1702;
+      --foot: 782;
     }
   }
 </style>
