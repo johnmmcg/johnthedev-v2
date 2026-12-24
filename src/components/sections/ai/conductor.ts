@@ -1,92 +1,57 @@
 import { showLabel, Timers } from "../../../lib/demo";
 import { reducedMotion } from "../../../lib/motion";
+import type { tasks } from "../../../data/ai";
 
-type DemoState = "idle" | "running" | "ready" | "merged";
-type LaneState = DemoState | "failed";
+type Task = (typeof tasks)[number];
+type State =
+  "idle" | "planning" | "planned" | "working" | "failed" | "ready" | "merged";
+type Step = "plan" | "build" | "test" | "review" | "merge";
+type Face = "plan" | "cue" | "conduct" | "hold" | "finale";
 
-const STAGES = [
-  "Building",
-  "Running tests",
-  "Posting screenshots",
-  "In review",
-];
-const TESTS = 1;
-/* How long each agent spends on each stage, in ms. */
-const PACE = [
-  [620, 520, 480, 560],
-  [760, 600, 520, 620],
-  [900, 560, 500, 520],
-];
-const FIRST_START = 520;
-const NEXT_START = 170;
-const BETWEEN_STAGES = 140;
-const SEND_BACK = 1150;
-
-const FACES: Record<DemoState, string> = {
-  idle: "thinking",
-  running: "watching",
-  ready: "calm",
-  merged: "grin",
+const STEPS: Step[] = ["plan", "build", "test", "review", "merge"];
+const FACES: Record<State, Face> = {
+  idle: "plan",
+  planning: "plan",
+  planned: "cue",
+  working: "conduct",
+  failed: "hold",
+  ready: "cue",
+  merged: "finale",
 };
+const BUSY: State[] = ["planning", "working", "merged"];
 
-class Lane {
-  state: LaneState = "idle";
-  #job: HTMLElement;
-  #doing: HTMLElement;
-  #pips: HTMLElement[];
-
-  constructor(private el: HTMLElement) {
-    this.#job = el.querySelector("[data-job]")!;
-    this.#doing = el.querySelector("[data-doing]")!;
-    this.#pips = [...el.querySelectorAll<HTMLElement>(".pips i")];
-  }
-
-  set(state: LaneState, doing: string) {
-    this.state = this.el.dataset.state = state;
-    this.#doing.textContent = doing;
-  }
-  reset(job: string) {
-    this.#job.textContent = job;
-    this.el.toggleAttribute("data-again", false);
-    this.clearPips();
-    this.set("idle", "Waiting for a task");
-  }
-  clearPips() {
-    for (const pip of this.#pips) delete pip.dataset.pip;
-  }
-  secondTry() {
-    this.el.toggleAttribute("data-again", true);
-  }
-  start(stage: number, takes: number) {
-    this.#pips[stage].style.setProperty("--takes", `${takes}ms`);
-    this.#pips[stage].dataset.pip = "running";
-    this.set("running", STAGES[stage]);
-  }
-  pass(stage: number) {
-    this.#pips[stage].dataset.pip = "done";
-  }
-  fail(stage: number) {
-    this.#pips[stage].dataset.pip = "failed";
-    this.set("failed", "Tests failed");
-  }
-}
+/* The plan is written one part at a time. Each beat is long enough to read. */
+const BEATS = [
+  { part: "done", says: "First, what done looks like.", ms: 1900 },
+  { part: "out", says: "What to leave out, so it stays small.", ms: 1900 },
+  { part: "jobs", says: "Small pieces, one pull request each.", ms: 2300 },
+  {
+    part: "edges",
+    says: "And what could break. Every edge case gets an owner.",
+    ms: 2900,
+  },
+];
+const BUILD_MS = 3200;
+const TEST_MS = 2600;
+const FIX_MS = 2800;
+const REVIEW_MS = 2800;
 
 class ConductorDemo extends HTMLElement {
-  #lanes = [...this.querySelectorAll<HTMLElement>(".lane")].map(
-    (el) => new Lane(el),
-  );
+  #lanes = [...this.querySelectorAll<HTMLElement>("[data-lane]")];
+  #steps = [...this.querySelectorAll<HTMLElement>("[data-step]")];
   #tasks = [...this.querySelectorAll<HTMLInputElement>("input")];
   #face = this.querySelector<HTMLElement>("[data-face]")!;
-  #count = this.querySelector<HTMLElement>("[data-count]")!;
   #say = this.querySelector<HTMLElement>("[data-say]")!;
   #main = this.querySelector<HTMLElement>("[data-main]")!;
   #reset = this.querySelector<HTMLElement>("[data-reset]")!;
   #timers = new Timers();
-  #state: DemoState = "idle";
+  #state: State = "idle";
 
   connectedCallback() {
     this.#main.addEventListener("click", () => {
-      if (this.#state === "idle") this.#run();
+      if (this.#state === "idle") this.#plan();
+      else if (this.#state === "planned") this.#handOff();
+      else if (this.#state === "failed") this.#sendBack();
       else if (this.#state === "ready") this.#merge();
     });
     this.#reset.addEventListener("click", () => {
@@ -102,128 +67,141 @@ class ConductorDemo extends HTMLElement {
     this.#timers.clear();
   }
 
-  get #task() {
-    return this.#tasks.find((task) => task.checked)!.dataset;
+  get #task(): Task {
+    return JSON.parse(this.#tasks.find((task) => task.checked)!.dataset.task!);
   }
 
-  #set(state: DemoState, say: string) {
+  #set(state: State, step: Step, say: string) {
     this.#state = this.dataset.state = state;
     this.#face.dataset.face = FACES[state];
-    this.#main.ariaDisabled = String(state === "running" || state === "merged");
+    this.#main.ariaDisabled = String(BUSY.includes(state));
     this.#reset.ariaDisabled = String(state === "idle");
     showLabel(this.#main, state);
+    this.#go(step, say);
+  }
+  /** Move the line of steps, and say what is going on. */
+  #go(step: Step, say: string) {
+    const now = STEPS.indexOf(step);
+    this.#steps.forEach((el, i) => {
+      el.dataset.is = i < now ? "past" : i === now ? "now" : "next";
+      if (i === now) el.setAttribute("aria-current", "step");
+      else el.removeAttribute("aria-current");
+    });
     this.#say.textContent = say;
-    this.#tally();
   }
 
-  #tally() {
-    const number = (state: LaneState) =>
-      this.#lanes.filter((lane) => lane.state === state).length;
-    const parts = [
-      [number("merged"), "merged"],
-      [number("ready"), "ready"],
-      [number("running"), "in flight"],
-      [number("failed"), "sent back"],
-    ].flatMap(([n, name]) => (n ? `${n} ${name}` : []));
-    this.#count.textContent = parts.join(", ") || "Nothing in flight";
+  #write(name: string, text: string, inside: HTMLElement = this) {
+    inside.querySelector(`[data-${name}]`)!.textContent = text;
+  }
+  #lane(i: number, state: string, doing: string) {
+    this.#lanes[i].dataset.state = state;
+    this.#write("doing", doing, this.#lanes[i]);
+  }
+  #all(state: string, doing: string) {
+    this.#lanes.forEach((_, i) => this.#lane(i, state, doing));
   }
 
   #clear() {
     this.#timers.clear();
-    const jobs: string[] = JSON.parse(this.#task.jobs!);
-    this.#lanes.forEach((lane, i) => lane.reset(jobs[i]));
-    this.#set("idle", "The thread is waiting for a task.");
-  }
-
-  #run() {
-    const failing = Number(this.#task.failing);
-    if (reducedMotion()) return this.#skipToReady(failing);
-
-    for (const lane of this.#lanes) lane.state = "running";
+    const { done, leaveOut, pieces } = this.#task;
+    this.dataset.written = "";
+    this.#write("done", done);
+    this.#write("out", leaveOut);
+    pieces.forEach(({ job, edge }, i) => {
+      this.#write("who", `Piece ${i + 1}`, this.#lanes[i]);
+      this.#write("job", job, this.#lanes[i]);
+      this.#write("edge", edge, this.#lanes[i]);
+    });
+    this.#all("idle", "");
     this.#set(
-      "running",
-      "Split into three small pull requests, one agent each.",
+      "idle",
+      "plan",
+      "Pick a task. I scope it before any agent starts.",
     );
-    this.#lanes.forEach((lane, i) => this.#schedule(lane, i, i === failing));
   }
 
-  /* Puts every step of one lane on the clock, from its start to "Ready to merge". */
-  #schedule(lane: Lane, index: number, fails: boolean) {
-    const agent = `Agent ${index + 1}`;
-    let time = FIRST_START + index * NEXT_START;
-    const at = (run: () => void) => this.#timers.after(time, run);
-
-    const work = (stage: number) => {
-      const takes = PACE[index][stage];
-      at(() => {
-        lane.start(stage, takes);
-        this.#tally();
-      });
-      time += takes;
-    };
-    const pass = (stage: number) => {
-      at(() => lane.pass(stage));
-      time += BETWEEN_STAGES;
-    };
-
-    if (fails) {
-      for (let stage = 0; stage < TESTS; stage++) {
-        work(stage);
-        pass(stage);
-      }
-      work(TESTS);
-      at(() => {
-        lane.fail(TESTS);
-        this.#face.dataset.face = "checking";
-        this.#say.textContent = `${agent}'s tests failed. The thread sent it back with the failing test.`;
-        this.#tally();
-      });
-      time += SEND_BACK;
-      at(() => {
-        lane.clearPips();
-        lane.secondTry();
-      });
-      time += BETWEEN_STAGES;
+  #plan() {
+    const planned = () =>
+      this.#set("planned", "plan", "That's the plan. Ready when you are.");
+    if (reducedMotion()) {
+      this.dataset.written = BEATS.map(({ part }) => part).join(" ");
+      return planned();
     }
-
-    STAGES.forEach((_, stage) => {
-      work(stage);
-      if (fails && stage === TESTS) {
-        at(() => {
-          this.#face.dataset.face = "watching";
-          this.#say.textContent = `${agent} fixed it. The tests pass now.`;
-        });
-      }
-      pass(stage);
+    let time = 0;
+    BEATS.forEach(({ part, says, ms }, i) => {
+      const write = () => {
+        this.dataset.written += ` ${part}`;
+        this.#say.textContent = says;
+      };
+      if (i === 0) {
+        this.#set("planning", "plan", says);
+        write();
+      } else this.#timers.after(time, write);
+      time += ms;
     });
-    at(() => {
-      lane.set("ready", "Ready to merge");
-      this.#tally();
-      if (this.#lanes.every(({ state }) => state === "ready")) {
-        this.#set(
-          "ready",
-          "Three small pull requests, tested and reviewed. Nothing merges until you say so.",
-        );
-      }
-    });
+    this.#timers.after(time, planned);
   }
 
-  /* Without motion: show where it ends up, and say what happened on the way. */
-  #skipToReady(failing: number) {
-    this.#lanes.forEach((lane, i) => {
-      STAGES.forEach((_, stage) => lane.pass(stage));
-      if (i === failing) lane.secondTry();
-      lane.set("ready", "Ready to merge");
+  #handOff() {
+    this.#lanes.forEach((lane, i) =>
+      this.#write("who", `Agent ${i + 1}`, lane),
+    );
+    this.#all("working", "Building");
+    this.#set(
+      "working",
+      "build",
+      "They build at once, each in its own copy of the code.",
+    );
+    if (reducedMotion()) return this.#fail();
+    this.#timers.after(BUILD_MS, () => {
+      this.#all("working", "Testing");
+      this.#go("test", "Now the tests. Every edge case has one.");
     });
+    this.#timers.after(BUILD_MS + TEST_MS, () => this.#fail());
+  }
+
+  #fail() {
+    const { failing } = this.#task;
+    this.#all("passed", "Tests pass");
+    this.#lane(failing, "failed", "Test failed");
+    this.#set(
+      "failed",
+      "test",
+      `Hold on. Agent ${failing + 1} missed its edge case. It was in the plan, so a test caught it.`,
+    );
+  }
+
+  #sendBack() {
+    const { failing } = this.#task;
+    this.#lane(failing, "working", "Fixing it");
+    this.#set(
+      "working",
+      "test",
+      `Agent ${failing + 1} fixes it and tests again. The others wait.`,
+    );
+    if (reducedMotion()) return this.#ready();
+    this.#timers.after(FIX_MS, () => {
+      this.#all("working", "In review");
+      this.#go(
+        "review",
+        "All the tests pass. Now screenshots, and a review of each one.",
+      );
+    });
+    this.#timers.after(FIX_MS + REVIEW_MS, () => this.#ready());
+  }
+
+  #ready() {
+    this.#all("ready", "Ready");
     this.#set(
       "ready",
-      `Agent ${failing + 1} failed its tests once and was sent back. All three are ready now. Nothing merges until you say so.`,
+      "merge",
+      "Three small pull requests, tested and reviewed. Nothing merges without a yes.",
     );
   }
 
   #merge() {
-    for (const lane of this.#lanes) lane.set("merged", "Merged");
-    this.#set("merged", "Merged, on your yes.");
+    this.#all("merged", "Merged");
+    this.#set("merged", "merge", "Merged. Nice work, everyone.");
   }
 }
 

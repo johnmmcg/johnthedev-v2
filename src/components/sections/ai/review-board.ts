@@ -11,6 +11,8 @@ class ReviewBoard extends HTMLElement {
   #before = this.querySelector<HTMLElement>("[data-shot=pr]")!;
   #after = this.querySelector<HTMLElement>("[data-shot=next]")!;
   #screen = this.#after.querySelector<HTMLElement>("[data-screen]")!;
+  /* What each comment is about, in the updated screenshot. */
+  #parts = [...this.#screen.querySelectorAll<HTMLElement>("[data-part]")];
   #cursor = this.querySelector<HTMLElement>("[data-cursor]")!;
   #list = this.querySelector<HTMLElement>("[data-list]")!;
   #template = this.querySelector<HTMLTemplateElement>("[data-comment]")!;
@@ -101,22 +103,33 @@ class ReviewBoard extends HTMLElement {
     delete this.#cursor.dataset.placed;
     this.#set("busy", "Reading each comment where it's pinned.", false);
 
+    // First it reads every comment on the left.
     then(200, () => this.#point(pins[0], 0.7, 0.62));
     pins.forEach((pin, i) => {
-      then(620, () => {
+      then(700, () => {
         pin.dataset.is = "reading";
         this.#mark(pin, "Reading");
       });
-      then(620, () => {
+      then(800, () => {
         pin.dataset.is = "pinned";
         this.#mark(pin, "Read");
         if (pins[i + 1]) this.#point(pins[i + 1], 0.7, 0.62);
-        else this.#say.textContent = "Pushing a commit for each comment.";
       });
     });
-    then(0, () => this.#point(pins[0], 0.7, 0.62));
+
+    // Then the same screen lands on the right, and the fixes come in one at a time.
+    then(400, () => {
+      this.#say.textContent = "Got it. One commit for each comment.";
+      this.#after.toggleAttribute("data-landed", true);
+      this.#point(this.#after, 0.5, 0.95);
+    });
     pins.forEach((pin, i) => {
-      then(520, () => {
+      const part = this.#parts[this.#pins.indexOf(pin)];
+      then(i ? 900 : 1100, () => {
+        this.#mark(pin, "Fixing");
+        this.#point(part, 0.96, 0.7);
+      });
+      then(1000, () => {
         pin.dataset.is = "done";
         this.#mark(pin, pin.dataset.commit!, "commit");
         this.#screen.dataset.fixed = pins
@@ -124,16 +137,8 @@ class ReviewBoard extends HTMLElement {
           .map((fixed) => fixed.dataset.pin)
           .join(" ");
       });
-      then(520, () => {
-        if (pins[i + 1]) this.#point(pins[i + 1], 0.7, 0.62);
-      });
     });
-    then(0, () => {
-      this.#say.textContent = "Taking new screenshots.";
-      this.#point(this.#after, 0.42, 0.72);
-    });
-    then(800, () => this.#after.toggleAttribute("data-landed", true));
-    then(620, () =>
+    then(1100, () =>
       this.#set(
         "review",
         `${plural(pins.length, "commit")} pushed, screenshots updated. Your turn to review again.`,

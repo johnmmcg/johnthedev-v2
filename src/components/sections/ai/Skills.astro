@@ -1,38 +1,55 @@
 ---
 /* The skills John wrote, as tabs. Without script every skill shows, one under another. */
-import { jstack, moreAboutSkills, skills } from "../../../data/ai";
+import { jstack, moreAboutSkills, skillTypes } from "../../../data/ai";
 import BrushTab from "../../ui/BrushTab.astro";
 import CloserLook from "../../ui/CloserLook.astro";
+
+const skills = skillTypes.flatMap(({ skills }) => skills);
+const open = "conductor";
 ---
 
 <div>
   <h3 id="ai-skills">Skills I wrote</h3>
   <p class="note">
     A skill is a small instruction file that teaches an agent how I work. These
-    seven are mine.
+    ten are mine.
   </p>
   <skill-tabs>
     <div class="tabs" role="tablist" aria-labelledby="ai-skills">
-      {skills.map(({ name }, i) => (
-        <BrushTab
-          id={`skill-tab-${name}`}
-          controls={`skill-${name}`}
-          selected={i === 0}
-        >
-          {name}
-        </BrushTab>
+      {skillTypes.map(({ type, skills }) => (
+        <div class="type" role="presentation">
+          <span class="type-name" aria-hidden="true">
+            {type}
+          </span>
+          <div class="names" role="presentation">
+            {skills.map(({ name }) => (
+              <BrushTab
+                id={`skill-tab-${name}`}
+                controls={`skill-${name}`}
+                selected={name === open}
+              >
+                {name}
+              </BrushTab>
+            ))}
+          </div>
+        </div>
       ))}
     </div>
     <div class="panels">
-      {skills.map(({ name, does, saves }, i) => (
+      {skills.map(({ name, is, does, saves }) => (
         <div
           class="panel"
           role="tabpanel"
           id={`skill-${name}`}
           aria-labelledby={`skill-tab-${name}`}
-          data-shown={i === 0 || undefined}
+          data-shown={name === open || undefined}
         >
-          <h4>{name}</h4>
+          <div class="title">
+            <h4>{name}</h4>
+            {is.map((kind) => (
+              <span class="kind">{kind}</span>
+            ))}
+          </div>
           <p>{does}</p>
           <p class="saves">
             <b>Saves me</b> {saves}
@@ -80,10 +97,48 @@ import CloserLook from "../../ui/CloserLook.astro";
     margin-block: 0.75rem;
   }
   .tabs {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  /* The gaps leave room for the focus ring around the chosen one. */
+  .names {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  .type-name {
+    display: block;
+    margin-bottom: 0.375rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  @media (min-width: 40rem) {
+    .type {
+      display: grid;
+      grid-template-columns: 5.75rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.375rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.125rem;
+  }
+  .title h4 {
+    margin-right: 0.375rem;
+  }
+  .kind {
+    padding: 0.1875rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--on-field-paper);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
   }
   .panels {
     display: grid;

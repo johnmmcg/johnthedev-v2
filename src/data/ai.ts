@@ -1,33 +1,50 @@
 /* The words of the AI section's demos and lists. The tasks and the review are made up. */
 
 export const jstack = "https://github.com/johnmmcg/jstack";
+export const skillPage = (name: string) => `${jstack}/tree/main/skills/${name}`;
 
-/** `jobs` is one small pull request per agent. `failing` is the agent whose tests fail once. */
+/** Each piece of the plan is one small pull request for one agent, with the edge case it
+    owns. `failing` is the agent whose edge case fails its test once. */
 export const tasks = [
   {
     name: "Add a loading state",
-    jobs: [
-      "Loading state that holds its space",
-      "Show it while the page waits",
-      "Tests for slow and fast loads",
+    done: "Nothing jumps while the page loads.",
+    leaveOut: "Redesigning the page.",
+    pieces: [
+      { job: "Hold the space", edge: "A small phone with large text" },
+      { job: "Show it while the page waits", edge: "A load that never ends" },
+      { job: "Test slow and fast loads", edge: "A load so fast it flashes" },
     ],
     failing: 1,
   },
   {
     name: "Expire a document link",
-    jobs: [
-      "Give every link an end time",
-      "A clear message for old links",
-      "Tests for fresh and old links",
+    done: "An old link stops working, and says why.",
+    leaveOut: "Links that renew themselves.",
+    pieces: [
+      {
+        job: "Give every link an end time",
+        edge: "Links that were already sent",
+      },
+      {
+        job: "Explain why it stopped",
+        edge: "The page is open when time runs out",
+      },
+      { job: "Test fresh and old links", edge: "It ends in another time zone" },
     ],
     failing: 2,
   },
   {
     name: "Fix a date on a receipt",
-    jobs: [
-      "Find and fix the wrong date",
-      "A test that pins the bug",
-      "Check the other receipts",
+    done: "The receipt shows the day the person paid.",
+    leaveOut: "A new receipt design.",
+    pieces: [
+      { job: "Find and fix the date", edge: "A payment just before midnight" },
+      { job: "Pin the bug with a test", edge: "The day the clocks change" },
+      {
+        job: "Check the other receipts",
+        edge: "A refund, which has two dates",
+      },
     ],
     failing: 0,
   },
@@ -44,41 +61,87 @@ export const comments = [
   { about: "the button", says: "Button looks turned off.", commit: "9f62e18" },
 ];
 
-export const skills = [
+/** The skills by type. `is` says what kind of thing each one is. */
+export const skillTypes = [
   {
-    name: "conductor",
-    does: "Runs one main thread that hands work to other agents, tracks it and gates merges.",
-    saves: "keeping the list of open work in my head.",
+    type: "Presets",
+    skills: [
+      {
+        name: "john-mode",
+        is: ["Preset", "Writing style"],
+        does: "My working rules for a whole chat: short replies, a loud warning before anything live, and proof before “done”.",
+        saves: "explaining how I like to work in every new chat.",
+      },
+      {
+        name: "johns-eye",
+        is: ["Preset", "Agent instructions"],
+        does: "My design taste, written down as rules, and a critic that checks the work against them.",
+        saves: "giving the same design note twice.",
+      },
+    ],
   },
   {
-    name: "gavel",
-    does: "Ends a piece of work with the decisions only I can make, numbered, each with a recommendation.",
-    saves: "hunting through a long reply for the part that needs me.",
+    type: "Workflows",
+    skills: [
+      {
+        name: "conductor",
+        is: ["Workflow", "Agent swarm"],
+        does: "Runs one main thread that plans with me, hands each piece to its own agent, tracks them all and gates merges.",
+        saves: "keeping the list of open work in my head.",
+      },
+      {
+        name: "gavel",
+        is: ["Workflow"],
+        does: "Ends a piece of work with the decisions only I can make, numbered, each with a recommendation.",
+        saves: "hunting through a long reply for the part that needs me.",
+      },
+      {
+        name: "design-agency",
+        is: ["Workflow", "Mockups", "Agent swarm"],
+        does: "Draws three directions, runs a critic, takes my pick, then refines it.",
+        saves: "settling for the first idea.",
+      },
+      {
+        name: "address-review",
+        is: ["Workflow"],
+        does: "Works through review comments, fixes them and replies.",
+        saves: "the back and forth on small fixes.",
+      },
+    ],
   },
   {
-    name: "design-agency",
-    does: "Draws three directions, runs a critic, takes my pick, then refines it.",
-    saves: "settling for the first idea.",
+    type: "Makers",
+    skills: [
+      {
+        name: "character-art",
+        is: ["Image maker"],
+        does: "Draws one consistent character in any pose. I use Google AI Studio for the images, and any image API key can be plugged in. Every drawing of me on this site came from it, picked and corrected over many rounds.",
+        saves: "a different face in every drawing.",
+      },
+      {
+        name: "doc-pages",
+        is: ["Artifact maker"],
+        does: "Turns a plan into a page a mixed audience can read.",
+        saves: "writing the same plan twice for two audiences.",
+      },
+      {
+        name: "review-pls",
+        is: ["Message maker"],
+        does: "Drafts the message that asks my team to review a set of pull requests. I read it, then post it.",
+        saves: "collecting links and titles by hand.",
+      },
+    ],
   },
   {
-    name: "character-art",
-    does: "Draws one consistent character with an image model. Every drawing on this site came from it, picked and corrected by me over many rounds.",
-    saves: "a different face in every drawing.",
-  },
-  {
-    name: "dream",
-    does: "Reads back over old chats, finds corrections that repeat, and proposes edits to my notes.",
-    saves: "giving the same correction twice.",
-  },
-  {
-    name: "address-review",
-    does: "Works through review comments, fixes them and replies.",
-    saves: "the back and forth on small fixes.",
-  },
-  {
-    name: "doc-pages",
-    does: "Turns a plan into a page a mixed audience can read.",
-    saves: "writing the same plan twice for two audiences.",
+    type: "Routines",
+    skills: [
+      {
+        name: "dream",
+        is: ["Scheduled routine"],
+        does: "Reads back over old chats, finds corrections that repeat, and proposes edits to my notes.",
+        saves: "giving the same correction twice.",
+      },
+    ],
   },
 ];
 

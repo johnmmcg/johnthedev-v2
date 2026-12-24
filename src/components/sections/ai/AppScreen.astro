@@ -6,14 +6,16 @@ const amounts = ["$10k", "$20k", "$30k", "$50k"];
 ---
 
 <div class="screen" data-screen aria-hidden="true">
-  <b>Get covered</b>
+  <b data-part>Get covered</b>
   <span class="sub">Renters insurance</span>
-  <span class="amounts">
+  <span class="amounts" data-part>
     {amounts.map((amount) => (
       <i class:list={{ chosen: amount === "$20k" }}>{amount}</i>
     ))}
   </span>
-  <span class="go">Continue</span>
+  <span class="go" data-part>
+    Continue
+  </span>
 </div>
 
 <style>
