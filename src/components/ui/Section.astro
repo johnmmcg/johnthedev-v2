@@ -42,10 +42,9 @@ const { name, title, under } = sectionInfo(id);
 <style>
   :where(.section) {
     display: grid;
-    grid-template-columns: [full-start] var(--side) [main-start] minmax(
-        0,
-        1fr
-      ) [main-end] var(--side) [full-end];
+    grid-template-columns:
+      [full-start] var(--side) [main-start] minmax(0, 1fr)
+      [main-end] var(--side) [full-end];
     padding-block: var(--section-y);
     /* A jump stops just under the header. */
     scroll-margin-top: var(--bar-h);

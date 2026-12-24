@@ -223,10 +223,9 @@ import TextLink from "../../ui/TextLink.astro";
 
   @media (min-width: 48rem) {
     .hi {
-      grid-template-columns: [full-start] var(--side) [main-start] minmax(
-          0,
-          1fr
-        ) minmax(0, 19rem) [main-end] var(--side) [full-end];
+      grid-template-columns:
+        [full-start] var(--side) [main-start] minmax(0, 1fr)
+        minmax(0, 19rem) [main-end] var(--side) [full-end];
     }
     .words {
       grid-column: 2;
@@ -247,10 +246,9 @@ import TextLink from "../../ui/TextLink.astro";
   }
   @media (min-width: 60rem) {
     .hi {
-      grid-template-columns: [full-start] var(--side) [main-start] minmax(
-          0,
-          1fr
-        ) minmax(0, 27rem) [main-end] var(--side) [full-end];
+      grid-template-columns:
+        [full-start] var(--side) [main-start] minmax(0, 1fr)
+        minmax(0, 27rem) [main-end] var(--side) [full-end];
     }
     .call {
       max-width: none;

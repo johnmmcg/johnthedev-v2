@@ -28,14 +28,9 @@ const { title, line, link } = Astro.props;
 const alone = !titleNames[title].includes(" ");
 ---
 
-<section
-  class="scene"
-  data-scene={title}
-  data-title={title}
-  aria-labelledby={`title-${title}`}
->
+<div class="scene" data-scene={title} data-title={title}>
   <div class="words title-frame">
-    <h2 id={`title-${title}`} class:list={["title", { alone }]}>
+    <h2 class:list={["title", { alone }]}>
       {/* Read aloud here. What you see is the one still "John the" in TitleStage. */}
       <span class="title-john john">John the </span>
       <span class="name">
@@ -50,7 +45,7 @@ const alone = !titleNames[title].includes(" ");
   <div class="art">
     <slot />
   </div>
-</section>
+</div>
 
 <style>
   .scene {

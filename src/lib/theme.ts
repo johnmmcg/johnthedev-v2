@@ -35,5 +35,14 @@ export function startThemeSwitches() {
   window.addEventListener("storage", (event) => {
     if (event.key === KEY) set(event.newValue === "dark");
   });
+  // The back button can bring back a page as it was before the switch was used.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    try {
+      set(localStorage.getItem(KEY) === "dark");
+    } catch {
+      // Storage is blocked, so there is nothing to catch up with.
+    }
+  });
   paint();
 }
