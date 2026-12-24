@@ -4,6 +4,7 @@ import CloserLook from "../../ui/CloserLook.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
+import Experiments from "./Experiments.astro";
 import RealProblem from "./RealProblem.astro";
 ---
 
@@ -32,13 +33,7 @@ import RealProblem from "./RealProblem.astro";
     <RealProblem />
   </div>
   <CloserLook title="Experiments" class="closer-look">
-    <dl>
-      <dt>Experiments</dt>
-      <dd>
-        I've led about 20, and wrote the sign-off every experiment at Greenlight
-        goes through.
-      </dd>
-    </dl>
+    <Experiments />
   </CloserLook>
 </Section>
 
@@ -94,10 +89,6 @@ import RealProblem from "./RealProblem.astro";
   }
   .product :global(.closer-look) {
     margin-top: 0.75rem;
-  }
-  dt {
-    color: var(--accent);
-    font-weight: 700;
   }
 
   @media (min-width: 60rem) {

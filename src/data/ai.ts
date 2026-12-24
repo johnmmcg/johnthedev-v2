@@ -86,7 +86,7 @@ export const skillTypes = [
       {
         name: "conductor",
         is: ["Workflow", "Agent swarm"],
-        does: "Runs one main thread that plans with me, hands each piece to its own agent, tracks them all and gates merges.",
+        does: "Runs one main thread that plans with me, hands each piece to its own agent, tracks them all, and gates merges.",
         saves: "keeping the list of open work in my head.",
       },
       {
@@ -104,7 +104,7 @@ export const skillTypes = [
       {
         name: "address-review",
         is: ["Workflow"],
-        does: "Works through review comments, fixes them and replies.",
+        does: "Works through review comments, fixes them, and replies.",
         saves: "the back and forth on small fixes.",
       },
       {

@@ -43,7 +43,7 @@ const count = numbers[coffeeCount - 10] ?? coffeeCount;
       <Drawing
         src={smell}
         alt="A drawing of John in headphones, eyes closed, smelling a steaming mug he holds in both hands."
-        sizes="(min-width: 60rem) 26rem, (min-width: 48rem) 22rem, min(43vw, 22rem)"
+        sizes="(min-width: 60rem) min(32rem, 42vw), (min-width: 48rem) 22rem, min(43vw, 22rem)"
         widths={[352, 520, 704, 832, 1153]}
       />
       <svg class="steam" viewBox="0 0 1153 1400" aria-hidden="true" data-steam>
@@ -86,10 +86,6 @@ const count = numbers[coffeeCount - 10] ?? coffeeCount;
       Empty the cup
     </BrushButton>
     <span class="sr-only" role="status" data-cup-status></span>
-    <p class="music">
-      I studied music technology, so there's
-      <a href="/music">a playlist too</a>.
-    </p>
   </div>
 </Section>
 
@@ -364,21 +360,6 @@ const count = numbers[coffeeCount - 10] ?? coffeeCount;
       opacity var(--t2) var(--ease),
       visibility 0s linear var(--t2);
   }
-  .music {
-    max-width: 33rem;
-    margin-top: 0.875rem;
-  }
-  .music a {
-    display: inline-block;
-    margin-block: -0.625rem;
-    padding-block: 0.625rem;
-    font-weight: 650;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.2em;
-  }
-  .music a:hover {
-    text-decoration-thickness: 3px;
-  }
 
   @media (min-width: 26rem) {
     .list :global(.empty) {
@@ -420,9 +401,20 @@ const count = numbers[coffeeCount - 10] ?? coffeeCount;
   }
   @media (min-width: 60rem) {
     .coffee {
+      grid-template-rows: 1fr 1fr;
       grid-template-columns:
-        [full-start] var(--side) [main-start] minmax(0, 1fr)
-        minmax(0, 26rem) [main-end] var(--side) [full-end];
+        [full-start] var(--side) [main-start] minmax(0, 28rem)
+        minmax(0, 1fr) [main-end] var(--side) [full-end];
+    }
+    /* Together they sit in the middle, beside him. */
+    .words {
+      align-self: end;
+    }
+    .notes {
+      min-height: 6.5rem;
+    }
+    .john {
+      width: min(32rem, 88%);
     }
   }
 </style>

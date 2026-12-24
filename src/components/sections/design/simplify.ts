@@ -68,6 +68,7 @@ class SimplifyDemo extends HTMLElement {
         .toggleAttribute("data-set", on);
 
     const show = () => {
+      this.dataset.tab = tab;
       this.toggleAttribute("data-joined", form !== "repeats");
       this.toggleAttribute("data-gathered", messages !== "many");
       for (const pane of all("pane")) pane.hidden = pane.dataset.pane !== tab;
@@ -203,6 +204,7 @@ class SimplifyDemo extends HTMLElement {
     for (const input of tabs)
       input.addEventListener("change", () => {
         tab = input.value;
+        this.dataset.moved = "";
         show();
       });
   }

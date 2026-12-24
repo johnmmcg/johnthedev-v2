@@ -36,12 +36,13 @@ export const parts: {
     name: "On call",
     claim: "When emails fail to send, I resend them safely.",
     facts: [
+      "Greenlight's emails go out through Iterable, the main tool I use for this.",
       "I serve on call, and I lead the response when something breaks.",
       "Before a resend in production, I check that every email still applies.",
       "Scripts get a dry run and a full run in local, then staging, then prod.",
       "I set the standard for how Greenlight monitors vendors.",
     ],
-    tools: "Datadog, Sentry, Rollbar",
+    tools: "Iterable, Datadog, Sentry, Rollbar",
   },
   {
     id: "sign-in",
@@ -51,7 +52,7 @@ export const parts: {
     claim:
       "User documents with PII open only for the right person, for a limited time.",
     facts: [
-      "I led the work on sign-in, account verification and permissions.",
+      "I led the work on sign-in, account verification, and permissions.",
       "Each document opens only after sign-in, through a link that expires.",
       "Personal details stay out of the logs.",
     ],
@@ -71,7 +72,7 @@ export const parts: {
       "A reusable Rails wrapper gives every API response the same shape.",
       "The styles use abstract tokens, so a theme swaps in without touching the component.",
     ],
-    tools: "Stencil Web Components, Tailwind CSS, Ruby on Rails",
+    tools: "Stencil web components, Ruby on Rails",
   },
 ];
 
@@ -168,7 +169,7 @@ export const callSteps = {
   alert: {
     stage: 0,
     button: "Check each one",
-    say: "An alert fires. 4 emails failed to send.",
+    say: "An alert fires. 4 emails failed to send in Iterable.",
     why: "First, check that each email still applies. Things change while an email is stuck.",
   },
   checked: {

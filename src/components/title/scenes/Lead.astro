@@ -7,6 +7,7 @@ import laptop from "../../../assets/drawings/title/lead-laptop.webp";
 import mug from "../../../assets/drawings/title/lead-mug.webp";
 import plant from "../../../assets/drawings/title/lead-plant.webp";
 import Drawing from "../../ui/Drawing.astro";
+import Steam from "../../ui/Steam.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
 import TeamAvatar from "./TeamAvatar.astro";
@@ -48,9 +49,6 @@ const team = [
   },
 ];
 const mine = "Tech Lead Manager";
-
-/** One line of steam, from the rim up. */
-const wisp = "c-9 -14 9 -24 0 -39s9 -25 0 -41";
 ---
 
 <TitleScene
@@ -64,7 +62,7 @@ const wisp = "c-9 -14 9 -24 0 -39s9 -25 0 -41";
       {/* Phones see the middle half of it, so they get a smaller file than its full width asks for. */}
       <Drawing
         src={desk}
-        alt="A drawing of John's desk: a monitor with a video call on it, a keyboard, a laptop, a houseplant, a small blue rubber duck, a white mug of coffee and a glass carafe half full of coffee."
+        alt="A drawing of John's desk: a monitor with a video call on it, a keyboard, a laptop, a houseplant, a small blue rubber duck, a white mug of coffee, and a glass carafe half full of coffee."
         sizes="(min-width: 56rem) 82vw, 119vw"
         widths={[780, 1080, 1400, 1971]}
       />
@@ -91,11 +89,14 @@ const wisp = "c-9 -14 9 -24 0 -39s9 -25 0 -41";
         sizes="(min-width: 56rem) 6vw, 8vw"
         widths={[100, 200, 300]}
       />
-      <svg class="steam" viewBox="0 0 128 117" aria-hidden="true">
-        {["M34 4", "M52 2", "M70 4"].map((from) => (
-          <path d={`${from}${wisp}`} pathLength="100" />
-        ))}
-      </svg>
+      <Steam
+        viewBox="0 0 128 117"
+        from={[
+          [34, 4],
+          [52, 2],
+          [70, 4],
+        ]}
+      />
     </div>
     <div class="prop carafe">
       <Drawing
@@ -104,11 +105,15 @@ const wisp = "c-9 -14 9 -24 0 -39s9 -25 0 -41";
         sizes="(min-width: 56rem) 9vw, 13vw"
         widths={[160, 300, 440]}
       />
-      <svg class="steam" viewBox="0 0 209 188" aria-hidden="true">
-        {["M72 0", "M98 -4", "M124 0"].map((from) => (
-          <path d={`${from}${wisp}`} pathLength="100" />
-        ))}
-      </svg>
+      <Steam
+        viewBox="0 0 209 188"
+        from={[
+          [72, 0],
+          [98, -4],
+          [124, 0],
+        ]}
+        takes={4.9}
+      />
     </div>
     <div
       class="call"
@@ -350,57 +355,6 @@ const wisp = "c-9 -14 9 -24 0 -39s9 -25 0 -41";
     --x: 1482;
     --foot: 769;
     --w: 209;
-  }
-
-  /* Steam: each line is drawn from the rim up, lets go, and fades as it climbs. */
-  .steam {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    fill: none;
-    stroke: var(--on-field-paper);
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-opacity: 0.85;
-  }
-  .steam path {
-    animation: steam 4.2s linear infinite;
-  }
-  .steam path:nth-child(2) {
-    animation-delay: -1.6s;
-  }
-  .steam path:nth-child(3) {
-    animation-delay: -2.9s;
-  }
-  .carafe .steam path {
-    animation-duration: 4.9s;
-  }
-  :global([data-paused]) .steam path {
-    animation-play-state: paused;
-  }
-  @keyframes steam {
-    from {
-      opacity: 0;
-      stroke-dasharray: 0 200;
-      stroke-dashoffset: 0;
-      transform: none;
-    }
-    12% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 1;
-      stroke-dasharray: 62 200;
-      stroke-dashoffset: -8;
-    }
-    to {
-      opacity: 0;
-      stroke-dasharray: 34 200;
-      stroke-dashoffset: -66;
-      transform: translateY(-12px);
-    }
   }
 
   /* A Google Meet window on the monitor. */

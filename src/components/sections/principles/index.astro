@@ -1,12 +1,13 @@
 ---
 import desk from "../../../assets/drawings/principles/desk.webp";
-import mountains from "../../../assets/drawings/principles/mountains.webp";
 import { principles } from "../../../data/principles";
 import Drawing from "../../ui/Drawing.astro";
 import Print from "../../ui/Print.astro";
 import Section from "../../ui/Section.astro";
+import Steam from "../../ui/Steam.astro";
 import TextLink from "../../ui/TextLink.astro";
 import CloseUp from "./CloseUp.astro";
+import View from "./View.astro";
 
 /* HOME on a wall, one framed letter per principle, and John at work through the doorway.
    Every link here goes to /principles. With script it zooms into the wall instead
@@ -45,12 +46,7 @@ import CloseUp from "./CloseUp.astro";
     <div class="door" data-door>
       <div class="next-room">
         <span class="window">
-          <Drawing
-            src={mountains}
-            alt="The window behind him looks out on the Rocky Mountains west of Denver, with snow on the peaks."
-            sizes="(min-width: 48rem) min(17vw, 224px), 112px"
-            widths={[225, 340, 450, 670]}
-          />
+          <View />
         </span>
         <span class="john">
           <Drawing
@@ -58,6 +54,15 @@ import CloseUp from "./CloseUp.astro";
             alt="Through a doorway, a drawing of John at his desk in the next room, one hand on the laptop and a mug in the other, looking at his monitor."
             sizes="(min-width: 48rem) min(25vw, 334px), 162px"
             widths={[335, 490, 670, 1000]}
+          />
+          <Steam
+            viewBox="0 0 1300 1354"
+            from={[
+              [676, 548],
+              [700, 542],
+              [724, 548],
+            ]}
+            size={1.7}
           />
         </span>
       </div>
@@ -70,9 +75,13 @@ import CloseUp from "./CloseUp.astro";
 
 <script>
   import { arrive } from "../../../lib/arrive";
+  import { whileInView } from "../../../lib/in-view";
   import { startZoom } from "./zoom";
 
   startZoom(document.querySelector<HTMLElement>("#principles")!);
+
+  // Steam and clouds.
+  whileInView(document.querySelector<HTMLElement>("[data-door]")!);
 
   // The M hangs crooked until most of it is in view.
   const frames = document.querySelector<HTMLElement>("[data-frames]")!;
@@ -103,7 +112,6 @@ import CloseUp from "./CloseUp.astro";
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
     align-self: start;
-    margin-top: calc(var(--m) * 0.12);
   }
   .frame {
     display: block;
@@ -172,15 +180,6 @@ import CloseUp from "./CloseUp.astro";
     border: 2.5px solid var(--on-field);
     background: var(--unfurl-cream);
   }
-  .window :global(picture) {
-    height: 100%;
-  }
-  .window :global(img) {
-    width: 100%;
-    height: 100%;
-    border: 2px solid var(--on-field);
-    object-fit: cover;
-  }
   /* The bar between the panes, and the sill. */
   .window::before,
   .window::after {
@@ -222,9 +221,8 @@ import CloseUp from "./CloseUp.astro";
       grid-area: 2 / 1;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1rem;
-      align-self: center;
       max-width: calc(var(--m) * 2.6);
-      margin: 1.5rem 0 5rem;
+      margin-top: calc(var(--m) * 0.29);
     }
     .door {
       grid-area: 1 / 2 / 3;

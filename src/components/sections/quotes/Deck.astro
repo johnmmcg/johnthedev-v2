@@ -2,11 +2,18 @@
 import { quotes } from "../../../data/quotes";
 import Arrow from "../../ui/Arrow.astro";
 import BrushButton from "../../ui/BrushButton.astro";
+import Node from "../../ui/Node.astro";
 
-/* The seven quotes, one at a time: the arrows, a swipe, the arrow keys, or a dot. Dots
-   can be pressed from 48rem up, where each has 44 pixels. On a phone they only show
-   where you are. Without script all seven are on the page, one under the other. */
-const count = quotes.length;
+/* The best line of each quote, four to a page. Press one to read all of it. Pages turn
+   with the arrows, a swipe, the arrow keys, or a dot. Dots can be pressed from 48rem up,
+   where each has 44 pixels. On a phone they only show where you are. Without script every
+   quote is on the page in full. */
+const perPage = 4;
+const pages = Array.from(
+  { length: Math.ceil(quotes.length / perPage) },
+  (_, i) => quotes.slice(i * perPage, (i + 1) * perPage),
+);
+const count = pages.length;
 const split = (text: string, strong: string) => {
   const at = text.indexOf(strong);
   if (at < 0) throw new Error(`Not in the quote: ${strong}`);
@@ -18,52 +25,71 @@ const split = (text: string, strong: string) => {
   class="deck"
   role="group"
   aria-roledescription="carousel"
-  aria-label="Seven quotes"
+  aria-label="Quotes from people I worked with"
 >
-  <ol class="list" role="list" data-list>
-    {quotes.map(({ name, role, text, strong }, i) => {
-      const [before, after] = split(text, strong);
-      return (
-        <li class="quote" data-quote={name} data-current={i === 0 ? "" : null}>
-          <figure>
-            <blockquote>
-              <p>
-                {/* In a list, so that no space gets in between. */}
-                {[`"${before}`, <b>{strong}</b>, `${after}"`]}
-              </p>
-            </blockquote>
-            <figcaption>
-              <b>{name}</b>
-              <span>{role}</span>
-            </figcaption>
-          </figure>
-        </li>
-      );
-    })}
-  </ol>
+  <div class="pages" data-list>
+    {pages.map((quotes, i) => (
+      <ul class="page" role="list" data-page data-current={i === 0 ? "" : null}>
+        {quotes.map(({ name, role, text, strong }) => {
+          const [before, after] = split(text, strong);
+          return (
+            <li class="quote" data-quote>
+              <figure>
+                <blockquote>
+                  <p data-words>
+                    {/* In a list, so that no space gets in between. */}
+                    {[
+                      '"',
+                      before && <span class="rest">{before}</span>,
+                      <b>{strong}</b>,
+                      after && <span class="rest">{after}</span>,
+                      '"',
+                    ]}
+                  </p>
+                </blockquote>
+                <figcaption>
+                  <b>{name}</b> <span>{role}</span>
+                </figcaption>
+              </figure>
+              <button
+                type="button"
+                class="open"
+                aria-expanded="false"
+                aria-label={`Read all of what ${name} wrote`}
+                data-brush
+                data-open
+              >
+                <Node />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+  </div>
   <div class="controls">
     <BrushButton
       look="quiet"
       class="step"
-      aria-label="Previous quote"
+      aria-label="Previous quotes"
       aria-disabled="true"
       data-previous
     >
       <Arrow to="left" />
     </BrushButton>
     <ol class="dots" role="list">
-      {quotes.map(({ name }, i) => (
+      {pages.map((_, i) => (
         <li class="dot">
           <button
             type="button"
-            aria-label={`Quote ${i + 1} of ${count}, ${name}`}
+            aria-label={`Page ${i + 1} of ${count}`}
             aria-current={i === 0 ? "true" : undefined}
             data-dot
           ></button>
         </li>
       ))}
     </ol>
-    <BrushButton look="quiet" class="step" aria-label="Next quote" data-next>
+    <BrushButton look="quiet" class="step" aria-label="More quotes" data-next>
       <Arrow />
     </BrushButton>
     <span class="count" aria-hidden="true" data-count>
@@ -79,18 +105,32 @@ const split = (text: string, strong: string) => {
 
 <style>
   .deck {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     min-width: 0;
   }
-  .list {
+  .quote {
+    position: relative;
     display: grid;
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .page:first-child .quote:first-child,
+  :global(html[data-js]) .quote:first-child {
+    padding-top: 0;
   }
   blockquote p {
-    max-width: 31em;
+    max-width: 34em;
+    overflow: clip;
+    /* Room for the hanging quote mark, which the clip would cut. */
+    margin-left: -0.5em;
+    padding-left: 0.5em;
     color: var(--c-mute);
-    font-size: clamp(1.1875rem, 1rem + 1.05vw, 1.875rem);
-    line-height: 1.32;
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.35;
     letter-spacing: -0.01em;
     /* The opening quote mark hangs in the margin. */
     text-indent: -0.27em;
@@ -98,22 +138,76 @@ const split = (text: string, strong: string) => {
   }
   b {
     color: var(--c-ink);
-    font-weight: 700;
+    font-weight: 650;
   }
   figcaption {
-    display: grid;
-    margin-top: 0.75rem;
+    margin-top: 0.375rem;
     color: var(--c-mute);
     font-size: var(--text-0);
     line-height: 1.4;
   }
+  figcaption b {
+    margin-right: 0.25rem;
+  }
+  .open {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.375rem -0.375rem 0 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  /* Closed, the whole quote can be pressed. Open, its words can be selected. */
+  .open[aria-expanded="false"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .open :global([data-node]) {
+    --node-turn: 90deg;
+    background: color-mix(
+      in srgb,
+      var(--c-ink) calc(var(--on) * 100%),
+      transparent
+    );
+    box-shadow: inset 0 0 0 1.5px var(--c-ink);
+    color: color-mix(
+      in srgb,
+      var(--c-paper) calc(var(--on) * 100%),
+      var(--c-ink)
+    );
+    transition:
+      background-color var(--t1) var(--ease),
+      color var(--t1) var(--ease);
+  }
+  .open[aria-expanded="true"] :global([data-node]) {
+    --node-turn: 270deg;
+  }
+  :global(html:not([data-js])) .open {
+    display: none;
+  }
+  :global(html[data-js]) .quote:not([data-full]) .rest {
+    display: none;
+  }
+  .quote[data-full] .rest {
+    animation: read var(--t3) var(--ease) both;
+  }
+  @keyframes read {
+    from {
+      opacity: 0;
+    }
+  }
 
-  /* All seven share one cell, so the controls never move. */
-  :global(html[data-js]) .list {
-    gap: 0;
+  /* The pages share one cell, so the controls stay put. */
+  .pages {
+    display: grid;
+  }
+  :global(html[data-js]) .pages {
     touch-action: pan-y;
   }
-  :global(html[data-js]) .quote {
+  :global(html[data-js]) .page {
     grid-area: 1 / 1;
     visibility: hidden;
     opacity: 0;
@@ -123,13 +217,13 @@ const split = (text: string, strong: string) => {
       transform var(--t2) var(--ease),
       visibility 0s linear var(--t2);
   }
-  :global(html[data-js]) .quote[data-current] {
+  :global(html[data-js]) .page[data-current] {
     visibility: visible;
     opacity: 1;
     transform: translateX(var(--drag, 0));
     transition-delay: 0s;
   }
-  :global(html[data-js]) .quote[data-held] {
+  :global(html[data-js]) .page[data-held] {
     transition: none;
   }
 
@@ -137,7 +231,8 @@ const split = (text: string, strong: string) => {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin-top: 1.125rem;
+    margin-top: auto;
+    padding-top: 1.125rem;
   }
   :global(html:not([data-js])) .controls {
     display: none;
@@ -151,12 +246,8 @@ const split = (text: string, strong: string) => {
   .controls :global(.step .arrow) {
     width: 1.375rem;
     height: 1.375rem;
-    transform: rotate(var(--turn, 0deg)) translateX(calc(var(--on) * 3px));
+    transform: translateX(calc(var(--on) * 3px));
     transition: transform var(--t2) var(--ease);
-  }
-  /* On the last quote it points back to the first. */
-  .controls :global(.step[data-last]) {
-    --turn: -180deg;
   }
   .dots {
     display: flex;
@@ -205,6 +296,13 @@ const split = (text: string, strong: string) => {
   @media (min-width: 60rem) {
     .deck {
       --text-0: 1rem;
+    }
+    .quote {
+      padding-block: 1.875rem;
+    }
+    blockquote p {
+      font-size: clamp(1.5rem, 0.75rem + 1.25vw, 1.8125rem);
+      line-height: 1.3;
     }
   }
   @media (max-width: 22.49rem) {

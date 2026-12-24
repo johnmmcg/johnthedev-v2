@@ -1,0 +1,102 @@
+---
+import mountains from "../../../assets/drawings/principles/mountains.webp";
+import Drawing from "../../ui/Drawing.astro";
+
+/* What the window looks out on. The clouds are drawn past both sides of it, so they can
+   drift without showing an end. With the dark theme on, the sun has just set behind the
+   mountains. */
+---
+
+<span class="view">
+  <svg
+    viewBox="0 0 900 627"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="cloud" x2="0" y2="1">
+        <stop></stop>
+        <stop offset="1"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      class="left"
+      d="M-90 -20H98L104 3Q118 7 144 6Q170 5 188 6Q206 6 213 8Q221 10 222 11Q222 12 222 15Q221 19 224 21Q228 23 245 24Q261 26 280 26Q300 25 318 28Q335 32 346 32Q357 32 368 34Q379 35 385 37Q392 38 393 39Q394 39 394 40Q394 41 386 43Q379 44 334 46Q288 49 234 50Q181 50 177 51Q172 52 171 53Q170 55 176 58Q182 61 183 63Q183 64 174 66Q164 68 132 69Q99 70 76 69Q53 68 38 69Q22 71 12 71L3 70H-90z"
+    ></path>
+    <path
+      class="right"
+      d="M990 135H896Q824 135 814 134Q804 133 756 134Q709 135 702 134Q695 133 695 132Q695 131 698 128Q700 125 696 124Q691 123 644 124Q596 125 582 124Q567 123 497 123Q426 124 419 123Q412 123 410 121Q408 120 410 119Q412 118 424 115Q436 113 458 113Q479 112 493 109Q507 106 526 106Q546 106 576 103Q606 101 609 99Q611 98 610 96Q608 95 585 92Q561 89 560 88Q560 87 560 86Q561 85 568 84Q574 82 620 79Q665 76 686 77Q707 78 722 77Q736 77 744 74Q753 71 753 70Q754 68 752 64Q750 60 752 58Q753 57 757 55Q761 53 770 52Q779 50 796 50Q813 51 820 46Q828 42 836 40Q845 38 858 38Q871 38 884 40L896 43H990z"
+    ></path>
+  </svg>
+  <Drawing
+    src={mountains}
+    alt="The window behind him looks out on the Rocky Mountains west of Denver, with snow on the peaks."
+    sizes="(min-width: 48rem) min(17vw, 224px), 112px"
+    widths={[225, 340, 450, 670]}
+  />
+</span>
+
+<style>
+  .view {
+    --cloud-top: #ffffff;
+    --cloud-end: #ffffff;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 100%;
+    border: 2px solid var(--on-field);
+    background: #fadfa4;
+  }
+  :global([data-theme="dark"]) .view {
+    --cloud-top: #6f5a8c;
+    --cloud-end: #f3a581;
+    background:
+      radial-gradient(
+        52% 42% at 45% 40%,
+        #ffe3a1 0,
+        rgb(255 190 110 / 0.75) 34%,
+        rgb(255 150 100 / 0) 100%
+      ),
+      linear-gradient(#26305a, #5b4a80 16%, #b5627f 29%, #f0946a 42%);
+  }
+  svg,
+  .view :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .view :global(img) {
+    object-fit: cover;
+  }
+  :global([data-theme="dark"]) .view :global(img) {
+    filter: brightness(0.46) saturate(1.1);
+  }
+  path {
+    fill: url("#cloud");
+    stroke: var(--on-field);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    animation: drift 34s ease-in-out infinite alternate;
+  }
+  .right {
+    animation-duration: 46s;
+  }
+  stop {
+    stop-color: var(--cloud-top);
+  }
+  stop + stop {
+    stop-color: var(--cloud-end);
+  }
+  :global([data-paused]) path {
+    animation-play-state: paused;
+  }
+  @keyframes drift {
+    from {
+      transform: translateX(-26px);
+    }
+    to {
+      transform: translateX(44px);
+    }
+  }
+</style>

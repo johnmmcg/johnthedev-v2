@@ -14,6 +14,9 @@ body {
   font: 400 var(--text-1) / 1.5 var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
+:where(dd) {
+  text-wrap: pretty;
+}
 :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset) {
   margin: 0;
   padding: 0;

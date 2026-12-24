@@ -15,7 +15,9 @@ const { resume = true } = Astro.props;
 
 <Section id="hi" class="hi">
   <div class="words">
-    <h2 id="hi-heading">Say hi</h2>
+    <h2 id="hi-heading">
+      say hi <span aria-hidden="true">👋</span>
+    </h2>
     <div class="mail">
       <TextLink class="address" href={`mailto:${email}`} data-email>
         {email}
@@ -36,11 +38,6 @@ const { resume = true } = Astro.props;
       <span class="sr-only" role="status" data-copy-status></span>
     </div>
     <ul role="list">
-      {resume && (
-        <li>
-          <TextLink href={links.resume}>Résumé</TextLink>
-        </li>
-      )}
       <li>
         <TextLink href={links.linkedin}>LinkedIn</TextLink>
       </li>
@@ -48,6 +45,11 @@ const { resume = true } = Astro.props;
         <TextLink href={links.github}>GitHub</TextLink>
       </li>
     </ul>
+    {resume && (
+      <BrushButton class="resume" href={links.resume} node>
+        See the full résumé
+      </BrushButton>
+    )}
   </div>
   <div class="call">
     <div class="view">
@@ -191,6 +193,10 @@ const { resume = true } = Astro.props;
     flex-wrap: wrap;
     gap: 0 1.75rem;
     margin-top: 0.5rem;
+  }
+
+  .words :global(.resume) {
+    margin-top: 1rem;
   }
 
   .call {

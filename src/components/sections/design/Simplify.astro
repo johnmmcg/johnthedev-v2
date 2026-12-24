@@ -1,52 +1,81 @@
 ---
+import laptop from "../../../assets/drawings/design/laptop.webp";
+import phone from "../../../assets/drawings/design/phone.webp";
 import { says } from "../../../data/enrollment";
 import BrushButton from "../../ui/BrushButton.astro";
 import BrushChip from "../../ui/BrushChip.astro";
+import Drawing from "../../ui/Drawing.astro";
 import OneOf from "../../ui/OneOf.astro";
-import Window from "../../ui/Window.astro";
 import Form from "./Form.astro";
 import Messages from "./Messages.astro";
 
-/* "Simplify it". Form: drop the repeated questions, then five screens become one that is
-   already filled in. Messages: six messages become one that keeps itself up to date.
+/* "Simplify it", on John's own screens. Form: drop the repeated questions, then five
+   screens become one that is already filled in. Messages: six messages become one that
+   keeps itself up to date.
 
-   simplify.ts only marks where each story is: data-joined once the screens are one, and
-   data-gathered once the messages are. The motion is CSS transitions between those, so
-   pressing halfway turns a move around from where it is. The picture has one fixed
-   height, so nothing below it moves. */
+   From 60rem up the form is on his laptop and the messages are on his phone. Below that
+   both are on the phone. The two drawings share one place, and .screen lies on the
+   display of whichever is up.
+
+   simplify.ts only marks where each story is: data-tab, data-joined once the screens are
+   one, and data-gathered once the messages are. The motion is CSS transitions between
+   those, so pressing halfway turns a move around from where it is. The picture has one
+   fixed height, so nothing below it moves. */
 const title = "Simplify it";
 ---
 
-<simplify-demo role="group" aria-label={title}>
-  <Window title={title} note="Made-up enrollment">
-    <div class="tabs" role="radiogroup" aria-label={title}>
-      <BrushChip name="simplify" value="form" checked autocomplete="off">
-        Form
-      </BrushChip>
-      <BrushChip name="simplify" value="messages" autocomplete="off">
-        Messages
-      </BrushChip>
+<simplify-demo role="group" aria-label={title} data-tab="form">
+  <div class="tabs" role="radiogroup" aria-label={title}>
+    <BrushChip name="simplify" value="form" checked autocomplete="off">
+      Form
+    </BrushChip>
+    <BrushChip name="simplify" value="messages" autocomplete="off">
+      Messages
+    </BrushChip>
+  </div>
+  <div class="devices">
+    <div class="laptop">
+      <Drawing
+        src={laptop}
+        alt="A drawing of John's own view of his laptop, one hand on the keys and one on the trackpad."
+        sizes="(min-width: 60rem) max(1000px, min(84vw, 1240px)), 1px"
+        widths={[1000, 1240, 1600, 2000]}
+      />
     </div>
-    <div class="stage">
+    <div class="phone">
+      <Drawing
+        src={phone}
+        alt="A drawing of John's hand holding up his phone."
+        sizes="min(142vw, 528px)"
+        widths={[450, 528, 750, 1056, 1400]}
+      />
+    </div>
+    <div class="screen">
+      <div class="top">
+        <h3>{title}</h3>
+        <p>Made-up enrollment</p>
+      </div>
       <p class="tally" data-tally>
         <b>5</b> screens, <b>11</b> questions
       </p>
-      <div class="pane" data-pane="form">
-        <Form />
+      <div class="stage">
+        <div class="pane" data-pane="form">
+          <Form />
+        </div>
+        <div class="pane" data-pane="messages" hidden>
+          <Messages />
+        </div>
       </div>
-      <div class="pane" data-pane="messages" hidden>
-        <Messages />
+      <p class="say">
+        <OneOf lines={says} on={4} data-say />
+      </p>
+      <div class="actions">
+        <BrushButton node data-go>
+          <span data-label>Drop a repeat</span>
+        </BrushButton>
       </div>
     </div>
-    <p class="say">
-      <OneOf lines={says} on={4} data-say />
-    </p>
-    <div class="actions">
-      <BrushButton node data-go>
-        <span data-label>Drop a repeat</span>
-      </BrushButton>
-    </div>
-  </Window>
+  </div>
   <span class="sr-only" role="status" data-status></span>
 </simplify-demo>
 
@@ -58,60 +87,175 @@ const title = "Simplify it";
   simplify-demo {
     /* Red on the made-up screens, dark enough to read on cream. */
     --fix: #a3202f;
-    position: relative;
-    display: block;
+    /* How wide each drawing is. Everything on it follows. */
+    --phone: min(142vw, 33rem);
+    --laptop: clamp(62.5rem, 84vw, 77.5rem);
+    display: grid;
+    gap: 1.5rem;
+    justify-items: center;
   }
   .tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.625rem;
+    width: min(20rem, 100% - 2 * var(--pad));
   }
-  /* The made-up screens stay light in both themes, like the drawings. */
-  .stage {
+  :global(html:not([data-js])) :is(.tabs, .actions) {
+    display: none;
+  }
+
+  /* Both drawings and the screen start at the top, in the middle. */
+  .devices {
+    position: relative;
     display: grid;
-    grid-template-rows: auto 17.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: calc(var(--phone) * 1.5);
+    overflow: hidden;
+  }
+  .devices > * {
+    grid-area: 1 / 1;
+    justify-self: center;
+  }
+  .devices :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .laptop {
+    display: none;
+    width: var(--laptop);
+  }
+  /* The hand reaches further on one side, so this puts the phone itself in the middle. */
+  .phone {
+    width: var(--phone);
+    translate: -5.46%;
+  }
+
+  /* What is on the display. The made-up screens stay light in both themes, like the
+     drawings. */
+  .screen {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
-    padding: 0.875rem 0.75rem 0.5rem;
-    border-radius: 0.75rem;
-    background: var(--field);
+    width: calc(var(--phone) * 0.5536);
+    height: calc(var(--phone) * 1.1973);
+    margin-top: calc(var(--phone) * 0.0452);
+    padding: 1.375rem 0.75rem 1.25rem;
     color: var(--unfurl-ink);
   }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+    padding-inline: 0.25rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-1);
+    line-height: 1.25;
+    letter-spacing: -0.008em;
+  }
+  .top p {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    opacity: 0.8;
+  }
   .tally {
+    padding-inline: 0.25rem;
     font-weight: 600;
     line-height: 1;
-    text-align: center;
   }
   .tally :global(b) {
     font-size: 1.625rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
+  .stage,
   .pane {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
   .pane[hidden] {
     display: none;
   }
   .say {
     display: grid;
-    align-items: center;
-    min-height: calc(2 * 1.4em);
+    padding-inline: 0.25rem;
     font-size: var(--text-0);
-    line-height: 1.4;
+    line-height: 1.35;
     text-wrap: pretty;
   }
   .actions {
     display: grid;
   }
-  @media (min-width: 26rem) {
-    .actions {
+
+  @media (min-width: 60rem) {
+    .laptop {
+      display: block;
+      visibility: hidden;
+    }
+    .devices {
+      height: calc(var(--laptop) * 0.7814);
+    }
+    [data-tab="form"] .laptop {
+      visibility: visible;
+    }
+    [data-tab="form"] .phone {
+      visibility: hidden;
+    }
+    [data-tab="form"] .screen {
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+      gap: 0.75rem 1.5rem;
+      width: calc(var(--laptop) * 0.5724);
+      height: calc(var(--laptop) * 0.3354);
+      margin-top: calc(var(--laptop) * 0.0309);
+      padding: clamp(0.875rem, 1.4vw, 1.375rem);
+    }
+    [data-tab="form"] :is(.top, .tally, .say, .actions) {
+      grid-column: 1;
+    }
+    [data-tab="form"] .stage {
+      grid-area: 1 / 2 / -1;
+      padding: 0.75rem 0.75rem 0.375rem;
+      border-radius: 0.75rem;
+      background: var(--field);
+    }
+    [data-tab="form"] .tally {
+      margin-top: 0.5rem;
+    }
+    [data-tab="form"] .say {
+      align-self: start;
+      font-size: 1.0625rem;
+    }
+    [data-tab="form"] .actions {
       justify-content: start;
     }
+
+    /* He puts one down and picks up the other. */
+    [data-moved][data-tab="form"] :is(.laptop, .screen) {
+      animation: laptop-up 560ms var(--ease) both;
+    }
+    [data-moved][data-tab="messages"] :is(.phone, .screen) {
+      animation: phone-up 560ms var(--ease) both;
+    }
   }
-  @media (max-width: 22.49rem) {
-    .stage {
-      padding-inline: 0.5rem;
+  @keyframes laptop-up {
+    from {
+      opacity: 0;
+      transform: translateY(4rem);
+    }
+  }
+  @keyframes phone-up {
+    from {
+      opacity: 0;
+      transform: translateY(4rem);
     }
   }
 </style>

@@ -1,5 +1,5 @@
-/* Turns the list of quotes into one at a time. "quote:change" fires on document each
-   time another quote comes up. */
+/* Turns the quotes into pages, and opens one to its full length. "quote:change" fires on
+   document each time a page turns or a quote opens. */
 declare global {
   interface DocumentEventMap {
     "quote:change": Event;
@@ -16,16 +16,25 @@ class QuoteDeck extends HTMLElement {
     const find = <T extends HTMLElement>(name: string) =>
       this.querySelector<T>(`[data-${name}]`)!;
     const list = find("list");
-    const quotes = [...this.querySelectorAll<HTMLElement>("[data-quote]")];
+    const pages = [...this.querySelectorAll<HTMLElement>("[data-page]")];
     const dots = [...this.querySelectorAll<HTMLElement>("[data-dot]")];
     const previous = find("previous");
     const next = find("next");
-    const end = quotes.length - 1;
+    const end = pages.length - 1;
+
+    let swiped = false;
+
+    const setOpen = (quote: HTMLElement, open: boolean) => {
+      quote.toggleAttribute("data-full", open);
+      quote
+        .querySelector("[data-open]")!
+        .setAttribute("aria-expanded", String(open));
+    };
 
     const show = (to: number) => {
-      if (to === this.#at || !quotes[to]) return;
+      if (to === this.#at || !pages[to]) return;
       const way = to > this.#at ? 1 : -1;
-      const [from, into] = [quotes[this.#at], quotes[to]];
+      const [from, into] = [pages[this.#at], pages[to]];
       this.#at = to;
 
       // The new one starts on the side it comes from, the old one leaves by the other.
@@ -41,18 +50,18 @@ class QuoteDeck extends HTMLElement {
         if (i === to) dot.setAttribute("aria-current", "true");
         else dot.removeAttribute("aria-current");
       });
-      const where = `${to + 1} of ${quotes.length}`;
+      // A quote left open would leave its extra height behind on the next page.
+      from
+        .querySelectorAll<HTMLElement>("[data-full]")
+        .forEach((quote) => setOpen(quote, false));
+      const where = `${to + 1} of ${pages.length}`;
       previous.setAttribute("aria-disabled", String(to === 0));
-      next.toggleAttribute("data-last", to === end);
-      next.setAttribute(
-        "aria-label",
-        to === end ? "Back to the first quote" : "Next quote",
-      );
+      next.setAttribute("aria-disabled", String(to === end));
       find("count").textContent = where;
-      find("status").textContent = `Quote ${where}, ${into.dataset.quote}`;
+      find("status").textContent = `Page ${where}`;
       document.dispatchEvent(new Event("quote:change"));
     };
-    const forward = () => show(this.#at === end ? 0 : this.#at + 1);
+    const forward = () => show(this.#at + 1);
     const back = () => show(this.#at - 1);
 
     next.addEventListener("click", forward);
@@ -61,18 +70,37 @@ class QuoteDeck extends HTMLElement {
     this.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return;
-      if (event.key === "ArrowRight") show(this.#at + 1);
+      if (event.key === "ArrowRight") forward();
       else if (event.key === "ArrowLeft") back();
       else return;
       event.preventDefault();
     });
 
+    this.querySelectorAll<HTMLElement>("[data-open]").forEach((button) => {
+      const quote = button.closest<HTMLElement>("[data-quote]")!;
+      const words = quote.querySelector<HTMLElement>("[data-words]")!;
+      button.addEventListener("click", () => {
+        if (swiped) return;
+        const open = !quote.hasAttribute("data-full");
+        const from = words.offsetHeight;
+        setOpen(quote, open);
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          words.animate(
+            { height: [`${from}px`, `${words.offsetHeight}px`] },
+            { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          );
+        if (open) document.dispatchEvent(new Event("quote:change"));
+      });
+    });
+
     // A swipe, for fingers. Up and down still scrolls the page.
+    // The press that ends a swipe doesn't open a quote.
     let finger: { id: number; x: number; y: number; dx: number } | null = null;
     list.addEventListener("pointerdown", (event) => {
       if (event.pointerType === "mouse" || !event.isPrimary) return;
       const { pointerId: id, clientX: x, clientY: y } = event;
       finger = { id, x, y, dx: 0 };
+      swiped = false;
     });
     list.addEventListener("pointermove", (event) => {
       if (event.pointerId !== finger?.id) return;
@@ -80,19 +108,20 @@ class QuoteDeck extends HTMLElement {
       const sideways = Math.abs(dx) > Math.abs(event.clientY - finger.y);
       if (!finger.dx && (Math.abs(dx) <= 8 || !sideways)) return;
       finger.dx = dx;
-      const quote = quotes[this.#at];
-      quote.dataset.held = "";
-      quote.style.setProperty("--drag", `${dx * 0.6}px`);
+      swiped = true;
+      const page = pages[this.#at];
+      page.dataset.held = "";
+      page.style.setProperty("--drag", `${dx * 0.6}px`);
     });
     const letGo = (event: PointerEvent) => {
       if (event.pointerId !== finger?.id) return;
       const { dx } = finger;
       finger = null;
-      const quote = quotes[this.#at];
-      delete quote.dataset.held;
+      const page = pages[this.#at];
+      delete page.dataset.held;
       if (event.type === "pointerup" && dx <= -SWIPE) forward();
       else if (event.type === "pointerup" && dx >= SWIPE) back();
-      quote.style.removeProperty("--drag");
+      page.style.removeProperty("--drag");
     };
     list.addEventListener("pointerup", letGo);
     list.addEventListener("pointercancel", letGo);
