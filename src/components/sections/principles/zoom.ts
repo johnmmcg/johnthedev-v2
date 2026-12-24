@@ -112,19 +112,25 @@ export function startZoom(section: HTMLElement) {
     };
     add(small.wall, sides(small.wall), sides(big.wall));
 
+    // The doorway leaves past the right side, standing on the floor all the way.
     const door = boxOf(small.door);
     const doorSeen = seen(door);
+    const wall = boxOf(big.wall);
+    const floor = getComputedStyle(big.wall).getPropertyValue("--floor");
     doorSeen.x = Math.max(doorSeen.x, innerWidth + 16);
+    doorSeen.y = wall.y + wall.h - parseFloat(floor) - doorSeen.h;
     add(small.door, { transform: STAY }, { transform: onto(door, doorSeen) });
 
+    const fade = (el: Element) =>
+      add(
+        el,
+        { opacity: 1 },
+        { opacity: 0 },
+        { in: { start: 0, length: 200 }, out: { start: 400, length: 260 } },
+      );
     const top = boxOf(small.top);
     add(small.top, { transform: STAY }, { transform: onto(top, seen(top)) });
-    add(
-      small.top,
-      { opacity: 1 },
-      { opacity: 0 },
-      { in: { start: 0, length: 200 }, out: { start: 400, length: 260 } },
-    );
+    fade(small.top);
 
     big.prints.forEach((print, i) => {
       const box = prints[i];
@@ -160,6 +166,8 @@ export function startZoom(section: HTMLElement) {
         { transform: STAY },
         { transform: onto(letters[i], away) },
       );
+      // Above or below the one you picked, it would cross the floor or the header.
+      if (Math.abs(letters[i].y - from.y) > from.h / 2) fade(frames[i]);
       // Its edge ends up as thin as the one beside it.
       const small = frames[i].firstElementChild!;
       add(small, edge(small), edge(big.prints[at], zoom));
@@ -183,21 +191,21 @@ export function startZoom(section: HTMLElement) {
     fill(big.top, 430, "none");
     fill(big.pager, 430);
 
-    // The header covers what is scrolled under it until that has turned into wall.
+    // The wall pushes the header off the top. Both move on one clock, so what is scrolled
+    // under the header never shows.
     const bar = document.querySelector<HTMLElement>("[data-bar]")!;
-    const parts = {
-      in: { start: 140, length: 140 },
-      out: { start: 360, length: 120 },
-    };
+    const height = px(bar.offsetHeight);
     for (const el of [bar, document.querySelector("[data-menu-button]")!]) {
-      const { opacity } = getComputedStyle(el);
-      add(el, { opacity }, { opacity: 0 }, parts);
+      add(
+        el,
+        { transform: "translateY(0)" },
+        { transform: `translateY(-${height})` },
+      );
     }
     add(
       dialog,
-      { clipPath: `inset(${px(bar.offsetHeight)} 0 0)` },
+      { clipPath: `inset(${height} 0 0)` },
       { clipPath: "inset(0 0 0)" },
-      parts,
     );
     return list;
   }
@@ -264,10 +272,21 @@ export function startZoom(section: HTMLElement) {
     play(pieces());
   }
 
+  /** The dialog lies on the page, not on the screen. See its styles for why. */
+  function place() {
+    dialog.style.setProperty("--top", px(window.scrollY));
+    dialog.style.setProperty("--screen", px(window.innerHeight));
+    const { scrollHeight, clientHeight } = dialog;
+    dialog.toggleAttribute("data-tall", scrollHeight > clientHeight + 1);
+  }
+
   const open = (i: number) =>
     move("near", () => {
       width = window.innerWidth;
+      // In place first: opening moves the focus into it, and the page would scroll there.
+      place();
       dialog.showModal();
+      place();
       dialog.scrollTop = 0;
       pages.show(i);
       pages.ones[i].scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -281,6 +300,7 @@ export function startZoom(section: HTMLElement) {
       const lost = bottom < 120 || top > window.innerHeight - 120;
       if (lost || width !== window.innerWidth) {
         section.scrollIntoView({ block: "center", behavior: "instant" });
+        place();
       }
     });
 
@@ -304,12 +324,15 @@ export function startZoom(section: HTMLElement) {
     leaving = true;
     history.back();
   }
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
     leaving = false;
+    // A swipe back has already shown the homepage sliding in.
+    const { hasUAVisualTransition: shown } = event;
     // Next the browser scrolls to where it remembers this page. Measure after that.
     requestAnimationFrame(() => {
       if (history.state?.principles) open(pages.indexOf(location.hash));
       else close();
+      if (shown) moves[0]?.finish();
     });
   });
   find("dialog [data-leave]").addEventListener("click", (event) => {
@@ -331,6 +354,11 @@ export function startZoom(section: HTMLElement) {
 
   window.addEventListener("resize", () => {
     if (window.innerWidth !== width) moves[0]?.finish();
+    if (dialog.open) place();
+  });
+  // A tap on the clock still takes the page to the top. The close-up goes with it.
+  window.addEventListener("scroll", () => {
+    if (dialog.open && !moves.length) place();
   });
   // A scroll in here is not a scroll of the page (lib/jump.ts and lib/settle.ts).
   for (const type of [

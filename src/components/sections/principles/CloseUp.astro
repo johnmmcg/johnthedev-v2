@@ -65,8 +65,8 @@ const Name = `h${level + 1}` as "h2" | "h3";
     grid-template-rows: auto 1fr;
     min-height: inherit;
     padding-bottom: calc(var(--ledge) + 1.5rem);
-    --floor: 2.25rem;
-    --ledge: 3.75rem;
+    --floor: calc(2.25rem + var(--under, 0px));
+    --ledge: calc(3.75rem + var(--under, 0px));
   }
   .wall {
     --line: 3px;

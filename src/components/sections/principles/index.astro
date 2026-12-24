@@ -16,7 +16,9 @@ import View from "./View.astro";
 
 <Section id="principles" class="home">
   <div class="room">
-    <span class="wall" data-wall aria-hidden="true"></span>
+    <span class="wall" data-wall aria-hidden="true">
+      <span class="above"></span>
+    </span>
     <div class="top on-field" data-top>
       <h2 id="principles-heading" class="sr-only">
         Principles
@@ -238,12 +240,16 @@ import View from "./View.astro";
     }
   }
 
+  /* Safari lets the page show through its toolbar, and paints over that with the color of
+     anything fixed to the bottom of the screen, late and in one jump. So this isn't fixed:
+     zoom.ts lays it on the page where the screen is, and it runs on under the toolbar. */
   dialog {
-    position: fixed;
-    inset: 0;
+    --under: 0px;
+    position: absolute;
+    inset: var(--top, 0) 0 auto;
     width: 100%;
     max-width: none;
-    height: 100%;
+    height: calc(var(--screen, 100svh) + var(--under));
     max-height: none;
     margin: 0;
     padding: 0;
@@ -254,11 +260,25 @@ import View from "./View.astro";
     /* CloseUp fills this. */
     min-height: 100%;
   }
-  dialog::backdrop {
-    background: none;
+  @media (hover: none) and (pointer: coarse) {
+    dialog {
+      --under: 8rem;
+    }
+    /* Only swipes between the letters. A page that can't scroll makes Safari's toolbar
+       solid, so the page under this one keeps its scroll. */
+    dialog:not([data-tall]),
+    dialog:not([data-tall]) :global(*) {
+      touch-action: pan-x pinch-zoom;
+    }
   }
-  :global(html:has(dialog[data-zoomed][open])) {
-    overflow: hidden;
+  /* It is fixed too. */
+  dialog::backdrop {
+    display: none;
+  }
+  @media (hover: hover), (pointer: fine) {
+    :global(html:has(dialog[data-zoomed][open])) {
+      overflow: hidden;
+    }
   }
 
   /* While it zooms, the wall and all that hangs on it here is what you see, under the
@@ -270,6 +290,17 @@ import View from "./View.astro";
   }
   [data-moving] dialog {
     overflow: hidden;
+  }
+  /* The bit of page above the wall moves up with it, over the section before. */
+  .above {
+    display: none;
+    position: absolute;
+    inset: auto -50vw 100%;
+    height: var(--section-y);
+    background: var(--paper);
+  }
+  [data-moving] .above {
+    display: block;
   }
   [data-moving] dialog :global(.wall),
   [data-moving] .frame[data-lifted] {
