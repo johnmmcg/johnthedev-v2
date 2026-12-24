@@ -1,5 +1,5 @@
+import { showLabel, Timers } from "../../../lib/demo";
 import { reducedMotion } from "../../../lib/motion";
-import { showLabel, Timers } from "./demo";
 
 type State = "idle" | "busy" | "review" | "approved";
 
