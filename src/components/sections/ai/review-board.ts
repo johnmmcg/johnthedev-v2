@@ -1,0 +1,163 @@
+import { reducedMotion } from "../../../lib/motion";
+import { showLabel, Timers } from "./demo";
+
+type State = "idle" | "busy" | "review" | "approved";
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+class ReviewBoard extends HTMLElement {
+  #pins = [...this.querySelectorAll<HTMLElement>("[data-pin]")];
+  #board = this.querySelector<HTMLElement>("[data-board]")!;
+  #before = this.querySelector<HTMLElement>("[data-shot=pr]")!;
+  #after = this.querySelector<HTMLElement>("[data-shot=next]")!;
+  #screen = this.#after.querySelector<HTMLElement>("[data-screen]")!;
+  #cursor = this.querySelector<HTMLElement>("[data-cursor]")!;
+  #list = this.querySelector<HTMLElement>("[data-list]")!;
+  #template = this.querySelector<HTMLTemplateElement>("[data-comment]")!;
+  #say = this.querySelector<HTMLElement>("[data-say]")!;
+  #main = this.querySelector<HTMLElement>("[data-main]")!;
+  #start = this.#say.textContent!.trim();
+  #timers = new Timers();
+  #state: State = "idle";
+
+  connectedCallback() {
+    for (const pin of this.#pins) {
+      pin.addEventListener("click", () => this.#comment(pin));
+    }
+    this.#main.addEventListener("click", () => {
+      if (this.#main.ariaDisabled === "true") return;
+      if (this.#state === "idle") this.#handOver();
+      else if (this.#state === "review") this.#approve();
+      else this.#startOver();
+    });
+  }
+  disconnectedCallback() {
+    this.#timers.clear();
+  }
+
+  /** The pins with a comment, top to bottom. */
+  get #commented() {
+    return this.#pins.filter((pin) => pin.dataset.is);
+  }
+
+  #set(state: State, say: string, canPress = true) {
+    this.#state = this.dataset.state = state;
+    showLabel(this.#main, state);
+    this.#main.ariaDisabled = String(!canPress);
+    this.#say.textContent = say;
+  }
+
+  #comment(pin: HTMLElement) {
+    if (this.#state !== "idle" || pin.dataset.is) return;
+    pin.dataset.is = "pinned";
+    pin.ariaDisabled = "true";
+
+    const row = this.#template.content.cloneNode(true) as DocumentFragment;
+    const [number, says] = row.querySelectorAll("b, p");
+    number.textContent = pin.dataset.pin!;
+    says.textContent = pin.dataset.says!;
+    const place = this.#commented.indexOf(pin);
+    this.#list.insertBefore(row, this.#list.children[place] ?? null);
+    this.#mark(pin, "Pinned");
+
+    this.toggleAttribute("data-commented", true);
+    const count = this.#commented.length;
+    const next =
+      count < this.#pins.length
+        ? "Add another, or hand it over."
+        : "Hand it over.";
+    this.#set("idle", `${plural(count, "comment")} on the board. ${next}`);
+  }
+
+  /** What the list says next to a comment. */
+  #mark(pin: HTMLElement, text: string, is = "") {
+    const row = this.#list.children[this.#commented.indexOf(pin)];
+    const status = row.querySelector("span")!;
+    status.textContent = text;
+    status.dataset.is = is;
+  }
+
+  /** Move Claude's cursor to a spot on `el`, given as shares of its size. */
+  #point(el: HTMLElement, x: number, y: number) {
+    const spot = el.getBoundingClientRect();
+    const board = this.#board.getBoundingClientRect();
+    const left = spot.left - board.left + spot.width * x;
+    const top = spot.top - board.top + spot.height * y;
+    const furthest = board.width - this.#cursor.offsetWidth - 4;
+    this.#cursor.style.transform = `translate(${Math.min(left, furthest)}px, ${top}px)`;
+  }
+
+  #handOver() {
+    const pins = this.#commented;
+    let time = 0;
+    const then = (ms: number, run: () => void) => {
+      time += reducedMotion() ? Math.min(ms, 350) : ms;
+      this.#timers.after(time, run);
+    };
+
+    this.#cursor.dataset.placed = "";
+    this.#point(this.#before, 0.5, 1);
+    this.#cursor.getBoundingClientRect();
+    delete this.#cursor.dataset.placed;
+    this.#set("busy", "Reading each comment where it's pinned.", false);
+
+    then(200, () => this.#point(pins[0], 0.7, 0.62));
+    pins.forEach((pin, i) => {
+      then(620, () => {
+        pin.dataset.is = "reading";
+        this.#mark(pin, "Reading");
+      });
+      then(620, () => {
+        pin.dataset.is = "pinned";
+        this.#mark(pin, "Read");
+        if (pins[i + 1]) this.#point(pins[i + 1], 0.7, 0.62);
+        else this.#say.textContent = "Pushing a commit for each comment.";
+      });
+    });
+    then(0, () => this.#point(pins[0], 0.7, 0.62));
+    pins.forEach((pin, i) => {
+      then(520, () => {
+        pin.dataset.is = "done";
+        this.#mark(pin, pin.dataset.commit!, "commit");
+        this.#screen.dataset.fixed = pins
+          .slice(0, i + 1)
+          .map((fixed) => fixed.dataset.pin)
+          .join(" ");
+      });
+      then(520, () => {
+        if (pins[i + 1]) this.#point(pins[i + 1], 0.7, 0.62);
+      });
+    });
+    then(0, () => {
+      this.#say.textContent = "Taking new screenshots.";
+      this.#point(this.#after, 0.42, 0.72);
+    });
+    then(800, () => this.#after.toggleAttribute("data-landed", true));
+    then(620, () =>
+      this.#set(
+        "review",
+        `${plural(pins.length, "commit")} pushed, screenshots updated. Your turn to review again.`,
+      ),
+    );
+  }
+
+  #approve() {
+    for (const pin of this.#commented) this.#mark(pin, "Approved", "approved");
+    this.#set("approved", "Approved. The PR has its design review.");
+  }
+
+  #startOver() {
+    this.#timers.clear();
+    for (const pin of this.#pins) {
+      delete pin.dataset.is;
+      pin.ariaDisabled = null;
+    }
+    this.#list.replaceChildren();
+    this.toggleAttribute("data-commented", false);
+    this.#after.toggleAttribute("data-landed", false);
+    delete this.#screen.dataset.fixed;
+    this.#set("idle", this.#start, false);
+  }
+}
+
+customElements.define("review-board", ReviewBoard);

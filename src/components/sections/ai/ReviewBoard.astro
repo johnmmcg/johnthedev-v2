@@ -1,0 +1,413 @@
+---
+/* The visitor plays the designer: pin comments on the PR screenshots, hand them over,
+   watch Claude push a commit for each, then review the updated screenshots.
+   Everything is made up. The script is in review-board.ts. */
+import { comments } from "../../../data/ai";
+import BrushButton from "../../ui/BrushButton.astro";
+import AppScreen from "./AppScreen.astro";
+import Simulation from "./Simulation.astro";
+import Swap from "./Swap.astro";
+---
+
+<review-board class="demo on-raise" data-state="idle">
+  <div class="fig" data-board>
+    <div class="shot" data-shot="pr">
+      <p class="caption">PR screenshots</p>
+      <AppScreen />
+      {comments.map(({ about, says, commit }, i) => (
+        <button
+          type="button"
+          class="pin"
+          data-pin={i + 1}
+          data-says={says}
+          data-commit={commit}
+          aria-label={`Comment on ${about}`}
+        >
+          <span>
+            <i class="plus" />
+            <b>{i + 1}</b>
+            <svg class="tick" viewBox="0 0 16 16">
+              <path d="M3 8.5l3.2 3.2L13 4.8" />
+            </svg>
+          </span>
+        </button>
+      ))}
+    </div>
+    <div class="shot next" data-shot="next">
+      <p class="caption">
+        Updated
+        <svg class="tick" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 8.5l3.2 3.2L13 4.8"></path>
+        </svg>
+      </p>
+      <AppScreen />
+      <p class="empty">New screenshots land here</p>
+    </div>
+    <span class="cursor" aria-hidden="true" data-cursor>
+      <svg viewBox="0 0 20 20">
+        <path d="M3 2l14 6.2-6.1 2.3L8.4 17z"></path>
+      </svg>
+      <b>Claude</b>
+    </span>
+  </div>
+  <div class="side">
+    <Simulation>A made-up Greenlight Rent screen.</Simulation>
+    <div class="comments">
+      <p class="prompt">You're the designer. Tap a plus to leave a comment.</p>
+      <ol role="list" aria-label="Comments" data-list></ol>
+      <template data-comment>
+        <li>
+          <b></b>
+          <p></p>
+          <span></span>
+        </li>
+      </template>
+    </div>
+    <p class="say" role="status" data-say>
+      The PR screenshots are ready for review.
+    </p>
+    <BrushButton class="main" data-main aria-disabled="true">
+      <Swap
+        labels={{
+          idle: "Hand it to Claude",
+          busy: "Claude is on it",
+          review: "Approve the changes",
+          approved: "Start over",
+        }}
+      />
+    </BrushButton>
+  </div>
+</review-board>
+
+<script>
+  import "./review-board";
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    margin-top: 1.25rem;
+    padding: 0.5rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  :global(html:not([data-js])) .demo {
+    display: none;
+  }
+
+  .fig {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: clamp(1.75rem, 5vw, 3.5rem);
+    overflow: hidden;
+    padding: 0.875rem 0.875rem 1.25rem;
+    border-radius: 0.9375rem;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--on-field) 26%, transparent) 1px,
+        transparent 1.4px
+      )
+      0 0 / 1.25rem 1.25rem var(--field-designer);
+    color: var(--on-field);
+  }
+  .shot {
+    --caption: 1.75rem;
+    position: relative;
+    flex: 0 1 14.5rem;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: var(--caption);
+    font-size: var(--text-0);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .tick {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 16;
+    stroke-dashoffset: 16;
+  }
+  .demo[data-state="approved"] .caption .tick,
+  .pin[data-is="done"] .tick {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--t2) var(--ease);
+  }
+
+  /* The second shot is an empty frame until the commits are in. */
+  .empty {
+    position: absolute;
+    inset: var(--caption) 0 0;
+    display: grid;
+    place-items: center;
+    padding: 10cqw;
+    border: 2.5px dashed var(--on-field);
+    border-radius: 6cqw;
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    transition: opacity var(--t2) var(--ease);
+  }
+  .next :global([data-screen]) {
+    opacity: 0;
+    transition: opacity var(--t3) var(--ease);
+  }
+  .next[data-landed] :global([data-screen]) {
+    opacity: 1;
+  }
+  .next[data-landed] .empty {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .pin {
+    position: absolute;
+    left: 100%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -1.375rem 0 0 -1.0625rem;
+  }
+  .pin[data-pin="1"] {
+    top: calc(var(--caption) + 15.5cqw + 2px);
+  }
+  .pin[data-pin="2"] {
+    top: calc(var(--caption) + 62cqw);
+  }
+  .pin[data-pin="3"] {
+    top: calc(var(--caption) + 99cqw);
+  }
+  .pin > span {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border: 2px solid var(--on-field);
+    border-radius: 50% 50% 50% 0.25rem;
+    background: var(--on-field-paper);
+    transition:
+      scale var(--t2) var(--ease),
+      background-color var(--t1) var(--ease),
+      color var(--t1) var(--ease);
+  }
+  .pin > span > * {
+    grid-area: 1 / 1;
+  }
+  .pin b {
+    font-size: var(--text-0);
+    line-height: 1;
+    opacity: 0;
+  }
+  .pin .tick {
+    width: 1rem;
+    height: 1rem;
+  }
+  .plus {
+    width: 0.75rem;
+    height: 0.75rem;
+    background:
+      linear-gradient(currentColor 0 0) 50% / 100% 2.5px no-repeat,
+      linear-gradient(currentColor 0 0) 50% / 2.5px 100% no-repeat;
+  }
+  @media (hover: hover) {
+    .pin:not([data-is]):hover > span {
+      scale: 1.12;
+    }
+  }
+  .pin:not([data-is]):active > span {
+    scale: 0.88;
+  }
+  .pin:focus-visible {
+    outline-color: var(--on-field);
+    outline-offset: -3px;
+    border-radius: 50%;
+  }
+  .pin[data-is] {
+    cursor: default;
+  }
+  .pin[data-is] > span {
+    background: var(--on-field);
+    color: var(--on-field-paper);
+  }
+  .pin[data-is] .plus,
+  .pin[data-is="done"] b {
+    opacity: 0;
+  }
+  .pin:is([data-is="pinned"], [data-is="reading"]) b {
+    opacity: 1;
+  }
+  .pin[data-is="reading"] > span {
+    scale: 1.22;
+  }
+  .demo:not([data-state="idle"]) .pin:not([data-is]) {
+    visibility: hidden;
+  }
+
+  /* Claude's cursor, like anyone else's on a shared board. */
+  .cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 640ms var(--ease),
+      opacity var(--t1) linear;
+  }
+  .cursor[data-placed] {
+    transition: none;
+  }
+  .demo[data-state="busy"] .cursor {
+    opacity: 1;
+  }
+  .cursor svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: var(--unfurl-blue);
+    stroke: var(--on-field-paper);
+    stroke-width: 1.25;
+  }
+  .cursor b {
+    margin: 1rem 0 0 -0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background: var(--unfurl-blue);
+    color: var(--on-field-paper);
+    font-size: 0.875rem;
+    line-height: 1.1;
+  }
+
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: 0.875rem 0.5rem 0.5rem;
+  }
+  .comments {
+    display: grid;
+    align-items: start;
+    min-height: 7.125rem;
+  }
+  .comments > * {
+    grid-area: 1 / 1;
+  }
+  .prompt {
+    font-weight: 600;
+    line-height: 1.4;
+    transition: opacity var(--t1) linear;
+  }
+  .demo[data-commented] .prompt {
+    opacity: 0;
+    visibility: hidden;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.375rem 1fr auto;
+    gap: 0.625rem;
+    align-items: center;
+    min-height: 2.375rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--text-0);
+    line-height: 1.25;
+    animation: comment-in var(--t2) var(--ease) both;
+  }
+  @keyframes comment-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem);
+    }
+  }
+  li b {
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8125rem;
+  }
+  li span {
+    color: var(--mute);
+  }
+  li [data-is="commit"] {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  li [data-is="approved"] {
+    color: var(--accent-lead);
+    font-weight: 650;
+  }
+  .say {
+    min-height: 2.8em;
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 22.49rem) {
+    li {
+      font-size: 0.875rem;
+    }
+    /* Room for a fingertip between the pins on the smallest screen. */
+    .pin[data-pin="1"] {
+      top: calc(var(--caption) + 13cqw);
+    }
+    .pin[data-pin="2"] {
+      top: calc(var(--caption) + 57cqw);
+    }
+    .pin[data-pin="3"] {
+      top: calc(var(--caption) + 101cqw);
+    }
+  }
+  @media (min-width: 60rem) {
+    .demo {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+    .fig {
+      padding: 1.5rem 2.5rem 2rem;
+    }
+    .side {
+      grid-template-rows: auto 1fr auto auto;
+      align-content: stretch;
+      padding: 1rem 0.875rem 0.75rem 1.5rem;
+    }
+    .comments {
+      min-height: 9rem;
+    }
+    .main {
+      justify-self: start;
+    }
+    li {
+      min-height: 3rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    li {
+      font-size: var(--text-1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="108" viewBox="0 0 162 108">
+  <defs>
+    <g id="n0">
+      <circle r="12"/>
+      <circle r="4.2"/>
+      <circle cx="-8" cy="-2" r="0.9" class="dot"/>
+      <circle cx="-5" cy="6" r="0.9" class="dot"/>
+      <circle cx="1" cy="8.4" r="0.9" class="dot"/>
+      <circle cx="7.6" cy="3" r="0.9" class="dot"/>
+      <circle cx="6" cy="-5.6" r="0.9" class="dot"/>
+      <circle cx="-2" cy="-8.2" r="0.9" class="dot"/>
+    </g>
+    <g id="n1">
+      <path d="M-11.5 -2.5H11.5C11.5 6 6 10.5 0 10.5S-11.5 6 -11.5 -2.5ZM-5 13.2H5M-4 -6C-6 -8 -2 -10 -4 -12.5M3 -6C1 -8 5 -10 3 -12.5"/>
+    </g>
+    <g id="n2">
+      <path d="M3 -9.5C10 -9 13.5 -2 11 4.5C8 11.5 -1 13 -7.5 9.5C-14 6 -12.5 -.5 -7.5 -3C-3 -5.2 -3 -10 3 -9.5ZM3 -9.5C3.2 -11.2 4 -12.4 5 -13M3.4 -11C-.5 -14.5 -4.5 -13.6 -6.5 -11.6C-3.6 -9.6 .4 -9.4 3.4 -11M7.6 -3.2C8.8 .2 7.6 3.6 5 5.4"/>
+    </g>
+  </defs>
+  <style>.dot { fill: #000; stroke: none }</style>
+  <g fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#n0" transform="translate(27 27) rotate(-12) scale(1.12)"/>
+    <use href="#n1" transform="translate(81 27) rotate(10) scale(1.12)"/>
+    <use href="#n2" transform="translate(135 27) rotate(-8) scale(1.12)"/>
+    <use href="#n2" transform="translate(0 81) rotate(14) scale(1.12)"/>
+    <use href="#n2" transform="translate(162 81) rotate(14) scale(1.12)"/>
+    <use href="#n0" transform="translate(54 81) rotate(16) scale(1.12)"/>
+    <use href="#n1" transform="translate(108 81) rotate(-14) scale(1.12)"/>
+  </g>
+</svg>

@@ -1,0 +1,147 @@
+---
+import { beyondCode, stops, tech } from "../../data/resume";
+
+/* A chart of the skills that came along, oldest stop on the left. The sentence beside
+   each line says the same thing, so the chart itself is for the eye only. */
+const oldest = stops.toReversed();
+const groups = [
+  { name: "Tech", threads: tech },
+  { name: "Beyond code", threads: beyondCode },
+];
+const at = (key: string) => oldest.findIndex((stop) => stop.key === key);
+---
+
+<section class="threads" aria-labelledby="threads-heading">
+  <h2 id="threads-heading">What came along</h2>
+  <p class="how">
+    Each line starts where I picked it up. A dot is a stop that used it.
+  </p>
+  {groups.map(({ name, threads }) => (
+    <>
+      <h3>{name}</h3>
+      <ul role="list" class:list={{ thick: name !== "Tech" }}>
+        {threads.map(({ name, color, used, says }) => (
+          <li style={`--line: ${color}`}>
+            <b>{name}</b>
+            <span
+              class="line"
+              style={`--start: ${at(used[0])}`}
+              aria-hidden="true"
+            >
+              {used.map((key) => (
+                <span style={`--at: ${at(key)}`}></span>
+              ))}
+            </span>
+            <span class="says">{says}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+  <p class="years" aria-hidden="true">
+    {oldest.map(({ year }) => (
+      <span>{year.replace(/^20/, "'")}</span>
+    ))}
+  </p>
+</section>
+
+<style>
+  .threads {
+    margin-top: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-3);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .how {
+    margin-top: 0.125rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  h3 {
+    margin-top: 1.5rem;
+    font-size: var(--text-0);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  ul {
+    display: grid;
+    gap: 1.125rem;
+    max-width: 46rem;
+    margin-top: 1rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  b {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .line {
+    --step: calc(100% / 9);
+    --thick: 3px;
+    position: relative;
+    height: 1.5rem;
+  }
+  .thick .line {
+    --thick: 7px;
+  }
+  .line::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - var(--thick) / 2);
+    right: 0;
+    left: calc((var(--start) + 0.5) * var(--step));
+    height: var(--thick);
+    background: var(--line);
+  }
+  .line span {
+    position: absolute;
+    top: calc(50% - 0.375rem);
+    left: calc((var(--at) + 0.5) * var(--step) - 0.375rem);
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--line);
+    box-shadow: 0 0 0 2.5px var(--paper);
+  }
+  .says {
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .years {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    max-width: 46rem;
+    margin-top: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--rule);
+    color: var(--mute);
+    font-size: var(--text-0);
+    font-weight: 600;
+    text-align: center;
+  }
+  @media (min-width: 48rem) {
+    .threads {
+      margin-top: 2.5rem;
+    }
+    li {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      align-items: center;
+      column-gap: 1rem;
+    }
+    .says {
+      grid-column: 2;
+    }
+    .years {
+      padding-left: 10.5rem;
+    }
+  }
+</style>
