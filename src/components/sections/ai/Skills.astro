@@ -1,8 +1,7 @@
 ---
 /* The skills John wrote, as tabs. Without script every skill shows, one under another. */
-import { jstack, moreAboutSkills, skillTypes } from "../../../data/ai";
+import { jstack, skillTypes } from "../../../data/ai";
 import BrushTab from "../../ui/BrushTab.astro";
-import CloserLook from "../../ui/CloserLook.astro";
 
 const skills = skillTypes.flatMap(({ skills }) => skills);
 const open = "conductor";
@@ -11,8 +10,7 @@ const open = "conductor";
 <div>
   <h3 id="ai-skills">Skills I wrote</h3>
   <p class="note">
-    A skill is a small instruction file that teaches an agent how I work. These
-    ten are mine.
+    A skill is a small instruction file that teaches an agent how I work.
   </p>
   <skill-tabs>
     <div class="tabs" role="tablist" aria-labelledby="ai-skills">
@@ -59,21 +57,8 @@ const open = "conductor";
     </div>
   </skill-tabs>
   <p class="note">
-    I use skills from the community too. My own set is public:{" "}
-    <a href={jstack}>JStack on GitHub</a>.
+    Most of them are public, in <a href={jstack}>JStack on GitHub</a>.
   </p>
-  <div class="more">
-    <CloserLook title="Work skills and borrowed ones" level={4}>
-      <dl>
-        {moreAboutSkills.map(({ name, text }) => (
-          <div>
-            <dt>{name}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
-    </CloserLook>
-  </div>
 </div>
 
 <script>
@@ -168,17 +153,6 @@ const open = "conductor";
     margin-top: 0.25rem;
     padding-top: 0.5rem;
     border-top: 1px solid color-mix(in srgb, var(--on-field) 30%, transparent);
-  }
-
-  .more {
-    margin-top: 0.75rem;
-  }
-  dl {
-    display: grid;
-    gap: 0.75rem;
-  }
-  dt {
-    font-weight: 650;
   }
 
   :global(html:not([data-js])) .tabs {

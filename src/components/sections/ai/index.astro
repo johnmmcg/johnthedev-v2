@@ -2,9 +2,11 @@
 import { personDecides, skillPage } from "../../../data/ai";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
+import Borrowed from "./Borrowed.astro";
 import Conductor from "./Conductor.astro";
 import ReviewBoard from "./ReviewBoard.astro";
 import Skills from "./Skills.astro";
+import Taught from "./Taught.astro";
 ---
 
 <Section id="ai" class="ai">
@@ -43,7 +45,8 @@ import Skills from "./Skills.astro";
 
   <div class="kit">
     <Skills />
-    <div>
+    <Borrowed />
+    <div class="person">
       <h3 id="ai-person">A person always decides</h3>
       <ul role="list" class="gates" aria-labelledby="ai-person">
         {personDecides.map(({ what, how }) => (
@@ -53,11 +56,9 @@ import Skills from "./Skills.astro";
         ))}
       </ul>
     </div>
-    <p class="taught">
-      <b>I taught it too.</b> I ran a company-wide workshop on AI-assisted
-      engineering with people in the loop, and drafted the standard for it.
-    </p>
   </div>
+
+  <Taught />
 </Section>
 
 <style>
@@ -115,32 +116,32 @@ import Skills from "./Skills.astro";
     margin-top: 0.625rem;
     border-top: 1px solid var(--rule);
   }
+  .gates b {
+    display: block;
+  }
   .gates li {
     padding-block: 0.625rem;
     border-bottom: 1px solid var(--rule);
     line-height: 1.4;
   }
-  .taught {
-    max-width: 33rem;
-    line-height: 1.45;
-    text-wrap: pretty;
-  }
-  .taught b {
-    color: var(--accent);
-  }
-
   @media (min-width: 60rem) {
     .kit {
-      grid-template: auto 1fr / minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
       align-items: start;
       gap: 2rem 4rem;
       margin-top: 3rem;
     }
-    .kit > :global(:first-child) {
-      grid-row: 1 / 3;
+    .person {
+      grid-column: 1 / -1;
     }
-    .taught {
-      grid-column: 2;
+    .gates {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem;
+      padding-top: 0.25rem;
+    }
+    .gates li {
+      border: 0;
     }
   }
 </style>

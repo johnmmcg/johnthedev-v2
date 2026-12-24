@@ -107,6 +107,18 @@ export const skillTypes = [
         does: "Works through review comments, fixes them and replies.",
         saves: "the back and forth on small fixes.",
       },
+      {
+        name: "backburner",
+        is: ["Workflow", "Agent swarm", "Written at work"],
+        does: "Lets any engineer hand a well-defined task to background agents, with a spending cap.",
+        saves: "leaving small, clear tasks until someone has a free hour.",
+      },
+      {
+        name: "experiment-sign-off",
+        is: ["Workflow", "Written at work"],
+        does: "Walks an experiment through its sign-off. Every experiment has to pass before it ships.",
+        saves: "finding the gap in an experiment after it ships.",
+      },
     ],
   },
   {
@@ -145,18 +157,37 @@ export const skillTypes = [
   },
 ];
 
-export const moreAboutSkills = [
+export const tools = [
+  { name: "Claude Code", href: "https://claude.com/product/claude-code" },
+  { name: "Claude Duet", href: "https://claude.com/product/claude-duet" },
+  { name: "T3 Code", href: "https://t3.codes" },
+];
+
+/** Skill sets other people wrote, and what I reach for in each. */
+export const borrowed = [
   {
-    name: "Written at work",
-    text: "Handing work to background agents with a spending cap. The sign-off every experiment goes through.",
+    name: "pstack",
+    by: "poteto",
+    href: "https://github.com/cursor/plugins/tree/main/pstack",
+    uses: "Its unslop skill takes the AI habits out of writing.",
   },
   {
-    name: "From other people",
-    text: "unslop and the T3 stack skills. I use them. I didn't write them.",
+    name: "tstack",
+    by: "Theo Browne",
+    href: "https://github.com/t3dotgg/tstack",
+    uses: "Its council skill has three models review the same work.",
   },
   {
-    name: "Tools around them",
-    text: "Claude Code first. Also T3 Code, Cursor, GitHub, Linear and Context7.",
+    name: "skills",
+    by: "Matt Pocock",
+    href: "https://github.com/mattpocock/skills",
+    uses: "The grilling skill questions a plan until it holds up.",
+  },
+  {
+    name: "impeccable",
+    by: "Paul Bakaus",
+    href: "https://github.com/pbakaus/impeccable",
+    uses: "Audits and polishes an interface.",
   },
 ];
 

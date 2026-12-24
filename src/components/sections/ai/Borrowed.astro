@@ -1,0 +1,71 @@
+---
+/* What John uses and didn't make: other people's skills, and the tools. */
+import { borrowed, tools } from "../../../data/ai";
+---
+
+<div>
+  <h3 id="ai-borrowed">Skills I use from other people</h3>
+  <ul role="list" class="borrowed" aria-labelledby="ai-borrowed">
+    {borrowed.map(({ name, by, href, uses }) => (
+      <li>
+        <span>
+          <a href={href}>{name}</a> by {by}
+        </span>
+        <span class="uses">{uses}</span>
+      </li>
+    ))}
+  </ul>
+
+  <h3 class="next" id="ai-tools">
+    Tools I run them in
+  </h3>
+  <ul role="list" class="tools" aria-labelledby="ai-tools">
+    {tools.map(({ name, href }) => (
+      <li>
+        <a href={href}>{name}</a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .next {
+    margin-top: 1.75rem;
+  }
+  .borrowed {
+    margin-top: 0.625rem;
+    border-top: 1px solid var(--rule);
+  }
+  .borrowed li {
+    display: grid;
+    gap: 0.125rem 1rem;
+    padding-block: 0.625rem;
+    border-bottom: 1px solid var(--rule);
+    line-height: 1.4;
+  }
+  .uses {
+    color: var(--mute);
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.125rem;
+  }
+  /* The padding is room for a finger. */
+  .borrowed a,
+  .tools a {
+    padding-block: 0.625rem;
+    font-weight: 650;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  .tools a {
+    display: inline-block;
+  }
+  @media (min-width: 40rem) and (max-width: 59.99rem) {
+    .borrowed li {
+      grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+    }
+  }
+</style>
