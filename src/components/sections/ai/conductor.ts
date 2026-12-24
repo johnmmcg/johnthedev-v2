@@ -18,7 +18,6 @@ const FACES: Record<State, Face> = {
   ready: "cue",
   merged: "finale",
 };
-const BUSY: State[] = ["planning", "working", "merged"];
 
 /* The plan is written one part at a time. Each beat is long enough to read. */
 const BEATS = [
@@ -35,6 +34,8 @@ const BUILD_MS = 3200;
 const TEST_MS = 2600;
 const FIX_MS = 2800;
 const REVIEW_MS = 2800;
+/** A second click this soon was meant for the button's last label. */
+const DOUBLE_CLICK_MS = 450;
 
 class ConductorDemo extends HTMLElement {
   #lanes = [...this.querySelectorAll<HTMLElement>("[data-lane]")];
@@ -46,13 +47,21 @@ class ConductorDemo extends HTMLElement {
   #reset = this.querySelector<HTMLElement>("[data-reset]")!;
   #timers = new Timers();
   #state: State = "idle";
+  #since = 0;
+  /** Where the wait ends. The main button goes straight there. */
+  #next = () => {};
 
   connectedCallback() {
     this.#main.addEventListener("click", () => {
+      if (performance.now() - this.#since < DOUBLE_CLICK_MS) return;
       if (this.#state === "idle") this.#plan();
       else if (this.#state === "planned") this.#handOff();
       else if (this.#state === "failed") this.#sendBack();
       else if (this.#state === "ready") this.#merge();
+      else if (this.#state !== "merged") {
+        this.#timers.clear();
+        this.#next();
+      }
     });
     this.#reset.addEventListener("click", () => {
       if (this.#state !== "idle") this.#clear();
@@ -74,7 +83,8 @@ class ConductorDemo extends HTMLElement {
   #set(state: State, step: Step, say: string) {
     this.#state = this.dataset.state = state;
     this.#face.dataset.face = FACES[state];
-    this.#main.ariaDisabled = String(BUSY.includes(state));
+    this.#since = performance.now();
+    this.#main.ariaDisabled = String(state === "merged");
     this.#reset.ariaDisabled = String(state === "idle");
     showLabel(this.#main, state);
     this.#go(step, say);
@@ -121,12 +131,11 @@ class ConductorDemo extends HTMLElement {
   }
 
   #plan() {
-    const planned = () =>
-      this.#set("planned", "plan", "That's the plan. Ready when you are.");
-    if (reducedMotion()) {
+    this.#next = () => {
       this.dataset.written = BEATS.map(({ part }) => part).join(" ");
-      return planned();
-    }
+      this.#set("planned", "plan", "That's the plan. Ready when you are.");
+    };
+    if (reducedMotion()) return this.#next();
     let time = 0;
     BEATS.forEach(({ part, says, ms }, i) => {
       const write = () => {
@@ -139,7 +148,7 @@ class ConductorDemo extends HTMLElement {
       } else this.#timers.after(time, write);
       time += ms;
     });
-    this.#timers.after(time, planned);
+    this.#timers.after(time, this.#next);
   }
 
   #handOff() {
@@ -152,12 +161,13 @@ class ConductorDemo extends HTMLElement {
       "build",
       "They build at once, each in its own copy of the code.",
     );
-    if (reducedMotion()) return this.#fail();
+    this.#next = () => this.#fail();
+    if (reducedMotion()) return this.#next();
     this.#timers.after(BUILD_MS, () => {
       this.#all("working", "Testing");
       this.#go("test", "Now the tests. Every edge case has one.");
     });
-    this.#timers.after(BUILD_MS + TEST_MS, () => this.#fail());
+    this.#timers.after(BUILD_MS + TEST_MS, this.#next);
   }
 
   #fail() {
@@ -179,7 +189,8 @@ class ConductorDemo extends HTMLElement {
       "test",
       `Agent ${failing + 1} fixes it and tests again. The others wait.`,
     );
-    if (reducedMotion()) return this.#ready();
+    this.#next = () => this.#ready();
+    if (reducedMotion()) return this.#next();
     this.#timers.after(FIX_MS, () => {
       this.#all("working", "In review");
       this.#go(
@@ -187,15 +198,16 @@ class ConductorDemo extends HTMLElement {
         "All the tests pass. Now screenshots, and a review of each one.",
       );
     });
-    this.#timers.after(FIX_MS + REVIEW_MS, () => this.#ready());
+    this.#timers.after(FIX_MS + REVIEW_MS, this.#next);
   }
 
   #ready() {
+    const { risk } = this.#task;
     this.#all("ready", "Ready");
     this.#set(
       "ready",
       "merge",
-      "Three small pull requests, tested and reviewed. Nothing merges without a yes.",
+      `Tests pass. AI rates this high risk: ${risk}. I check it first.`,
     );
   }
 

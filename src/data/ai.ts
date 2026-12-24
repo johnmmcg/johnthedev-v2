@@ -1,10 +1,12 @@
 /* The words of the AI section's demos and lists. The tasks and the review are made up. */
 
 export const jstack = "https://github.com/johnmmcg/jstack";
+const tstack = "https://github.com/t3dotgg/tstack";
 export const skillPage = (name: string) => `${jstack}/tree/main/skills/${name}`;
 
 /** Each piece of the plan is one small pull request for one agent, with the edge case it
-    owns. `failing` is the agent whose edge case fails its test once. */
+    owns. `failing` is the agent whose edge case fails its test once.
+    `risk` is why the change needs John's review before it merges. */
 export const tasks = [
   {
     name: "Add a loading state",
@@ -16,6 +18,7 @@ export const tasks = [
       { job: "Test slow and fast loads", edge: "A load so fast it flashes" },
     ],
     failing: 1,
+    risk: "every visitor loads this page",
   },
   {
     name: "Expire a document link",
@@ -33,6 +36,7 @@ export const tasks = [
       { job: "Test fresh and old links", edge: "It ends in another time zone" },
     ],
     failing: 2,
+    risk: "it sets who can open a file",
   },
   {
     name: "Fix a date on a receipt",
@@ -47,6 +51,7 @@ export const tasks = [
       },
     ],
     failing: 0,
+    risk: "receipts are payment records",
   },
 ];
 
@@ -61,8 +66,17 @@ export const comments = [
   { about: "the button", says: "Button looks turned off.", commit: "9f62e18" },
 ];
 
-/** The skills by type. `is` says what kind of thing each one is. */
-export const skillTypes = [
+interface Skill {
+  name: string;
+  /** What kind of thing it is. */
+  is: string[];
+  does: string;
+  saves: string;
+  /** Whose idea or work it started from, as HTML. */
+  credit?: string;
+}
+
+export const skillTypes: { type: string; skills: Skill[] }[] = [
   {
     type: "Presets",
     skills: [
@@ -102,6 +116,13 @@ export const skillTypes = [
         saves: "settling for the first idea.",
       },
       {
+        name: "catch-up",
+        is: ["Workflow"],
+        does: "Tells me where a thread, a pull request, or a doc stands, short enough to read in 15 seconds. Old work also gets a call: drop it, or keep going.",
+        saves: "rereading a week of messages to find where I left off.",
+        credit: `Extended from <a href="${tstack}">tstack</a> for my own needs.`,
+      },
+      {
         name: "address-review",
         is: ["Workflow"],
         does: "Works through review comments, fixes them, and replies.",
@@ -109,13 +130,13 @@ export const skillTypes = [
       },
       {
         name: "backburner",
-        is: ["Workflow", "Agent swarm", "Written at work"],
+        is: ["Workflow", "Agent swarm"],
         does: "Lets any engineer hand a well-defined task to background agents, with a spending cap.",
         saves: "leaving small, clear tasks until someone has a free hour.",
       },
       {
         name: "experiment-sign-off",
-        is: ["Workflow", "Written at work"],
+        is: ["Workflow"],
         does: "Walks an experiment through its sign-off. Every experiment has to pass before it ships.",
         saves: "finding the gap in an experiment after it ships.",
       },
@@ -152,6 +173,13 @@ export const skillTypes = [
         is: ["Scheduled routine"],
         does: "Reads back over old chats, finds corrections that repeat, and proposes edits to my notes.",
         saves: "giving the same correction twice.",
+        credit: `The idea came from Lamis Mukta’s talk, <a href="https://www.youtube.com/watch?v=tTcxVv8HHNw">Learning while you sleep</a>.`,
+      },
+      {
+        name: "todo",
+        is: ["Routine"],
+        does: "Builds my checklist for the day from my calendar, pull requests, tickets, and messages, then keeps it current.",
+        saves: "piecing the day together from five different apps.",
       },
     ],
   },
@@ -174,7 +202,7 @@ export const borrowed = [
   {
     name: "tstack",
     by: "Theo Browne",
-    href: "https://github.com/t3dotgg/tstack",
+    href: tstack,
     uses: "Its council skill has three models review the same work.",
   },
   {
@@ -192,7 +220,10 @@ export const borrowed = [
 ];
 
 export const personDecides = [
-  { what: "What merges.", how: "Nothing merges until I say so." },
+  {
+    what: "What merges.",
+    how: "AI scores the risk of each code change. Below my threshold, it merges on its own. Above it, I get an alert to review it, with the reason.",
+  },
   {
     what: "What goes live.",
     how: "An agent may draft a change to live settings. A person publishes it.",

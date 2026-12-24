@@ -16,4 +16,8 @@ export type Coffee = {
   elevation?: string;
 };
 
+/** The big letters on its card: "ETH" for Ethiopia. */
+export const shortCountry = ({ country }: Coffee) =>
+  country.slice(0, 3).toUpperCase();
+
 export default coffees as Coffee[];

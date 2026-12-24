@@ -58,14 +58,9 @@ import Base from "../layouts/Base.astro";
 </script>
 
 <style is:global>
-  /* Until the header arrives the menu sits on the first screen's color. */
-  html:not([data-lifted]) {
-    --menu-ink: var(--on-field);
-    --menu-drop: 0.25rem;
-  }
-  @media (min-width: 110.01rem) {
-    html:not([data-lifted]) {
-      --menu-side: var(--pad);
-    }
+  /* The menu comes in with the header. Without script there is no header, so it stays. */
+  html[data-js]:not([data-lifted]) [data-menu-button] {
+    opacity: 0;
+    visibility: hidden;
   }
 </style>

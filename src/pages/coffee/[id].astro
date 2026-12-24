@@ -1,5 +1,7 @@
 ---
-import coffees from "../../data/coffee";
+import "../../components/coffee/morph.css";
+import coffees, { shortCountry } from "../../data/coffee";
+import { coffeeMoves, coffeeStyle, noteDrawing } from "../../data/notes";
 import Page from "../../layouts/Page.astro";
 
 export function getStaticPaths() {
@@ -19,76 +21,185 @@ const { variety, process, harvest_year, elevation, notes } = coffee;
   title={`${name}, ${country} | John the Dev`}
   description={`${name} from ${region}, ${country}, roasted by ${roaster.name}.`}
   back={{ href: `/coffee#${id}`, label: "Coffee" }}
+  wide
 >
-  <p class="from">
-    {region}, {country} <span aria-hidden="true">{flag_emoji}</span>
-  </p>
-  <h1>{name}</h1>
-  <ul role="list">
-    <li>
-      <strong>{variety}</strong> variety
-    </li>
-    <li>
-      <strong>{process}</strong> process
-    </li>
-    {elevation && (
-      <li>
-        Grown at <strong>{elevation}</strong> meters above sea level
-      </li>
-    )}
-    <li>
-      Produced by <strong>{producer}</strong>
-      {farm && (
-        <Fragment>
-          at <strong>{farm}</strong>
-        </Fragment>
-      )}
-    </li>
-    {harvest_year && (
-      <li>
-        Harvested in <strong>{harvest_year}</strong>
-      </li>
-    )}
-    <li>
-      Roasted by{" "}
-      <a href={roaster.url}>
-        <strong>{roaster.name}</strong>
-      </a>{" "}
-      in {roaster.location}
-    </li>
-  </ul>
-  <h2>Tasting Notes:</h2>
-  <ul class="notes" role="list">
-    {notes.map((note) => (
-      <li>{note}</li>
-    ))}
-  </ul>
+  <article
+    class="on-field"
+    data-move="card"
+    style={`${coffeeStyle(coffee)}; ${coffeeMoves(coffee)}`}
+  >
+    <p class="from" data-move="flag">
+      {region}, {country}&nbsp;<span aria-hidden="true">{flag_emoji}</span>
+    </p>
+    <div class="facts">
+      <p class="code" data-move="code" aria-hidden="true">
+        {shortCountry(coffee)}
+      </p>
+      <h1>
+        <span data-move="name">{name}</span>
+      </h1>
+      <ul role="list">
+        <li>
+          <strong>{variety}</strong> variety
+        </li>
+        <li>
+          <strong>{process}</strong> process
+        </li>
+        {elevation && (
+          <li>
+            Grown at <strong>{elevation}</strong> meters above sea level
+          </li>
+        )}
+        <li>
+          Produced by <strong>{producer}</strong>
+          {farm && (
+            <Fragment>
+              at <strong>{farm}</strong>
+            </Fragment>
+          )}
+        </li>
+        {harvest_year && (
+          <li>
+            Harvested in <strong>{harvest_year}</strong>
+          </li>
+        )}
+        <li>
+          Roasted by <a href={roaster.url}>{roaster.name}</a> in{" "}
+          {roaster.location}
+        </li>
+      </ul>
+    </div>
+    <div class="tastes">
+      <h2>Tasting notes</h2>
+      <ul role="list">
+        {notes.map((note) => (
+          <li>
+            <svg viewBox="-16 -16 32 32" aria-hidden="true">
+              <Fragment set:html={noteDrawing(note)} />
+            </svg>
+            {note}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </article>
 </Page>
 
 <style>
-  .from {
-    margin: 0 0 0.5rem;
-    color: var(--mute);
-  }
-  ul {
+  article {
+    --in: 1.25rem;
+    position: relative;
+    isolation: isolate;
     display: grid;
-    gap: 0.5rem;
+    gap: 2rem;
+    padding: 0 var(--in) var(--in);
+    border-radius: 1.375rem 0 1.375rem 1.375rem;
+    background: var(--pour);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+  /* The notes again, beside the facts. */
+  article::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    z-index: -1;
+    margin: 1.5px calc(1.5px - var(--in)) 0 0;
+    background: currentColor;
+    opacity: 0.2;
+    mask:
+      linear-gradient(90deg, transparent 55%, #000 88%),
+      var(--notes) 100% 100%;
+    mask-composite: intersect;
+  }
+  /* The flag's corner, cut out of the card. */
+  article > .from {
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin: 0 calc(-1 * var(--in)) 0 0;
+    padding: 0.75rem 1.125rem;
+    border: 1.5px solid var(--on-field);
+    border-bottom-left-radius: 1.125rem;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .facts {
+    grid-area: 2 / 1;
+  }
+  .facts > .code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 2.5rem + 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    margin-top: 0.75rem;
+  }
+  .facts ul {
+    display: grid;
+    gap: 0.625rem;
     margin-top: 1.5rem;
+    font-size: var(--text-1);
+    line-height: 1.45;
   }
   a {
+    font-weight: 700;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.2em;
   }
-  .notes {
-    display: flex;
-    flex-wrap: wrap;
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+  .tastes > h2 {
+    margin-top: 0;
+    font-size: var(--text-2);
+  }
+  .tastes ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.75rem;
     margin-top: 0.75rem;
   }
-  .notes li {
-    padding: 0.375rem 1rem;
-    border-radius: 999px;
-    background: var(--field-coffee);
-    color: var(--on-field);
+  .tastes li {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.5rem;
+    padding: 1.25rem 0.5rem 1rem;
+    border-radius: 1rem;
+    background: var(--on-field-paper);
+    box-shadow: inset 0 0 0 1.5px currentColor;
     font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+  }
+  svg {
+    width: 4.5rem;
+    height: 4.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* On a phone the facts run the full width, so the pattern stays above them. */
+  @media (max-width: 47.99rem) {
+    article::before {
+      height: 11rem;
+      mask:
+        linear-gradient(#000 45%, transparent),
+        linear-gradient(90deg, transparent 45%, #000 80%),
+        var(--notes) 100% 0;
+      mask-composite: intersect;
+    }
+  }
+  @media (min-width: 48rem) {
+    article {
+      --in: 2.5rem;
+    }
+    article > .from {
+      font-size: var(--text-2);
+    }
   }
 </style>

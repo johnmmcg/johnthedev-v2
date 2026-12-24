@@ -1,6 +1,11 @@
 ---
+import Beans from "../../components/coffee/Beans.astro";
+import CoffeeCard from "../../components/coffee/CoffeeCard.astro";
+import "../../components/coffee/morph.css";
 import coffees from "../../data/coffee";
 import Page from "../../layouts/Page.astro";
+
+const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
 ---
 
 <Page
@@ -8,75 +13,97 @@ import Page from "../../layouts/Page.astro";
   description="The favorite coffees John McGuinness has tasted, with origins, roasters, and tasting notes."
   wide
 >
-  <h1>Coffee</h1>
   <div class="intro">
+    <Beans />
+    <h1>Coffee</h1>
     <p>
       In 2014, I took my first sip of a pourover brewed coffee from Ethiopia. My
       mind was blown as I tasted sweet and clear notes of blueberries and
-      lavender.
-      <br />
-      I've been hooked ever since!
+      lavender. I've been hooked ever since!
     </p>
     <p>
-      You can check out what I'm currently brewing @
-      <a href="https://www.instagram.com/light_roast.heavy_lifts/">
-        light_roast.heavy_lifts
-      </a>
-      .
+      You can check out what I'm currently brewing{" "}
+      <a href={instagram}>@light_roast.heavy_lifts</a>.
     </p>
     <p>Here's a curated list of my favorite coffees I've ever tasted:</p>
   </div>
   <ul role="list">
-    {coffees.map(({ id, name, country, flag_emoji, producer, roaster }) => (
-      <li id={String(id)}>
-        <a href={`/coffee/${id}`} data-brush>
-          <span class="from">
-            {country} <span aria-hidden="true">{flag_emoji}</span>
-          </span>
-          <h2>
-            <span class="brush-line">{name}</span>
-          </h2>
-          <span class="by">{producer}</span>
-          <span class="by">{roaster.name}</span>
-        </a>
+    {coffees.map((coffee) => (
+      <li id={String(coffee.id)}>
+        <CoffeeCard coffee={coffee} />
       </li>
     ))}
   </ul>
+  {/* Runs before the list is first drawn, so the page you left can shrink into its card. */}
+  <script is:inline>
+    addEventListener("pagereveal", ({ viewTransition }) => {
+      const card = document.querySelector(
+        `[href="/coffee/${location.hash.slice(1)}"]`,
+      );
+      if (!viewTransition || !card) return;
+      const root = document.documentElement;
+      root.style.setProperty(
+        "--shrinking",
+        card.style.getPropertyValue("--pour"),
+      );
+      root.dataset.shrinking = card.dataset.cameFrom = "";
+      viewTransition.finished.finally(() => {
+        root.style.removeProperty("--shrinking");
+        delete root.dataset.shrinking;
+        delete card.dataset.cameFrom;
+      });
+    });
+  </script>
 </Page>
 
 <style>
   .intro {
-    max-width: 40rem;
+    --badge: 7rem;
+    display: grid;
+    justify-items: center;
+    max-width: 38rem;
+    margin-inline: auto;
+    font-size: var(--text-1);
+    text-align: center;
+  }
+  h1 {
+    margin-top: 1rem;
+  }
+  .intro p {
+    text-wrap: balance;
   }
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: 1rem;
+    margin-top: 2.5rem;
   }
   li {
     scroll-margin-top: calc(var(--bar-h) + 1rem);
   }
-  a[data-brush] {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 11rem;
-    padding: 1rem;
-    border-radius: 1.375rem;
-    background: var(--raise);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
-    text-decoration: none;
+
+  /* The last row always fills the page, whatever the count. */
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    li {
+      grid-column: span 3;
+    }
+    li:nth-child(2n + 1):last-child {
+      grid-column: span 6;
+    }
   }
-  ul h2 {
-    margin: 0.5rem 0 auto;
-    padding-bottom: 1.5rem;
-    font-size: var(--text-2);
-    line-height: 1.35;
-  }
-  .from,
-  .by {
-    color: var(--mute);
-    font-size: var(--text-0);
+  @media (min-width: 64rem) {
+    li,
+    li:nth-child(2n + 1):last-child {
+      grid-column: span 2;
+    }
+    li:nth-child(3n + 1):last-child {
+      grid-column: span 6;
+    }
+    li:nth-child(3n + 1):nth-last-child(2),
+    li:nth-child(3n + 2):last-child {
+      grid-column: span 3;
+    }
   }
 </style>

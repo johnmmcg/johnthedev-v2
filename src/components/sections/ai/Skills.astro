@@ -34,7 +34,7 @@ const open = "conductor";
       ))}
     </div>
     <div class="panels">
-      {skills.map(({ name, is, does, saves }) => (
+      {skills.map(({ name, is, does, saves, credit }) => (
         <div
           class="panel"
           role="tabpanel"
@@ -52,6 +52,7 @@ const open = "conductor";
           <p class="saves">
             <b>Saves me</b> {saves}
           </p>
+          {credit && <p set:html={credit} />}
         </div>
       ))}
     </div>

@@ -1,0 +1,60 @@
+/* A coffee's card grows into its page, and shrinks back. Browsers that can't do this
+   between pages just load the next one.
+
+   On the list only the card you are on is named, or the one you came back from
+   (its page links here as #5). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+article[data-move],
+[data-move]:is(:hover, :focus-visible, :active, [data-came-from]) {
+  view-transition-name: var(--move-card);
+  view-transition-class: card;
+}
+article [data-move="code"],
+a:is(:hover, :focus-visible, :active, [data-came-from]) [data-move="code"] {
+  view-transition-name: var(--move-code);
+}
+article [data-move="name"],
+a:is(:hover, :focus-visible, :active, [data-came-from]) [data-move="name"] {
+  view-transition-name: var(--move-name);
+}
+[data-move="name"] {
+  display: inline-block;
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease);
+}
+/* The card changes shape, but what is on it never stretches: each side keeps its size and
+   holds to the flag's corner. */
+::view-transition-group(.card) {
+  overflow: clip;
+  border-radius: 1.375rem 0 1.375rem 1.375rem;
+}
+::view-transition-old(.card),
+::view-transition-new(.card) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: 100% 0;
+}
+::view-transition-old(.card) {
+  animation-duration: 160ms;
+}
+/* On the way back the card shrinks as a plain color. What is on it fades in once it is
+   nearly its size, since it would not fill the larger shape. */
+[data-shrinking]::view-transition-group(.card) {
+  background: var(--shrinking);
+  box-shadow: inset 0 0 0 1.5px var(--on-field);
+}
+[data-shrinking]::view-transition-new(.card) {
+  animation-duration: 180ms;
+  animation-delay: 210ms;
+}
+/* Coming back to a card that can't be found, the words fade out instead of hanging there. */
+::view-transition-old(*):only-child {
+  animation-duration: 120ms;
+}

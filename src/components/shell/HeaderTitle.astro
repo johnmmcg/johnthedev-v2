@@ -3,17 +3,21 @@ import { menuSections } from "../../data/site";
 import TitleWord from "../title/TitleWord.astro";
 
 /* What the header calls the place you are in: "John the dev" with that title's mark, or
-   a section's own name. Every name is here and SiteHeader's script shows one. */
+   a section's own name. The AI section is "John the AI dev", with the dev's mark. Every
+   name is here and SiteHeader's script shows one. */
 const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 ---
 
 <span class="names" data-header-title>
-  {menuSections.map(({ id, name, title }) => (
+  {menuSections.map(({ id, name, title = id === "ai" ? "dev" : undefined }) => (
     <span data-name={id} hidden>
       {title ? (
         <Fragment>
-          {"John the "}
-          <TitleWord title={title} />
+          <span data-john>{"John the "}</span>
+          <span class="blank" data-blank>
+            {id === "ai" && "AI "}
+            <TitleWord title={title} />
+          </span>
         </Fragment>
       ) : (
         capital(name)
@@ -24,12 +28,25 @@ const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 <style>
   .names {
+    position: relative;
     display: block;
     font-family: var(--font-display);
     font-size: 1.25rem;
     line-height: 1.4;
     letter-spacing: -0.012em;
     white-space: nowrap;
+  }
+  .names > :not([hidden]) {
+    display: block;
+  }
+  .blank {
+    display: inline-block;
+  }
+  /* The name that is on its way out (header.ts). */
+  .names > :global([data-leaving]) {
+    position: absolute;
+    top: 0;
+    left: 0;
   }
   /* On paper the marks take the theme's own colors. */
   .names {

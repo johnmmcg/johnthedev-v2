@@ -97,13 +97,22 @@
   clip-path: inset(-1em calc((1 - var(--wipe)) * 110%) -1em -0.2em);
 }
 
-/* dev: typed at a terminal. The word is cut right after the cursor, and the cursor
-   stands on the next cell. */
+/* dev: typed at a terminal. The letters are cut after the last one typed. Under them
+   there is room for the cursor, which stands on the next cell. */
 .title-mark[data-mark="dev"] {
   font-family: var(--font-mono);
   font-weight: 600;
   letter-spacing: 0;
-  clip-path: inset(-1em calc((3 - var(--typed)) * 1ch - 0.53em) -1em -0.2em);
+  --end: calc(var(--typed) * 1ch + 0.02em);
+  --under: calc(100% + 0.02em);
+  clip-path: polygon(
+    -0.2em -1em,
+    var(--end) -1em,
+    var(--end) var(--under),
+    calc(var(--end) + 0.6em) var(--under),
+    calc(var(--end) + 0.6em) calc(100% + 1em),
+    -0.2em calc(100% + 1em)
+  );
 }
 .title-mark[data-mark="dev"]::after {
   top: calc(100% + 0.02em);

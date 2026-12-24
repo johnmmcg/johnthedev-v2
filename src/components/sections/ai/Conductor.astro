@@ -1,7 +1,7 @@
 ---
 /* John plans a made-up task, then conducts three agents through it. The visitor presses
    one button for each of John's calls: plan, hand off, send back, merge. Between presses
-   only one thing changes at a time. The script is in conductor.ts. */
+   only one thing changes at a time, and the same button skips the wait. The script is in conductor.ts. */
 import conduct from "../../../assets/drawings/ai/conduct.webp";
 import cue from "../../../assets/drawings/ai/cue.webp";
 import finale from "../../../assets/drawings/ai/finale.webp";
@@ -120,9 +120,9 @@ const [first] = tasks;
       <Swap
         labels={{
           idle: "Plan it first",
-          planning: "Planning",
+          planning: "Skip ahead",
           planned: "Hand it to the agents",
-          working: "Agents are working",
+          working: "Skip ahead",
           failed: "Send it back",
           ready: "Merge all three",
           merged: "Merged",

@@ -1,15 +1,68 @@
 /* Keeps the header's title, its section list and the first screen in step. */
 import { sections, type SectionInfo } from "../../data/site";
 import { dismissable } from "../../lib/dismiss";
+import { reducedMotion } from "../../lib/motion";
 import { currentSection } from "../../lib/sections";
 import { currentTitle } from "../../lib/title";
 import { startFlight } from "../../lib/title-flight";
+
+const OUT_MS = 180;
+const IN_MS = 340;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/** Shows the name for `id`. The old one slides up and out, and the new one follows it.
+    Between two "John the" names only the words after it move. */
+function swap(names: HTMLElement[], id: string) {
+  const old = names.find((name) => !name.hidden);
+  const next = names.find((name) => name.dataset.name === id)!;
+  if (old === next) return;
+  const box = next.parentElement!;
+  const arrow = box.parentElement!.querySelector("svg");
+  const arrowWas = arrow?.getBoundingClientRect().left ?? 0;
+  for (const name of names) name.hidden = name !== next;
+  box.querySelector("[data-leaving]")?.remove();
+
+  const { lifted, flying } = document.documentElement.dataset;
+  if (!old || lifted === undefined || flying !== undefined || reducedMotion())
+    return;
+  const leaving = old.cloneNode(true) as HTMLElement;
+  leaving.hidden = false;
+  leaving.removeAttribute("data-name");
+  leaving.setAttribute("data-leaving", "");
+  leaving.setAttribute("aria-hidden", "true");
+  box.append(leaving);
+  const john = leaving.querySelector<HTMLElement>("[data-john]");
+  const both = john && next.querySelector("[data-john]");
+  if (both) john.style.visibility = "hidden";
+  const moving = (name: HTMLElement) =>
+    both ? name.querySelector<HTMLElement>("[data-blank]")! : name;
+  moving(leaving).animate(
+    { opacity: [1, 0], transform: ["none", "translateY(-0.8em)"] },
+    { duration: OUT_MS, easing: "ease-in", fill: "forwards" },
+  ).onfinish = () => leaving.remove();
+  const arrive = {
+    duration: IN_MS,
+    delay: 130,
+    easing: EASE,
+    fill: "backwards",
+  } as const;
+  moving(next).animate(
+    { opacity: [0, 1], transform: ["translateY(0.8em)", "none"] },
+    arrive,
+  );
+  // The arrow after the title goes to its new place with it.
+  if (!arrow) return;
+  const moved = arrowWas - arrow.getBoundingClientRect().left;
+  arrow.animate({ translate: [`${moved}px`, "0px"] }, arrive);
+}
 
 export function startHeader(bar: HTMLElement) {
   const opener = bar.querySelector<HTMLButtonElement>("[data-open-sections]")!;
   const nav = bar.querySelector<HTMLElement>("[data-section-nav]")!;
   const links = [...nav.querySelectorAll<HTMLAnchorElement>("a[data-to]")];
-  const names = [...bar.querySelectorAll<HTMLElement>("[data-name]")];
+  const titles = [
+    ...bar.querySelectorAll<HTMLElement>("[data-header-title]"),
+  ].map((box) => [...box.querySelectorAll<HTMLElement>("[data-name]")]);
 
   // ---------- the panel ----------
   const isOpen = () => nav.hasAttribute("data-open");
@@ -33,7 +86,7 @@ export function startHeader(bar: HTMLElement) {
 
   function show() {
     const id = place();
-    for (const name of names) name.hidden = name.dataset.name !== id;
+    for (const names of titles) swap(names, id);
     for (const link of links) {
       if (link.dataset.to !== id) {
         link.removeAttribute("aria-current");

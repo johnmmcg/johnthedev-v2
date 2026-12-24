@@ -1,8 +1,8 @@
 ---
 import { email, links } from "../../data/site";
 
-/* The round button at the top right of every page: email, résumé, theme. It is one fixed
-   element that stays put while the homepage's title turns into the header under it.
+/* The round button at the top right of every page: email, résumé, theme. On the homepage
+   it comes in with the header (pages/index.astro).
    A <details>, so it opens without script. The theme row needs script and hides without. */
 ---
 
@@ -55,16 +55,14 @@ import { email, links } from "../../data/site";
     position: fixed;
     top: 0.375rem;
     /* The icon, not its round hit area, lines up with the page margin. */
-    right: calc(var(--menu-side, var(--side)) - 0.625rem);
+    right: calc(var(--side) - 0.625rem);
     z-index: 30;
     color: var(--menu-ink, var(--ink));
-    translate: 0 var(--menu-drop, 0);
     /* Holds still while the page fades, and stays above the header. */
     view-transition-name: menu;
     transition:
-      color var(--t2) var(--ease),
-      right var(--t2) var(--ease),
-      translate var(--t2) var(--ease);
+      opacity var(--t2) var(--ease),
+      visibility var(--t2);
   }
   .button {
     display: grid;
