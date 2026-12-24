@@ -1,5 +1,5 @@
 ---
-import { jstack, personDecides } from "../../../data/ai";
+import { personDecides } from "../../../data/ai";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
 import Conductor from "./Conductor.astro";
@@ -31,9 +31,6 @@ import Skills from "./Skills.astro";
       commit, then posts updated screenshots for the designer to review again.
     </p>
     <ReviewBoard />
-    <p class="note">
-      Try it with <b>figjam-review</b>, in <a href={jstack}>JStack</a>.
-    </p>
   </div>
 
   <div class="kit">
@@ -74,9 +71,6 @@ import Skills from "./Skills.astro";
     margin-top: 0.625rem;
     line-height: 1.45;
     text-wrap: pretty;
-  }
-  .board > .note {
-    margin-top: 0.875rem;
   }
 
   .ai :global(.note) {
