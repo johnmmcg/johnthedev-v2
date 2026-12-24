@@ -5,6 +5,12 @@ import BrushButton from "../../ui/BrushButton.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Section from "../../ui/Section.astro";
 import TextLink from "../../ui/TextLink.astro";
+
+/* The end of the homepage and of the résumé page, which has no link to itself. */
+interface Props {
+  resume?: boolean;
+}
+const { resume = true } = Astro.props;
 ---
 
 <Section id="hi" class="hi">
@@ -30,9 +36,11 @@ import TextLink from "../../ui/TextLink.astro";
       <span class="sr-only" role="status" data-copy-status></span>
     </div>
     <ul role="list">
-      <li>
-        <TextLink href={links.resume}>Résumé</TextLink>
-      </li>
+      {resume && (
+        <li>
+          <TextLink href={links.resume}>Résumé</TextLink>
+        </li>
+      )}
       <li>
         <TextLink href={links.linkedin}>LinkedIn</TextLink>
       </li>

@@ -1,12 +1,14 @@
 ---
 import Threads from "../components/resume/Threads.astro";
 import Timeline from "../components/resume/Timeline.astro";
+import Hi from "../components/sections/hi/index.astro";
 import Page from "../layouts/Page.astro";
 ---
 
 <Page
   title="Resume | John McGuinness"
   description="Work history and education for John McGuinness, full-stack engineer and technical lead in Denver, Colorado."
+  back={{ href: "/", label: "John McGuinness" }}
   bare
 >
   <div class="resume">
@@ -23,6 +25,7 @@ import Page from "../layouts/Page.astro";
     <Timeline />
     <Threads />
   </div>
+  <Hi resume={false} />
 </Page>
 
 <script>
