@@ -61,6 +61,15 @@ const { name, title, under } = sectionInfo(id);
     /* A jump stops just under the header. */
     scroll-margin-top: var(--bar-h);
   }
+  /* The larger reading size of a wide screen, for everything in a section. The first
+     screen, the header and the other pages keep the usual one. */
+  @media (min-width: 60rem) {
+    :where(.section) {
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      font-size: var(--text-1);
+    }
+  }
   :where(.section) > :global(*) {
     grid-column: main;
   }
