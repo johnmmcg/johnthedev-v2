@@ -222,13 +222,23 @@ export function startZoom(section: HTMLElement) {
     moves[0].onfinish = arrived;
   }
 
+  const focusName = (i: number) =>
+    pages.ones[i]
+      .querySelector<HTMLElement>("[data-name-of]")!
+      .focus({ preventScroll: true });
+
   function arrived() {
     if (goal === "far") dialog.close();
     for (const move of moves) move.cancel();
     moves = [];
     section.removeAttribute("data-moving");
     for (const frame of frames) frame.removeAttribute("data-lifted");
-    if (goal === "near") pages.show(pages.current());
+    if (goal === "near") {
+      const at = pages.current();
+      pages.show(at);
+      // Closing and opening again midway can leave the focus on the page behind.
+      if (!dialog.contains(document.activeElement)) focusName(at);
+    }
     // Only now: a letter that is still hidden can't take focus.
     else opener.focus({ preventScroll: true });
   }
@@ -261,9 +271,7 @@ export function startZoom(section: HTMLElement) {
       dialog.scrollTop = 0;
       pages.show(i);
       pages.ones[i].scrollIntoView({ block: "nearest", behavior: "instant" });
-      pages.ones[i]
-        .querySelector<HTMLElement>("[data-name-of]")!
-        .focus({ preventScroll: true });
+      focusName(i);
     });
 
   const close = () =>

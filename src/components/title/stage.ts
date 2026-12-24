@@ -170,7 +170,7 @@ export function startStage(stage: HTMLElement) {
     const scene = scenes.get(title)!;
     const text = (selector: string) =>
       scene.querySelector(selector)?.textContent?.replace(/\s+/g, " ").trim();
-    live.textContent = `${text("h2")}. ${text("h2 + div p")}`;
+    live.textContent = `${text(".title")}. ${text(".line")}`;
 
     await Promise.race([
       load(title),

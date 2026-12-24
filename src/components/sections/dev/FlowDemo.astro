@@ -200,7 +200,7 @@ const words = (steps: FlowStep[]) =>
   }
   .one .step {
     background: none;
-    opacity: 0.45;
+    color: var(--mute);
   }
   .one[data-used] {
     --tone: var(--on-field);
@@ -210,8 +210,8 @@ const words = (steps: FlowStep[]) =>
   }
   .one[data-used] .step {
     background: var(--unfurl-cream);
+    color: inherit;
     font-weight: 700;
-    opacity: 1;
   }
   .count {
     grid-column: 6;
