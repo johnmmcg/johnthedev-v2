@@ -1,9 +1,140 @@
 ---
+import laptop from "../../../assets/drawings/design/laptop.webp";
+import CloserLook from "../../ui/CloserLook.astro";
+import Drawing from "../../ui/Drawing.astro";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
+import Simplify from "./Simplify.astro";
 ---
 
-<Section id="design" empty>
-  <Kicker id="design" />
-  <p class="claim">Product, design and I build things together.</p>
+<Section id="design" class="on-field design">
+  <div class="head">
+    <Kicker id="design" />
+    <p class="claim">Product, design and I build things together.</p>
+  </div>
+  <div class="words">
+    <p class="proof">
+      At Greenlight that's mostly how renters enroll and the messages they get.
+      The work is cutting steps, and bringing separate flows and messages into
+      one. I also design on my own these days, with Claude.
+    </p>
+    <div class="demo">
+      <Simplify />
+    </div>
+    <CloserLook
+      title="The design system, accessibility and unfurl"
+      class="closer-look"
+    >
+      <dl>
+        <div>
+          <dt>Design system</dt>
+          <dd>
+            I'm a lead architect of Greenlight's, with the Head of Design. All
+            four engineering teams build with it.
+          </dd>
+        </div>
+        <div>
+          <dt>Components</dt>
+          <dd>
+            I build them as Stencil web components, styled with Tailwind.
+            Stencil fits because Greenlight has several apps, some rendered on
+            the server in Rails and some with React front ends. The same
+            components work in all of them.
+          </dd>
+        </div>
+        <div>
+          <dt>Accessibility</dt>
+          <dd>
+            In unfurl, a blind player hears where each turned piece points.
+          </dd>
+        </div>
+        <div>
+          <dt>The whole thing</dt>
+          <dd>unfurl's rules, look, motion, sound and words are mine.</dd>
+        </div>
+      </dl>
+    </CloserLook>
+  </div>
+  <div class="art" data-laptop>
+    <Drawing
+      src={laptop}
+      alt="A drawing of John's own view of his laptop, one hand on the keys and one on the mouse. Three phone screens are on the display, and a real phone beside the laptop runs the same layout."
+      sizes="(min-width: 81rem) 800px, (min-width: 60rem) calc(100vw - 496px), 100vw"
+      widths={[390, 540, 800, 1180, 1400]}
+    />
+  </div>
 </Section>
+
+<script>
+  import { arrive } from "../../../lib/arrive";
+  arrive(document.querySelector<HTMLElement>("[data-laptop]")!);
+</script>
+
+<style>
+  .design {
+    /* The laptop stands on the end of the section. */
+    padding-bottom: 0;
+    background: var(--field);
+  }
+  /* The heading's own color would be red on pink. */
+  .head {
+    --accent: var(--c-ink);
+  }
+  .demo {
+    max-width: 33rem;
+    margin-top: 1rem;
+  }
+  :global(html:not([data-js])) .demo {
+    display: none;
+  }
+  .design :global(.closer-look) {
+    margin-top: 0.75rem;
+  }
+  dl {
+    display: grid;
+    gap: 0.875rem;
+  }
+  dt {
+    font-weight: 700;
+  }
+  .art {
+    grid-column: full;
+    align-self: end;
+    margin-top: 1.75rem;
+    transition:
+      opacity var(--t3) var(--ease) 140ms,
+      transform var(--t3) var(--ease) 140ms;
+  }
+  .art[data-waiting] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .art :global(img) {
+    width: 100%;
+  }
+
+  @media (min-width: 60rem) {
+    .design {
+      grid-template-rows: auto 1fr;
+      grid-template-columns:
+        [full-start] var(--side) [main-start] minmax(0, 28rem)
+        [art-start] minmax(0, 1fr) [main-end] var(--side) [full-end];
+    }
+    .claim {
+      max-width: none;
+      font-size: clamp(3.25rem, 6.4vw, 6rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+    .words {
+      grid-column: main-start / art-start;
+      padding: 0.5rem 0 var(--section-y);
+    }
+    .art {
+      grid-area: 2 / art-start / auto / full-end;
+      justify-self: end;
+      width: min(100%, 50rem);
+      margin-top: 2rem;
+    }
+  }
+</style>
