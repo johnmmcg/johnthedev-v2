@@ -48,6 +48,8 @@ class ConductorDemo extends HTMLElement {
   #timers = new Timers();
   #state: State = "idle";
   #since = 0;
+  /** Its plan is there from the start, so there is nothing to clear back to. */
+  #rests = this.hasAttribute("data-rest");
   /** Where the wait ends. The main button goes straight there. */
   #next = () => {};
 
@@ -64,7 +66,7 @@ class ConductorDemo extends HTMLElement {
       }
     });
     this.#reset.addEventListener("click", () => {
-      if (this.#state !== "idle") this.#clear();
+      if (this.#reset.ariaDisabled !== "true") this.#clear();
     });
     for (const task of this.#tasks) {
       task.addEventListener("change", () => this.#clear());
@@ -128,13 +130,23 @@ class ConductorDemo extends HTMLElement {
       "plan",
       "Pick a task. I scope it before any agent starts.",
     );
+    if (this.#rests) {
+      this.#lanes.forEach((lane, i) =>
+        this.#write("who", `Agent ${i + 1}`, lane),
+      );
+      this.#all("waiting", "Standing by");
+      this.#written("I scoped it first. The agents are standing by.");
+      this.#reset.ariaDisabled = "true";
+    }
+  }
+
+  #written(say: string) {
+    this.dataset.written = BEATS.map(({ part }) => part).join(" ");
+    this.#set("planned", "plan", say);
   }
 
   #plan() {
-    this.#next = () => {
-      this.dataset.written = BEATS.map(({ part }) => part).join(" ");
-      this.#set("planned", "plan", "That's the plan. Ready when you are.");
-    };
+    this.#next = () => this.#written("That's the plan. Ready when you are.");
     if (reducedMotion()) return this.#next();
     let time = 0;
     BEATS.forEach(({ part, says, ms }, i) => {

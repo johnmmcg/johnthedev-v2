@@ -1,0 +1,53 @@
+---
+import ReviewBoard from "../../components/sections/ai/ReviewBoard.astro";
+import DesignWords from "../DesignWords.astro";
+import Panel from "../Panel.astro";
+---
+
+<Panel id="design">
+  <div class="top">
+    <div>
+      <p class="claim">Fewer screens, and no question asked twice.</p>
+      <p class="proof">
+        At Greenlight Rent, product, design, and I simplify how renters enroll.
+        I also design on my own, with Claude.
+      </p>
+    </div>
+    <DesignWords />
+  </div>
+  <div slot="under">
+    <h3>A designer comments, and Claude fixes.</h3>
+    <p class="how">
+      Claude posts the screenshots from my pull request on a FigJam board. Each
+      comment comes back as a commit and a new screenshot.
+    </p>
+    <ReviewBoard rest />
+  </div>
+</Panel>
+
+<style>
+  .top :global(.claim) {
+    margin-top: 0;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .how {
+    max-width: 40rem;
+    margin-top: 0.5rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @media (min-width: 60rem) {
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: end;
+    }
+  }
+</style>

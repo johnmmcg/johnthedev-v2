@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { sectionInfo, type SectionId } from "../../data/site";
+import { sectionInfo } from "../../data/site";
 
 /* One homepage section. Each lives in components/sections/<id>/index.astro and starts
    with <Section id="..."><Kicker id="..." /> ... </Section>.
@@ -26,10 +26,10 @@ import { sectionInfo, type SectionId } from "../../data/site";
    To follow the page, listen on document for "section:change" (lib/sections.ts) and
    "title:change" (lib/title.ts). */
 interface Props extends Omit<HTMLAttributes<"section">, "id" | "style"> {
-  id: SectionId;
+  id: string;
 }
 const { id, class: className, ...rest } = Astro.props;
-const { name, title, under } = sectionInfo(id);
+const { name, title, under } = sectionInfo(id, Astro.locals.sections);
 ---
 
 <section

@@ -1,0 +1,37 @@
+---
+import Conductor from "../../components/sections/ai/Conductor.astro";
+import Kicker from "../../components/ui/Kicker.astro";
+import Section from "../../components/ui/Section.astro";
+import TextLink from "../../components/ui/TextLink.astro";
+import AiWords from "../AiWords.astro";
+import Standard from "../Standard.astro";
+---
+
+<Section id="ai" class="ai">
+  <Kicker id="ai">
+    How I work with <b>AI</b>
+  </Kicker>
+  <AiWords />
+  <Conductor rest />
+  <Standard />
+  <p class="skills">
+    A skill is a small instruction file that teaches an agent how I work.
+    <TextLink href="/plan-skills" arrow="right">
+      Skills I wrote
+    </TextLink>
+  </p>
+</Section>
+
+<style>
+  .ai {
+    --accent: var(--accent-dev);
+  }
+  .skills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    margin-top: 1rem;
+    line-height: 1.45;
+  }
+</style>

@@ -87,6 +87,10 @@ export function startHeader(bar: HTMLElement) {
   function show() {
     const id = place();
     for (const names of titles) swap(names, id);
+    if (!links.some((link) => link.dataset.to === id)) {
+      nav.style.setProperty("--mark-width", "0px");
+      opener.style.removeProperty("--dot");
+    }
     for (const link of links) {
       if (link.dataset.to !== id) {
         link.removeAttribute("aria-current");

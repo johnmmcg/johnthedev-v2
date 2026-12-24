@@ -8,6 +8,10 @@ import Node from "../../ui/Node.astro";
 import Section from "../../ui/Section.astro";
 import TextLink from "../../ui/TextLink.astro";
 
+interface Props {
+  proof?: string;
+}
+const { proof = "It was an Ethiopian pourover." } = Astro.props;
 const numbers = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
 const count = numbers[coffeeCount - 10] ?? coffeeCount;
 ---
@@ -16,7 +20,7 @@ const count = numbers[coffeeCount - 10] ?? coffeeCount;
   <div class="words">
     <Kicker id="coffee" />
     <p class="claim">One cup in 2014 and I was hooked.</p>
-    <p class="proof">It was an Ethiopian pourover.</p>
+    <p class="proof">{proof}</p>
   </div>
 
   <div class="cup on-field" data-cup data-pick="">

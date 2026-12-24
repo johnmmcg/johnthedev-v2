@@ -6,12 +6,17 @@ import Window from "../../ui/Window.astro";
 
 /* "Find the real problem". Ask why until the real reason turns up, or build too early and
    see what happens. Every row and line keeps its room, so nothing below ever moves. */
+interface Props {
+  /** How many reasons are already found when it opens. */
+  rest?: number;
+}
+const { rest } = Astro.props;
 const builds = Object.fromEntries(steps.map(({ build }, i) => [i, build]));
 const ends = Object.fromEntries(steps.map(({ end }, i) => [`end-${i}`, end]));
 const title = "Find the real problem";
 ---
 
-<real-problem role="group" aria-label={title}>
+<real-problem role="group" aria-label={title} data-rest={rest}>
   <Window title={title} note="Made-up request">
     <ol role="list" aria-label="The request, and the reasons under it">
       {steps.map(({ reason }, i) => (

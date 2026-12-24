@@ -42,6 +42,8 @@ export type SectionInfo = {
   name: string;
   title?: TitleId;
   under?: string;
+  /** The header names it, and the row of links has no room for it. */
+  unlisted?: boolean;
 };
 
 export const sections = [
@@ -61,11 +63,17 @@ export const sections = [
 
 export type SectionId = (typeof sections)[number]["id"];
 
-export function sectionInfo(id: SectionId): SectionInfo {
-  return sections.find((section) => section.id === id)!;
+/* A page can show its own list, in its own order: it sets Astro.locals.sections before
+   anything renders. Everything that reads a section takes that list, or this one. */
+export function sectionInfo(
+  id: string,
+  list: readonly SectionInfo[] = sections,
+): SectionInfo {
+  const found = list.find((section) => section.id === id);
+  if (!found) throw new Error(`No section "${id}" in this page's list`);
+  return found;
 }
 
 /* The sections the header and its menu list. */
-export const menuSections: readonly SectionInfo[] = (
-  sections as readonly SectionInfo[]
-).filter((section) => !section.under);
+export const menuOf = (list: readonly SectionInfo[] = sections) =>
+  list.filter((section) => !section.under);

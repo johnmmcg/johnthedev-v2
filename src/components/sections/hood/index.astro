@@ -11,6 +11,11 @@ import Combobox from "./Combobox.astro";
 import OnCall from "./OnCall.astro";
 import SignIn from "./SignIn.astro";
 
+interface Props {
+  claim?: string;
+}
+const { claim = "Four parts of the job, each with a small model to try." } =
+  Astro.props;
 const models: Record<PartId, typeof Checkout> = {
   checkout: Checkout,
   "on-call": OnCall,
@@ -23,7 +28,7 @@ const models: Record<PartId, typeof Checkout> = {
   <Kicker id="hood">
     Under the <b>hood</b>
   </Kicker>
-  <p class="claim">Four parts of the job, each with a small model to try.</p>
+  <p class="claim">{claim}</p>
   <p class="proof">
     The models are illustrations, with made-up names and numbers, except the
     ~7.5%.

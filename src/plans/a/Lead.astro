@@ -1,0 +1,138 @@
+---
+import { week } from "../../data/week";
+import TeamCall from "../../components/sections/lead/TeamCall.astro";
+import Kicker from "../../components/ui/Kicker.astro";
+import Section from "../../components/ui/Section.astro";
+import Window from "../../components/ui/Window.astro";
+import Launch from "../Launch.astro";
+import SlackNote from "../SlackNote.astro";
+import { weeks } from "../weeks";
+
+/* Today's lead section with half of its cards. */
+const cards = weeks.map((mine) => ({
+  ...mine,
+  icon: week.find(({ title }) => title === mine.title)!.icon,
+  field: week.find(({ title }) => title === mine.title)!.field,
+}));
+---
+
+<Section id="lead">
+  <div class="panel on-field">
+    <div class="words">
+      <Kicker id="lead" />
+      <p class="claim">I set direction, coach, and still build.</p>
+      <p class="proof">
+        My team is a staff engineer, two senior engineers, a designer, and me.
+      </p>
+    </div>
+    <div class="call">
+      <TeamCall />
+    </div>
+    <div class="week">
+      <Window title="What my weeks look like" class="weeks">
+        <ul role="list">
+          {cards.map(({ title, line, field, icon }) => (
+            <li>
+              <span
+                class="icon"
+                style={`background: var(--field-${field})`}
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 40 30">
+                  <path d={icon} />
+                </svg>
+              </span>
+              <div>
+                <h4>{title}</h4>
+                <p>{line}</p>
+              </div>
+            </li>
+          ))}
+          <li class="slack">
+            <SlackNote />
+          </li>
+        </ul>
+      </Window>
+    </div>
+  </div>
+  <Launch />
+</Section>
+
+<style>
+  .panel {
+    --accent: var(--on-field);
+    --in: var(--pad);
+    grid-column: full;
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem var(--in) var(--in);
+    background: var(--field);
+  }
+  .week :global(.weeks.window) {
+    gap: 1rem;
+    padding: 1.125rem;
+  }
+  ul {
+    display: grid;
+    gap: 1rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .slack {
+    display: block;
+  }
+  h4 {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+    color: var(--on-field);
+  }
+  svg {
+    width: 1.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (min-width: 48rem) {
+    .panel {
+      --in: clamp(1.25rem, 4vw, 3.5rem);
+      grid-column: main;
+      gap: 1.5rem;
+      padding-top: var(--in);
+      border-radius: 1.75rem;
+    }
+  }
+  @media (min-width: 60rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 2.5rem;
+    }
+  }
+  @media (min-width: 72rem) {
+    .panel {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
+    }
+    .words {
+      align-self: center;
+    }
+    .week {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

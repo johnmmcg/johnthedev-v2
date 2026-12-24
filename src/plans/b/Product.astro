@@ -1,0 +1,48 @@
+---
+import listening from "../../assets/drawings/product/listening.webp";
+import RealProblem from "../../components/sections/product/RealProblem.astro";
+import Drawing from "../../components/ui/Drawing.astro";
+import Panel from "../Panel.astro";
+---
+
+<Panel id="product" split="even">
+  <p class="claim">I ask why before anything gets built.</p>
+  <p class="proof">
+    I plan with product managers, and I've done the job myself when one was on
+    leave.
+  </p>
+  <div class="art">
+    <Drawing
+      src={listening}
+      alt="A drawing of John facing us, leaning in with his forearms on the desk, listening."
+      sizes="(min-width: 60rem) 384px, 240px"
+      widths={[240, 390, 520, 780]}
+    />
+  </div>
+  <div class="demo" slot="side">
+    <RealProblem rest={2} />
+  </div>
+</Panel>
+
+<style>
+  .art {
+    width: min(62%, 15rem);
+    margin: 1rem auto 0;
+  }
+  .art :global(img) {
+    width: 100%;
+  }
+  /* The card is paper, not the field, so its accent is the section's own. */
+  .demo {
+    --accent: var(--accent-product);
+  }
+  :global(html:not([data-js])) .demo {
+    display: none;
+  }
+  @media (min-width: 60rem) {
+    .art {
+      width: min(80%, 22rem);
+      margin: 1.5rem 0 0;
+    }
+  }
+</style>

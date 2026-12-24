@@ -1,0 +1,146 @@
+---
+import type { Plan } from "./lists";
+
+/* A tool for comparing the three plans, and no part of any of them. It keeps your place:
+   the same section, as far down it as you were. */
+interface Props {
+  plan: Plan;
+}
+const { plan: current } = Astro.props;
+const plans: Plan[] = ["a", "b", "c"];
+---
+
+<nav class="switch" aria-label="Compare the plans" data-plan-switch>
+  <span aria-hidden="true">Plan</span>
+  {plans.map((plan) => (
+    <a
+      href={`/plan-${plan}`}
+      aria-label={`Plan ${plan.toUpperCase()}`}
+      aria-current={plan === current ? "page" : undefined}
+    >
+      {plan.toUpperCase()}
+    </a>
+  ))}
+</nav>
+
+<script>
+  import { currentSection } from "../lib/sections";
+
+  const KEY = "plan-place";
+  /** Where the header reads which section is on screen (lib/sections.ts). */
+  const LINE = 0.42;
+  /** Where a section went in a plan that doesn't have it. */
+  const INSTEAD: Record<string, string[]> = {
+    hood: ["dev"],
+    principles: ["also"],
+    product: ["also"],
+    design: ["also"],
+    puzzle: ["also"],
+    coffee: ["also"],
+    also: ["product"],
+  };
+  type Place = { section: string; share: number };
+  /** Where you were, while you only switch and don't scroll. So a section that one plan
+      doesn't have is still there on the way back. */
+  let kept: { place: Place; at: number } | undefined;
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "[data-plan-switch] a",
+  )) {
+    link.addEventListener("click", () => {
+      const { section } = currentSection();
+      link.search = location.search;
+      if (!section) return sessionStorage.removeItem(KEY);
+      if (kept && Math.abs(window.scrollY - kept.at) < 60) {
+        sessionStorage.setItem(KEY, JSON.stringify(kept.place));
+        return;
+      }
+      const { top, height } = document
+        .querySelector(`[data-section="${section}"]`)!
+        .getBoundingClientRect();
+      const share = (window.innerHeight * LINE - top) / height;
+      sessionStorage.setItem(KEY, JSON.stringify({ section, share }));
+    });
+  }
+
+  function restore({ section, share }: Place) {
+    const el = [section, ...(INSTEAD[section] ?? [])]
+      .map((id) => document.querySelector(`[data-section="${id}"]`))
+      .find(Boolean);
+    if (!el) return;
+    const place = () => {
+      const { top, height } = el.getBoundingClientRect();
+      window.scrollBy({
+        top: top + height * share - window.innerHeight * LINE,
+        behavior: "instant",
+      });
+      kept = { place: { section, share }, at: window.scrollY };
+    };
+    place();
+    // Fonts can still change the heights above it.
+    document.fonts.ready.then(place);
+  }
+
+  const saved = sessionStorage.getItem(KEY);
+  sessionStorage.removeItem(KEY);
+  if (saved && !location.hash) restore(JSON.parse(saved));
+</script>
+
+<style>
+  .switch {
+    position: fixed;
+    right: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    padding-left: 0.625rem;
+    border-radius: 0.5rem;
+    background: rgb(40 40 44 / 0.88);
+    color: #fff;
+    font:
+      500 0.75rem / 1 ui-monospace,
+      Menlo,
+      monospace;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+  a[aria-current] {
+    box-shadow: inset 0 0 0 5px rgb(40 40 44 / 0);
+    background: #fff content-box;
+    color: #28282c;
+    font-weight: 700;
+    padding: 0.4375rem 0.25rem;
+  }
+  a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -3px;
+  }
+  /* Left, where the first screen has room: his name is on the right there. */
+  @media (min-width: 76rem) {
+    .switch {
+      right: auto;
+      left: 0.5rem;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    span {
+      display: none;
+    }
+    .switch {
+      padding-left: 0;
+    }
+  }
+  @media print {
+    .switch {
+      display: none;
+    }
+  }
+</style>

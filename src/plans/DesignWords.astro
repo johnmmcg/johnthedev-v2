@@ -1,0 +1,36 @@
+---
+/* The two lines about design that used to sit behind a closer look. */
+---
+
+<dl>
+  <div>
+    <dt>Design system</dt>
+    <dd>
+      I'm a lead architect of Greenlight's design system, with the Head of
+      Design. All four engineering teams build with it.
+    </dd>
+  </div>
+  <div>
+    <dt>Accessibility</dt>
+    <dd>I build for keyboards and screen readers from the start.</dd>
+  </div>
+  <slot />
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 36rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-rule);
+    line-height: 1.45;
+  }
+  dl :global(dt) {
+    font-weight: 700;
+  }
+  dl :global(dd) {
+    text-wrap: pretty;
+  }
+</style>

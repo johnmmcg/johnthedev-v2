@@ -1,0 +1,87 @@
+---
+import desk from "../../assets/drawings/dev/desk.webp";
+import FlowDemo from "../../components/sections/dev/FlowDemo.astro";
+import CloserLook from "../../components/ui/CloserLook.astro";
+import Drawing from "../../components/ui/Drawing.astro";
+import Panel from "../Panel.astro";
+import Models from "./Models.astro";
+---
+
+<Panel id="dev" split="wide-side" flush>
+  <p class="claim">I turn complicated systems into simple ones.</p>
+  <p class="proof">
+    At Greenlight Rent I replaced several enrollment flows with one. It launched
+    in late 2025.
+  </p>
+  <dl>
+    <div>
+      <dt>Checkout</dt>
+      <dd>I made checkout faster, and completion rose ~7.5%.</dd>
+    </div>
+    <div>
+      <dt>The stack</dt>
+      <dd>
+        Most days I use Claude Code, Ruby on Rails, Hotwire, PostgreSQL,
+        TypeScript, React, and Tailwind CSS.
+      </dd>
+    </div>
+  </dl>
+  <div class="scene" slot="side">
+    <FlowDemo />
+    <div class="desk">
+      <Drawing
+        src={desk}
+        alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code. A mug of coffee sits on his right."
+        sizes="(min-width: 60rem) 560px, 100vw"
+        widths={[400, 560, 780, 1170]}
+      />
+    </div>
+  </div>
+  <CloserLook
+    slot="after"
+    class="models"
+    id="hood"
+    title="Under the hood, with four small models to try"
+  >
+    <Models />
+  </CloserLook>
+</Panel>
+
+<style>
+  dl {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 33rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-rule);
+    line-height: 1.45;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    text-wrap: pretty;
+  }
+  .scene {
+    /* The demo leaves its own side margin, and the panel already has one. */
+    --pad: 0px;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+  .desk {
+    width: min(100%, 35rem);
+  }
+  .desk :global(img) {
+    width: 100%;
+  }
+  :global(.closer.models) {
+    max-width: none;
+    margin-top: 1rem;
+    border-top: 0;
+  }
+  :global(.closer.models > .inside) {
+    padding-left: 0;
+  }
+</style>
