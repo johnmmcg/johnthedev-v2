@@ -1,13 +1,14 @@
 ---
 /* The tag that says a demo is made up. */
 interface Props {
+  label?: string;
   class?: string;
 }
-const { class: className, ...rest } = Astro.props;
+const { label = "Simulation", class: className, ...rest } = Astro.props;
 ---
 
 <p class:list={["simulation", className]} {...rest}>
-  <b>Simulation</b>
+  <b>{label}</b>
   <span>
     <slot />
   </span>

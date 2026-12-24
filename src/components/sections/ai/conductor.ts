@@ -1,5 +1,5 @@
+import { showLabel, Timers } from "../../../lib/demo";
 import { reducedMotion } from "../../../lib/motion";
-import { showLabel, Timers } from "./demo";
 
 type DemoState = "idle" | "running" | "ready" | "merged";
 type LaneState = DemoState | "failed";

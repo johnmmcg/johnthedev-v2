@@ -1,4 +1,4 @@
-/* What the two demos in this section share. */
+/* What the demos share. */
 
 /** Timers that can all be stopped at once, so a demo can be reset at any point. */
 export class Timers {
@@ -18,7 +18,7 @@ export class Timers {
   }
 }
 
-/** Show one of a button's labels. See Swap.astro. */
+/** Show one of a button's labels. See ui/Swap.astro. */
 export function showLabel(button: HTMLElement, name: string) {
   for (const label of button.querySelectorAll<HTMLElement>("[data-label]")) {
     label.toggleAttribute("data-shown", label.dataset.label === name);
