@@ -1,9 +1,146 @@
 ---
+import desk from "../../../assets/drawings/dev/desk.webp";
+import CloserLook from "../../ui/CloserLook.astro";
+import Drawing from "../../ui/Drawing.astro";
 import Kicker from "../../ui/Kicker.astro";
 import Section from "../../ui/Section.astro";
+import TextLink from "../../ui/TextLink.astro";
+import FlowDemo from "./FlowDemo.astro";
 ---
 
-<Section id="dev" empty>
+<Section id="dev" class="dev">
   <Kicker id="dev" />
   <p class="claim">I turn complicated systems into simple ones.</p>
+  <div class="field on-field">
+    <FlowDemo />
+    <div class="desk" data-arrive>
+      <Drawing
+        src={desk}
+        alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code and is plugged into the monitor. A mug sits on his right."
+        sizes="(min-width: 72rem) min(824px, 100vw - 32rem), (min-width: 60rem) calc(100vw - 26rem), min(824px, 100vw)"
+        widths={[400, 780, 1170, 1570]}
+      />
+      {/* The desk's two edges, carried on to both sides of the field. */}
+      <svg viewBox="-230 0 1570 965" aria-hidden="true">
+        <path d="M-226 649.6H-3000M1330 649.6H4400M40 901.2H-3000M1330 901.2H4400"></path>
+      </svg>
+    </div>
+  </div>
+  <p class="proof">
+    At Greenlight Rent I replaced several enrollment flows with one. It launched
+    in late 2025, and that business has more than doubled since.
+  </p>
+  <div class="more">
+    <CloserLook title="The stack and tools">
+      <dl>
+        <dt>Day to day</dt>
+        <dd>
+          Claude Code, Ruby on Rails, Hotwire, PostgreSQL, TypeScript, React and
+          Tailwind CSS.
+        </dd>
+      </dl>
+      <TextLink class="onward" href="#hood" arrow="down">
+        Four parts of it, under the hood
+      </TextLink>
+    </CloserLook>
+  </div>
 </Section>
+
+<script>
+  /* The drawing rises into place the first time it comes into view. Only when it starts
+     out below the fold, so nothing on screen ever blinks out. */
+  import { reducedMotion } from "../../../lib/motion";
+
+  const desk = document.querySelector<HTMLElement>("[data-arrive]")!;
+  const below = desk.getBoundingClientRect().top > window.innerHeight * 0.9;
+  if (below && !reducedMotion()) {
+    desk.dataset.arrive = "wait";
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (!entries.at(-1)!.isIntersecting) return;
+        desk.dataset.arrive = "";
+        seen.disconnect();
+      },
+      { threshold: 0.12 },
+    );
+    seen.observe(desk);
+  }
+</script>
+
+<style>
+  .field {
+    position: relative;
+    grid-column: full;
+    display: grid;
+    justify-items: center;
+    row-gap: 0.75rem;
+    overflow: hidden;
+    margin-top: 0.75rem;
+    padding-top: 1rem;
+    background: var(--field);
+  }
+  .desk {
+    position: relative;
+    width: 100%;
+    max-width: 51.5rem;
+    transition:
+      opacity var(--t3) var(--ease) 140ms,
+      transform var(--t3) var(--ease) 140ms;
+  }
+  .desk[data-arrive="wait"] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .desk :global(img) {
+    width: 100%;
+  }
+  .desk svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--on-field);
+    stroke-width: 3.5;
+    pointer-events: none;
+  }
+  .more {
+    margin-top: 0.75rem;
+  }
+  dt {
+    font-weight: 650;
+  }
+  .more :global(.onward) {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 60rem) {
+    .dev {
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-columns:
+        [full-start] var(--side) [main-start] minmax(0, var(--words, 23rem))
+        [field-start] minmax(0, 1fr) [main-end] var(--side) [full-end];
+      font-size: var(--text-1);
+    }
+    .dev > * {
+      grid-column: main-start / field-start;
+      padding-right: 3rem;
+    }
+    .dev > .field {
+      grid-row: 1 / 5;
+      grid-column: field-start / full-end;
+      align-self: start;
+      row-gap: 1rem;
+      margin-top: 0;
+      padding: 2rem 0 0;
+    }
+  }
+  @media (min-width: 72rem) {
+    .dev {
+      --words: 29rem;
+    }
+  }
+</style>
