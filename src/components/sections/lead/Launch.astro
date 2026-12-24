@@ -1,0 +1,150 @@
+---
+/* How a launch goes, in six steps. The ten dots are the people it's for, filled in as
+   they get to see it. */
+const steps = [
+  {
+    name: "Prep",
+    sees: 0,
+    who: "Nobody sees it",
+    how: "Decide what has to ship, what can wait, and who needs to say yes.",
+    then: "I audited every open piece of the renewal work, then posted the plan and what was still missing.",
+  },
+  {
+    name: "Feature flag",
+    sees: 0,
+    who: "Built, and switched off",
+    how: "Merge small pieces behind a switch. The code is live and nothing changes for anyone.",
+    then: "The offer card, the emails and each renewal state went in as separate pull requests.",
+  },
+  {
+    name: "UAT",
+    sees: 1,
+    who: "Just the testers",
+    how: "Walk the whole flow with design, engineering and partner success, on test data that looks real.",
+    then: "The first round missed a case, so I set up a second one before launch.",
+  },
+  {
+    name: "Rollback plan",
+    sees: 2,
+    who: "A small group first",
+    how: "Know the way back. Flip the switch off and people get what they had. Mondays beat Fridays.",
+    then: "Paying upfront stayed the default, so monthly was always a choice.",
+  },
+  {
+    name: "A/B groups",
+    sees: 5,
+    who: "Half see it, half don't",
+    how: "For an experiment, first agree on the number to move and the ones that can't get worse. Then read both groups every day.",
+    then: "One checkout test lost its first round. The redesign ran against the same original.",
+  },
+  {
+    name: "After launch",
+    sees: 10,
+    who: "Everyone sees it",
+    how: "Watch payments, errors and where people drop off. Fix what real use turns up, then remove the flag.",
+    then: "About two dozen small fixes shipped within days of the first live renewals.",
+  },
+];
+---
+
+<div class="launch">
+  <h3 id="lead-launch">How my team launches</h3>
+  <p class="intro">
+    A little at a time, with a way back. Most of these examples are from monthly
+    payments at renewal, a launch I led in November 2026.
+  </p>
+  <ol role="list" aria-labelledby="lead-launch">
+    {steps.map(({ name, sees, who, how, then }) => (
+      <li>
+        <svg viewBox="0 0 176 14" aria-hidden="true">
+          {Array.from({ length: 10 }, (_, at) => (
+            <circle
+              cx={7 + at * 18}
+              cy="7"
+              r="5.500"
+              class:list={{ on: at < sees }}
+            />
+          ))}
+        </svg>
+        <p class="who">{who}</p>
+        <h4>{name}</h4>
+        <p>{how}</p>
+        <p class="then">{then}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .launch {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    max-width: 40rem;
+    margin-top: 0.625rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  ol {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  li {
+    align-content: start;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  svg {
+    display: block;
+    width: 11rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.5;
+  }
+  .on {
+    fill: var(--field-lead);
+    stroke: var(--ink);
+  }
+  .who {
+    margin-top: 0.375rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+    font-weight: 600;
+  }
+  h4 {
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+  }
+  h4 + p {
+    margin-top: 0.25rem;
+  }
+  .then {
+    margin-top: 0.5rem;
+    color: var(--mute);
+  }
+  @media (min-width: 40rem) {
+    ol {
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+  }
+  @media (min-width: 60rem) {
+    ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+</style>
