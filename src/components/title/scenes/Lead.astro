@@ -1,9 +1,550 @@
 ---
+import desk from "../../../assets/drawings/title/lead-desk.webp";
+import john from "../../../assets/drawings/title/lead-john.webp";
+import Drawing from "../../ui/Drawing.astro";
+import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
+import TeamAvatar from "./TeamAvatar.astro";
+
+const team = [
+  {
+    role: "Staff engineer",
+    avatar: {
+      field: "#8db0e0",
+      shirt: "#c82f41",
+      hair: `<path fill="#e8bd1c" d="M14.5 18c-.5-8 4-11.5 9.5-11.5S34 10 33.5 18z"/><path fill="#e8bd1c" d="M13.5 15.5h21v5h-21z"/>`,
+    },
+  },
+  {
+    role: "Senior engineer",
+    avatar: {
+      field: "#f4cf5b",
+      shirt: "#30527d",
+      back: `<path fill="#1c1814" d="M24 5c-3-1.5-6 0-7 2-3 0-5 2.5-4.5 5-2.5 1.5-3 5-1 7-1 3 .5 6 3 6.5h19c2.5-.5 4-3.5 3-6.5 2-2 1.5-5.5-1-7C36 9.5 34 7 31 7c-1-2-4-3.5-7-2z"/>`,
+      hair: `<path fill="#1c1814" d="M15.5 20c0-3 1.5-5 3.5-5 1-2 3.5-2 5-.5 1.5-1.5 4-1.5 5 .5 2 0 3.5 2 3.5 5l1.5-6-4-5h-12l-4 5z"/>`,
+    },
+  },
+  {
+    role: "Senior engineer",
+    avatar: {
+      field: "#f4a6a0",
+      shirt: "#fffdf8",
+      hair: `<path fill="#1c1814" d="M15.5 20c-1.5-8 3-12.5 9-12.5 6.5 0 9.5 5 8 12.5-1-3-3-5-5-5.5-4 1.5-9 1.5-12 5.5z"/><path fill="none" stroke-width="2.4" d="M13.5 21C12 9 17 4.5 24 4.5S36 9 34.5 21"/><rect fill="#62b88f" x="11" y="19" width="5" height="9" rx="2.2"/><rect fill="#62b88f" x="32" y="19" width="5" height="9" rx="2.2"/>`,
+    },
+  },
+  {
+    role: "Designer",
+    avatar: {
+      field: "#62b88f",
+      shirt: "#231b14",
+      back: `<circle fill="#1c1814" cx="24" cy="6.5" r="4.5"/>`,
+      hair: `<path fill="#1c1814" d="M15.3 23C13.5 13 18 9.5 24 9.5S34.5 13 32.7 23c-.5-4-2.5-7-8.7-8.5-6.2 1.5-8.2 4.5-8.7 8.5z"/>`,
+    },
+  },
+];
+const mine = "Tech Lead Manager";
 ---
 
 <TitleScene
   title="lead"
   line="I lead a team of five, and I still build."
   link={{ href: "#lead", label: "How I lead" }}
-/>
+>
+  <SceneFigure class="desk" ratio={1.971}>
+    <span class="top" slot="behind"></span>
+    <div class="drawing">
+      {/* Phones see the middle half of it, so they get a smaller file than its full width asks for. */}
+      <Drawing
+        src={desk}
+        alt="A drawing of John's desk: a monitor with a video call on it, a laptop, a small blue rubber duck, a white mug of coffee and a glass carafe half full of coffee."
+        sizes="(min-width: 56rem) 76vw, 119vw"
+        widths={[780, 1080, 1400, 1971]}
+      />
+    </div>
+    <div
+      class="call"
+      role="group"
+      aria-label="A video call with the five people on my team"
+      data-call
+    >
+      {team.map(({ role, avatar }, i) => (
+        <button
+          class="tile"
+          type="button"
+          aria-pressed="false"
+          data-role={role}
+        >
+          <span class="sr-only">{`${role}, ${i + 1} of 5`}</span>
+          <TeamAvatar {...avatar} />
+          <span class="voice" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span class="name" aria-hidden="true">
+            {role}
+          </span>
+        </button>
+      ))}
+      <button
+        class="tile me"
+        type="button"
+        aria-pressed="true"
+        data-role={mine}
+      >
+        <span class="sr-only">{`Me, ${mine}, 5 of 5`}</span>
+        <span class="john">
+          <Drawing
+            src={john}
+            alt=""
+            sizes="(min-width: 56rem) 21vw, 48vw"
+            widths={[360, 540, 780, 1080]}
+          />
+        </span>
+        <span class="voice" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <span class="name" aria-hidden="true">
+          {mine}
+        </span>
+      </button>
+      <div class="bar">
+        <button class="pass" type="button" data-pass>
+          Pass the mic
+        </button>
+        <p class="who" aria-live="polite" data-who>
+          {mine}
+        </p>
+        <span class="controls" aria-hidden="true">
+          <span class="control">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 7.5h10.5v9H4zM14.5 11l5-3v8l-5-3"></path>
+            </svg>
+          </span>
+          <span class="control">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5.5h16v13H4zM10.5 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3"></path>
+            </svg>
+          </span>
+          <span class="control">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 5.5h16v13H4zM12 15.5v-7M9 11l3-3 3 3"></path>
+            </svg>
+          </span>
+          <span class="control end">
+            <svg viewBox="0 0 24 24">
+              <path d="M3.5 14.5c-.8-2 .5-3.5 2.5-4.3 4-1.6 8-1.6 12 0 2 .8 3.3 2.3 2.5 4.3l-.5 1.2-4.3-1v-2.5c-2.4-.7-5-.7-7.4 0v2.5l-4.3 1z"></path>
+            </svg>
+          </span>
+        </span>
+        <span class="people" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 11.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 18.5c0-3 2.5-4.5 6-4.5s6 1.5 6 4.5zM15.5 5.7a3 3 0 0 1 0 5.6M17.5 14.3c2.2.6 3.5 2 3.5 4.2"></path>
+          </svg>
+          5
+        </span>
+      </div>
+    </div>
+  </SceneFigure>
+</TitleScene>
+
+<script>
+  import { registerScene } from "../../../lib/scenes";
+
+  /** How long each person talks on arrival. */
+  const TURN_MS = 1400;
+
+  registerScene("lead", (scene) => {
+    const call = scene.querySelector<HTMLElement>("[data-call]")!;
+    const tiles = [...call.querySelectorAll<HTMLElement>("[data-role]")];
+    const pass = call.querySelector<HTMLElement>("[data-pass]")!;
+    const who = call.querySelector<HTMLElement>("[data-who]")!;
+    const me = tiles.at(-1)!;
+    let speaker = me;
+    let timers: number[] = [];
+
+    function give(tile: HTMLElement) {
+      speaker = tile;
+      for (const other of tiles) {
+        other.setAttribute("aria-pressed", String(other === tile));
+        other.removeAttribute("data-talking");
+      }
+      who.textContent = tile.dataset.role!;
+    }
+    function talk(tile: HTMLElement) {
+      give(tile);
+      tile.offsetWidth; // so the same person's bars can start again
+      tile.setAttribute("data-talking", "");
+    }
+    function stopTour() {
+      timers.forEach(window.clearTimeout);
+      timers = [];
+      pass.removeAttribute("data-pulse");
+      who.setAttribute("aria-live", "polite");
+    }
+
+    for (const tile of tiles) {
+      tile.addEventListener("click", () => {
+        stopTour();
+        talk(tile);
+      });
+    }
+    pass.addEventListener("click", () => {
+      stopTour();
+      talk(tiles[(tiles.indexOf(speaker) + 1) % tiles.length]);
+    });
+
+    return {
+      // The mic goes round the team once and back to John, then the button pulses.
+      enter({ reduced }) {
+        // Someone who already passed the mic keeps it.
+        if (reduced || call.querySelector("[data-talking]")) return;
+        who.setAttribute("aria-live", "off");
+        timers = tiles.map((tile, i) =>
+          window.setTimeout(() => talk(tile), i * TURN_MS),
+        );
+        timers.push(
+          window.setTimeout(
+            () => {
+              stopTour();
+              pass.setAttribute("data-pulse", "");
+            },
+            tiles.length * TURN_MS + 200,
+          ),
+        );
+      },
+      leave() {
+        stopTour();
+        give(me);
+      },
+    };
+  });
+</script>
+
+<style>
+  /* The monitor is centered on a phone. On the shortest ones the drawing keeps the size
+     the call needs for a fingertip, and the front of the desk goes below the edge. */
+  .desk {
+    --figure-width: min(
+      max(100cqh * var(--ratio), 34.5rem),
+      (100cqw - 2 * var(--pad)) / 0.482
+    );
+    --figure-left: calc(50cqw - var(--figure-width) * 0.594);
+    --below: max(0px, var(--figure-width) / var(--ratio) - 100cqh);
+  }
+  .desk > :global([data-figure]),
+  .top {
+    translate: 0 var(--below);
+  }
+  /* The desk runs on past the drawing on both sides, and the drawing fades into it. */
+  .top {
+    position: absolute;
+    right: -100vw;
+    bottom: 0;
+    left: -100vw;
+    height: calc(var(--figure-width) / var(--ratio));
+    background: linear-gradient(
+      transparent 69.95%,
+      #000 69.95% 70.32%,
+      #ebc392 70.32% 95.6%,
+      #000 95.6% 96%,
+      #d0a473 96% 99.45%,
+      #000 99.45% 99.9%,
+      transparent 99.9%
+    );
+  }
+  .drawing {
+    position: absolute;
+    inset: 0;
+    mask: linear-gradient(90deg, transparent, #000 7% 97%, transparent);
+  }
+  .drawing :global(img) {
+    width: 100%;
+    user-select: none;
+  }
+
+  /* A Google Meet window on the monitor. */
+  .call {
+    position: absolute;
+    top: 3.26%;
+    left: 36.36%;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 0.8cqw;
+    width: 45.15%;
+    height: 50.36%;
+    padding: 0.9cqw 0.9cqw 0;
+    overflow: hidden;
+    background: #202124;
+    color: #e8eaed;
+    --c-ink: var(--on-field-paper);
+  }
+  .tile {
+    --ring: #8ab4f8;
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    border-radius: max(0.375rem, 0.9cqw);
+    background: #3c4043;
+    color: #fff;
+    overflow: hidden;
+  }
+  .tile:hover {
+    background: #4a4e52;
+  }
+  .tile:focus-visible {
+    outline-offset: -3px;
+  }
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 0 var(--ring);
+    transition: box-shadow var(--t1) var(--ease);
+  }
+  .tile[aria-pressed="true"]::after {
+    box-shadow: inset 0 0 0 max(1.5px, 0.2cqw) var(--ring);
+  }
+  .me,
+  .me:hover {
+    --ring: #1a73e8;
+    grid-row: 1 / 3;
+    grid-column: 3;
+    background: var(--field-lead);
+  }
+  .me:focus-visible {
+    outline-color: var(--on-field);
+  }
+  .john {
+    position: absolute;
+    bottom: -38%;
+    left: 50%;
+    height: 138%;
+    aspect-ratio: 1359 / 1400;
+    translate: -52% 0;
+  }
+  .john :global(img) {
+    width: 100%;
+    user-select: none;
+  }
+  .name {
+    position: absolute;
+    bottom: 0.55cqw;
+    left: 0.7cqw;
+    z-index: 1;
+    font-size: max(0.75rem, 1.15cqw);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .me .name {
+    padding: 0.15em 0.5em;
+    border-radius: 0.3em;
+    background: rgb(32 33 36 / 0.8);
+  }
+
+  /* Three bars that move while someone talks. */
+  .voice {
+    position: absolute;
+    top: 0.6cqw;
+    right: 0.6cqw;
+    z-index: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 9%;
+    width: max(1.125rem, 2cqw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #1a73e8;
+  }
+  .tile[aria-pressed="true"] .voice {
+    display: flex;
+  }
+  .voice i {
+    width: 13%;
+    height: 24%;
+    border-radius: 9px;
+    background: #fff;
+  }
+  .voice i:nth-child(2) {
+    height: 50%;
+  }
+  [data-talking] .voice i {
+    animation: voice 520ms ease-in-out 6 alternate;
+  }
+  [data-talking] .voice i:nth-child(2) {
+    animation-delay: -260ms;
+  }
+  [data-talking] .voice i:nth-child(3) {
+    animation-delay: -130ms;
+  }
+  :global([data-paused]) .voice i,
+  :global([data-paused]) .pass {
+    animation-play-state: paused;
+  }
+  @keyframes voice {
+    from {
+      transform: scaleY(0.6);
+    }
+    to {
+      transform: scaleY(1.7);
+    }
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8cqw 1.6cqw;
+    padding: 0 0.4cqw 0.9cqw;
+    font-size: max(0.875rem, 1.35cqw);
+    line-height: 1;
+  }
+  /* Every tile shows its name when there is room, so this one is only read aloud. */
+  .who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .pass {
+    position: relative;
+    min-height: max(2rem, 3.3cqw);
+    padding: 0 0.9em;
+    border-radius: 99px;
+    background: #8ab4f8;
+    color: #202124;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color var(--t1) var(--ease),
+      transform var(--t1) var(--ease);
+  }
+  .pass::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 2.75rem) / 2) 0;
+  }
+  .pass:hover {
+    background: #aecbfa;
+  }
+  .pass:active {
+    transform: scale(0.95);
+  }
+  .pass:focus-visible {
+    outline-offset: 2px;
+  }
+  .pass[data-pulse] {
+    animation: pulse 1.8s var(--ease) 3;
+  }
+  @keyframes pulse {
+    from {
+      box-shadow: 0 0 0 0 rgb(138 180 248 / 0.45);
+    }
+    70%,
+    to {
+      box-shadow: 0 0 0 0.375rem rgb(138 180 248 / 0);
+    }
+  }
+  :global(html:not([data-js])) .pass {
+    visibility: hidden;
+  }
+  .controls {
+    display: flex;
+    gap: 0.7cqw;
+  }
+  .control {
+    display: grid;
+    place-items: center;
+    width: max(1.5rem, 3.3cqw);
+    height: max(1.5rem, 3.3cqw);
+    border-radius: 50%;
+    background: #3c4043;
+  }
+  .bar svg {
+    width: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .end {
+    width: max(2.125rem, 4.8cqw);
+    border-radius: 99px;
+    background: #ea4335;
+  }
+  .end svg {
+    width: 50%;
+    fill: currentColor;
+    stroke: none;
+  }
+  .people {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 0.35em;
+  }
+  .people svg {
+    width: 1.5em;
+  }
+
+  /* The tiles are too small for names here, so the bar has the name of whoever talks. */
+  @container figure (max-width: 58rem) {
+    .name,
+    .people,
+    .control:not(.end) {
+      display: none;
+    }
+    .voice {
+      width: 1rem;
+    }
+    .bar {
+      display: flex;
+    }
+    .who {
+      position: static;
+      flex: 1;
+      order: -1;
+      width: auto;
+      min-width: 0;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+  @container figure (max-width: 41rem) {
+    .controls {
+      display: none;
+    }
+  }
+  @container figure (max-width: 36rem) {
+    .who {
+      font-size: 0.75rem;
+    }
+    .pass {
+      padding: 0 0.6em;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @container stage (min-width: 56rem) {
+    .desk {
+      --figure-width: min(130cqw, 88cqh * var(--ratio));
+      --figure-left: calc(100cqw - 0.93 * var(--figure-width));
+    }
+  }
+</style>

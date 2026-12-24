@@ -1,22 +1,374 @@
 ---
+import skeptical from "../../../assets/drawings/title/product-a.webp";
+import sideEye from "../../../assets/drawings/title/product-b.webp";
+import Drawing from "../../ui/Drawing.astro";
+import SceneFigure from "../SceneFigure.astro";
 import SceneLink from "../SceneLink.astro";
 import TitleScene from "../TitleScene.astro";
+
+/* Pick page A or B and he reacts to it. On a phone B also rearranges the scene itself:
+   the title, the picture, then the words on paper under it. */
+const pages = [
+  { value: "a", name: "Version A: words, then the picture" },
+  { value: "b", name: "Version B: the title, the picture, then the words" },
+];
+const face = {
+  sizes: "(min-width: 56rem) 38vw, 60vw",
+  widths: [360, 540, 780, 1031],
+};
 ---
 
 <TitleScene
   title="product"
   line="Before anything ships, I get agreement on what counts as a win."
 >
-  <div class="beside">
-    <SceneLink href="#product">How I decide</SceneLink>
-  </div>
+  <SceneFigure class="faces" ratio={0.7364}>
+    <div class="beside" slot="behind" data-beside>
+      <fieldset class="pages">
+        <legend>Which page?</legend>
+        {pages.map(({ value, name }) => (
+          <label class="page">
+            <input
+              type="radio"
+              name="page"
+              value={value}
+              checked={value === "a"}
+              aria-label={name}
+              autocomplete="off"
+            />
+            <span class="mini" aria-hidden="true">
+              <i class="text"></i>
+              <i class="picture"></i>
+            </span>
+            <span aria-hidden="true">{value.toUpperCase()}</span>
+          </label>
+        ))}
+      </fieldset>
+      <SceneLink href="#product">How I decide</SceneLink>
+    </div>
+    <div class="face a">
+      <Drawing
+        src={skeptical}
+        alt="A drawing of John, hand on his chin, one eyebrow down, not sold on version A."
+        {...face}
+      />
+    </div>
+    <div class="face b">
+      <Drawing
+        src={sideEye}
+        alt="A drawing of John, arms crossed, giving version B a wide-eyed sideways look."
+        {...face}
+      />
+    </div>
+  </SceneFigure>
 </TitleScene>
 
+<script>
+  import { reducedMotion } from "../../../lib/motion";
+  import { registerScene } from "../../../lib/scenes";
+
+  const MOVE: KeyframeAnimationOptions = {
+    duration: 600,
+    easing: "cubic-bezier(0.45, 0, 0.15, 1)",
+  };
+
+  registerScene("product", (scene) => {
+    const pages = [
+      ...scene.querySelectorAll<HTMLInputElement>("input[name=page]"),
+    ];
+    const figure = scene.querySelector<HTMLElement>("[data-figure]")!;
+    const beside = scene.querySelector<HTMLElement>("[data-beside]")!;
+    const say = scene.querySelector<HTMLElement>("p")!.parentElement!;
+    let moves: Animation[] = [];
+
+    /** How tall the paper under him is. It is the scene's background while it moves. */
+    function paper(moving: boolean) {
+      const { backgroundSize } = getComputedStyle(scene);
+      if (moving) return parseFloat(backgroundSize.split(" ")[1]);
+      const down = getComputedStyle(say.parentElement!).display === "contents";
+      return down ? say.getBoundingClientRect().height : 0;
+    }
+    const measure = (moving: boolean) => ({
+      figure: figure.getBoundingClientRect(),
+      beside: beside.getBoundingClientRect(),
+      paper: paper(moving),
+    });
+    function stop() {
+      for (const move of moves) move.cancel();
+      moves = [];
+    }
+
+    function show(version: string) {
+      if (scene.dataset.version === version) return;
+      const moving = moves.some(({ playState }) => playState === "running");
+      const from = measure(moving);
+      stop();
+      scene.dataset.version = version;
+      const to = measure(false);
+      // On a wide screen nothing moves.
+      if (reducedMotion() || from.paper === to.paper) return;
+
+      const size = from.figure.width / to.figure.width;
+      const x = (key: "figure" | "beside") => from[key].left - to[key].left;
+      moves = [
+        // The paper shifts up from the bottom edge and he rides on top of it.
+        scene.animate(
+          [
+            { backgroundSize: `100% ${from.paper}px` },
+            { backgroundSize: `100% ${to.paper}px` },
+          ],
+          MOVE,
+        ),
+        say.animate(
+          [
+            { backgroundColor: "transparent" },
+            { backgroundColor: "transparent" },
+          ],
+          MOVE,
+        ),
+        figure.animate(
+          [
+            {
+              transformOrigin: "0 100%",
+              transform: `translate(${x("figure")}px, ${from.figure.bottom - to.figure.bottom}px) scale(${size})`,
+            },
+            { transformOrigin: "0 100%", transform: "none" },
+          ],
+          MOVE,
+        ),
+        beside.animate(
+          [
+            {
+              transform: `translate(${x("beside")}px, ${from.beside.top - to.beside.top}px)`,
+            },
+            { transform: "none" },
+          ],
+          MOVE,
+        ),
+        // Then the words fade in.
+        ...[...say.children].map((line) =>
+          line.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 320,
+            delay: 510,
+            easing: "ease-out",
+            fill: "backwards",
+          }),
+        ),
+      ];
+    }
+
+    for (const page of pages) {
+      page.addEventListener("change", () => show(page.value));
+    }
+    scene.dataset.version = "a";
+
+    return {
+      leave() {
+        stop();
+        scene.dataset.version = "a";
+        pages[0].checked = true;
+      },
+    };
+  });
+</script>
+
 <style>
+  .faces {
+    --figure-width: min(100cqh * var(--ratio), 60cqw);
+    --figure-left: calc(100cqw - var(--figure-width) - var(--pad) * 0.35);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+  }
+  .face :global(img) {
+    width: 100%;
+    user-select: none;
+  }
+  .faces:not(:has([value="b"]:checked)) .b,
+  .faces:has([value="b"]:checked) .a {
+    visibility: hidden;
+  }
+
   .beside {
     position: absolute;
     top: 50%;
     left: var(--pad);
+    z-index: 1;
     translate: 0 -50%;
+  }
+  .pages {
+    display: flex;
+    gap: 0.625rem;
+  }
+  legend {
+    margin-bottom: 0.625rem;
+    padding: 0;
+    font-size: var(--text-0);
+    font-weight: 650;
+    line-height: 1;
+  }
+  .page {
+    position: relative;
+    display: grid;
+    gap: 0.375rem;
+    justify-items: center;
+    width: 3.5rem;
+    padding: 0.375rem 0.375rem 0.4375rem;
+    border: 1.5px solid var(--on-field);
+    border-radius: 0.625rem;
+    background: var(--on-field-paper);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--t1) var(--ease),
+      color var(--t1) var(--ease),
+      transform var(--t1) var(--ease);
+  }
+  .page:active {
+    transform: scale(0.96);
+  }
+  .page:has(:checked) {
+    background: var(--on-field);
+    color: var(--on-field-paper);
+  }
+  .page:has(:focus-visible) {
+    outline: 3px solid var(--on-field);
+    outline-offset: 3px;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .mini {
+    --text: 1rem;
+    --lines: repeating-linear-gradient(
+      var(--on-field) 0 2px,
+      transparent 2px 5px
+    );
+    display: grid;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.25rem;
+    border-radius: 0.3125rem;
+    background: var(--on-field-paper);
+  }
+  .page:not(:has(:checked)) .mini {
+    box-shadow: inset 0 0 0 1px var(--on-field);
+  }
+  .text {
+    height: var(--text);
+    background: var(--lines);
+  }
+  .picture {
+    height: 1.125rem;
+    border-radius: 2px;
+    background: var(--field-product);
+    box-shadow: inset 0 0 0 1px var(--on-field);
+  }
+  /* B is a title, the picture, then the words. */
+  .page:has([value="b"]) .mini::before {
+    content: "";
+    order: -2;
+    height: 2px;
+    background: var(--on-field);
+  }
+  .page:has([value="b"]) .picture {
+    order: -1;
+  }
+  .page:has([value="b"]) .text {
+    height: calc(var(--text) - 2px - 0.25rem);
+  }
+
+  @container stage (max-width: 22.49rem) {
+    .beside :global(.arrow) {
+      display: none;
+    }
+  }
+  @container stage (min-width: 40rem) {
+    .page {
+      width: 5rem;
+    }
+  }
+  @container stage (min-width: 56rem) {
+    .faces {
+      --figure-width: min(88cqh * var(--ratio), 70cqw);
+      --figure-left: calc(100cqw - var(--figure-width) - var(--pad));
+    }
+    .beside {
+      top: 47%;
+      right: calc(var(--figure-width) + var(--pad) + 1rem);
+      left: auto;
+    }
+    .pages {
+      gap: 0.75rem;
+    }
+    legend {
+      margin-bottom: 0.75rem;
+      font-size: var(--text-1);
+    }
+    .page {
+      gap: 0.5rem;
+      padding: 0.5rem 0.5rem 0.625rem;
+      font-size: 1.125rem;
+    }
+    .mini {
+      --text: 1.4375rem;
+      gap: 0.375rem;
+      padding: 0.375rem;
+    }
+    .page:has([value="b"]) .text {
+      height: calc(var(--text) - 2px - 0.375rem);
+    }
+    .picture {
+      height: 1.75rem;
+    }
+  }
+
+  /* ---------- B on a phone or tablet ----------
+     The title stays where it is and only the words move, so these reach into TitleScene. */
+  :global(.scene[data-scene="product"]) {
+    background: linear-gradient(var(--paper), var(--paper)) 0 100% / 100% 0
+      no-repeat var(--title-field);
+  }
+  @container stage (max-width: 55.99rem) {
+    :global(.scene[data-scene="product"][data-version="b"]) {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    :global([data-version="b"] > .words) {
+      display: contents;
+    }
+    :global([data-version="b"] > .words > .title) {
+      position: relative;
+      z-index: 2;
+      padding: 1.625rem var(--pad) 0;
+      text-align: center;
+      transition: opacity var(--t2) var(--ease);
+    }
+    :global([data-scene][data-version="b"] > .words > .say) {
+      position: relative;
+      z-index: 2;
+      order: 2;
+      margin: 0;
+      padding: 1.375rem var(--pad) 0.875rem;
+      background: var(--paper);
+      color: var(--ink);
+      text-align: center;
+    }
+    :global([data-version="b"][data-covered] > .words > *) {
+      opacity: 0;
+      transition-duration: 110ms;
+    }
+  }
+  @container stage (min-width: 40rem) and (max-width: 55.99rem) {
+    :global([data-version="b"] > .words > .title) {
+      padding-top: 2.25rem;
+    }
   }
 </style>
