@@ -6,11 +6,12 @@ import SceneFigure from "../SceneFigure.astro";
 import SceneLink from "../SceneLink.astro";
 import TitleScene from "../TitleScene.astro";
 
-/* Pick page A or B and he reacts to it. On a phone B also rearranges the scene itself:
-   the title, the picture, then the words on paper under it. */
+/* Pick page A or B: he reacts, and the scene itself turns into that page. On a phone B is
+   the title, the picture, then the words on paper under it. On a wide screen B trades
+   sides, him on the left and the words on the right. The small pages show the same. */
 const pages = [
-  { value: "a", name: "Version A: words, then the picture" },
-  { value: "b", name: "Version B: the title, the picture, then the words" },
+  { value: "a", name: "Version A: the words first, then the picture" },
+  { value: "b", name: "Version B: the picture first, then the words" },
 ];
 const face = {
   sizes: "(min-width: 56rem) 38vw, 60vw",
@@ -78,24 +79,60 @@ const face = {
     ];
     const figure = scene.querySelector<HTMLElement>("[data-figure]")!;
     const beside = scene.querySelector<HTMLElement>("[data-beside]")!;
-    const say = scene.querySelector<HTMLElement>("p")!.parentElement!;
+    const words = scene.querySelector<HTMLElement>(".words")!;
+    const say = words.querySelector<HTMLElement>(".say")!;
+    /* "John the" over all six scenes. It goes along to the other side. */
+    const still = scene.parentElement!.querySelector<HTMLElement>(".still")!;
     let moves: Animation[] = [];
 
     /** How tall the paper under him is. It is the scene's background while it moves. */
     function paper(moving: boolean) {
       const { backgroundSize } = getComputedStyle(scene);
       if (moving) return parseFloat(backgroundSize.split(" ")[1]);
-      const down = getComputedStyle(say.parentElement!).display === "contents";
+      const down = getComputedStyle(words).display === "contents";
       return down ? say.getBoundingClientRect().height : 0;
     }
     const measure = (moving: boolean) => ({
       figure: figure.getBoundingClientRect(),
       beside: beside.getBoundingClientRect(),
+      words: words.getBoundingClientRect(),
+      shown: Number(getComputedStyle(words).opacity),
       paper: paper(moving),
     });
     function stop() {
       for (const move of moves) move.cancel();
       moves = [];
+    }
+
+    /** Wide screens: the words fade out, he slides across, and they fade in where he was. */
+    function tradeSides(
+      from: ReturnType<typeof measure>,
+      to: ReturnType<typeof measure>,
+    ) {
+      const there = `translateX(${from.words.left - to.words.left}px)`;
+      moves = [
+        figure.animate(
+          [
+            {
+              transform: `translateX(${from.figure.left - to.figure.left}px)`,
+            },
+            { transform: "none" },
+          ],
+          MOVE,
+        ),
+        ...[words, still].map((el) =>
+          el.animate(
+            [
+              { opacity: from.shown, transform: there },
+              { opacity: 0, transform: there, offset: 0.2 },
+              { opacity: 0, transform: "none", offset: 0.2 },
+              { opacity: 0, transform: "none", offset: 0.6 },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 820 },
+          ),
+        ),
+      ];
     }
 
     function show(version: string) {
@@ -105,8 +142,11 @@ const face = {
       stop();
       scene.dataset.version = version;
       const to = measure(false);
-      // On a wide screen nothing moves.
-      if (reducedMotion() || from.paper === to.paper) return;
+      if (reducedMotion()) return;
+      if (from.paper === to.paper) {
+        tradeSides(from, to);
+        return;
+      }
 
       const size = from.figure.width / to.figure.width;
       const x = (key: "figure" | "beside") => from[key].left - to[key].left;
@@ -161,6 +201,24 @@ const face = {
       page.addEventListener("change", () => show(page.value));
     }
     scene.dataset.version = "a";
+    // Another title puts "John the" back on the left, so it fades in there.
+    document.addEventListener("title:change", ({ detail }) => {
+      const gone = detail.previous === "product";
+      if (scene.dataset.version !== "b" || reducedMotion()) return;
+      if (!gone && detail.title !== "product") return;
+      stop();
+      if (getComputedStyle(still).translate === "none" && !gone) return;
+      // It changes sides once the wipe starts, which can wait for a picture.
+      still.animate(
+        [
+          { opacity: 1 },
+          { opacity: 0, offset: 0.17 },
+          { opacity: 0, offset: 0.6 },
+          { opacity: 1 },
+        ],
+        700,
+      );
+    });
 
     return {
       leave() {
@@ -298,7 +356,11 @@ const face = {
   }
   @container stage (min-width: 56rem) {
     .faces {
-      --figure-width: min(88cqh * var(--ratio), 70cqw);
+      /* He and the small pages fit beside each other on either side. */
+      --figure-width: min(
+        88cqh * var(--ratio),
+        (171.43cqw - 2 * var(--pad) - 13.5rem) / 2
+      );
       --figure-left: calc(100cqw - var(--figure-width) - var(--pad));
     }
     .beside {
@@ -318,16 +380,47 @@ const face = {
       padding: 0.5rem 0.5rem 0.625rem;
       font-size: 1.125rem;
     }
-    .mini {
-      --text: 1.4375rem;
+    /* Side by side here, like the scene: words and picture, or picture and words. */
+    .mini,
+    .page:has([value="b"]) .mini {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
       gap: 0.375rem;
       padding: 0.375rem;
     }
+    .page:has([value="b"]) .mini::before {
+      display: none;
+    }
+    .text,
     .page:has([value="b"]) .text {
-      height: calc(var(--text) - 2px - 0.375rem);
+      height: 1.0625rem;
     }
     .picture {
-      height: 1.75rem;
+      height: 2.5rem;
+    }
+  }
+
+  /* ---------- B on a wide screen ----------
+     The words start right of the small pages, which stay where they are. */
+  @container stage (min-width: 56rem) {
+    :global(.scene[data-scene="product"][data-version="b"] > .words),
+    :global(
+      [data-stage]:has(
+          > [data-scene="product"][data-version="b"][data-live]:not(
+              [data-covered]
+            )
+        )
+        > .still
+    ) {
+      --him: min(88cqh * 0.7364, (100cqw - 2 * var(--pad) - 13.5rem) / 2);
+      translate: calc(100cqw - 2 * var(--pad) - var(--him) + 2.375rem) 0;
+    }
+    :global([data-version="b"] > .words .line) {
+      max-width: min(24em, var(--him) - 1rem);
+    }
+    /* The art space starts 5/12 of the way across. */
+    :global([data-version="b"]) .faces {
+      --figure-left: calc(var(--pad) - 71.43cqw);
     }
   }
 
