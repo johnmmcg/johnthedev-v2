@@ -51,6 +51,12 @@ import Page from "../layouts/Page.astro";
     font-weight: 750;
   }
   @media (min-width: 60rem) {
+    /* The same larger reading size the homepage sections have. */
+    .resume {
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      font-size: var(--text-1);
+    }
     h1 {
       font-size: var(--text-3);
     }
