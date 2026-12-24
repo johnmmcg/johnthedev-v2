@@ -13,7 +13,7 @@ import FlowDemo from "./FlowDemo.astro";
   <p class="claim">I turn complicated systems into simple ones.</p>
   <div class="field on-field">
     <FlowDemo />
-    <div class="desk" data-arrive>
+    <div class="desk" data-desk>
       <Drawing
         src={desk}
         alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code and is plugged into the monitor. A mug sits on his right."
@@ -47,24 +47,10 @@ import FlowDemo from "./FlowDemo.astro";
 </Section>
 
 <script>
-  /* The drawing rises into place the first time it comes into view. Only when it starts
-     out below the fold, so nothing on screen ever blinks out. */
-  import { reducedMotion } from "../../../lib/motion";
+  /* The drawing rises into place the first time it comes into view. */
+  import { arrive } from "../../../lib/arrive";
 
-  const desk = document.querySelector<HTMLElement>("[data-arrive]")!;
-  const below = desk.getBoundingClientRect().top > window.innerHeight * 0.9;
-  if (below && !reducedMotion()) {
-    desk.dataset.arrive = "wait";
-    const seen = new IntersectionObserver(
-      (entries) => {
-        if (!entries.at(-1)!.isIntersecting) return;
-        desk.dataset.arrive = "";
-        seen.disconnect();
-      },
-      { threshold: 0.12 },
-    );
-    seen.observe(desk);
-  }
+  arrive(document.querySelector<HTMLElement>("[data-desk]")!);
 </script>
 
 <style>
@@ -87,7 +73,7 @@ import FlowDemo from "./FlowDemo.astro";
       opacity var(--t3) var(--ease) 140ms,
       transform var(--t3) var(--ease) 140ms;
   }
-  .desk[data-arrive="wait"] {
+  .desk[data-waiting] {
     opacity: 0;
     transform: translateY(14px);
   }
@@ -117,13 +103,10 @@ import FlowDemo from "./FlowDemo.astro";
 
   @media (min-width: 60rem) {
     .dev {
-      --text-0: 1rem;
-      --text-1: 1.1875rem;
       grid-template-rows: auto auto auto 1fr;
       grid-template-columns:
         [full-start] var(--side) [main-start] minmax(0, var(--words, 23rem))
         [field-start] minmax(0, 1fr) [main-end] var(--side) [full-end];
-      font-size: var(--text-1);
     }
     .dev > * {
       grid-column: main-start / field-start;
