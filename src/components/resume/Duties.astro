@@ -1,0 +1,60 @@
+---
+/* What he did, with unfurl's shapes as bullets: a diamond for a job, a circle for his own
+   time, an octagon for school. The paths are the game's (nodeShapes.ts), except that the
+   octagon has square corners here, or it reads as a circle this small. */
+interface Props {
+  kind: "job" | "own" | "school";
+  items: string[];
+}
+const { kind, items } = Astro.props;
+
+const shapes = {
+  job: "M90.3 61.37L61.37 90.3Q50 101.67 38.63 90.3L9.7 61.37Q-1.67 50 9.7 38.63L38.63 9.7Q50 -1.67 61.37 9.7L90.3 38.63Q101.67 50 90.3 61.37Z",
+  own: "M50 4A46 46 0 0 1 50 96A46 46 0 0 1 50 4Z",
+  school: "M31.7 5.8H68.3L94.2 31.7V68.3L68.3 94.2H31.7L5.8 68.3V31.7Z",
+};
+---
+
+<ul class={kind} role="list">
+  {items.map((item) => (
+    <li>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d={shapes[kind]}></path>
+      </svg>
+      {item}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 0.375rem;
+    max-width: 34rem;
+  }
+  li {
+    position: relative;
+    padding-left: 1.4375rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  svg {
+    position: absolute;
+    top: calc(0.7em - 0.4375rem);
+    left: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    overflow: visible;
+    fill: var(--stop);
+    stroke: var(--ink);
+    stroke-width: 11;
+  }
+  .own svg,
+  .school svg {
+    scale: 0.88;
+  }
+  /* White, as it is in the game. */
+  .school svg {
+    fill: var(--on-field-paper);
+  }
+</style>

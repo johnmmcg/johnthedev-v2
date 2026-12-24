@@ -7,15 +7,17 @@ import { titleNames } from "../data/site";
 
 /* Every page except the homepage: a bar with a way back and the menu, one column, and
    the footer. Headings, lists and paragraphs in the slot are styled here. Add `wide` for
-   a grid of cards. */
+   a grid of cards, or `bare` for a page that brings its own columns and headings. */
 interface Props extends BaseProps {
   back?: { href: string; label: string };
   wide?: boolean;
+  bare?: boolean;
 }
 
 const {
   back = { href: "/", label: `John the ${titleNames.dev}` },
   wide = false,
+  bare = false,
   ...base
 } = Astro.props;
 ---
@@ -27,7 +29,7 @@ const {
     </TextLink>
   </header>
   <SiteMenu />
-  <main id="content" class:list={["page", { wide }]}>
+  <main id="content" class:list={{ page: !bare, wide }}>
     <slot />
   </main>
   <SiteFooter />
