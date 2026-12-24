@@ -6,8 +6,8 @@ export const principles = [
     title: "Honesty",
     field: "lead",
     lines: [
-      "I value facts and the truth.",
-      "I oppose lying and keeping secrets.",
+      "I value telling the truth, even when it's hard.",
+      "I oppose lying and hiding problems.",
     ],
   },
   {
@@ -15,8 +15,8 @@ export const principles = [
     title: "Ownership",
     field: "product",
     lines: [
-      "I value taking responsibility and fully understanding & apologizing for any short-comings.",
-      "I oppose finger-pointing and blame-shifting.",
+      "I value owning my mistakes and apologizing for them.",
+      "I oppose finger-pointing and shifting blame.",
     ],
   },
   {
@@ -24,8 +24,8 @@ export const principles = [
     title: "Mindfulness",
     field: "designer",
     lines: [
-      "I value treating everyone with respect, care, and understanding.",
-      "I oppose any form of slander and belittlement.",
+      "I value treating everyone with respect and care.",
+      "I oppose gossip and putting people down.",
     ],
   },
   {
@@ -33,8 +33,8 @@ export const principles = [
     title: "Eagerness",
     field: "dev",
     lines: [
-      "I value moving forward with willingness to grow, learn, and change behavior for the better.",
-      "I oppose complacency and unrepentance.",
+      "I value learning, growing, and changing for the better.",
+      "I oppose complacency and refusing to change.",
     ],
   },
 ] as const;
