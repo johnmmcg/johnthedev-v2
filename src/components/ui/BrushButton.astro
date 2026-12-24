@@ -39,7 +39,9 @@ const Tag = href ? "a" : "button";
 </Tag>
 
 <style>
-  .button {
+  /* The size weighs less than any class, so a style where the button is used always wins,
+     in whatever order the pages load the styles. */
+  :is(a, button):where(.button) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -54,12 +56,12 @@ const Tag = href ? "a" : "button";
     white-space: nowrap;
     user-select: none;
   }
-  .small {
+  :is(a, button):where(.small) {
     min-height: 2.75rem;
     padding-inline: 1.125rem;
     font-size: var(--text-0);
   }
-  .has-node {
+  :is(a, button):where(.has-node) {
     padding-right: 0.5rem;
   }
 

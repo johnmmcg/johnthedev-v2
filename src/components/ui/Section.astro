@@ -24,20 +24,17 @@ import { sectionInfo, type SectionId } from "../../data/site";
    4. Have a heading with the id "<id>-heading". Kicker does that. Without a Kicker, put
       it on your own h2.
    To follow the page, listen on document for "section:change" (lib/sections.ts) and
-   "title:change" (lib/title.ts).
-
-   `empty` holds the place of a section that isn't built yet. Remove it when it is. */
+   "title:change" (lib/title.ts). */
 interface Props extends Omit<HTMLAttributes<"section">, "id" | "style"> {
   id: SectionId;
-  empty?: boolean;
 }
-const { id, class: className, empty = false, ...rest } = Astro.props;
+const { id, class: className, ...rest } = Astro.props;
 const { name, title, under } = sectionInfo(id);
 ---
 
 <section
   id={id}
-  class:list={["section", className, { empty }]}
+  class:list={["section", className]}
   aria-labelledby={`${id}-heading`}
   data-section={id}
   data-menu={under ?? id}
@@ -72,9 +69,5 @@ const { name, title, under } = sectionInfo(id);
   }
   :where(.section) > :global(*) {
     grid-column: main;
-  }
-  :where(.empty) {
-    align-content: start;
-    min-height: 70svh;
   }
 </style>
