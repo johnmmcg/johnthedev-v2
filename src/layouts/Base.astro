@@ -26,7 +26,7 @@ const {
 
 const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
 const url = new URL(path, Astro.site);
-const image = new URL("/og-2026.png", Astro.site);
+const image = new URL("/share-card.png", Astro.site);
 ---
 
 <!doctype html>
@@ -52,7 +52,7 @@ const image = new URL("/og-2026.png", Astro.site);
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="John McGuinness, John the Dev, with a cartoon portrait"
+      content="John the dev: a drawing of John McGuinness at a laptop, Tech Lead Manager at Greenlight Rent"
     />
     <meta name="twitter:card" content="summary_large_image" />
 

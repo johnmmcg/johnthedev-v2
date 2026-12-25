@@ -59,6 +59,25 @@ const [first] = tasks;
       <p class="say" role="status" data-say>
         I scope the work before any agent starts.
       </p>
+      <div class="actions">
+        <BrushButton class="main" data-main>
+          <Swap
+            labels={{
+              idle: "Plan it first",
+              planning: "Skip ahead",
+              planned: "Hand it to the agents",
+              working: "Skip ahead",
+              failed: "Send it back",
+              ready: "Merge all three",
+              merged: "Merged",
+            }}
+            ticked="merged"
+          />
+        </BrushButton>
+        <BrushButton look="quiet" data-reset aria-disabled="true">
+          Start over
+        </BrushButton>
+      </div>
     </div>
     <div
       class="faces"
@@ -120,26 +139,6 @@ const [first] = tasks;
       </li>
     ))}
   </ol>
-
-  <div class="actions">
-    <BrushButton class="main" data-main>
-      <Swap
-        labels={{
-          idle: "Plan it first",
-          planning: "Skip ahead",
-          planned: "Hand it to the agents",
-          working: "Skip ahead",
-          failed: "Send it back",
-          ready: "Merge all three",
-          merged: "Merged",
-        }}
-        ticked="merged"
-      />
-    </BrushButton>
-    <BrushButton look="quiet" data-reset aria-disabled="true">
-      Start over
-    </BrushButton>
-  </div>
 </conductor-demo>
 
 <script>
@@ -402,10 +401,14 @@ const [first] = tasks;
     transition: none;
   }
 
+  /* Right under what he says. On a phone his drawing stands on them. */
   .actions {
+    grid-row: 4;
+    grid-column: 1 / -1;
     display: flex;
     gap: 0.375rem;
-    padding: 0.5rem 0.25rem 0.25rem;
+    padding: 0.5rem;
+    border-top: 1.5px solid var(--on-field);
   }
   .actions > :global(*) {
     padding-inline: 0.75rem;
@@ -429,7 +432,7 @@ const [first] = tasks;
     }
     .tasks :global(.task) {
       padding-inline: 0.125rem;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
     }
     .steps li {
       font-size: 0.875rem;
@@ -452,6 +455,7 @@ const [first] = tasks;
     .podium {
       grid-template-columns: minmax(0, 1fr) 18rem;
       column-gap: 1.5rem;
+      min-height: 20.5rem;
       border-radius: 0.9375rem;
     }
     .score {
@@ -466,7 +470,7 @@ const [first] = tasks;
       font-size: var(--text-0);
     }
     .podium :global(.made-up) {
-      order: 1;
+      order: 2;
     }
     .tasks {
       display: flex;
@@ -542,9 +546,11 @@ const [first] = tasks;
       font-weight: 600;
     }
     .actions {
-      justify-content: flex-end;
+      grid-area: auto;
+      order: 1;
       gap: 0.5rem;
-      padding: 0.875rem 0.25rem 0.25rem;
+      padding: 0 0 1.25rem;
+      border-top: 0;
     }
     .actions > :global(*) {
       padding-inline: 1.125rem;

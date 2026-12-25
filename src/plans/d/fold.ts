@@ -64,9 +64,16 @@ export class Fold {
 /** Opens for a link to something inside it, on this page or in the address. */
 export function openFor(root: HTMLElement, open: (target: Element) => void) {
   root.addEventListener("reveal", (event) => open(event.target as Element));
+  // Or for one to the section it is the rest of: always from outside the page, and on it
+  // when the link promises more than the section's own name (data-opens).
+  const section = root.closest("section")!;
+  section.addEventListener("reveal", (event) => {
+    if (event.target === section && (event as CustomEvent).detail.open)
+      open(section);
+  });
   const id = decodeURIComponent(location.hash.slice(1));
   const target = id && document.getElementById(id);
-  if (!target || !root.contains(target)) return;
+  if (!target || !(root.contains(target) || target === section)) return;
   open(target);
   const land = () => target.scrollIntoView({ behavior: "instant" });
   land();

@@ -11,7 +11,6 @@ import Section from "../components/ui/Section.astro";
    place, the job and his face for all nine, and more of him with the open one. */
 const lineup = stops.toReversed();
 const short: Record<string, string> = {
-  joined: "Senior Engineer",
   gap: "System design, full stack",
   comcast: "Software Engineer",
   temple: "Media and music tech",
@@ -43,7 +42,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
               <span class="year">{stop.year}</span>
               <span class="place">
                 <span class="sr-only">, </span>
-                <b>{places[stop.key] ?? stop.org}</b>
+                <b>{places[stop.key] ?? stop.lineup.org ?? stop.org}</b>
                 <span class="sr-only">, </span>
                 <span>{short[stop.key] ?? stop.lineup.role ?? stop.role}</span>
               </span>
@@ -60,7 +59,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
           <div class="fold">
             <div class="open">
               <div class="about">
-                <p class="org">{stop.org}</p>
+                <p class="org">{stop.lineup.org ?? stop.org}</p>
                 <p class="role">{stop.lineup.role ?? stop.role}</p>
                 <p class="when">{stop.when}</p>
                 <p class="line">{stop.lineup.line}</p>

@@ -225,7 +225,11 @@ class ConductorDemo extends HTMLElement {
 
   #merge() {
     this.#all("merged", "Merged");
-    this.#set("merged", "merge", "Merged. Nice work, everyone.");
+    this.#set(
+      "merged",
+      "merge",
+      `I checked it myself, because ${this.#task.risk}. Merged. Nice work, everyone.`,
+    );
   }
 }
 

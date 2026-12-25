@@ -1,0 +1,159 @@
+/* /resume on paper: a plain two-page résumé. Only resume.astro loads this. The rules
+   start with `#content` to win over the components' own scoped ones. */
+.paper-head {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.5in 0.6in;
+  }
+  html:root {
+    --paper: #fff;
+    --ink: #000;
+    --mute: #333;
+    --rule: #bbb;
+    --pad: 0px;
+    --side: 0px;
+    --bar-h: 0px;
+    --text-0: 8.6pt;
+    --text-1: 8.9pt;
+  }
+  html body {
+    font-size: 8.9pt;
+    line-height: 1.3;
+  }
+  html body > *:not(main),
+  html #content > :not(.resume),
+  html #content .screen-head,
+  html #content .threads,
+  html #content .timeline :is(.rail, .face, .in-use, .note),
+  html #content .timeline .skills h3 + .in-use,
+  html #content .timeline .skills h3:nth-of-type(2),
+  html #content .timeline .did .titles,
+  html #content .timeline .did svg {
+    display: none !important;
+  }
+
+  html #content .paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-bottom: 5pt;
+  }
+  .paper-head b {
+    font: 400 19pt/1.1 var(--font-display);
+  }
+  .paper-head p:last-child {
+    flex-basis: 100%;
+  }
+
+  html #content .resume {
+    display: block;
+    padding: 0;
+  }
+  html #content .timeline {
+    margin: 0;
+  }
+  html #content .timeline .stop {
+    display: block;
+    padding-block: 5pt 6pt;
+  }
+  html #content .timeline .stop header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6pt;
+    break-after: avoid;
+  }
+  html #content .timeline h2 {
+    color: inherit;
+    font-size: 12pt;
+  }
+  html #content .timeline .stop header p {
+    margin: 0;
+    line-height: 1.3;
+  }
+  html #content .timeline .stop header .when {
+    margin-left: auto;
+  }
+  html #content .timeline .stop header .scope {
+    order: 1;
+    flex-basis: 100%;
+  }
+  html #content .timeline .scope .sr-only {
+    position: static;
+    clip-path: none;
+  }
+
+  html #content .timeline .did {
+    margin-top: 2pt;
+  }
+  html #content .timeline .did h3 {
+    margin: 3pt 0 0;
+  }
+  html #content .timeline .did ul {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding-left: 11pt;
+    list-style: disc;
+  }
+  html #content .timeline .did li {
+    padding: 0;
+    line-height: 1.3;
+    break-inside: avoid;
+  }
+  html #content .timeline .ai {
+    max-width: none;
+    margin-top: 2pt;
+    padding: 0;
+    box-shadow: none;
+    line-height: 1.3;
+  }
+  html #content .timeline .ai b {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  /* The skills as one line of words. */
+  html #content .timeline .skills {
+    margin-top: 2pt;
+  }
+  html #content .timeline .skills :is(h3, ul, li) {
+    display: inline;
+  }
+  html #content .timeline .skills li {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-weight: 400;
+    animation: none;
+  }
+  html #content .timeline .skills ul {
+    padding: 0;
+  }
+  html #content .timeline .skills h3::after {
+    content: ": ";
+  }
+  html #content .timeline .skills li::before {
+    content: none;
+  }
+  html #content .timeline .skills li::after {
+    content: ", ";
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+    mask: none;
+  }
+  html #content .timeline .skills li:last-child::after {
+    content: "";
+  }
+}

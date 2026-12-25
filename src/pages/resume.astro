@@ -3,6 +3,18 @@ import Threads from "../components/resume/Threads.astro";
 import Timeline from "../components/resume/Timeline.astro";
 import Hi from "../components/sections/hi/index.astro";
 import Page from "../layouts/Page.astro";
+import { email, links } from "../data/site";
+import "../styles/resume-print.css";
+
+/* On paper it opens with a name and how to reach him instead. */
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+const contact = [
+  "Denver, Colorado",
+  email,
+  bare(String(Astro.site)),
+  bare(links.linkedin),
+  bare(links.github),
+];
 ---
 
 <Page
@@ -12,7 +24,13 @@ import Page from "../layouts/Page.astro";
   bare
 >
   <div class="resume">
-    <div>
+    <div class="paper-head">
+      <p>
+        <b>John McGuinness</b>
+      </p>
+      <p>{contact.join("  |  ")}</p>
+    </div>
+    <div class="screen-head">
       <h1>
         The <b>résumé</b>
       </h1>

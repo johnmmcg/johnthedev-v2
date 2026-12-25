@@ -29,7 +29,7 @@ export type Stop = {
   note?: string;
   alt: string;
   /** What the homepage says instead or as well. */
-  lineup: { role?: string; line: string; field?: Field };
+  lineup: { org?: string; role?: string; line: string; field?: Field };
   /** Skills he picked up there, and ones he already had and used there. */
   gained: string[];
   inUse: string[];
@@ -51,7 +51,7 @@ export const stops: Stop[] = [
     when: "December 2025 to today",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
-      line: "I run a team of three engineers and a designer. I plan and launch major new products, and I've helped grow enrollment.",
+      line: "I run a team of three engineers and a designer, covering enrollment, underwriting, and claims. I plan and launch major new products, remotely from Denver, Colorado.",
     },
     gained: [
       "Major product launches",
@@ -82,15 +82,14 @@ export const stops: Stop[] = [
     professional: [
       "Tech lead for a team of three engineers and a designer, with regular 1:1s.",
       "Architected and led the build of Greenlight Guarantee, a brand new product. I set its technical direction and laid the foundation its growth is built on.",
+      "Grow enrollment with simpler flows, steady A/B testing, and a faster checkout. Checkout completion rose 7.5 points.",
+      "A lead architect of the design system Greenlight's apps share. All four engineering teams use it.",
+      "Lead A/B experiments from the first plan to the final call, and wrote the sign-off every experiment has to pass before it ships.",
       "Plan and launch major new products and releases, from scoping to the staged rollout.",
-      "Grow enrollment with simpler flows, a faster checkout, and steady A/B testing.",
       "Replaced several disparate invitation and enrollment flows with a single, unified flow.",
-      "Lead A/B experiments from the first plan to the final call, with metrics and limits agreed before each one.",
-      "Wrote the sign-off every experiment has to pass before it ships.",
       "Work directly with VPs and attorneys outside my department, across legal, compliance, and underwriting.",
       "Work with principal engineers on when AI can merge code: how PR risk is monitored, the auto-merge threshold, and the evidence each change needs.",
       "Led the design of event-based analytics.",
-      "A lead architect of the design system Greenlight's apps share. All four engineering teams use it.",
       "Built an internal admin tool that simulates enrollment, so anyone in the company can safely and seamlessly test and demo all of Greenlight's products.",
       "Set the standard for monitoring vendors like PostHog and Iterable: one shared log format for every API response, a reusable Datadog template, and Slack alerts that say what went wrong, where, and what to do next.",
       "Serve on call, and test fixes with a dry run before they touch production.",
@@ -110,6 +109,7 @@ export const stops: Stop[] = [
     note: "Now Greenlight Rent.",
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
+      org: "Rhino, now Greenlight Rent",
       line: "I was technical lead on a renters insurance launch, and lead front-end engineer on the org's shared component library.",
       field: "dev",
     },
@@ -131,11 +131,9 @@ export const stops: Stop[] = [
     professional: [
       "Came back to Rails, with five years of front-end work behind me.",
       "Technical lead on a renters insurance launch in 2024.",
-      "Built secure, fast pages and the APIs behind them.",
       "Lead front-end engineer on the org's shared component library.",
       "Held its components to accessibility and design standards.",
       "Worked with design, product, and compliance on what shipped.",
-      "Gave feedback in code reviews and pushed for shared best practices.",
     ],
     ai: "I adopted AI tools early, and I regularly present new ones, and what they can do, to the engineering department.",
   },
@@ -173,7 +171,6 @@ export const stops: Stop[] = [
       "Built a full-stack news app in TypeScript, with accounts, posting, voting, and search.",
       "Moved React onto the server with Next.js, and wrote the API and database behind it.",
       "Built a small note-taking app to try out a new TypeScript stack.",
-      "Set up sandboxes to test Next.js.",
       "Kept building out the new johnthedev.com in Astro.",
     ],
   },
@@ -305,7 +302,6 @@ export const stops: Stop[] = [
     professional: [
       "Led the build of the company website, from design to code.",
       "Built live, filterable charts, and the APIs and tables behind the company's apps.",
-      "Updated and fixed WordPress sites and online stores.",
       "Turned what clients needed into project plans, and kept them posted along the way.",
     ],
     personal: [
@@ -342,10 +338,7 @@ export const stops: Stop[] = [
       "Learned the foundations of programming, data structures and algorithms, and full-stack systems.",
       "Started with Ruby, JavaScript, HTML, and CSS, then moved on to Rails and React.",
       "Modeled data in PostgreSQL, with tables, relationships, and migrations.",
-      "Practiced on a run of small apps in Ruby, SQL, and React.",
-      "Designed and built Vital, a hydration tracking app, as my final project.",
-      "Built it in Rails and React, designed for phones first, with charts.",
-      "It won the award for best website in my cohort.",
+      "Designed and built Vital, a hydration tracking app in Rails and React, as my final project. It won the award for best website in my cohort.",
     ],
     personal: ["Animated an AeroPress coffee maker in CSS and jQuery."],
   },

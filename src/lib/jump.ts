@@ -69,14 +69,17 @@ function loadPictures(el: Element) {
   }
 }
 
-export function goTo(id: string) {
+/** `open` is for a link that promises what is folded up inside a section. */
+export function goTo(id: string, open = false) {
   const el = document.getElementById(id);
   if (!el || stopOf(el) < 0) return false;
 
   stopGlide();
   loadPictures(el);
   // Something that opens in place without a <details> opens itself.
-  el.dispatchEvent(new CustomEvent("reveal", { bubbles: true }));
+  el.dispatchEvent(
+    new CustomEvent("reveal", { bubbles: true, detail: { open } }),
+  );
   let details = el.closest("details");
   while (details) {
     details.open = true;
@@ -114,10 +117,10 @@ export function startJumps(first: HTMLElement, refresh: () => void) {
     else stops.push([section]);
   }
 
+  const linkOf = (event: Event) =>
+    (event.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
   const targetOf = (event: Event) => {
-    const link = (event.target as Element).closest<HTMLAnchorElement>(
-      "a[href*='#']",
-    );
+    const link = linkOf(event);
     if (!link || link.pathname !== location.pathname) return null;
     if (link.origin !== location.origin) return null;
     return document.getElementById(decodeURIComponent(link.hash.slice(1)));
@@ -128,7 +131,8 @@ export function startJumps(first: HTMLElement, refresh: () => void) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     const el = targetOf(event);
-    if (el && goTo(el.id)) event.preventDefault();
+    if (el && goTo(el.id, linkOf(event)!.hasAttribute("data-opens")))
+      event.preventDefault();
   });
 
   // Pointing at a link is enough to start on the pictures it leads to.

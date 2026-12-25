@@ -26,7 +26,7 @@ class RealProblem extends HTMLElement {
       find("label").textContent = found
         ? built
           ? "Try it again"
-          : "Build it"
+          : "Build the fix"
         : built
           ? "Go back and ask why"
           : "Ask why";

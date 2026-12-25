@@ -65,8 +65,9 @@ export const parts: {
     tone: "lead",
     name: "Design system",
     claim:
-      "For Greenlight's design system I built a combobox, a text input that suggests answers as you type.",
+      "I'm a lead architect of Greenlight's design system. All four engineering teams build with it.",
     facts: [
+      "I work on it with the Head of Design. One piece I built is this combobox, a text input that suggests answers as you type.",
       "Suggestions come from an API. Calls are debounced, and it works fully by keyboard and screen reader.",
       "Each use sets its own API, response fields, and one or two lines per result.",
       "A reusable Rails wrapper gives every API response the same shape.",

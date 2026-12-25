@@ -77,7 +77,7 @@ import Standard from "../plans/Standard.astro";
     id="ai"
     heading="How I work with AI"
     claim="I plan the work, then conduct the agents."
-    proof="I led the Human in the Loop standard for AI at Greenlight Rent."
+    proof="I led Greenlight Rent's Human in the Loop standard for AI, signed off by the CTO and the Director of Engineering."
     more="Conduct a few agents yourself"
     flush
   >
@@ -163,10 +163,11 @@ import Standard from "../plans/Standard.astro";
     .conduct {
       max-width: 25rem;
     }
+    /* The columns of the models under it. */
     .flow {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      column-gap: clamp(2rem, 4vw, 3.5rem);
-      align-items: center;
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      column-gap: 3rem;
+      align-items: start;
     }
   }
 </style>

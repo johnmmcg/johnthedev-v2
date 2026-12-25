@@ -4,15 +4,11 @@ import Arrow from "../../ui/Arrow.astro";
 import BrushButton from "../../ui/BrushButton.astro";
 import Node from "../../ui/Node.astro";
 
-/* The best line of each quote, four to a page. Press one to read all of it. Pages turn
+/* The best line of each quote, on two pages: the three long ones, then the four short. Press one to read all of it. Pages turn
    with the arrows, a swipe, the arrow keys, or a dot. Dots can be pressed from 48rem up,
    where each has 44 pixels. On a phone they only show where you are. Without script every
    quote is on the page in full. */
-const perPage = 4;
-const pages = Array.from(
-  { length: Math.ceil(quotes.length / perPage) },
-  (_, i) => quotes.slice(i * perPage, (i + 1) * perPage),
-);
+const pages = [quotes.slice(0, 3), quotes.slice(3)];
 const count = pages.length;
 const split = (text: string, strong: string) => {
   const at = text.indexOf(strong);
@@ -207,7 +203,13 @@ const split = (text: string, strong: string) => {
 
   /* The pages share one cell, so the controls stay put. */
   .pages {
+    flex: 1;
     display: grid;
+  }
+  /* Room left over goes between the quotes. */
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   :global(html[data-js]) .pages {
     touch-action: pan-y;
@@ -236,7 +238,6 @@ const split = (text: string, strong: string) => {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    margin-top: auto;
     padding-top: 1.125rem;
   }
   :global(html:not([data-js])) .controls {
@@ -306,7 +307,7 @@ const split = (text: string, strong: string) => {
       padding-block: 1.875rem;
     }
     blockquote p {
-      font-size: clamp(1.5rem, 0.75rem + 1.25vw, 1.8125rem);
+      font-size: clamp(1.5rem, 0.75rem + 1.55vw, 2.125rem);
       line-height: 1.3;
     }
   }

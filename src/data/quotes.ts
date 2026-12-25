@@ -8,7 +8,14 @@ export const quotes: Quote[] = [
     role: "Engineering Manager, Greenlight Rent",
     text: "John is an example of a team player. He is an excellent communicator, supportive to his teammates and a very positive person. He is a problem solver and excels at breaking down technical requirements, working cross team and debugging tough problems.",
     strong:
-      "He is an excellent communicator, supportive to his teammates and a very positive person.",
+      "He is a problem solver and excels at breaking down technical requirements, working cross team and debugging tough problems.",
+  },
+  {
+    name: "Alberto Núñez Acosta",
+    role: "Senior Engineering Manager, Spotify",
+    text: "John is a committed professional and a fantastic colleague. John was hired into a newly created team and soon stood out as someone who takes ownership, breaks down problems and gets work done. He's a pleasure to communicate with, and creates a great team atmosphere.",
+    strong:
+      "John was hired into a newly created team and soon stood out as someone who takes ownership, breaks down problems and gets work done.",
   },
   {
     name: "Robert Sliwa",
@@ -18,24 +25,17 @@ export const quotes: Quote[] = [
       "He is able to motivate teams, and everyone wants to work with him.",
   },
   {
-    name: "Emma Bostian",
-    role: "Engineering Manager, Spotify",
-    text: "I don't have enough kind words to describe John. He was always willing to jump into difficult tasks. And he made everyone feel welcomed and included. Any company would be lucky to have John. I hope we can work together in the future.",
-    strong: "And he made everyone feel welcomed and included.",
-  },
-  {
-    name: "Alberto Núñez Acosta",
-    role: "Senior Engineering Manager, Spotify",
-    text: "John is a committed professional and a fantastic colleague. John was hired into a newly created team and soon stood out as someone who takes ownership, breaks down problems and gets work done. He's a pleasure to communicate with, and creates a great team atmosphere.",
-    strong:
-      "He's a pleasure to communicate with, and creates a great team atmosphere.",
-  },
-  {
     name: "Steven Bruno",
     role: "Product Designer, Spotify",
     text: "John was an exceptional teammate and engineering partner. He is knowledgeable, efficient, and cares deeply about quality engineering. I really enjoyed working alongside John - any team would be lucky to have him as a teammate.",
     strong:
       "He is knowledgeable, efficient, and cares deeply about quality engineering.",
+  },
+  {
+    name: "Emma Bostian",
+    role: "Engineering Manager, Spotify",
+    text: "I don't have enough kind words to describe John. He was always willing to jump into difficult tasks. And he made everyone feel welcomed and included. Any company would be lucky to have John. I hope we can work together in the future.",
+    strong: "And he made everyone feel welcomed and included.",
   },
   {
     name: "Steven McKeon",
