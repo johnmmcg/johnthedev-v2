@@ -75,6 +75,8 @@ export function goTo(id: string) {
 
   stopGlide();
   loadPictures(el);
+  // Something that opens in place without a <details> opens itself.
+  el.dispatchEvent(new CustomEvent("reveal", { bubbles: true }));
   let details = el.closest("details");
   while (details) {
     details.open = true;

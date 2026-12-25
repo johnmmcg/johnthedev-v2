@@ -1,0 +1,60 @@
+---
+import ReviewBoard from "../../components/sections/ai/ReviewBoard.astro";
+import DesignWords from "../DesignWords.astro";
+---
+
+<div class="more">
+  <div class="top">
+    <p>
+      At Greenlight Rent, product, design, and I simplify how renters enroll. I
+      also design on my own, with Claude.
+    </p>
+    <DesignWords />
+  </div>
+  <div>
+    <h4>A designer comments, and Claude fixes.</h4>
+    <p class="how">
+      Claude posts the screenshots from my pull request on a FigJam board. Each
+      comment comes back as a commit and a new screenshot.
+    </p>
+    <ReviewBoard rest />
+  </div>
+</div>
+
+<style>
+  .more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  p {
+    max-width: 40rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .how {
+    margin-top: 0.5rem;
+  }
+  @media (min-width: 60rem) {
+    .top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 4vw, 3.5rem);
+    }
+    .top > p {
+      font-size: var(--text-2);
+    }
+    .top > :global(dl) {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+</style>

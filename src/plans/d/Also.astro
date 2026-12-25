@@ -1,0 +1,449 @@
+---
+import type { ImageMetadata } from "astro";
+import smell from "../../assets/drawings/coffee/smell.webp";
+import laptop from "../../assets/drawings/design/laptop.webp";
+import listening from "../../assets/drawings/product/listening.webp";
+import phone from "../../assets/drawings/puzzle/phone.webp";
+import BrushButton from "../../components/ui/BrushButton.astro";
+import Drawing from "../../components/ui/Drawing.astro";
+import Node from "../../components/ui/Node.astro";
+import Section from "../../components/ui/Section.astro";
+import { titleNames, type TitleId } from "../../data/site";
+import CoffeeMore from "./CoffeeMore.astro";
+import DesignMore from "./DesignMore.astro";
+import ProductMore from "./ProductMore.astro";
+import PuzzleMore from "./PuzzleMore.astro";
+
+/* The other four titles, a card each. A card opens its story right under it on a phone,
+   and across the page under the row on a laptop, one at a time. The ids are the addresses
+   the first screen links to, and a link to one opens it. */
+const cards: {
+  id: string;
+  title: TitleId;
+  line: string;
+  art: ImageMetadata;
+  /** How wide the drawing is in its card, and how far it moves, so the subject is in the
+      middle and its screen, if it has one, shows whole. */
+  fit: string;
+  More: typeof CoffeeMore;
+}[] = [
+  {
+    id: "product",
+    title: "product",
+    line: "I ask why before anything gets built.",
+    art: listening,
+    fit: "--wide: 92%",
+    More: ProductMore,
+  },
+  {
+    id: "design",
+    title: "designer",
+    line: "Fewer screens, and no question asked twice.",
+    art: laptop,
+    fit: "--wide: 132%",
+    More: DesignMore,
+  },
+  {
+    id: "puzzle",
+    title: "puzzle",
+    line: "A small daily puzzle about chain reactions.",
+    art: phone,
+    fit: "--wide: 118%; --move: -11.9%",
+    More: PuzzleMore,
+  },
+  {
+    id: "coffee",
+    title: "coffee",
+    line: "One cup in 2014 and I was hooked.",
+    art: smell,
+    fit: "--wide: 92%",
+    More: CoffeeMore,
+  },
+];
+/* The puzzle's sixteen nodes: yellow, red and blue. */
+const nodes = [..."yyyrybyybybryryb"];
+---
+
+<Section id="also">
+  <h2 id="also-heading" class="claim">
+    Also John
+  </h2>
+  <also-cards>
+    {cards.map(({ id, title, line, art, fit, More }) => (
+      <Fragment>
+        <div
+          id={id}
+          class="card on-field"
+          style={`--field: var(--field-${title}); ${fit}`}
+          data-card={id}
+        >
+          <div class="art">
+            <div class="picture">
+              <Drawing
+                src={art}
+                alt=""
+                sizes="(min-width: 60rem) 380px, 200px"
+                widths={[200, 380, 600, 760]}
+              />
+              {id === "puzzle" && (
+                <svg class="nodes" viewBox="0 0 88 88" aria-hidden="true">
+                  {nodes.map((color, i) => (
+                    <circle
+                      class={color}
+                      cx={11 + (i % 4) * 22}
+                      cy={11 + Math.floor(i / 4) * 22}
+                      r="8.500"
+                    />
+                  ))}
+                </svg>
+              )}
+              {id === "design" && (
+                <svg class="screens" viewBox="0 0 160 94" aria-hidden="true">
+                  <rect x="14" y="14" width="50" height="66" rx="5" />
+                  <path d="M22 26h20M22 36h34M22 46h34M22 56h34M22 68h16" />
+                  <path class="thick" d="M72 47h14M81 41l6 6-6 6" />
+                  <rect
+                    class="done"
+                    x="96"
+                    y="14"
+                    width="50"
+                    height="66"
+                    rx="5"
+                  />
+                  <path d="M104 30h34" />
+                  <path class="thick" d="M112 50l7 7 12-13" />
+                </svg>
+              )}
+            </div>
+          </div>
+          <div class="words">
+            <h3>
+              <button
+                type="button"
+                aria-expanded="false"
+                aria-controls={`${id}-more`}
+                data-brush
+              >
+                John the {titleNames[title]}
+              </button>
+            </h3>
+            <p>{line}</p>
+            <Node />
+          </div>
+        </div>
+        <div
+          class="room on-field"
+          id={`${id}-more`}
+          role="region"
+          aria-label={`John the ${titleNames[title]}`}
+          style={`--field: var(--field-${title}); --card-accent: var(--accent-${title})`}
+          data-room={id}
+        >
+          <div class="clip">
+            <div class="inside">
+              <More />
+              <div class="end">
+                <BrushButton look="quiet" small data-leave>
+                  Close
+                </BrushButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Fragment>
+    ))}
+  </also-cards>
+</Section>
+
+<script>
+  import { Fold, openFor } from "./fold";
+
+  class AlsoCards extends HTMLElement {
+    connectedCallback() {
+      const cards = [...this.querySelectorAll<HTMLElement>("[data-card]")];
+      const rooms = cards.map((card) =>
+        this.querySelector<HTMLElement>(`[data-room="${card.id}"]`)!,
+      );
+      const folds = cards.map(
+        (card, i) => new Fold(card.querySelector("button")!, rooms[i]),
+      );
+
+      /* Another open one closes first, and the pressed card stays where it was. */
+      const toggle = (chosen: number, atOnce = false) => {
+        const open = atOnce || !folds[chosen].isOpen;
+        const { top } = cards[chosen].getBoundingClientRect();
+        folds.forEach((fold, i) => i !== chosen && fold.set(false, true));
+        for (const room of rooms) {
+          if (!room.hasAttribute("data-open") && room !== rooms[chosen])
+            delete room.dataset.on;
+        }
+        const moved = cards[chosen].getBoundingClientRect().top - top;
+        if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+        folds[chosen].set(open, atOnce);
+        cards.forEach((card, i) =>
+          card.toggleAttribute("data-open", folds[i].isOpen),
+        );
+        if (open && !atOnce) folds[chosen].show(0.45);
+      };
+      cards.forEach((card, i) =>
+        card
+          .querySelector("button")!
+          .addEventListener("click", () => toggle(i)),
+      );
+      rooms.forEach((room, i) =>
+        room.querySelector("[data-leave]")!.addEventListener("click", () => {
+          folds[i].leave();
+          cards[i].removeAttribute("data-open");
+        }),
+      );
+      openFor(this, (target) => {
+        const i = cards.findIndex(
+          (card, at) => card.contains(target) || rooms[at].contains(target),
+        );
+        if (i >= 0 && !folds[i].isOpen) toggle(i, true);
+      });
+    }
+  }
+  customElements.define("also-cards", AlsoCards);
+</script>
+
+<style>
+  also-cards {
+    --gap: 0.75rem;
+    --round: 1.75rem;
+    display: grid;
+    gap: var(--gap);
+    margin-top: 1.25rem;
+  }
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    border-radius: var(--round);
+    background: var(--field);
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
+  }
+  /* The open card runs into its story. */
+  .card[data-open]::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - var(--round));
+    right: 0;
+    left: 0;
+    z-index: -1;
+    height: calc(var(--gap) + 2 * var(--round));
+    background: var(--field);
+  }
+  also-cards {
+    isolation: isolate;
+  }
+  .art {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--round) 0 0 var(--round);
+  }
+  .picture {
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    width: var(--wide);
+    translate: calc(-50% + var(--move, 0%));
+  }
+  .picture :global(img) {
+    display: block;
+    width: 100%;
+  }
+  /* On the drawn phone's screen, and on the drawn laptop's. */
+  svg {
+    position: absolute;
+  }
+  .nodes {
+    top: 14%;
+    left: 43%;
+    width: 37.5%;
+  }
+  .y {
+    fill: #e8bd1c;
+  }
+  .r {
+    fill: var(--unfurl-red);
+  }
+  .b {
+    fill: var(--unfurl-blue);
+  }
+  .screens {
+    top: 4.5%;
+    left: 21.4%;
+    width: 57.2%;
+    fill: none;
+    stroke: var(--on-field);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .screens .thick {
+    stroke-width: 3.5;
+  }
+  .screens .done {
+    fill: var(--field-designer);
+  }
+  .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    align-content: center;
+    min-height: 7.5rem;
+    padding: 1rem 1rem 1rem 1.125rem;
+    line-height: 1.4;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+  }
+  h3 button {
+    text-align: left;
+    text-wrap: balance;
+  }
+  /* The whole card opens it. */
+  h3 button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--round);
+  }
+  h3 button:focus-visible {
+    outline: none;
+  }
+  h3 button:focus-visible::after {
+    outline: 3px solid var(--on-field);
+    outline-offset: -5px;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  .words :global([data-node]) {
+    --node-turn: 90deg;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    background: var(--on-field);
+    color: var(--on-field-paper);
+  }
+  .card[data-open] :global([data-node]) {
+    --node-turn: 270deg;
+  }
+  :global(html:not([data-js])) .words :global([data-node]) {
+    display: none;
+  }
+
+  .room {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--gap));
+    border-radius: 0 0 var(--round) var(--round);
+    background: var(--field);
+    transition: grid-template-rows var(--t3) var(--ease);
+  }
+  .room[data-open],
+  :global(html:not([data-js])) .room {
+    grid-template-rows: 1fr;
+  }
+  .room[data-at-once] {
+    transition: none;
+  }
+  :global(html[data-js]) .room:not([data-on]) {
+    display: none;
+  }
+  .clip {
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+  }
+  .inside {
+    padding: 0.75rem 1.125rem 1.25rem;
+  }
+  .end {
+    display: grid;
+    justify-items: center;
+    margin-top: 1.5rem;
+  }
+  :global(html:not([data-js])) .end {
+    display: none;
+  }
+  /* In a row, all but the tall phone stand on the card's edge. */
+  @media (max-width: 59.99rem) {
+    .card:not(#puzzle) .picture {
+      top: auto;
+      bottom: 0;
+    }
+    #product .picture {
+      min-width: 112%;
+    }
+    #design .picture {
+      width: 100%;
+    }
+    /* Off the card's left edge, small enough for all of his hair. */
+    #coffee .picture {
+      left: 0;
+      width: 6.25rem;
+      translate: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    also-cards {
+      --gap: 1.25rem;
+      grid-template-columns: 1fr 1fr;
+    }
+    .room {
+      grid-column: 1 / -1;
+      margin-top: 0;
+      border-radius: var(--round);
+    }
+    .inside {
+      padding: clamp(1.5rem, 4vw, 3.5rem);
+    }
+    /* Under its own row of two. */
+    .room {
+      order: 1;
+    }
+    :is(#puzzle, #coffee) {
+      order: 2;
+    }
+    :is(#puzzle-more, #coffee-more) {
+      order: 3;
+    }
+  }
+  @media (min-width: 60rem) {
+    also-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 2rem;
+    }
+    .card {
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :is(#puzzle, #coffee) {
+      order: 0;
+    }
+    .art {
+      height: 16.25rem;
+      padding-top: 1.25rem;
+      border-radius: var(--round) var(--round) 0 0;
+    }
+    .picture {
+      top: 1.25rem;
+    }
+    .words {
+      grid-template-rows: auto 1fr;
+      align-content: start;
+      min-height: 0;
+      padding: 1.25rem;
+    }
+    .words :global([data-node]) {
+      align-self: end;
+    }
+  }
+</style>

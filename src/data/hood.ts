@@ -246,9 +246,15 @@ export const apis = {
   },
 };
 export type Api = keyof typeof apis;
-export const setUp = ({ path, fields }: (typeof apis)[Api]) =>
-  [path, ...fields].join(", ");
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-export const found = (suggestions: number, calls: number) =>
-  `${plural(suggestions, "suggestion")}, from ${plural(calls, "call")}. Move with the arrow keys, or tap one.`;
+/** The answer, in the words of the settings: which API, and which of its fields show. */
+export const found = (count: number, api: Api, lines: number) => {
+  const { path, fields } = apis[api];
+  const shown = fields.slice(0, lines).join(" and ");
+  return `${plural(count, "suggestion")} from ${path}, showing ${shown}.`;
+};
+export const WAITING =
+  "Waiting for a pause in the typing before it calls the API.";
+export const tally = (keys: number, calls: number) =>
+  `${plural(keys, "key")}, ${plural(calls, "API call")}`;

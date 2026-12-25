@@ -1,10 +1,15 @@
 ---
 /* The Human in the Loop standard in four drawn steps, and the two rules John works by
    under it: what merges, and what goes live. */
+interface Props {
+  heading?: string;
+}
+const { heading = "I led the Human in the Loop standard for AI." } =
+  Astro.props;
 ---
 
 <div class="standard on-field">
-  <h3 id="ai-standard">I led the Human in the Loop standard for AI.</h3>
+  <h3 id="ai-standard">{heading}</h3>
   <ol role="list" aria-labelledby="ai-standard">
     <li>
       <svg viewBox="0 0 120 88" aria-hidden="true">

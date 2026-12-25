@@ -1,8 +1,8 @@
 import { sections, type SectionInfo } from "../data/site";
 
-/* Three plans for a new homepage, side by side at /plan-a, /plan-b and /plan-c. This is
+/* The plans for a new homepage, side by side at /plan-a to /plan-d. This is
    what the header, its menu and the switch know about each one. */
-export type Plan = "a" | "b" | "c";
+export type Plan = "a" | "b" | "c" | "d";
 
 const all: Record<string, SectionInfo> = Object.fromEntries(
   sections.map((section) => [section.id, section]),
@@ -25,4 +25,5 @@ export const lists: Record<Plan, SectionInfo[]> = {
     "resume lead quotes principles dev ai product design puzzle coffee hi",
   ),
   c: list("resume lead dev ai quotes also hi"),
+  d: list("resume lead dev ai quotes principles also hi"),
 };

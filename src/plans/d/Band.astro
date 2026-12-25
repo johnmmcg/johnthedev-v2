@@ -1,0 +1,95 @@
+---
+import Kicker from "../../components/ui/Kicker.astro";
+import Section from "../../components/ui/Section.astro";
+import Fold from "./Fold.astro";
+
+/* One title on plan D: a claim, a picture and a proof, and the rest of it one press away
+   in the same panel. The picture goes in the "side" slot. */
+interface Props {
+  id: string;
+  claim: string;
+  proof: string;
+  more: string;
+  /** The picture stands on the bar. */
+  flush?: boolean;
+  heading?: string;
+}
+const { id, claim, proof, more, flush = false, heading } = Astro.props;
+---
+
+<Section id={id} class="band">
+  <div class="panel on-field">
+    <div class:list={["head", { flush }]}>
+      <div class="words">
+        {heading ? (
+          <h2 id={`${id}-heading`} class="sr-only">
+            {heading}
+          </h2>
+        ) : (
+          <Kicker id={id} />
+        )}
+        <p class="claim">{claim}</p>
+        <p class="proof">{proof}</p>
+      </div>
+      <div class="side">
+        <slot name="side" />
+      </div>
+    </div>
+    <Fold id={`${id}-more`} label={more}>
+      <slot />
+    </Fold>
+  </div>
+</Section>
+
+<style>
+  .band {
+    padding-block: calc(var(--section-y) / 2);
+  }
+  .panel {
+    --accent: var(--on-field);
+    --in: var(--pad);
+    grid-column: full;
+    overflow: clip;
+    background: var(--field);
+  }
+  .head {
+    display: grid;
+    row-gap: 1.25rem;
+    padding: 1.75rem var(--in);
+  }
+  .words :global(.claim) {
+    margin-top: 0;
+  }
+  .flush {
+    padding-bottom: 0;
+  }
+  @media (min-width: 48rem) {
+    .band {
+      padding-block: calc(var(--section-y) * 0.5);
+    }
+    .panel {
+      --in: clamp(1.5rem, 4vw, 3.5rem);
+      grid-column: main;
+      border-radius: 1.75rem;
+    }
+    .head {
+      padding-block: var(--in);
+    }
+    .flush {
+      padding-bottom: 0;
+    }
+  }
+  @media (min-width: 60rem) {
+    .head {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      column-gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+    .flush > .side {
+      align-self: end;
+    }
+    .flush > .words {
+      padding-bottom: var(--in);
+    }
+  }
+</style>

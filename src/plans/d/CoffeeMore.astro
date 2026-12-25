@@ -1,0 +1,56 @@
+---
+import TextLink from "../../components/ui/TextLink.astro";
+import { coffeeCount, favorites } from "../../data/favorites";
+
+const numbers = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+const count = numbers[coffeeCount - 10] ?? coffeeCount;
+---
+
+<div class="two">
+  <p>
+    That cup was an Ethiopian pourover, and it tasted like blueberries and
+    lavender.
+  </p>
+  <div>
+    <h4>Three favorites</h4>
+    <ul role="list">
+      {favorites.map(({ name, country }) => (
+        <li>
+          <b>{name}</b> {country}
+        </li>
+      ))}
+    </ul>
+    <TextLink href="/coffee" arrow="right">
+      All {count} coffees
+    </TextLink>
+  </div>
+</div>
+
+<style>
+  .two {
+    display: grid;
+    gap: 1rem;
+    line-height: 1.5;
+  }
+  h4 {
+    font-weight: 700;
+  }
+  b {
+    font-weight: 600;
+  }
+  p {
+    max-width: 26rem;
+    text-wrap: pretty;
+  }
+  @media (min-width: 60rem) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+    p {
+      font-size: var(--text-2);
+      line-height: 1.35;
+    }
+  }
+</style>

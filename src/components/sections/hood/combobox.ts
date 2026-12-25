@@ -1,11 +1,12 @@
-import { apis, found, setUp, type Api } from "../../../data/hood";
+import { apis, found, tally, WAITING, type Api } from "../../../data/hood";
 import { Timers } from "../../../lib/demo";
 
 /* A pause in the typing this long sends one call, which takes this long to answer. */
 const PAUSE = 300;
 const ANSWER = 420;
-const MOST = 4;
+const MOST = 3;
 const TYPES = "ma";
+const EMPTY = "Type in the box, or let it type for you.";
 const NONE = "Nothing matches that. Try “ma”.";
 
 class ComboboxModel extends HTMLElement {
@@ -16,7 +17,6 @@ class ComboboxModel extends HTMLElement {
   #settings = [
     ...this.querySelectorAll<HTMLInputElement>("input[data-setting]"),
   ];
-  #start = this.#say.textContent!.trim();
   /* The pause or the answer being waited for. Clearing it drops an old answer. */
   #request = new Timers();
   #typing = new Timers();
@@ -25,6 +25,8 @@ class ComboboxModel extends HTMLElement {
   #active = -1;
   #keys = 0;
   #calls = 0;
+  /* Pressing something else on the page only closes a list someone has used. */
+  #used = false;
   /* The visitor went elsewhere, so a late answer must not open the list. */
   #away = false;
 
@@ -52,11 +54,10 @@ class ComboboxModel extends HTMLElement {
       // The browser can bring back a choice from an earlier visit.
       if (setting.checked) this.#set(setting);
     }
-    this.#input.value = "";
-    this.#ask();
+    this.#show();
 
-    this.addEventListener("pointerdown", () => (this.#away = false));
-    this.addEventListener("focusin", () => (this.#away = false));
+    this.addEventListener("pointerdown", this.#here);
+    this.addEventListener("focusin", this.#here);
     this.addEventListener("focusout", ({ relatedTarget }) => {
       if (relatedTarget) this.#left(relatedTarget as Node);
     });
@@ -70,9 +71,15 @@ class ComboboxModel extends HTMLElement {
 
   #pressedOutside = (event: Event) => this.#left(event.target as Node);
 
-  /* The list stays open while the settings under it are tried. */
+  #here = () => {
+    this.#used = true;
+    this.#away = false;
+  };
+
+  /* The list stays open while the settings over it are tried. */
   #left(to: Node) {
-    if (this.contains(to)) return;
+    if (!this.#used || this.contains(to)) return;
+    this.#used = false;
     this.#away = true;
     this.#close();
   }
@@ -152,8 +159,10 @@ class ComboboxModel extends HTMLElement {
   }
 
   #count() {
-    this.querySelector("[data-keys]")!.textContent = String(this.#keys);
-    this.querySelector("[data-calls]")!.textContent = String(this.#calls);
+    this.querySelector("[data-tally]")!.textContent = tally(
+      this.#keys,
+      this.#calls,
+    );
   }
 
   /* Waits for a pause, then calls. Each key starts the wait again. */
@@ -166,10 +175,9 @@ class ComboboxModel extends HTMLElement {
       this.#keys = this.#calls = 0;
       this.#found = [];
       this.#close();
-      this.#say.textContent = this.#start;
+      this.#say.textContent = EMPTY;
     } else {
-      this.#say.textContent =
-        "Waiting for a pause in the typing before it calls the API.";
+      this.#say.textContent = WAITING;
       this.#request.after(PAUSE, () => this.#call(query));
     }
     this.#count();
@@ -179,20 +187,37 @@ class ComboboxModel extends HTMLElement {
     this.#calls++;
     this.#count();
     this.toggleAttribute("data-busy", true);
-    this.#request.after(ANSWER, () => {
-      this.toggleAttribute("data-busy", false);
-      this.#found = apis[this.#api].rows
-        .filter(([first]) => first.toLowerCase().includes(query.toLowerCase()))
-        .slice(0, MOST);
-      this.#draw(query);
-      if (!this.#found.length) {
-        this.#close();
-        this.#say.textContent = NONE;
-        return;
-      }
-      this.#open();
-      this.#say.textContent = found(this.#found.length, this.#calls);
-    });
+    this.#request.after(ANSWER, () => this.#answer(query));
+  }
+
+  #answer(query: string) {
+    this.toggleAttribute("data-busy", false);
+    this.#found = apis[this.#api].rows
+      .filter(([first]) => first.toLowerCase().includes(query.toLowerCase()))
+      .slice(0, MOST);
+    this.#draw(query);
+    if (!this.#found.length) {
+      this.#close();
+      this.#say.textContent = NONE;
+      return;
+    }
+    this.#open();
+    this.#report();
+  }
+  #report() {
+    const lines = this.dataset.lines === "one" ? 1 : 2;
+    this.#say.textContent = found(this.#found.length, this.#api, lines);
+  }
+
+  /* The answer to "ma", with no typing and no wait: how it starts, and what a setting
+     changes when no list is open to show it. */
+  #show() {
+    this.#stop();
+    this.#input.value = TYPES;
+    this.#keys = TYPES.length;
+    this.#calls = 1;
+    this.#count();
+    this.#answer(TYPES);
   }
 
   #draw(query: string) {
@@ -228,18 +253,20 @@ class ComboboxModel extends HTMLElement {
   #set({ dataset, value }: HTMLInputElement) {
     if (dataset.setting === "theme") this.dataset.themeIs = value;
     else if (dataset.setting === "lines") this.dataset.lines = value;
-    else {
+    else if (value !== this.#api) {
       this.#api = value as Api;
-      const api = apis[this.#api];
-      this.querySelector("[data-label]")!.textContent = api.label;
-      this.querySelector("[data-set-up]")!.textContent = setUp(api);
-      this.#stop();
-      this.#found = [];
-      this.#close();
-      // A picked name means nothing to the other API. A few letters do.
-      if (this.#input.value.trim().length > 3) this.#input.value = "";
-      this.#ask();
+      this.querySelector("[data-label]")!.textContent = apis[this.#api].label;
+      // The other API has other answers, so it is asked the same thing.
+      if (this.#isOpen) {
+        this.#stop();
+        this.#mark(-1);
+        this.#calls = 0;
+        this.#call(this.#input.value.trim());
+        return;
+      }
     }
+    if (this.#isOpen) this.#report();
+    else this.#show();
   }
 }
 

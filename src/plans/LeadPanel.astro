@@ -1,8 +1,7 @@
 ---
 import TeamCall from "../components/sections/lead/TeamCall.astro";
+import LeadWeek from "./LeadWeek.astro";
 import Panel from "./Panel.astro";
-import SlackNote from "./SlackNote.astro";
-import { weeks } from "./weeks";
 
 /* Lead: the claim, the team on a call, three lines about the week, and Slack. */
 ---
@@ -13,42 +12,6 @@ import { weeks } from "./weeks";
     My team is a staff engineer, two senior engineers, a designer, and me.
   </p>
   <TeamCall slot="side" />
-  <div class="week" slot="under">
-    <dl>
-      {weeks.map(({ title, line }) => (
-        <div>
-          <dt>{title}</dt>
-          <dd>{line}</dd>
-        </div>
-      ))}
-    </dl>
-    <SlackNote />
-  </div>
+  <LeadWeek slot="under" />
   <slot slot="after" />
 </Panel>
-
-<style>
-  .week {
-    display: grid;
-    gap: 1.5rem;
-  }
-  dl {
-    display: grid;
-    align-content: space-between;
-    gap: 0.875rem;
-    line-height: 1.4;
-  }
-  dt {
-    font-weight: 700;
-  }
-  dd {
-    text-wrap: pretty;
-  }
-  @media (min-width: 60rem) {
-    .week {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: clamp(2rem, 4vw, 3.5rem);
-      align-items: center;
-    }
-  }
-</style>

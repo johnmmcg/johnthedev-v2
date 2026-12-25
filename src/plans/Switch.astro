@@ -1,13 +1,13 @@
 ---
 import type { Plan } from "./lists";
 
-/* A tool for comparing the three plans, and no part of any of them. It keeps your place:
+/* A tool for comparing the plans, and no part of any of them. It keeps your place:
    the same section, as far down it as you were. */
 interface Props {
   plan: Plan;
 }
 const { plan: current } = Astro.props;
-const plans: Plan[] = ["a", "b", "c"];
+const plans: Plan[] = ["a", "b", "c", "d"];
 ---
 
 <nav class="switch" aria-label="Compare the plans" data-plan-switch>
