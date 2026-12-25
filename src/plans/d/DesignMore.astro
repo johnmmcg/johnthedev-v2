@@ -1,23 +1,20 @@
 ---
-import ReviewBoard from "../../components/sections/ai/ReviewBoard.astro";
+import Simplify from "../../components/sections/design/Simplify.astro";
 import DesignWords from "../DesignWords.astro";
 ---
 
 <div class="more">
-  <div class="top">
+  <div class="words">
+    <h4>One clear message where there used to be several</h4>
     <p>
-      At Greenlight Rent, product, design, and I simplify how renters enroll. I
-      also design on my own, with Claude.
+      At Greenlight Rent, product, design, and I simplify how renters enroll,
+      and the emails and texts they get while they do. I also design on my own,
+      with Claude.
     </p>
     <DesignWords />
   </div>
-  <div>
-    <h4>A designer comments, and Claude fixes.</h4>
-    <p class="how">
-      Claude posts the screenshots from my pull request on a FigJam board. Each
-      comment comes back as a commit and a new screenshot.
-    </p>
-    <ReviewBoard rest />
+  <div class="demo">
+    <Simplify messages />
   </div>
 </div>
 
@@ -25,12 +22,7 @@ import DesignWords from "../DesignWords.astro";
   .more {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.75rem;
-  }
-  p {
-    max-width: 40rem;
-    line-height: 1.45;
-    text-wrap: pretty;
+    gap: 1.5rem;
   }
   h4 {
     font-family: var(--font-display);
@@ -39,22 +31,27 @@ import DesignWords from "../DesignWords.astro";
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
-  .how {
-    margin-top: 0.5rem;
+  p {
+    max-width: 40rem;
+    margin-top: 0.625rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  /* The phone reaches both edges of the card, and his arm ends at a line. */
+  .more {
+    margin-inline: calc(-1 * var(--card-in));
+    border-bottom: 1.5px solid var(--on-field);
+  }
+  .words {
+    padding-inline: var(--card-in);
   }
   @media (min-width: 60rem) {
-    .top {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(2rem, 4vw, 3.5rem);
+    .more {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
     }
-    .top > p {
-      font-size: var(--text-2);
-    }
-    .top > :global(dl) {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
+    .words {
+      padding-right: 0;
     }
   }
 </style>

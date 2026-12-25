@@ -1,44 +1,82 @@
 ---
-import SlackNote from "./SlackNote.astro";
+import SlackMessage from "../components/sections/lead/SlackMessage.astro";
+import Window from "../components/ui/Window.astro";
 import { weeks } from "./weeks";
 
-/* Three lines about the week, and Slack. */
+/* Three cards from the week, and Slack. */
 ---
 
-<div class="week">
-  <dl>
-    {weeks.map(({ title, line }) => (
-      <div>
-        <dt>{title}</dt>
-        <dd>{line}</dd>
-      </div>
+<Window title="What my weeks look like" class="weeks">
+  <ul role="list">
+    {weeks.map(({ title, line, field, icon }) => (
+      <li>
+        <span
+          class="icon on-field"
+          style={`background: var(--field-${field})`}
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 40 30">
+            <path d={icon} />
+          </svg>
+        </span>
+        <div>
+          <h4>{title}</h4>
+          <p>{line}</p>
+        </div>
+      </li>
     ))}
-  </dl>
-  <SlackNote />
-</div>
+  </ul>
+  <SlackMessage />
+</Window>
 
 <style>
-  .week {
-    display: grid;
-    gap: 1.5rem;
+  :global(.weeks.window) {
+    gap: 1.25rem;
+    padding: 1.125rem;
   }
-  dl {
+  ul {
     display: grid;
-    align-content: space-between;
-    gap: 0.875rem;
-    line-height: 1.4;
+    gap: 1.25rem;
   }
-  dt {
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+  h4 {
     font-weight: 700;
+    line-height: 1.3;
   }
-  dd {
+  p {
+    margin-top: 0.125rem;
+    line-height: 1.4;
     text-wrap: pretty;
   }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.875rem;
+  }
+  svg {
+    width: 1.875rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   @media (min-width: 60rem) {
-    .week {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: clamp(2rem, 4vw, 3.5rem);
-      align-items: center;
+    :global(.weeks.window) {
+      gap: 1.75rem;
+      padding: 1.75rem;
+    }
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.25rem;
     }
   }
 </style>

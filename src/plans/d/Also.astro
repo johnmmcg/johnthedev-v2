@@ -363,7 +363,8 @@ const nodes = [..."yyyrybyybybryryb"];
     overflow: clip;
   }
   .inside {
-    padding: 0.75rem 1.125rem 1.25rem;
+    --card-in: 1.125rem;
+    padding: 0.75rem var(--card-in) 1.25rem;
   }
   .end {
     display: grid;
@@ -372,6 +373,15 @@ const nodes = [..."yyyrybyybybryryb"];
   }
   :global(html:not([data-js])) .end {
     display: none;
+  }
+  /* Under an open card's words, its drawing stands on a line. */
+  @media (max-width: 47.99rem) {
+    .room[data-open] {
+      border-top: 1.5px solid var(--on-field);
+    }
+    .inside {
+      padding-top: 1.125rem;
+    }
   }
   /* In a row, all but the tall phone stand on the card's edge. */
   @media (max-width: 59.99rem) {
@@ -403,7 +413,8 @@ const nodes = [..."yyyrybyybybryryb"];
       border-radius: var(--round);
     }
     .inside {
-      padding: clamp(1.5rem, 4vw, 3.5rem);
+      --card-in: clamp(1.5rem, 4vw, 3.5rem);
+      padding: var(--card-in);
     }
     /* Under its own row of two. */
     .room {

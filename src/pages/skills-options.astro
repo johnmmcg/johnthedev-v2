@@ -1,0 +1,70 @@
+---
+import Cards from "../plans/skills/Cards.astro";
+import Path from "../plans/skills/Path.astro";
+import Say from "../plans/skills/Say.astro";
+import Page from "../layouts/Page.astro";
+
+/* Three ways to show the skills, for John to pick from. Not part of the site. */
+const options = [
+  { letter: "A", name: "One piece of work", Option: Path },
+  { letter: "B", name: "Pick one, see what comes back", Option: Say },
+  { letter: "C", name: "A set of cards", Option: Cards },
+];
+---
+
+<Page
+  title="Three ways to show the skills"
+  back={{ href: "/#ai", label: "How I work with AI" }}
+  bare
+  noindex
+>
+  <div class="column">
+    <h1>Three ways to show the skills</h1>
+    {options.map(({ letter, name, Option }) => (
+      <section>
+        <h2>
+          {letter}. {name}
+        </h2>
+        <div class="panel on-field">
+          <Option />
+        </div>
+      </section>
+    ))}
+  </div>
+</Page>
+
+<style>
+  .column {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 4.5rem) var(--pad);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.4rem + 2.9vw, 3.5rem);
+  }
+  h2 {
+    font-size: var(--text-2);
+  }
+  section {
+    margin-top: 2.5rem;
+  }
+  .panel {
+    --in: 1.25rem;
+    margin: 0.75rem -0.5rem 0;
+    padding: 1.5rem var(--in);
+    border-radius: 1.75rem;
+    background: var(--field-puzzle);
+  }
+  @media (min-width: 60rem) {
+    .panel {
+      --in: 3.5rem;
+      margin-inline: 0;
+      padding: var(--in);
+    }
+  }
+</style>

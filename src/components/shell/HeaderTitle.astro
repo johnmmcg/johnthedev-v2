@@ -1,15 +1,15 @@
 ---
-import { menuOf, sections } from "../../data/site";
+import { cards, menuOf, sections } from "../../data/site";
 import TitleWord from "../title/TitleWord.astro";
 
 /* What the header calls the place you are in: "John the dev" with that title's mark, or
    a section's own name. The AI section is "John the AI dev", with the dev's mark. Every
    name is here and SiteHeader's script shows one. */
-const listed = menuOf(Astro.locals.sections);
+const listed = menuOf();
 // A title with no section on this page still needs its name: the first screen can be on it.
 const names = [
   ...listed,
-  ...menuOf(sections).filter(
+  ...[...sections, ...cards].filter(
     ({ title }) => title && !listed.some((section) => section.title === title),
   ),
 ];

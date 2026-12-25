@@ -1,5 +1,5 @@
 /* Keeps the header's title, its section list and the first screen in step. */
-import { sections, type SectionInfo } from "../../data/site";
+import { cards, sections } from "../../data/site";
 import { dismissable } from "../../lib/dismiss";
 import { reducedMotion } from "../../lib/motion";
 import { currentSection } from "../../lib/sections";
@@ -80,9 +80,7 @@ export function startHeader(bar: HTMLElement) {
   /** On the first screen that is the section of the title you picked. */
   const place = () =>
     currentSection().menu ??
-    (sections as readonly SectionInfo[]).find(
-      (s) => s.title === currentTitle(),
-    )!.id;
+    [...sections, ...cards].find((s) => s.title === currentTitle())!.id;
 
   function show() {
     const id = place();

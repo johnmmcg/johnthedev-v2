@@ -10,7 +10,7 @@ interface Props {
   id: string;
 }
 const { id } = Astro.props;
-const { title } = sectionInfo(id, Astro.locals.sections);
+const { title } = sectionInfo(id);
 ---
 
 <h2 id={`${id}-heading`} class:list={["kicker", { quiet: title }]}>

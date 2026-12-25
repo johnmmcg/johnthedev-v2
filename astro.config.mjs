@@ -18,5 +18,7 @@ export default defineConfig({
     },
   },
   // The three plans for a new homepage are for John to compare, not for search.
-  integrations: [sitemap({ filter: (page) => !page.includes("/plan-") })],
+  integrations: [
+    sitemap({ filter: (page) => !page.includes("/skills-options") }),
+  ],
 });

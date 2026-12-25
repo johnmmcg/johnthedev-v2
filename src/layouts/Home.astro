@@ -4,24 +4,15 @@ import SiteHeader from "../components/shell/SiteHeader.astro";
 import SiteMenu from "../components/shell/SiteMenu.astro";
 import TitleStage from "../components/title/TitleStage.astro";
 import Hi from "../components/sections/hi/index.astro";
-import Base from "../layouts/Base.astro";
-import { lists, type Plan } from "./lists";
-import Switch from "./Switch.astro";
+import Base from "./Base.astro";
 
-/* The homepage's frame around one plan's sections: the same header, menu, first screen
-   and footer. The plan's own list goes to all of them through Astro.locals. */
-interface Props {
-  plan: Plan;
-}
-const { plan } = Astro.props;
-Astro.locals.sections = lists[plan];
+/* The homepage's frame: the header, the menu, the first screen, and the footer. */
 ---
 
 <Base
-  title={`John McGuinness | Plan ${plan.toUpperCase()}`}
-  description="John McGuinness is a full-stack engineer and technical lead in Denver, Colorado."
+  title="John McGuinness | John the Dev"
+  description="John McGuinness is a Tech Lead Manager and full-stack engineer in Denver, Colorado."
   skipTo={{ href: "#resume", label: "Skip to the work" }}
-  noindex
 >
   <SiteHeader />
   <SiteMenu />
@@ -32,7 +23,6 @@ Astro.locals.sections = lists[plan];
   <SiteFooter>
     <Hi />
   </SiteFooter>
-  <Switch plan={plan} />
 </Base>
 
 <script>
@@ -49,6 +39,7 @@ Astro.locals.sections = lists[plan];
 </script>
 
 <style is:global>
+  /* The menu comes in with the header. Without script there is no header, so it stays. */
   html[data-js]:not([data-lifted]) [data-menu-button] {
     opacity: 0;
     visibility: hidden;
@@ -91,12 +82,6 @@ Astro.locals.sections = lists[plan];
     font-weight: 650;
     line-height: 1.3;
   }
-  /* The switch between the plans is in this corner. */
-  @media (max-width: 59.99rem) {
-    [data-first-screen] .by > p {
-      max-width: calc(100% - 7rem);
-    }
-  }
   @media (min-width: 60rem) {
     [data-first-screen] .by .who h1 {
       font-size: 2.25rem;
@@ -109,11 +94,6 @@ Astro.locals.sections = lists[plan];
   /* No word or two alone on the last line of the flow demo. */
   #dev [data-say] {
     text-wrap: balance;
-  }
-
-  /* The last links on the page stay clear of the switch. */
-  footer {
-    padding-bottom: 3.5rem;
   }
 
   /* ---------- the wall with HOME: shorter ---------- */

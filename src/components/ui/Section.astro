@@ -29,7 +29,7 @@ interface Props extends Omit<HTMLAttributes<"section">, "id" | "style"> {
   id: string;
 }
 const { id, class: className, ...rest } = Astro.props;
-const { name, title, under } = sectionInfo(id, Astro.locals.sections);
+const { name, title, under } = sectionInfo(id);
 ---
 
 <section
