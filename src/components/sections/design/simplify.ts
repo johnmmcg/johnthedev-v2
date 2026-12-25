@@ -3,10 +3,7 @@ import { reducedMotion } from "../../../lib/motion";
 
 /* Where the form is: repeats to drop, details to check, a card to add, enrolled. */
 type Form = "repeats" | "check" | "card" | "enrolled";
-type Messages = "many" | "one" | "done";
 
-/** The lease is in, and a moment later the enrollment is done. */
-const DONE_MS = 500;
 /** From here across, a name goes down first. See dt in Form.astro. */
 const FAR = 40;
 /** The space inside a question, left of its words. */
@@ -23,12 +20,7 @@ class SimplifyDemo extends HTMLElement {
     const fix = find("fix");
     const repeats = all("repeat");
     const details = all("detail");
-    const later = all("status-row").filter((row) => row.dataset.statusRow);
-    const tabs = [...this.querySelectorAll("input")];
-    let tab = "form";
     let form: Form = "repeats";
-    let messages: Messages = "many";
-    let timer = 0;
 
     const left = () => repeats.filter((repeat) => !repeat.inert);
 
@@ -37,15 +29,6 @@ class SimplifyDemo extends HTMLElement {
       key: string | number;
       label: string;
     } => {
-      if (tab === "messages") {
-        const label = {
-          many: "Make it one message",
-          one: "Upload the lease",
-          done: "Start over",
-        }[messages];
-        const tally = messages === "many" ? "6 messages" : "1 message";
-        return { tally, key: messages, label };
-      }
       if (form === "repeats") {
         const count = left().length;
         return {
@@ -68,10 +51,7 @@ class SimplifyDemo extends HTMLElement {
         .toggleAttribute("data-set", on);
 
     const show = () => {
-      this.dataset.tab = tab;
       this.toggleAttribute("data-joined", form !== "repeats");
-      this.toggleAttribute("data-gathered", messages !== "many");
-      for (const pane of all("pane")) pane.hidden = pane.dataset.pane !== tab;
       find("screens").inert = form !== "repeats";
       find("one").inert = form === "repeats";
       // The way back leaves the values as they are, so none changes while it fades.
@@ -175,25 +155,7 @@ class SimplifyDemo extends HTMLElement {
       show();
     };
 
-    const tick = (count: number) =>
-      later.forEach((row, i) => row.toggleAttribute("data-done", i < count));
-    const nextMessages = () => {
-      window.clearTimeout(timer);
-      if (messages === "many") messages = "one";
-      else if (messages === "one") {
-        messages = "done";
-        tick(1);
-        timer = window.setTimeout(() => tick(2), reducedMotion() ? 0 : DONE_MS);
-      } else {
-        messages = "many";
-        tick(0);
-      }
-      show();
-    };
-
-    go.addEventListener("click", () =>
-      tab === "form" ? nextForm() : nextMessages(),
-    );
+    go.addEventListener("click", nextForm);
     for (const repeat of repeats)
       repeat.addEventListener("click", () => drop(repeat));
     fix.addEventListener("click", () => {
@@ -201,17 +163,6 @@ class SimplifyDemo extends HTMLElement {
       go.focus({ preventScroll: true });
       nextForm();
     });
-    for (const input of tabs)
-      input.addEventListener("change", () => {
-        tab = input.value;
-        this.dataset.moved = "";
-        show();
-      });
-    if (this.hasAttribute("data-only")) {
-      tab = "messages";
-      show();
-      find("status").textContent = "";
-    }
   }
 }
 

@@ -25,23 +25,6 @@ export const details: Detail[] = [
   { name: "Card", value: "Not added", then: "Added" },
 ];
 
-export const messages = [
-  { by: "Email", text: "We got your form." },
-  { by: "Text", text: "Your form is in review." },
-  { by: "Email", text: "Upload your lease." },
-  { by: "Text", text: "Reminder: upload your lease." },
-  { by: "Email", text: "We got your lease." },
-  { by: "Text", text: "You're enrolled." },
-];
-
-/* The one message that replaces them. */
-type Status = { name: string; value: string; then?: string };
-export const statuses: Status[] = [
-  { name: "Form", value: "We got it" },
-  { name: "Lease", value: "Upload it", then: "We got it" },
-  { name: "Enrolled", value: "Not yet", then: "All set" },
-];
-
 /* The line under the picture, by step. The numbers are how many repeats are left. */
 export const says = {
   4: "Four questions are asked twice. Tap each red one to drop it.",
@@ -53,7 +36,4 @@ export const says = {
     "Now the renter just checks the details. The move-in date is wrong, so fix it.",
   card: "Everything is right. The card is the only thing left to ask for.",
   enrolled: "Enrolled in one step instead of five.",
-  many: "Six emails and texts for one enrollment. Which one is current?",
-  one: "One message now holds the whole story, and it shows what to do next.",
-  done: "The same message updated itself. There was nothing new to send.",
 };
