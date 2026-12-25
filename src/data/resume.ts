@@ -356,7 +356,7 @@ export const stops: Stop[] = [
     role: "B.A. Media Studies and Production (Music Technology), summa cum laude",
     shortRole: "B.A. Media Studies and Production",
     when: "September 2013 to May 2017",
-    note: "Minor in Philosophy & Religion.",
+    note: "Minor in Religion, plus many philosophy courses.",
     alt: "John drawn with a long swept fringe, black browline glasses, and a black ringer tee, laughing.",
     lineup: {
       role: "Media studies and music tech",
