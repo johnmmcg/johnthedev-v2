@@ -76,6 +76,7 @@ export const stops: Stop[] = [
       "Tailwind CSS",
       "Astro",
       "PostgreSQL",
+      "Datadog",
     ],
     titles: ["Senior", "Senior II", "Tech Lead Manager"],
     professional: [
