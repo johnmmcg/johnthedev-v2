@@ -80,7 +80,7 @@ export const stops: Stop[] = [
     ],
     titles: ["Senior", "Senior II", "Tech Lead Manager"],
     professional: [
-      "Tech lead for a team of three engineers and a designer, with regular 1:1s.",
+      "Tech lead for a staff engineer, two senior engineers, and a designer, with regular 1:1s.",
       "Architected and led the build of Greenlight Guarantee, a brand new product. I set its technical direction and laid the foundation its growth is built on.",
       "Plan and launch major new products, from scoping to the staged rollout.",
       "Grow enrollment with simpler flows, steady A/B testing, and a faster checkout. Checkout completion rose 7.5 points.",
@@ -98,7 +98,7 @@ export const stops: Stop[] = [
     personal: [
       "Designed, built, and launched unfurl, a free daily logic puzzle, in November 2026.",
     ],
-    ai: "Claude Code arrived in February 2025. It's my go-to today, and I direct several agents at once.",
+    ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },
   {
     key: "joined",
