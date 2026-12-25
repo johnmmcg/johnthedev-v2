@@ -1,71 +1,106 @@
 ---
-/* What John uses and didn't make: other people's skills, and the tools. */
 import { borrowed, tools } from "../../../data/ai";
+
+/* Skills that started with someone else, who gets the credit, and what John changed. */
+const list = new Intl.ListFormat("en");
 ---
 
 <div>
-  <h3 id="ai-borrowed">Skills I use from other people</h3>
-  <ul role="list" class="borrowed" aria-labelledby="ai-borrowed">
-    {borrowed.map(({ name, by, href, uses }) => (
+  <h3 id="ai-borrowed">Other people's skills I use and extend</h3>
+  <p class="intro">
+    I didn't start from zero. These people share their work, and it made mine
+    better.
+  </p>
+  <ul role="list" aria-labelledby="ai-borrowed">
+    {borrowed.map(({ name, from, does, mine }) => (
       <li>
-        <span>
-          <a href={href}>{name}</a> by {by}
-        </span>
-        <span class="uses">{uses}</span>
+        <div>
+          <h4>{name}</h4>
+          <p class="from">
+            from{" "}
+            {list
+              .formatToParts(from.map(({ by }) => by))
+              .map(({ type, value }) =>
+                type === "element" ? (
+                  <a
+                    href={from.find(({ by }) => by === value)!.href}
+                    set:text={value}
+                  />
+                ) : (
+                  value
+                ),
+              )}
+          </p>
+        </div>
+        <p>{does}</p>
+        <p>{mine}</p>
       </li>
     ))}
   </ul>
-
-  <h3 class="next" id="ai-tools">
-    Tools I run them in
-  </h3>
-  <ul role="list" class="tools" aria-labelledby="ai-tools">
-    {tools.map(({ name, href }) => (
-      <li>
-        <a href={href}>{name}</a>
-      </li>
-    ))}
-  </ul>
+  <p class="tools">
+    {list
+      .formatToParts(tools.map(({ name }) => name))
+      .map(({ type, value }) =>
+        type === "element" ? (
+          <a href={tools.find(({ name }) => name === value)!.href}>{value}</a>
+        ) : (
+          value
+        ),
+      )}{" "}
+    are where I run them.
+  </p>
 </div>
 
 <style>
-  .next {
-    margin-top: 1.75rem;
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  .borrowed {
-    margin-top: 0.625rem;
-    border-top: 1px solid var(--rule);
+  .intro {
+    max-width: 42rem;
+    margin-top: 0.5rem;
   }
-  .borrowed li {
+  p {
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  ul {
+    margin-top: 1rem;
+    border-top: 1px solid var(--c-rule);
+  }
+  li {
     display: grid;
-    gap: 0.125rem 1rem;
-    padding-block: 0.625rem;
-    border-bottom: 1px solid var(--rule);
-    line-height: 1.4;
+    gap: 0.25rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--c-rule);
   }
-  .uses {
-    color: var(--mute);
+  h4 {
+    display: inline;
+    font-weight: 700;
+    line-height: 1.45;
   }
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-    margin-top: 0.125rem;
+  .from {
+    display: inline;
   }
-  /* The padding is room for a finger. */
-  .borrowed a,
-  .tools a {
-    padding-block: 0.625rem;
+  a {
     font-weight: 650;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.2em;
   }
-  .tools a {
-    display: inline-block;
+  .tools {
+    margin-top: 1rem;
   }
-  @media (min-width: 40rem) and (max-width: 59.99rem) {
-    .borrowed li {
-      grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr);
+  @media (min-width: 60rem) {
+    li {
+      grid-template-columns: 15rem minmax(0, 0.85fr) minmax(0, 1.15fr);
+      column-gap: 2rem;
+    }
+    h4,
+    .from {
+      display: block;
     }
   }
 </style>

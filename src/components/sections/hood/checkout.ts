@@ -60,12 +60,12 @@ class CheckoutModel extends HTMLElement {
     }
     this.#chart.style.setProperty("--ready", String(ready));
 
-    // ~7.5% is the real figure. The steps on the way there are made up, so they get no
+    // 7.5 points is the real figure. The steps on the way there are made up, so they get no
     // number.
     const gain = (SLOWEST - ready) / (SLOWEST - FASTEST);
     this.#share.style.setProperty("--gain", String(gain));
     this.#completion.textContent = all
-      ? "Up ~7.5%"
+      ? "Up 7.5 points"
       : gain > 0
         ? "Going up"
         : "Where it started";
@@ -73,7 +73,7 @@ class CheckoutModel extends HTMLElement {
     this.toggleAttribute("data-moved", chosen.length > 0);
     this.#reset.ariaDisabled = String(!chosen.length);
     this.#say.textContent = all
-      ? "People get their pages faster. Checkout completion rose ~7.5%."
+      ? "People get their pages faster. Checkout completion rose 7.5 points."
       : chosen.length
         ? faster(chosen)
         : this.#start;

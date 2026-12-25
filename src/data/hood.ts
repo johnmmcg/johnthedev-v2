@@ -20,7 +20,7 @@ export const parts: {
     more: "speed",
     tone: "dev",
     name: "Performance",
-    claim: "I made checkout faster, and completion rose ~7.5%.",
+    claim: "I made checkout faster, and completion rose 7.5 points.",
     facts: [
       "Measured before and after: page speed, and checkout completion.",
       "Traced every vendor call with named spans, and cut the repeats.",

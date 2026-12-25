@@ -3,7 +3,8 @@
    told apart by what they play: a violin, a trumpet or a drum. The face follows
    data-state on the .lane around it. */
 interface Props {
-  player: number;
+  /** Left out, it has nothing to play: it is only talking. */
+  player?: number;
 }
 const { player } = Astro.props;
 ---

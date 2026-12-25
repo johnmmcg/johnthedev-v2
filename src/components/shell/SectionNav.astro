@@ -2,7 +2,8 @@
 import { menuOf, type SectionInfo } from "../../data/site";
 
 /* The list of sections. From 73rem wide it is a row in the header. Below that it is a
-   panel under the header, opened by the title. SiteHeader's script runs both. */
+   panel under the header, opened by the title. SiteHeader's script runs both. The way back
+   to the first screen is only in the panel: in the row, the title does that. */
 const listed = menuOf().filter(({ unlisted }) => !unlisted);
 const dot = ({ id, title }: SectionInfo) =>
   title
@@ -35,6 +36,14 @@ const onChip = (section: SectionInfo) =>
         </a>
       </li>
     ))}
+    <li class="up">
+      <a href="#top" data-brush>
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M6 11V1.500M1.500 6L6 1.500 10.500 6"></path>
+        </svg>
+        back to top
+      </a>
+    </li>
   </ol>
   <span class="mark" aria-hidden="true"></span>
 </nav>
@@ -77,7 +86,17 @@ const onChip = (section: SectionInfo) =>
     a {
       gap: 0.625rem;
     }
-    a::before {
+    .up svg {
+      flex: none;
+      width: 0.75rem;
+      height: 0.75rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    a[data-to]::before {
       content: "";
       flex: none;
       width: 0.75rem;
@@ -106,6 +125,9 @@ const onChip = (section: SectionInfo) =>
   }
 
   @media (min-width: 73rem) {
+    .up {
+      display: none;
+    }
     .nav {
       position: relative;
       flex: 1;

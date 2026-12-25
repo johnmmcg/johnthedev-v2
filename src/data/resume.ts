@@ -72,6 +72,7 @@ export const stops: Stop[] = [
       "TypeScript",
       "React",
       "Tailwind CSS",
+      "Astro",
       "PostgreSQL",
     ],
     titles: ["Senior", "Senior II", "Tech Lead Manager"],
@@ -117,6 +118,7 @@ export const stops: Stop[] = [
       "TypeScript",
       "React",
       "Tailwind CSS",
+      "GitHub Copilot",
     ],
     professional: [
       "Came back to Rails, with five years of front-end work behind me.",
@@ -127,6 +129,7 @@ export const stops: Stop[] = [
       "Worked with design, product, and compliance on what shipped.",
       "Gave feedback in code reviews and pushed for shared best practices.",
     ],
+    ai: "I adopted AI tools early, and I regularly present new ones, and what they can do, to the engineering department.",
   },
   {
     key: "gap",
@@ -141,13 +144,15 @@ export const stops: Stop[] = [
       role: "System design and full stack",
       line: "After a layoff at Spotify, I studied system design and built a full-stack news app in TypeScript.",
     },
-    gained: ["Tailwind CSS", "tRPC", "Prisma"],
+    gained: ["tRPC", "Prisma"],
     inUse: [
       "System design",
       "Web design",
       "TypeScript",
       "React",
       "Next.js",
+      "Astro",
+      "Tailwind CSS",
       "PostgreSQL",
     ],
     professional: [
@@ -161,8 +166,8 @@ export const stops: Stop[] = [
       "Built a full-stack news app in TypeScript, with accounts, posting, voting, and search.",
       "Moved React onto the server with Next.js, and wrote the API and database behind it.",
       "Built a small note-taking app to try out a new TypeScript stack.",
-      "Set up sandboxes to test Next.js and Tailwind CSS.",
-      "Reworked johnthedev.com with Astro, React, and Tailwind CSS.",
+      "Set up sandboxes to test Next.js.",
+      "Kept building out the new johnthedev.com in Astro.",
     ],
   },
   {
@@ -184,6 +189,9 @@ export const stops: Stop[] = [
       "Working across departments",
       "Coaching junior engineers 1:1",
       "Next.js",
+      "GitHub Copilot",
+      "Astro",
+      "Tailwind CSS",
       "Shipping at global scale",
     ],
     inUse: [
@@ -202,6 +210,9 @@ export const stops: Stop[] = [
       "Worked on the pop-out video player for podcasts and audiobooks.",
       "Researched coming features, then wrote up and presented what was possible.",
       "Shipped to a codebase shared across platforms, in TypeScript, React, Next.js, and GraphQL.",
+    ],
+    personal: [
+      "Rebuilt johnthedev.com with Astro, React, and Tailwind CSS. It was my first time using Astro and Tailwind.",
     ],
     ai: "ChatGPT came out on November 30, 2022, while I was here. I started using GitHub Copilot right away.",
   },
@@ -430,8 +441,8 @@ export const tech: Thread[] = [
   {
     name: "Tailwind CSS",
     color: "var(--accent-dev)",
-    used: ["gap", "joined", "now"],
-    says: "Went deep on it in 2023. I use it at Greenlight Rent today.",
+    used: ["spotify", "gap", "joined", "now"],
+    says: "Picked it up in 2022, rebuilding this site. I use it at Greenlight Rent today.",
   },
   {
     name: "Claude Code",

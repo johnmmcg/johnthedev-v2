@@ -17,8 +17,5 @@ export default defineConfig({
       config: { avif: { quality: 55 }, webp: { quality: 75 } },
     },
   },
-  // The three plans for a new homepage are for John to compare, not for search.
-  integrations: [
-    sitemap({ filter: (page) => !page.includes("/skills-options") }),
-  ],
+  integrations: [sitemap()],
 });

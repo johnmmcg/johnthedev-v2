@@ -1,4 +1,4 @@
-/* The words of the AI section's demos and lists. The tasks and the review are made up. */
+/* The words of the AI section's demo and skill lists. The tasks are made up. */
 
 export const jstack = "https://github.com/johnmmcg/jstack";
 const tstack = "https://github.com/t3dotgg/tstack";
@@ -55,133 +55,152 @@ export const tasks = [
   },
 ];
 
-/** What the designer can say about the made-up screen, and the commit that answers it. */
-export const comments = [
-  { about: "the heading", says: "Heading is easy to miss.", commit: "4e1c9a2" },
-  {
-    about: "the coverage amounts",
-    says: "Amounts are hard to tap.",
-    commit: "b07d35f",
-  },
-  { about: "the button", says: "Button looks turned off.", commit: "9f62e18" },
-];
-
 interface Skill {
   name: string;
-  /** What kind of thing it is. */
-  is: string[];
   does: string;
-  saves: string;
-  /** Whose idea or work it started from, as HTML. */
-  credit?: string;
+  /** It has a page in JStack. */
+  open?: boolean;
 }
 
-export const skillTypes: { type: string; skills: Skill[] }[] = [
+/** The workflows John built. Each is one tab, and Skills.astro has a made-up chat for
+    each. The words follow the skill files themselves, so read those before a rewrite. */
+export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
   {
-    type: "Presets",
-    skills: [
-      {
-        name: "john-mode",
-        is: ["Preset", "Writing style"],
-        does: "My working rules for a whole chat: short replies, a loud warning before anything live, and proof before “done”.",
-        saves: "explaining how I like to work in every new chat.",
-      },
-      {
-        name: "johns-eye",
-        is: ["Preset", "Agent instructions"],
-        does: "My design taste, written down as rules, and a critic that checks the work against them.",
-        saves: "giving the same design note twice.",
-      },
-    ],
-  },
-  {
-    type: "Workflows",
+    id: "conductor",
+    claim: "One thread runs the work, and I only get the decisions.",
     skills: [
       {
         name: "conductor",
-        is: ["Workflow", "Agent swarm"],
-        does: "Runs one main thread that plans with me, hands each piece to its own agent, tracks them all, and gates merges.",
-        saves: "keeping the list of open work in my head.",
+        open: true,
+        does: "Briefs a background agent for each pull request, in its own git worktree, with three building at most. A ledger file tracks every piece. Finished branches get merged into one tree and tested together, so what passed is what lands.",
       },
       {
         name: "gavel",
-        is: ["Workflow"],
-        does: "Ends a piece of work with the decisions only I can make, numbered, each with a recommendation.",
-        saves: "hunting through a long reply for the part that needs me.",
-      },
-      {
-        name: "design-agency",
-        is: ["Workflow", "Mockups", "Agent swarm"],
-        does: "Draws three directions, runs a critic, takes my pick, then refines it.",
-        saves: "settling for the first idea.",
-      },
-      {
-        name: "catch-up",
-        is: ["Workflow"],
-        does: "Tells me where a thread, a pull request, or a doc stands, short enough to read in 15 seconds. Old work also gets a call: drop it, or keep going.",
-        saves: "rereading a week of messages to find where I left off.",
-        credit: `Extended from <a href="${tstack}">tstack</a> for my own needs.`,
-      },
-      {
-        name: "address-review",
-        is: ["Workflow"],
-        does: "Works through review comments, fixes them, and replies.",
-        saves: "the back and forth on small fixes.",
-      },
-      {
-        name: "backburner",
-        is: ["Workflow", "Agent swarm"],
-        does: "Lets any engineer hand a well-defined task to background agents, with a spending cap.",
-        saves: "leaving small, clear tasks until someone has a free hour.",
-      },
-      {
-        name: "experiment-sign-off",
-        is: ["Workflow"],
-        does: "Walks an experiment through its sign-off. Every experiment has to pass before it ships.",
-        saves: "finding the gap in an experiment after it ships.",
+        open: true,
+        does: "Settles whatever the code, the data, or the spec can answer. The rest comes to me as numbered questions with a recommendation.",
       },
     ],
   },
   {
-    type: "Makers",
+    id: "verify",
+    claim: "It has to work in the real app before I hear “done.”",
     skills: [
       {
-        name: "character-art",
-        is: ["Image maker"],
-        does: "Draws one consistent character in any pose. I use Google AI Studio for the images, and any image API key can be plugged in. Every drawing of me on this site came from it, picked and corrected over many rounds.",
-        saves: "correcting a different face in every drawing.",
+        name: "verify",
+        does: "Builds the app with a throwaway database, then drives it with Playwright, tapping through it like a person would. Proof is a screenshot before and after, plus the rows it wrote.",
       },
       {
-        name: "doc-pages",
-        is: ["Artifact maker"],
-        does: "Turns a plan into a page a mixed audience can read.",
-        saves: "writing the same plan twice for two audiences.",
-      },
-      {
-        name: "review-pls",
-        is: ["Message maker"],
-        does: "Drafts the message that asks my team to review a set of pull requests. I read it, then post it.",
-        saves: "collecting links and titles by hand.",
+        name: "figjam-review",
+        does: "Puts screenshots from local and staging on a FigJam board, reads the designer's comments where they're pinned, makes the changes, and shoots the screens again.",
       },
     ],
   },
   {
-    type: "Routines",
+    id: "design-agency",
+    claim: "I see three real directions before anyone builds one.",
+    skills: [
+      {
+        name: "design-agency",
+        open: true,
+        does: "A lead agent draws three different ideas at real screen sizes, working from my design taste, written down as rules. A critic who starts fresh each round and about eight simulated users pick them apart. I choose one, and it refines that one for a few rounds.",
+      },
+    ],
+  },
+  {
+    id: "backburner",
+    claim: "The small stuff gets done while I work on the big stuff.",
+    skills: [
+      {
+        name: "backburner",
+        does: "Any engineer can hand it well-defined tasks, and a swarm of background agents takes them from there. It plugs into an internal knowledge base, so nobody has to explain the basics first. A spending cap keeps the bill in check.",
+      },
+    ],
+  },
+  {
+    id: "dream",
+    claim: "I shouldn't have to make the same correction twice.",
     skills: [
       {
         name: "dream",
-        is: ["Scheduled routine"],
-        does: "Reads back over old chats, finds corrections that repeat, and proposes edits to my notes.",
-        saves: "giving the same correction twice.",
-        credit: `The idea came from Lamis Mukta’s talk, <a href="https://www.youtube.com/watch?v=tTcxVv8HHNw">Learning while you sleep</a>.`,
-      },
-      {
-        name: "todo",
-        is: ["Routine"],
-        does: "Builds my checklist for the day from my calendar, pull requests, tickets, and messages, then keeps it current.",
-        saves: "piecing the day together from five different apps.",
+        open: true,
+        does: "Once a week it reads back over my recent chats and saved notes. A correction counts when it shows up in two or more chats, or when one mistake was expensive. It checks every quote against the original chat, then proposes up to ten edits. Nothing changes until I say yes.",
       },
     ],
+  },
+  {
+    id: "character-art",
+    claim: "And one that's just for fun.",
+    skills: [
+      {
+        name: "character-art",
+        open: true,
+        does: "Turns a few photos into one hand-drawn character, then keeps the face the same in every pose. It drew every picture of me on this site. I use Google AI Studio, and any image API key works.",
+      },
+    ],
+  },
+];
+
+/** Skills that started with someone else. `mine` is what John changed, or where he uses
+    it. */
+export const borrowed = [
+  {
+    name: "catch-up",
+    from: [
+      { by: "Theo Browne", href: `${tstack}/tree/main/skills/catch-up` },
+      {
+        by: "Lauren Tan",
+        href: "https://github.com/cursor/plugins/tree/main/pstack",
+      },
+    ],
+    does: "Says where a piece of work stands, in 15 seconds.",
+    mine: "I joined their two versions into one, and taught it to read docs and message threads.",
+  },
+  {
+    name: "council",
+    from: [{ by: "Theo Browne", href: `${tstack}/tree/main/skills/council` }],
+    does: "Three models review a change in rounds until they all pass it.",
+    mine: "Mine runs on Claude alone. Opus checks correctness, Fable checks the goal, and Sonnet reads it like the next engineer will.",
+  },
+  {
+    name: "code-review",
+    from: [
+      {
+        by: "Matt Pocock",
+        href: "https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review",
+      },
+    ],
+    does: "Reads a diff twice: once against the repo's standards, once against the spec.",
+    mine: "I added a second look after fixes, and a closer one for money, sign-in, and data.",
+  },
+  {
+    name: "grilling",
+    from: [
+      {
+        by: "Matt Pocock",
+        href: "https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling",
+      },
+    ],
+    does: "Questions a plan until it holds up.",
+    mine: "My conductor runs it on anything big and foggy, before a build starts.",
+  },
+  {
+    name: "unslop",
+    from: [
+      {
+        by: "Lauren Tan",
+        href: "https://github.com/cursor/plugins/tree/main/pstack/skills/unslop",
+      },
+    ],
+    does: "Takes the AI habits out of writing.",
+    mine: "I keep it on for everything.",
+  },
+  {
+    name: "impeccable",
+    from: [
+      { by: "Paul Bakaus", href: "https://github.com/pbakaus/impeccable" },
+    ],
+    does: "Audits and polishes an interface.",
+    mine: "The lead agent in my design-agency works with it.",
   },
 ];
 
@@ -189,51 +208,4 @@ export const tools = [
   { name: "Claude Code", href: "https://claude.com/product/claude-code" },
   { name: "Claude Duet", href: "https://claude.com/product/claude-duet" },
   { name: "T3 Code", href: "https://t3.codes" },
-];
-
-/** Skill sets other people wrote, and what I reach for in each. */
-export const borrowed = [
-  {
-    name: "pstack",
-    by: "poteto",
-    href: "https://github.com/cursor/plugins/tree/main/pstack",
-    uses: "Its unslop skill takes the AI habits out of writing.",
-  },
-  {
-    name: "tstack",
-    by: "Theo Browne",
-    href: tstack,
-    uses: "Its council skill has three models review the same work.",
-  },
-  {
-    name: "skills",
-    by: "Matt Pocock",
-    href: "https://github.com/mattpocock/skills",
-    uses: "The grilling skill questions a plan until it holds up.",
-  },
-  {
-    name: "impeccable",
-    by: "Paul Bakaus",
-    href: "https://github.com/pbakaus/impeccable",
-    uses: "Audits and polishes an interface.",
-  },
-];
-
-export const personDecides = [
-  {
-    what: "What merges.",
-    how: "AI scores the risk of each code change. Below my threshold, it merges on its own. Above it, I get an alert to review it, with the reason.",
-  },
-  {
-    what: "What goes live.",
-    how: "An agent may draft a change to live settings. A person publishes it.",
-  },
-  {
-    what: "What gets said.",
-    how: "Review comments go past me before they are posted.",
-  },
-  {
-    what: "What data is used.",
-    how: "Test data must look real, and real personal data stays out.",
-  },
 ];

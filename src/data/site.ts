@@ -51,7 +51,7 @@ export const sections: readonly SectionInfo[] = [
   { id: "lead", name: "lead", title: "lead" },
   { id: "dev", name: "dev", title: "dev" },
   { id: "ai", name: "AI" },
-  { id: "quotes", name: "quotes" },
+  { id: "references", name: "references" },
   { id: "principles", name: "principles", unlisted: true },
   { id: "also", name: "also John" },
   { id: "hi", name: "say hi" },

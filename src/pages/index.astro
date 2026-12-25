@@ -1,7 +1,9 @@
 ---
 import joy from "../assets/drawings/ai/joy.webp";
 import desk from "../assets/drawings/dev/desk.webp";
+import Borrowed from "../components/sections/ai/Borrowed.astro";
 import Conductor from "../components/sections/ai/Conductor.astro";
+import Skills from "../components/sections/ai/Skills.astro";
 import FlowDemo from "../components/sections/dev/FlowDemo.astro";
 import TeamCall from "../components/sections/lead/TeamCall.astro";
 import Principles from "../components/sections/principles/index.astro";
@@ -15,7 +17,6 @@ import Experiment from "../plans/d/Experiment.astro";
 import LeadWeek from "../plans/LeadWeek.astro";
 import Lineup from "../plans/Lineup.astro";
 import Home from "../layouts/Home.astro";
-import Skills from "../plans/skills/Say.astro";
 import Standard from "../plans/Standard.astro";
 
 /* The homepage. Each title is a claim and a picture, and the rest opens in place. */
@@ -36,7 +37,7 @@ import Standard from "../plans/Standard.astro";
   <Band
     id="dev"
     claim="I turn complicated systems into simple ones."
-    proof="I made checkout faster, and completion rose ~7.5%."
+    proof="I made checkout faster, and completion rose 7.5 points."
     more="What I build, with demos"
     flush
   >
@@ -98,6 +99,7 @@ import Standard from "../plans/Standard.astro";
       <Standard heading="How the Human in the Loop standard came together" />
     </div>
     <Skills />
+    <Borrowed />
   </Band>
   <Quotes />
   <Principles />
