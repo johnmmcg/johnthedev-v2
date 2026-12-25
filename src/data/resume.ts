@@ -54,10 +54,10 @@ export const stops: Stop[] = [
       line: "I run a team of three engineers and a designer. I plan and launch major new products, and I've helped grow enrollment.",
     },
     gained: [
-      "Launching major products",
-      "Growing enrollment",
-      "Experiment design",
-      "Working with legal, compliance, and underwriting",
+      "Major product launches",
+      "Enrollment growth",
+      "Rapid A/B experiments",
+      "Legal and compliance",
       "Claude Code",
     ],
     inUse: [
@@ -511,7 +511,7 @@ export const beyondCode: Thread[] = [
     says: "Since Spotify. Now I scope directly with product managers, upper management, the C-suite, and business teams.",
   },
   {
-    name: "Experiment design",
+    name: "A/B experiments",
     color: "var(--accent-designer)",
     used: ["now"],
     says: "A regular part of how I ship at Greenlight Rent. PostHog is the tool I know best.",
