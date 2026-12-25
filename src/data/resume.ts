@@ -89,7 +89,7 @@ export const stops: Stop[] = [
       "Work with principal engineers on when AI can merge code: how PR risk is monitored, the auto-merge threshold, and the evidence each change needs.",
       "Led the design of event-based analytics.",
       "A lead architect of the design system Greenlight's apps share. All four engineering teams use it.",
-      "Built a sandbox where people who don't write code can try a partner's enrollment.",
+      "Built an internal admin tool that simulates enrollment, so anyone in the company can safely and seamlessly test and demo all of Greenlight's products.",
       "Serve on call, and test fixes with a dry run before they touch production.",
     ],
     personal: [
