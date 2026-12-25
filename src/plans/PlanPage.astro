@@ -60,9 +60,15 @@ Astro.locals.sections = lists[plan];
   }
 
   /* ---------- the first screen ----------
-     His name, title and company are part of it, whole, on every screen. */
+     His name, title and company are part of it, whole, on every screen from
+     656px tall. A shorter one keeps the drawing readable and scrolls to them. */
   main > [data-first-screen].first {
-    height: clamp(34rem, 100svh, 60rem);
+    height: clamp(41rem, 100svh, 60rem);
+  }
+  @media (max-width: 22rem) {
+    main > [data-first-screen].first {
+      min-height: 44.5rem;
+    }
   }
   [data-first-screen] .by {
     gap: 0.25rem;

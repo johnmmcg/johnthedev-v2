@@ -335,7 +335,17 @@ const fields = [
       display: none;
     }
   }
-  @container figure (max-width: 22rem) {
+  /* On a phone the note is one word, or it wraps and pushes the fields under the button. */
+  @container figure (max-width: 27rem) {
+    .by {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @container figure (max-width: 24rem) {
     .form {
       left: 40%;
       width: 35%;
@@ -347,7 +357,11 @@ const fields = [
     .front {
       padding: 0.5rem 0.4375rem 0.4375rem;
     }
+    .source p > span {
+      padding-top: 0.25rem;
+    }
     .field b {
+      padding-top: 0.125rem;
       font-size: 0.75rem;
       letter-spacing: -0.02em;
     }
@@ -360,7 +374,7 @@ const fields = [
       inset: -0.375rem 0;
     }
   }
-  @container figure (max-width: 16.5rem) {
+  @container figure (max-width: 18rem) {
     .form {
       height: 77%;
     }
@@ -368,15 +382,26 @@ const fields = [
       display: none;
     }
     .source p > span {
-      padding: 0 0 0.25rem;
+      padding: 0 0 0.125rem;
       font-weight: 650;
     }
-    .by {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+    .box {
+      height: 1.125rem;
+      padding: 0 0.1875rem;
+      letter-spacing: -0.03em;
+    }
+    .box svg {
+      width: 0.75em;
+    }
+    .go {
+      min-height: 1.75rem;
+      padding: 0;
+      font-size: 0.8125rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .go::after {
+      inset: -0.5rem 0;
     }
   }
   @container figure (max-width: 14rem) {
