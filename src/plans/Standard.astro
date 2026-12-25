@@ -1,6 +1,6 @@
 ---
-/* The Human in the Loop standard in four drawn steps, and the two rules John works by
-   under it: what merges, and what goes live. */
+/* The Human in the Loop standard in four drawn steps, and how it works day to day
+   under them: what merges, who sets the threshold, and what goes live. */
 interface Props {
   heading?: string;
 }
@@ -89,8 +89,14 @@ const { heading = "I led the Human in the Loop standard for AI." } =
   </ol>
   <ul role="list" aria-label="Where a person steps in">
     <li>
-      <b>What merges.</b> AI scores the risk of each code change. Below my
-      threshold, it merges on its own. Above it, I get an alert with the reason.
+      <b>What merges.</b> AI scores the risk of each code change, on my own
+      projects and at Greenlight Rent. Below the threshold, it merges on its
+      own. Above it, a person gets an alert with the reason, and reviews it.
+    </li>
+    <li>
+      <b>Who sets the threshold.</b> I work regularly with principal engineers
+      on where it sits, how the risk of each PR gets monitored, and what
+      evidence and success metrics a change has to show.
     </li>
     <li>
       <b>What goes live.</b> An agent may draft a change to live settings. A
@@ -168,6 +174,9 @@ const { heading = "I led the Human in the Loop standard for AI." } =
   @media (min-width: 60rem) {
     ol {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     ol li {
       grid-template-columns: minmax(0, 1fr);

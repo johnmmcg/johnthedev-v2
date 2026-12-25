@@ -17,9 +17,6 @@ const short: Record<string, string> = {
   temple: "Media and music tech",
 };
 const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
-const lines: Record<string, string> = {
-  now: "I run a team of three engineers and a designer.",
-};
 ---
 
 <Section id="resume" class="resume">
@@ -66,7 +63,7 @@ const lines: Record<string, string> = {
                 <p class="org">{stop.org}</p>
                 <p class="role">{stop.lineup.role ?? stop.role}</p>
                 <p class="when">{stop.when}</p>
-                <p class="line">{lines[stop.key] ?? stop.lineup.line}</p>
+                <p class="line">{stop.lineup.line}</p>
               </div>
               <Drawing
                 src={portraitOf(stop)}
