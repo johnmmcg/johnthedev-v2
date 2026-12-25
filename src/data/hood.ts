@@ -69,7 +69,6 @@ export const parts: {
     facts: [
       "I work on it with the Head of Design. One piece I built is this combobox, a text input that suggests answers as you type.",
       "Suggestions come from an API. Calls are debounced, and it works fully by keyboard and screen reader.",
-      "Each use sets its own API, response fields, and one or two lines per result.",
       "A reusable Rails wrapper gives every API response the same shape.",
       "The styles use abstract tokens, so a theme swaps in without touching the component.",
     ],

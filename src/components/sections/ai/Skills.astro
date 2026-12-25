@@ -21,6 +21,11 @@ const colors: Record<string, { tile: string; mark: string }> = {
   dream: { tile: "coffee", mark: "product" },
   "character-art": { tile: "dev", mark: "product" },
 };
+const shared = new Intl.ListFormat("en").format(
+  workflows.flatMap(({ skills }) =>
+    skills.filter(({ open }) => open).map(({ name }) => name),
+  ),
+);
 const faces = [
   { src: spotify, field: "designer" },
   { src: grin, field: "lead" },
@@ -33,7 +38,7 @@ const faces = [
   <h3 id="skills-heading">Workflows I built</h3>
   <p class="intro">
     A skill is a file of instructions an agent loads when the job calls for it.
-    These are the ones I lean on. Pick one to see how a chat with it goes.
+    Pick one to see how a chat with it goes.
   </p>
   <div class="tabs" role="tablist" aria-labelledby="skills-heading">
     {workflows.map(({ id, skills }, i) => (
@@ -287,7 +292,7 @@ const faces = [
     ))}
   </div>
   <p class="public">
-    I made up the chats. The linked skills are real, and they're in{" "}
+    I made up the chats. You can read {shared} in{" "}
     <a href={jstack}>JStack on GitHub</a>. The idea for dream came from{" "}
     <a
       href="https://www.youtube.com/watch?v=tTcxVv8HHNw"

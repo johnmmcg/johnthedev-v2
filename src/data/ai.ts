@@ -112,7 +112,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
     skills: [
       {
         name: "backburner",
-        does: "Any engineer can hand it well-defined tasks, and a swarm of background agents takes them from there. It plugs into an internal knowledge base, so nobody has to explain the basics first. A spending cap keeps the bill in check.",
+        does: "Any engineer can hand it well-defined tasks, and background agents take them from there. It plugs into an internal knowledge base, so nobody has to explain the basics first. A spending cap keeps the bill in check.",
       },
     ],
   },

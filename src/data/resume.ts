@@ -51,7 +51,7 @@ export const stops: Stop[] = [
     when: "December 2025 to today",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
-      line: "I run a team of three engineers and a designer, covering enrollment, underwriting, and claims. I plan and launch major new products, remotely from Denver, Colorado.",
+      line: "I run a team of three engineers and a designer, covering enrollment, underwriting, and claims. I work remotely from Denver, Colorado.",
     },
     gained: [
       "Major product launches",
@@ -82,10 +82,11 @@ export const stops: Stop[] = [
     professional: [
       "Tech lead for a team of three engineers and a designer, with regular 1:1s.",
       "Architected and led the build of Greenlight Guarantee, a brand new product. I set its technical direction and laid the foundation its growth is built on.",
+      "Plan and launch major new products, from scoping to the staged rollout.",
       "Grow enrollment with simpler flows, steady A/B testing, and a faster checkout. Checkout completion rose 7.5 points.",
       "A lead architect of the design system Greenlight's apps share. All four engineering teams use it.",
-      "Lead A/B experiments from the first plan to the final call, and wrote the sign-off every experiment has to pass before it ships.",
-      "Plan and launch major new products and releases, from scoping to the staged rollout.",
+      "Lead A/B experiments from the first plan to the final call, with metrics and limits agreed before each one.",
+      "Wrote the sign-off every experiment has to pass before it ships.",
       "Replaced several disparate invitation and enrollment flows with a single, unified flow.",
       "Work directly with VPs and attorneys outside my department, across legal, compliance, and underwriting.",
       "Work with principal engineers on when AI can merge code: how PR risk is monitored, the auto-merge threshold, and the evidence each change needs.",
@@ -184,7 +185,7 @@ export const stops: Stop[] = [
     note: "Desktop and Web Player team.",
     alt: "John drawn with wavy brown hair, large gold glasses, black over-ear headphones, and a green and cream striped rugby shirt.",
     lineup: {
-      line: "I joined a new squad for podcasts and audiobooks, and worked on playback speed and the pop-out video player.",
+      line: "I joined a new team for podcasts and audiobooks, and worked on playback speed and the pop-out video player.",
     },
     gained: [
       "Setting product direction",
@@ -210,7 +211,7 @@ export const stops: Stop[] = [
       "GraphQL",
     ],
     professional: [
-      "Joined a new squad for podcasts and audiobooks.",
+      "Joined a new team for podcasts and audiobooks.",
       "Worked on variable playback speed across devices.",
       "Worked on the pop-out video player for podcasts and audiobooks.",
       "Researched coming features, then wrote up and presented what was possible.",
