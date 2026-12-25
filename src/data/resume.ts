@@ -77,7 +77,7 @@ export const stops: Stop[] = [
     titles: ["Senior", "Senior II", "Tech Lead Manager"],
     professional: [
       "Tech lead for a team of three engineers and a designer, with regular 1:1s.",
-      "Replaced several enrollment flows with one. It launched in late 2025.",
+      "Replaced several disparate invitation and enrollment flows with a single, unified flow.",
       "Lead A/B experiments from the first plan to the final call, with metrics and limits agreed before each one.",
       "Wrote the sign-off every experiment has to pass before it ships.",
       "Work directly with VPs and attorneys outside my department, across legal, compliance, and underwriting.",
