@@ -12,3 +12,10 @@
   from = "/John_McGuinness_Resume.pdf"
   to = "/resume"
   status = 302
+
+# Built files have a hash of their contents in the name, so a changed file gets a new name
+# and browsers can keep the old one for good.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
