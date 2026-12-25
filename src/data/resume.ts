@@ -91,6 +91,7 @@ export const stops: Stop[] = [
       "Led the design of event-based analytics.",
       "A lead architect of the design system Greenlight's apps share. All four engineering teams use it.",
       "Built an internal admin tool that simulates enrollment, so anyone in the company can safely and seamlessly test and demo all of Greenlight's products.",
+      "Set the standard for monitoring vendors like PostHog and Iterable: one shared log format for every API response, a reusable Datadog template, and Slack alerts that say what went wrong, where, and what to do next.",
       "Serve on call, and test fixes with a dry run before they touch production.",
     ],
     personal: [

@@ -40,7 +40,7 @@ export const parts: {
       "I serve on call, and I lead the response when something breaks.",
       "Before a resend in production, I check that every email still applies.",
       "Scripts get a dry run and a full run in local, then staging, then prod.",
-      "I set the standard for how Greenlight monitors vendors.",
+      "I set the standard for how Greenlight monitors vendors like PostHog and Iterable: one logging pattern, a reusable Datadog template, and Slack alerts that say what broke, where, and what to do next.",
     ],
     tools: "Iterable, Datadog, Sentry, Rollbar",
   },
