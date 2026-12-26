@@ -1,0 +1,73 @@
+---
+import { links } from "../../data/site";
+
+/* The end of every page. The homepage puts "say hi" in the slot, above the last row. */
+const quiet = [
+  { label: "coffee", href: "/coffee" },
+  { label: "unfurl", href: links.unfurl },
+  { label: "source code", href: links.source },
+  { label: "license", href: "/license" },
+];
+---
+
+<footer>
+  <slot />
+  <div class="end">
+    <p>
+      <span>Working remotely from Denver, Colorado&nbsp;🏔️</span>
+      <span>Philadelphian at heart&nbsp;💙</span>
+      <span>My own site and opinions, not my employer's.</span>
+    </p>
+    <ul role="list">
+      {quiet.map(({ label, href }) => (
+        <li>
+          <a href={href} data-brush>
+            <span class="brush-line">{label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--rule);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-inline: var(--side);
+    padding-block: 0.75rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  footer:has(> :global([data-section])) .end {
+    border-top: 1px solid var(--rule);
+  }
+  /* On a phone each half keeps its own line. */
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    padding-block: 0.5rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--ink);
+  }
+</style>

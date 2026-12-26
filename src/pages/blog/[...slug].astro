@@ -1,21 +1,16 @@
 ---
-import { getCollection } from "astro:content";
-import BlogPostLayout from "@components/BlogPostLayout.astro";
+import { getCollection, render } from "astro:content";
+import Post from "../../layouts/Post.astro";
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection("blog");
-  return blogEntries.map((entry) => ({
-    params: { slug: entry.slug },
-    props: { entry },
-  }));
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
-const { entry } = Astro.props;
-const { Content } = await entry.render();
-
-export const prerender = true;
+const { post } = Astro.props;
+const { Content } = await render(post);
 ---
 
-<BlogPostLayout frontmatter={entry.data}>
+<Post post={post.data} back={{ href: "/blog", label: "Blog Posts" }}>
   <Content />
-</BlogPostLayout>
+</Post>

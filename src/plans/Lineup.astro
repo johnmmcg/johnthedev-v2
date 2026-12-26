@@ -1,0 +1,357 @@
+---
+import { fieldStyle, portraitOf, stops } from "../data/resume";
+import { links } from "../data/site";
+import BrushButton from "../components/ui/BrushButton.astro";
+import Drawing from "../components/ui/Drawing.astro";
+import Kicker from "../components/ui/Kicker.astro";
+import Section from "../components/ui/Section.astro";
+
+/* The nine stops, oldest first, one open at a time. On a laptop they stand in a row, as
+   they do today. Below that they are a list that fits a phone's screen: the year, the
+   place, the job and his face for all nine, and more of him with the open one. */
+const lineup = stops.toReversed();
+const short: Record<string, string> = {
+  gap: "System design, full stack",
+  comcast: "Software Engineer",
+  temple: "Media and music tech",
+};
+const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
+---
+
+<Section id="resume" class="resume">
+  <div class="words">
+    <Kicker id="resume">
+      The <b>résumé</b>
+    </Kicker>
+    <p class="claim">From music tech to Tech Lead Manager.</p>
+  </div>
+  <BrushButton class="all" href={links.resume} node>
+    See the full résumé
+  </BrushButton>
+
+  <plan-lineup class="row">
+    <ol role="list">
+      {lineup.map((stop) => (
+        <li
+          class="stop"
+          style={fieldStyle(stop.lineup.field ?? stop.field)}
+          data-open={stop.key === "now" ? "" : undefined}
+        >
+          <h3>
+            <button type="button" aria-expanded={stop.key === "now"}>
+              <span class="year">{stop.year}</span>
+              <span class="place">
+                <span class="sr-only">, </span>
+                <b>{places[stop.key] ?? stop.lineup.org ?? stop.org}</b>
+                <span class="sr-only">, </span>
+                <span>{short[stop.key] ?? stop.lineup.role ?? stop.role}</span>
+              </span>
+              <span class="face">
+                <Drawing
+                  src={portraitOf(stop)}
+                  alt=""
+                  sizes="(min-width: 60rem) 1px, 76px"
+                  widths={[76, 152, 228]}
+                />
+              </span>
+            </button>
+          </h3>
+          <div class="fold">
+            <div class="open">
+              <div class="about">
+                <p class="org">{stop.lineup.org ?? stop.org}</p>
+                <p class="role">{stop.lineup.role ?? stop.role}</p>
+                <p class="when">{stop.lineup.when ?? stop.when}</p>
+                <p class="line">{stop.lineup.line}</p>
+              </div>
+              <Drawing
+                src={portraitOf(stop)}
+                alt=""
+                sizes="(min-width: 60rem) min(25vw, 340px), 160px"
+                widths={[160, 320, 480, 680]}
+              />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </plan-lineup>
+</Section>
+
+<script>
+  /* One stop is open at a time: press it, or on a wide screen move the mouse onto it. */
+  const HOVER_MS = 70;
+
+  class PlanLineup extends HTMLElement {
+    connectedCallback() {
+      const stops = [...this.querySelectorAll<HTMLElement>("li")];
+      const buttons = stops.map((stop) => stop.querySelector("button")!);
+      const wide = window.matchMedia("(min-width: 60rem)");
+      let hover = 0;
+
+      const open = (chosen: HTMLElement) => {
+        window.clearTimeout(hover);
+        stops.forEach((stop, i) => {
+          stop.toggleAttribute("data-open", stop === chosen);
+          buttons[i].ariaExpanded = String(stop === chosen);
+        });
+      };
+      stops.forEach((stop, i) => {
+        buttons[i].addEventListener("click", () => open(stop));
+        // Moving, not entering: the page scrolling under a still mouse opens nothing.
+        stop.addEventListener("pointermove", (event) => {
+          if (event.pointerType !== "mouse" || !wide.matches) return;
+          if (stop.hasAttribute("data-open")) return;
+          window.clearTimeout(hover);
+          hover = window.setTimeout(open, HOVER_MS, stop);
+        });
+        stop.addEventListener("pointerleave", () => window.clearTimeout(hover));
+      });
+    }
+  }
+  customElements.define("plan-lineup", PlanLineup);
+</script>
+
+<style>
+  .all {
+    justify-self: start;
+    min-height: 3.25rem;
+    margin-top: 1rem;
+    padding: 0 0.75rem 0 1.5rem;
+    font-size: 1.125rem;
+  }
+  .row {
+    grid-column: full;
+    display: block;
+    margin-top: 1.25rem;
+  }
+  .stop {
+    position: relative;
+    overflow: hidden;
+    background: var(--stop);
+    color: var(--on-stop);
+    --c-ink: var(--on-stop);
+  }
+  h3 button {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.75rem;
+    align-items: center;
+    width: 100%;
+    min-height: 3.375rem;
+    padding: 0 var(--side);
+    text-align: left;
+  }
+  h3 button:focus-visible {
+    outline: 3px solid var(--on-stop);
+    outline-offset: -5px;
+  }
+  .year {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .place {
+    display: grid;
+    padding-block: 0.375rem;
+    line-height: 1.25;
+  }
+  /* His head and collar, cut by the row's bottom edge. The open row has the whole one. */
+  .face {
+    position: relative;
+    align-self: stretch;
+    overflow: hidden;
+    transition: opacity var(--t2) var(--ease);
+  }
+  .face :global(img) {
+    position: absolute;
+    /* In a row taller than the drawing, it still ends at the bottom edge. */
+    top: max(-0.125rem, 100% - 4.25rem);
+    left: 50%;
+    width: 4.75rem;
+    max-width: none;
+    translate: -50% 0;
+  }
+  [data-open] .face {
+    opacity: 0;
+  }
+  .place b {
+    font-weight: 700;
+  }
+  .place > span:last-of-type {
+    font-size: var(--text-0);
+  }
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--t2) var(--ease),
+      visibility 0s linear var(--t2);
+  }
+  [data-open] .fold,
+  :global(html:not([data-js])) .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem;
+    gap: 0.75rem;
+    min-height: 0;
+    overflow: hidden;
+    padding-inline: var(--side);
+  }
+  .about {
+    padding-block: 0.125rem 0.875rem;
+    line-height: 1.4;
+  }
+  .when {
+    font-size: var(--text-0);
+    text-wrap: balance;
+  }
+  .line {
+    margin-top: 0.375rem;
+    text-wrap: pretty;
+  }
+  .open :global(picture) {
+    align-self: end;
+  }
+  .open :global(img) {
+    width: 100%;
+  }
+  @media (max-width: 59.99rem) {
+    /* The row above it already says both. */
+    .org,
+    .role {
+      display: none;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .open {
+      grid-template-columns: minmax(0, 1fr) 7rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .resume {
+      grid-template-columns:
+        [full-start] var(--side) [main-start] minmax(0, 1fr)
+        auto [main-end] var(--side) [full-end];
+    }
+    .words {
+      grid-column: 2;
+    }
+    .all {
+      grid-column: 3;
+      align-self: end;
+    }
+    .row {
+      margin-top: 2rem;
+    }
+    h3 button {
+      grid-template-columns: 6rem minmax(0, 1fr) 3.75rem;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    ol {
+      display: flex;
+      height: 38rem;
+    }
+    .stop {
+      flex: 1 1 0;
+      min-width: 0;
+      transition: flex-grow var(--t3) var(--ease);
+    }
+    .stop[data-open] {
+      flex-grow: 3.6;
+    }
+    h3 {
+      padding: 1.25rem 0 0 0.875rem;
+    }
+    h3 button {
+      display: block;
+      min-height: 0;
+      padding: 0;
+    }
+    /* The whole panel opens it. */
+    h3 button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    h3 button:focus-visible {
+      outline: none;
+    }
+    h3 button:focus-visible::after {
+      border-radius: 0.5rem;
+      outline: 3px solid var(--on-stop);
+      outline-offset: -6px;
+    }
+    [data-open] h3 button {
+      cursor: default;
+    }
+    .year {
+      font-size: clamp(1.5rem, 2.75vw, 3.25rem);
+    }
+    .face {
+      display: none;
+    }
+    .place {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .fold,
+    .open {
+      display: block;
+      overflow: visible;
+      padding: 0;
+      visibility: visible;
+    }
+    /* As wide as the open panel from the start, so the words never rewrap on the way. */
+    .about {
+      width: 27vw;
+      max-width: 28rem;
+      padding: 0.5rem 0.75rem 0 0.875rem;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--t1) var(--ease),
+        visibility 0s linear var(--t1);
+    }
+    [data-open] .about {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity var(--t2) var(--ease) 180ms,
+        visibility 0s;
+    }
+    .org {
+      font-size: var(--text-2);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .line {
+      margin-top: 0.625rem;
+    }
+    .stop :global(picture) {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: min(19vw, 18rem);
+      translate: -50% 0;
+      transform-origin: 50% 100%;
+      pointer-events: none;
+      transition: transform var(--t3) var(--ease);
+    }
+    .stop[data-open] :global(picture) {
+      transform: scale(1.12);
+    }
+  }
+</style>

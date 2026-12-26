@@ -1,8 +1,21 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
-  # custom build command that install bun and run build
-  command = "./scripts/build.sh"
+  command = "bun run build"
   publish = "dist"
 
 [build.environment]
-   # disable NPM install
-   NPM_FLAGS = "--version"
+  NODE_VERSION = "24"
+
+# The PDF is replaced by the web version.
+[[redirects]]
+  from = "/John_McGuinness_Resume.pdf"
+  to = "/resume"
+  status = 302
+
+# Built files have a hash of their contents in the name, so a changed file gets a new name
+# and browsers can keep the old one for good.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

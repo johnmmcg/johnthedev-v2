@@ -1,0 +1,191 @@
+---
+/* How John runs an experiment, beside the document his team agrees on first. */
+const steps = [
+  {
+    name: "Pick the numbers",
+    how: "One it should move, a few that explain why, and the ones that can't get worse.",
+  },
+  {
+    name: "Sign off",
+    how: "I wrote a skill, experiment-sign-off, that makes the document. My team agrees on what counts as a win before the test starts.",
+  },
+  {
+    name: "Split people into groups",
+    how: "Each group sees one version. A small group sees no tests at all.",
+  },
+  {
+    name: "Watch it every day",
+    how: "PostHog, the tool I know best, posts a report to Slack every day.",
+  },
+  {
+    name: "Make the call",
+    how: "A winner goes to everyone. If the original wins, the test gets switched off.",
+  },
+];
+/* The real headings of the document the skill makes. */
+const parts = [
+  "Hypothesis & scope",
+  "Who is in the experiment",
+  "Variants & rollout",
+  "Metrics & decision rules",
+  "Duration & power",
+  "Instrumentation & QA",
+  "Launch & ship plan",
+  "Post-launch checkpoints",
+  "Blockers before production launch",
+];
+---
+
+<div class="experiment">
+  <div>
+    <h3>How I run an experiment</h3>
+    <p class="intro">
+      I run them regularly at Greenlight Rent. I walked a backend engineer
+      through how my team runs them. They then built, measured, and shipped a
+      change to an enrollment question, using a decision rule set in advance.
+    </p>
+    <ol class="steps" role="list">
+      {steps.map(({ name, how }, i) => (
+        <li>
+          <span class="count" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h4>{name}</h4>
+            <p>{how}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <figure class="document on-raise">
+    <figcaption>
+      <b>Experiment sign-off</b>
+      <span>The document my skill makes</span>
+    </figcaption>
+    <ol role="list">
+      {parts.map((part) => (
+        <li>{part}</li>
+      ))}
+    </ol>
+  </figure>
+</div>
+
+<style>
+  .experiment {
+    display: grid;
+    gap: 1.5rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    margin-top: 0.5rem;
+  }
+  p {
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .steps {
+    display: grid;
+    margin-top: 1.25rem;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    padding-bottom: 1rem;
+  }
+  .steps li:last-child {
+    padding-bottom: 0;
+  }
+  /* One line runs through all five. */
+  .steps li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    bottom: 0;
+    left: calc(1rem - 1px);
+    width: 2px;
+    background: var(--on-field);
+  }
+  .count {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--on-field);
+    color: var(--on-field-paper);
+    font-size: var(--text-0);
+    font-weight: 700;
+    line-height: 1;
+  }
+  h4 {
+    font-weight: 700;
+    line-height: 2rem;
+  }
+  h4 + p {
+    margin-top: -0.25rem;
+  }
+  .document {
+    align-self: start;
+    padding: 1.25rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  figcaption {
+    display: grid;
+    padding-bottom: 0.875rem;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  figcaption b {
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  figcaption span {
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  .document ol {
+    margin: 0;
+    counter-reset: part;
+  }
+  .document li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    padding-block: 0.5rem;
+    line-height: 1.35;
+    counter-increment: part;
+  }
+  .document li:not(:last-child) {
+    border-bottom: 1px solid var(--rule);
+  }
+  .document li:last-child {
+    padding-bottom: 0;
+  }
+  .document li::before {
+    content: counter(part);
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 60rem) {
+    .experiment {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+    .document {
+      align-self: center;
+      padding: 1.75rem;
+    }
+  }
+</style>

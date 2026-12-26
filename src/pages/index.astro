@@ -1,8 +1,176 @@
 ---
-import Layout from '../components/Layout.astro';
-import Landing from '../components/Landing.astro';
+import joy from "../assets/drawings/ai/joy.webp";
+import desk from "../assets/drawings/dev/desk.webp";
+import Borrowed from "../components/sections/ai/Borrowed.astro";
+import Conductor from "../components/sections/ai/Conductor.astro";
+import Skills from "../components/sections/ai/Skills.astro";
+import FlowDemo from "../components/sections/dev/FlowDemo.astro";
+import TeamCall from "../components/sections/lead/TeamCall.astro";
+import Principles from "../components/sections/principles/index.astro";
+import Quotes from "../components/sections/quotes/index.astro";
+import Drawing from "../components/ui/Drawing.astro";
+import { skillPage } from "../data/ai";
+import Models from "../plans/b/Models.astro";
+import Also from "../plans/d/Also.astro";
+import Band from "../plans/d/Band.astro";
+import Experiment from "../plans/d/Experiment.astro";
+import Growth from "../plans/d/Growth.astro";
+import LeadWeek from "../plans/LeadWeek.astro";
+import Lineup from "../plans/Lineup.astro";
+import Home from "../layouts/Home.astro";
+import Standard from "../plans/Standard.astro";
+
+/* The homepage. Each title is a claim and a picture, and the rest opens in place. */
 ---
 
-<Layout title="John the Dev">
-  <Landing />
-</Layout>
+<Home>
+  <Lineup />
+  <Band
+    id="lead"
+    claim="I set direction, coach, and still build."
+    proof="My team is a staff engineer, two senior engineers, a designer, and me."
+    more="My week, team, and experiments"
+  >
+    <TeamCall slot="side" />
+    <LeadWeek />
+    <Growth />
+    <Experiment />
+  </Band>
+  <Band
+    id="dev"
+    claim="I build products end to end."
+    proof="I led a project that made a checkout page load much faster on phones."
+    more="What I build, with demos"
+    flush
+  >
+    <div class="picture" slot="side">
+      <Drawing
+        src={desk}
+        alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code. A mug of coffee sits on his right."
+        sizes="(min-width: 60rem) 620px, 100vw"
+        widths={[400, 620, 780, 1170]}
+      />
+    </div>
+    <div class="flow">
+      <dl>
+        <div>
+          <dt>Enrollment</dt>
+          <dd>
+            At Greenlight Rent, I folded two ways of sending renters their
+            enrollment link into one. Property managers see nearly the same
+            screens either way, so it's simpler to manage, and to teach.
+          </dd>
+        </div>
+        <div>
+          <dt>The stack</dt>
+          <dd>
+            Most days I use Claude Code, Ruby on Rails, Hotwire, PostgreSQL,
+            TypeScript, React, Tailwind CSS, and Datadog.
+          </dd>
+        </div>
+      </dl>
+      <FlowDemo />
+    </div>
+    <div class="hood" id="hood">
+      <h3>Under the hood</h3>
+      <Models claims={{ checkout: "How I made checkout faster" }} />
+    </div>
+  </Band>
+  <Band
+    id="ai"
+    heading="How I work with AI"
+    claim="I plan the work, then conduct the agents."
+    proof="I led Greenlight Rent's Human in the Loop standard for AI. A person owns what ships, and the CTO signed off."
+    more="Conduct a few agents yourself"
+    flush
+  >
+    <div class="picture conduct" slot="side">
+      <Drawing
+        src={joy}
+        alt="A drawing of John conducting with a baton, eyes closed and smiling."
+        sizes="(min-width: 60rem) 400px, 260px"
+        widths={[260, 400, 520, 800]}
+      />
+    </div>
+    <div>
+      <p class="scope">
+        I scope it first. Then <a href={skillPage("conductor")}>conductor</a>, a
+        skill I wrote for Claude Code, hands each piece to its own agent and
+        brings back only what needs my call.
+      </p>
+      <Conductor rest />
+      <Standard heading="How the Human in the Loop standard came together" />
+    </div>
+    <Skills />
+    <Borrowed />
+  </Band>
+  <Quotes />
+  <Principles />
+  <Also />
+</Home>
+
+<style>
+  .picture :global(img) {
+    width: 100%;
+  }
+  .conduct {
+    max-width: 16rem;
+    margin-inline: auto;
+  }
+  /* The quotes fill their own band, so the gap before them is all this one's. */
+  :global(#ai.band.band) {
+    padding-bottom: var(--section-y);
+  }
+  :global(#ai .panel.panel) {
+    background: var(--field-puzzle);
+  }
+  .flow {
+    --pad: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    justify-items: center;
+  }
+  dl {
+    display: grid;
+    gap: 0.75rem;
+    justify-self: start;
+    line-height: 1.45;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    text-wrap: pretty;
+  }
+  .hood {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--c-rule);
+    scroll-margin-top: var(--bar-h);
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .scope {
+    max-width: 42rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @media (min-width: 60rem) {
+    .conduct {
+      max-width: 25rem;
+    }
+    /* The columns of the models under it. */
+    .flow {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+  }
+</style>

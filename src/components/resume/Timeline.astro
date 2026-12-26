@@ -1,0 +1,589 @@
+---
+import { fieldStyle, portraitOf, stopId, stops } from "../../data/resume";
+import Arrow from "../ui/Arrow.astro";
+import Drawing from "../ui/Drawing.astro";
+import Duties from "./Duties.astro";
+import Skills from "./Skills.astro";
+
+/* The résumé, newest first. In plain HTML and on paper it is a list, each stop with a
+   small portrait. With script the nine portraits share one place that stays on screen,
+   a band on a phone and a column from a tablet up, and the stop you are reading shows. */
+---
+
+<div class="timeline" data-timeline>
+  <div class="rail">
+    <div class="steps">
+      <button type="button" data-step="-1" aria-describedby="stop-keys">
+        <span class="word">Later</span>
+        <Arrow to="up" />
+      </button>
+      <button type="button" data-step="1" aria-describedby="stop-keys">
+        <Arrow to="down" />
+        <span class="word">Earlier</span>
+      </button>
+    </div>
+    <p class="sr-only" id="stop-keys">
+      The left and right arrow keys step through the stops.
+    </p>
+    <p class="sr-only" role="status" data-status></p>
+  </div>
+
+  <ol role="list">
+    {stops.map((stop, i) => (
+      <li
+        class="stop"
+        style={`${fieldStyle(stop.field)}; --i: ${i}`}
+        data-stop={stop.field}
+        data-on={i === 0 ? "" : undefined}
+      >
+        <figure class="face">
+          <span class="frame">
+            <Drawing
+              src={portraitOf(stop)}
+              alt={stop.alt}
+              sizes="(min-width: 60rem) 18rem, (min-width: 48rem) 15rem, 12rem"
+              widths={[192, 288, 384, 576]}
+            />
+          </span>
+          <figcaption>
+            <span class="band" aria-hidden="true">
+              <span class="band-org">{stop.org}</span>
+              <span class="band-role">{stop.shortRole ?? stop.role}</span>
+              {stop.scope && <span class="band-scope">{stop.scope}</span>}
+            </span>
+            <span class="year">{stop.year}</span>
+          </figcaption>
+        </figure>
+        <header id={stopId(stop)} data-settle>
+          <h2>{stop.org}</h2>
+          <p class="role">{stop.role}</p>
+          {stop.scope && (
+            <p class="scope">
+              <span class="sr-only">My team's scope: </span>
+              {stop.scope}
+            </p>
+          )}
+          <p class="when">{stop.when}</p>
+          {stop.note && <p class="note">{stop.note}</p>}
+        </header>
+        <div class="skills">
+          <Skills gained={stop.gained} inUse={stop.inUse} />
+        </div>
+        <div class="did">
+          {stop.titles && (
+            <>
+              <h3
+                id={`${stop.key}-titles`}
+                set:text={
+                  stop.titles[0].from
+                    ? `Titles since ${stop.titles[0].from}`
+                    : "Titles"
+                }
+              />
+              <ol
+                class="titles"
+                role="list"
+                aria-labelledby={`${stop.key}-titles`}
+              >
+                {stop.titles.map(({ title, from }) => (
+                  <li>
+                    <Fragment set:text={title} />
+                    {from && <span class="from" set:text={from} />}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {stop.school && <Duties kind="school" items={stop.school} />}
+          {stop.professional && (
+            <>
+              {stop.personal && <h3>Professional</h3>}
+              <Duties kind="job" items={stop.professional} />
+            </>
+          )}
+          {stop.personal && (
+            <>
+              <h3>Personal</h3>
+              <Duties kind="own" items={stop.personal} />
+            </>
+          )}
+          {stop.ai && (
+            <p class="ai">
+              <b>AI boom</b> {stop.ai}
+            </p>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  import { startTimeline } from "./timeline";
+
+  startTimeline(document.querySelector<HTMLElement>("[data-timeline]")!);
+</script>
+
+<style>
+  .timeline {
+    margin-top: 1.5rem;
+  }
+  .rail,
+  figcaption {
+    display: none;
+  }
+  .stop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    column-gap: 1rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  .face {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  header {
+    grid-row: 1;
+    grid-column: 1;
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
+  }
+  header:focus {
+    outline: none;
+  }
+  .skills,
+  .did {
+    grid-column: 1 / -1;
+  }
+  .frame {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 1rem;
+    background: var(--stop);
+  }
+  .frame :global(img) {
+    width: 100%;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .role {
+    margin-top: 0.3125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .scope {
+    margin-top: 0.125rem;
+    line-height: 1.35;
+  }
+  .when,
+  .note {
+    margin-top: 0.125rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  .when {
+    font-weight: 600;
+  }
+  .skills {
+    margin-top: 1rem;
+  }
+  .did {
+    margin-top: 1.125rem;
+  }
+  h3 {
+    margin-bottom: 0.375rem;
+    font-size: var(--text-0);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .did > :global(* + h3) {
+    margin-top: 1.125rem;
+  }
+  .titles + :global(ul) {
+    margin-top: 0.875rem;
+  }
+  /* Each title stands a step higher than the last. */
+  .titles {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    align-items: end;
+    gap: 0.25rem;
+    max-width: 30rem;
+  }
+  .titles li {
+    display: grid;
+    align-content: end;
+    min-height: 3rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--stop);
+    color: var(--on-stop);
+    font-size: var(--text-0);
+    font-weight: 650;
+    line-height: 1.15;
+  }
+  .titles li:nth-child(2) {
+    min-height: 3.75rem;
+  }
+  .titles li:nth-child(3) {
+    min-height: 4.5rem;
+  }
+  .titles li:nth-child(4) {
+    min-height: 5.25rem;
+  }
+  .from {
+    font-weight: 400;
+  }
+  .ai {
+    max-width: 34rem;
+    margin-top: 0.875rem;
+    padding: 0.625rem 0.875rem 0.6875rem;
+    border-radius: 0.875rem;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .ai b {
+    display: inline-block;
+    margin-right: 0.25rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--text-0);
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* Temple's cherry is too dark to read on the dark page. */
+  [data-stop="temple"] {
+    --name: #9e1b34;
+  }
+  :global([data-theme="dark"]) [data-stop="temple"] {
+    --name: #f58a94;
+  }
+  h2,
+  .year {
+    color: var(--name, inherit);
+  }
+
+  /* With script, on a screen. The stops give up their own boxes, so every portrait can
+     stick for the length of the whole list. Three rows a stop, after the band's row. */
+  @media screen {
+    :global(html[data-js]) .timeline {
+      --band: 11.5rem;
+      --bust: clamp(8.5rem, 41vw, 12rem);
+      grid-column: full;
+      display: grid;
+      grid-template-rows: var(--band) repeat(27, auto);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(html[data-js]) :is(ol:not(.titles), .stop) {
+      display: contents;
+    }
+
+    /* The band: the portrait, then the job, then the two buttons. */
+    :global(html[data-js]) .face {
+      position: sticky;
+      top: var(--bar-h);
+      z-index: 2;
+      grid-area: 1 / 1 / -1 / -1;
+      align-self: start;
+      display: grid;
+      grid-template-columns: var(--bust) minmax(0, 1fr);
+      height: var(--band);
+      overflow: hidden;
+      background: var(--stop);
+      color: var(--on-stop);
+      transition: opacity var(--t1) var(--ease);
+    }
+    :global(html[data-js]) .stop:not([data-on]) .face {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--t1) var(--ease),
+        visibility 0s linear var(--t1);
+    }
+    /* Wider than its column, so a shoulder runs off the left edge. */
+    :global(html[data-js]) .frame {
+      position: relative;
+      aspect-ratio: auto;
+      border-radius: 0;
+      background: none;
+    }
+    :global(html[data-js]) .frame :global(img) {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 12rem;
+      max-width: none;
+    }
+    :global(html[data-js]) figcaption {
+      display: grid;
+      align-content: center;
+      gap: 0.3125rem;
+      padding: 0.5rem calc(var(--pad) + 3.25rem) 0.5rem 0.25rem;
+      line-height: 1.25;
+    }
+    .band {
+      display: grid;
+      gap: inherit;
+    }
+    .band-org {
+      font-family: var(--font-display);
+      font-size: clamp(1.0625rem, 5.4vw, 1.75rem);
+      line-height: 1.08;
+      letter-spacing: -0.018em;
+      text-wrap: balance;
+    }
+    .band-role {
+      font-weight: 600;
+      text-wrap: pretty;
+    }
+    .band-scope {
+      font-size: var(--text-0);
+      text-wrap: balance;
+    }
+    .year {
+      font-weight: 500;
+    }
+
+    :global(html[data-js]) :is(header, .skills, .did) {
+      grid-column: 1;
+      margin: 0;
+      padding-inline: var(--pad);
+    }
+    :global(html[data-js]) header {
+      grid-row: calc(var(--i) * 3 + 2);
+      padding-top: 1.375rem;
+      border-top: 1px solid var(--rule);
+      scroll-margin-top: calc(var(--bar-h) + var(--band));
+    }
+    :global(html[data-js]) .stop:first-child header {
+      border-top: 0;
+    }
+    :global(html[data-js]) .skills {
+      grid-row: calc(var(--i) * 3 + 3);
+      padding-top: 1rem;
+    }
+    :global(html[data-js]) .did {
+      grid-row: calc(var(--i) * 3 + 4);
+      padding-block: 1.125rem 1.5rem;
+    }
+
+    :global(html[data-js]) .rail {
+      --inset: calc((var(--band) - 6rem) / 2);
+      --control: var(--on-field);
+      --control-on: var(--on-field-paper);
+      position: sticky;
+      top: calc(var(--bar-h) + var(--inset));
+      z-index: 3;
+      grid-area: 1 / 1 / -1 / -1;
+      align-self: start;
+      justify-self: end;
+      display: block;
+      margin: var(--inset) var(--pad) 0 0;
+    }
+  }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .steps button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.6875rem;
+    border: 1.5px solid var(--control);
+    border-radius: 999px;
+    color: var(--control);
+    font-size: var(--text-0);
+    font-weight: 650;
+    line-height: 1;
+    transition:
+      background-color var(--t1) var(--ease),
+      color var(--t1) var(--ease),
+      transform var(--t1) var(--ease);
+  }
+  .steps button:focus-visible {
+    outline-color: var(--control);
+  }
+  .steps button:not([aria-disabled="true"]):active {
+    background: var(--control);
+    color: var(--control-on);
+    transform: scale(0.94);
+  }
+  @media (hover: hover) {
+    .steps button:not([aria-disabled="true"]):hover {
+      background: var(--control);
+      color: var(--control-on);
+    }
+  }
+  /* At either end it stays where it is, and a press only nudges it. */
+  .steps button[aria-disabled="true"] {
+    border-style: dashed;
+    opacity: 0.55;
+    cursor: default;
+  }
+  .steps button[data-nudge] {
+    animation: nudge 280ms var(--ease);
+  }
+  @keyframes nudge {
+    35% {
+      transform: translateX(-4px);
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    /* On the band the name and the year sit on the cherry itself. */
+    :global(html[data-js]) .year {
+      color: inherit;
+    }
+    :global(html[data-js]) .timeline:has([data-stop="temple"][data-on]) .rail {
+      --control: #fff;
+      --control-on: #9e1b34;
+    }
+  }
+
+  /* From a tablet up, a column that stays: the buttons, the portrait, the skills.
+     timeline.ts measures --title, --skills and --last-skills, so the column leaves the
+     screen in one piece and no job is shorter than its own column. */
+  @media screen and (min-width: 48rem) {
+    :global(html[data-js]) .timeline {
+      --rail: 15rem;
+      --shot: var(--rail);
+      --face-top: 4.75rem;
+      --skills-top: calc(var(--face-top) + var(--shot) + 1rem);
+      grid-column: main;
+      grid-template-rows: 0 repeat(27, auto);
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+    }
+    :global(html[data-js]) .rail {
+      --control: var(--ink);
+      --control-on: var(--paper);
+      top: calc(var(--bar-h) + 1rem);
+      grid-column: 1;
+      justify-self: stretch;
+      margin: 0 0 calc(var(--shot) + var(--last-skills, 24rem) + 3rem);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    :global(html[data-js]) .face {
+      top: calc(var(--bar-h) + var(--face-top));
+      grid-column: 1;
+      display: block;
+      height: auto;
+      margin: calc(var(--face-top) - 1rem) 0 calc(var(--skills, 24rem) + 1rem);
+      overflow: visible;
+      background: none;
+      color: inherit;
+    }
+    :global(html[data-js]) .frame {
+      width: var(--shot);
+      aspect-ratio: 1;
+      border-radius: 1.75rem;
+      background: var(--stop);
+    }
+    :global(html[data-js]) .frame :global(img) {
+      position: static;
+      width: 100%;
+    }
+    :global(html[data-js]) figcaption {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 0.1875rem 0.75rem 0.4375rem 0;
+      border-radius: 0 0 1.125rem;
+      background: var(--paper);
+    }
+    .band {
+      display: none;
+    }
+    .year {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-variant-numeric: lining-nums;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+    :global(html[data-js]) .skills {
+      position: sticky;
+      top: calc(var(--bar-h) + var(--skills-top));
+      z-index: 2;
+      grid-area: 1 / 1 / -1 / 2;
+      align-self: start;
+      margin-top: calc(var(--skills-top) - 1rem);
+      padding: 0;
+      transition: opacity var(--t1) var(--ease);
+    }
+    :global(html[data-js]) .stop:not([data-on]) .skills {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--t1) var(--ease),
+        visibility 0s linear var(--t1);
+    }
+    :global(html[data-js]) :is(header, .did) {
+      grid-column: 2;
+      max-width: 38rem;
+      padding-inline: 0;
+    }
+    :global(html[data-js]) header {
+      padding-top: 1.75rem;
+      scroll-margin-top: calc(var(--bar-h) + 1.5rem);
+    }
+    :global(html[data-js]) .stop:first-child header {
+      padding-top: 0.5rem;
+    }
+    :global(html[data-js]) .did {
+      min-height: calc(
+        var(--skills-top) + var(--skills, 24rem) + 1rem - var(--title, 7rem)
+      );
+      padding-block: 0.75rem 2rem;
+    }
+  }
+  @media screen and (min-width: 60rem) {
+    :global(html[data-js]) .timeline {
+      --rail: 18rem;
+    }
+  }
+  /* A short laptop: a smaller portrait, so the last line of skills stays on screen. */
+  @media screen and (min-width: 48rem) and (max-height: 57rem) {
+    :global(html[data-js]) .timeline {
+      --shot: 13.5rem;
+    }
+  }
+  @media screen and (min-width: 48rem) and (max-height: 49rem) {
+    :global(html[data-js]) .timeline {
+      --shot: 10.5rem;
+      --skills-top: calc(var(--face-top) + var(--shot) + 0.75rem);
+    }
+    .year {
+      font-size: 1.375rem;
+    }
+  }
+</style>

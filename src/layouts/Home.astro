@@ -1,0 +1,105 @@
+---
+import SiteFooter from "../components/shell/SiteFooter.astro";
+import SiteHeader from "../components/shell/SiteHeader.astro";
+import SiteMenu from "../components/shell/SiteMenu.astro";
+import TitleStage from "../components/title/TitleStage.astro";
+import Hi from "../components/sections/hi/index.astro";
+import Base from "./Base.astro";
+
+/* The homepage's frame: the header, the menu, the first screen, and the footer. */
+---
+
+<Base
+  title="John McGuinness | John the Dev"
+  description="John McGuinness is a Tech Lead Manager and full-stack engineer in Denver, Colorado."
+  skipTo={{ href: "#resume", label: "Skip to the work" }}
+>
+  <SiteHeader />
+  <SiteMenu />
+  <main>
+    <TitleStage />
+    <slot />
+  </main>
+  <SiteFooter>
+    <Hi />
+  </SiteFooter>
+</Base>
+
+<script>
+  import { startJumps } from "../lib/jump";
+  import { startSections } from "../lib/sections";
+  import { startSettle } from "../lib/settle";
+
+  const refresh = startSections();
+  startJumps(
+    document.querySelector<HTMLElement>("[data-first-screen]")!,
+    refresh,
+  );
+  startSettle();
+</script>
+
+<style is:global>
+  /* The menu comes in with the header. Without script there is no header, so it stays. */
+  html[data-js]:not([data-lifted]) [data-menu-button] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* The space between two sections: 60px on a phone, 128px on a laptop. */
+  html:root {
+    --section-y: clamp(1.875rem, 4.6vw, 4rem);
+  }
+
+  /* ---------- the first screen ----------
+     His name, title and company are part of it, whole, on every screen from
+     656px tall. A shorter one keeps the drawing readable and scrolls to them. */
+  main > [data-first-screen].first {
+    height: clamp(41rem, 100svh, 60rem);
+  }
+  @media (max-width: 22rem) {
+    main > [data-first-screen].first {
+      min-height: 44.5rem;
+    }
+  }
+  [data-first-screen] .by {
+    gap: 0.25rem;
+    padding-block: 0.75rem 1rem;
+  }
+  [data-first-screen] .by .who {
+    display: block;
+  }
+  [data-first-screen] .by .who h1 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  [data-first-screen] .by .who p {
+    margin-top: 0.125rem;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  @media (min-width: 60rem) {
+    [data-first-screen] .by .who h1 {
+      font-size: 2.25rem;
+    }
+    [data-first-screen] .by .who p {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* No word or two alone on the last line of the flow demo. */
+  #dev [data-say] {
+    text-wrap: balance;
+  }
+
+  /* ---------- the wall with HOME: shorter ---------- */
+  @media (min-width: 48rem) {
+    #principles .room.room {
+      --m: clamp(10rem, 16vw, 13rem);
+    }
+  }
+</style>

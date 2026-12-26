@@ -1,0 +1,73 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { sectionInfo } from "../../data/site";
+
+/* One homepage section. Each lives in components/sections/<id>/index.astro and starts
+   with <Section id="..."><Kicker id="..." /> ... </Section>.
+
+   This sets up everything the header, the menu, jumps and the scroll settle need, from
+   data/site.ts, so a section never does that itself. The grid has named columns:
+     main    the centered column. Children land here by default.
+     full    edge to edge, for a color field: grid-column: full
+   For more columns, set grid-template-columns on your own class and keep those names.
+   Your scoped styles reach the <section> itself and win over the ones here.
+
+   Colors: add class="on-field" or "on-band" on a colored section. --accent and --field
+   are this section's title colors, when it has a title.
+   Dark mode in scoped styles: :global([data-theme="dark"]) .mine { ... }
+
+   What a section must do:
+   1. Look finished without script.
+   2. Ask reducedMotion() in lib/motion.ts at the moment something would move. CSS
+      motion is already off.
+   3. Run looping motion through whileInView() in lib/in-view.ts, so it stops off screen.
+   4. Have a heading with the id "<id>-heading". Kicker does that. Without a Kicker, put
+      it on your own h2.
+   To follow the page, listen on document for "section:change" (lib/sections.ts) and
+   "title:change" (lib/title.ts). */
+interface Props extends Omit<HTMLAttributes<"section">, "id" | "style"> {
+  id: string;
+}
+const { id, class: className, ...rest } = Astro.props;
+const { name, title, under } = sectionInfo(id);
+---
+
+<section
+  id={id}
+  class:list={["section", className]}
+  aria-labelledby={`${id}-heading`}
+  data-section={id}
+  data-menu={under ?? id}
+  data-label={name}
+  data-settle={title ? "" : undefined}
+  style={
+    title && `--accent: var(--accent-${title}); --field: var(--field-${title})`
+  }
+  {...rest}
+>
+  <slot />
+</section>
+
+<style>
+  :where(.section) {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--side) [main-start] minmax(0, 1fr)
+      [main-end] var(--side) [full-end];
+    padding-block: var(--section-y);
+    /* A jump stops just under the header. */
+    scroll-margin-top: var(--bar-h);
+  }
+  /* The larger reading size of a wide screen, for everything in a section. The first
+     screen, the header and the other pages keep the usual one. */
+  @media (min-width: 60rem) {
+    :where(.section) {
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      font-size: var(--text-1);
+    }
+  }
+  :where(.section) > :global(*) {
+    grid-column: main;
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+/* The link in a title scene, down to that title's section. */
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+---
+
+<p>
+  <a class="link" href={href} data-opens>
+    <span class="under">
+      <slot />
+    </span>
+    <span class="arrow" aria-hidden="true">
+      ↓
+    </span>
+  </a>
+</p>
+
+<style>
+  p {
+    margin-top: 0.375rem;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-height: 2.75rem;
+    font-size: var(--text-1);
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .under {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+  }
+  .link:hover .under {
+    text-decoration-thickness: 3px;
+  }
+  .arrow {
+    transition: transform var(--t2) var(--ease);
+  }
+  .link:is(:hover, :focus-visible) .arrow {
+    transform: translateY(4px);
+  }
+  .link:active .arrow {
+    transform: translateY(7px);
+  }
+  @container stage (min-width: 56rem) {
+    p {
+      margin-top: 0.875rem;
+    }
+    .link {
+      font-size: 1.125rem;
+    }
+  }
+</style>

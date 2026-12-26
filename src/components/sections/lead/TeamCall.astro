@@ -1,0 +1,159 @@
+---
+import teammate from "../../../assets/drawings/lead/teammate.webp";
+import thumbsUp from "../../../assets/drawings/lead/thumbs-up.webp";
+import Drawing from "../../ui/Drawing.astro";
+
+/* The web call with John's team, five tiles. The teammate is invented, so there is no
+   name and no role. The other three have their cameras off. */
+const camerasOff = [
+  { field: "dev", icon: "M8 8l7 7-7 7M20 22h11" },
+  {
+    field: "product",
+    icon: "M16 5c-5 0-3 5-3 7s-1 3-4 3c3 0 4 1 4 3s-2 7 3 7M24 5c5 0 3 5 3 7s1 3 4 3c-3 0-4 1-4 3s2 7-3 7",
+  },
+  { field: "designer", icon: "M11 25l2-8L26 4l6 6-13 13zM22 8l6 6" },
+];
+const sizes = "(min-width: 72rem) 335px, (min-width: 48rem) 36vw, 48vw";
+const widths = [190, 335, 480, 570, 680, 900];
+---
+
+<div class="meet" data-team-call>
+  <div class="tile john">
+    <Drawing
+      src={thumbsUp}
+      alt="A drawing of John on a video call, smiling and giving a thumbs up."
+      sizes={sizes}
+      widths={widths}
+    />
+  </div>
+  <div class="tile mate">
+    <Drawing
+      src={teammate}
+      alt="A drawing of a teammate on the same call, smiling mid-sentence, one hand lifted."
+      sizes={sizes}
+      widths={widths}
+    />
+  </div>
+  <div class="off" aria-hidden="true">
+    {camerasOff.map(({ field, icon }) => (
+      <span style={`background: var(--field-${field})`}>
+        <svg viewBox="0 0 40 30">
+          <path d={icon} />
+        </svg>
+      </span>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { arrive } from "../../../lib/arrive";
+  arrive(document.querySelector<HTMLElement>("[data-team-call]")!);
+</script>
+
+<style>
+  .meet {
+    --wide: 114%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transition: opacity var(--t2) var(--ease);
+  }
+  .tile {
+    position: relative;
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.9375rem;
+  }
+  .tile :global(picture) {
+    transition:
+      opacity var(--t3) var(--ease) 140ms,
+      transform var(--t3) var(--ease) 140ms;
+  }
+  .tile :global(img) {
+    width: 100%;
+  }
+  .john {
+    background: var(--field-lead);
+  }
+  .john :global(picture) {
+    position: relative;
+    left: 4%;
+    width: var(--wide);
+    margin-top: 8%;
+  }
+  .mate {
+    background: var(--field-puzzle);
+  }
+  .mate :global(picture) {
+    width: calc(var(--wide) * 0.88);
+    margin-top: 5%;
+  }
+  /* Who is talking. */
+  .mate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 4px var(--on-field);
+  }
+  .off {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  .off span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 0.9375rem;
+    color: var(--on-field);
+  }
+  svg {
+    width: 34%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .meet[data-waiting] {
+    opacity: 0;
+  }
+  .meet[data-waiting] :global(picture) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  @media (min-width: 48rem) {
+    .meet {
+      --wide: 85%;
+    }
+    .tile {
+      aspect-ratio: 5 / 4;
+    }
+    .off span {
+      aspect-ratio: 5 / 2;
+    }
+    svg {
+      width: 22%;
+    }
+  }
+  @media (min-width: 72rem) {
+    .meet {
+      --wide: 106%;
+    }
+    .tile {
+      aspect-ratio: 1;
+    }
+  }
+</style>

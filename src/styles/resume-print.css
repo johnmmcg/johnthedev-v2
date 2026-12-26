@@ -1,0 +1,196 @@
+/* /resume on paper: a plain two-page résumé. Only resume.astro loads this. The rules
+   start with `#content` to win over the components' own scoped ones. */
+.paper-head {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.4in 0.55in;
+  }
+  html:root {
+    --paper: #fff;
+    --ink: #000;
+    --mute: #333;
+    --rule: #bbb;
+    --pad: 0px;
+    --side: 0px;
+    --bar-h: 0px;
+    --text-0: 8.5pt;
+    --text-1: 8.7pt;
+  }
+  html body {
+    font-size: 8.7pt;
+    line-height: 1.24;
+  }
+  html body > *:not(main),
+  html #content > :not(.resume),
+  html #content .screen-head,
+  html #content .threads,
+  html #content .timeline :is(.rail, .face),
+  html
+    #content
+    .timeline
+    .stop:nth-child(n + 3)
+    .skills
+    :is(.in-use, .gained + h3),
+  html #content .timeline .did svg {
+    display: none !important;
+  }
+
+  html #content .paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-bottom: 5pt;
+  }
+  .paper-head b {
+    font: 400 19pt/1.1 var(--font-display);
+  }
+  .paper-head p:last-child {
+    flex-basis: 100%;
+  }
+
+  html #content .resume {
+    display: block;
+    padding: 0;
+  }
+  html #content .timeline {
+    margin: 0;
+  }
+  html #content .timeline .stop {
+    display: block;
+    padding-block: 3.5pt 4pt;
+    break-inside: avoid;
+  }
+  html #content .timeline .stop header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6pt;
+    break-after: avoid;
+  }
+  html #content .timeline h2 {
+    color: inherit;
+    font-size: 12pt;
+  }
+  html #content .timeline .stop header p {
+    margin: 0;
+    line-height: 1.24;
+  }
+  html #content .timeline .stop header .when {
+    order: 1;
+    margin-left: auto;
+  }
+  html #content .timeline .stop header :is(.note, .scope) {
+    order: 2;
+    flex-basis: 100%;
+  }
+  html #content .timeline .scope .sr-only {
+    position: static;
+    clip-path: none;
+  }
+
+  html #content .timeline .did {
+    margin-top: 2pt;
+  }
+  /* The titles as one line after their heading, first to last. */
+  html #content .timeline .did :is(h3:has(+ .titles), .titles) {
+    display: inline;
+  }
+  html #content .timeline .did h3:has(+ .titles)::after {
+    content: ": ";
+  }
+  html #content .timeline .did .titles li {
+    display: inline-flex;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-weight: 400;
+  }
+  html #content .timeline .did .titles li:not(:last-child)::after {
+    content: ",\00a0then\00a0";
+  }
+  html #content .timeline .did .titles .from::before {
+    content: "\00a0(";
+  }
+  html #content .timeline .did .titles .from::after {
+    content: ")";
+  }
+  html #content .timeline .did .titles + ul {
+    margin-top: 2pt;
+  }
+  html #content .timeline .did h3 {
+    margin: 1.5pt 0 0;
+  }
+  html #content .timeline .did ul {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding-left: 11pt;
+    list-style: disc;
+  }
+  /* Not positioned, so the file reads in the order the page does. */
+  html #content .timeline .did li {
+    position: static;
+    padding: 0;
+    line-height: 1.24;
+    break-inside: avoid;
+  }
+  html #content .timeline .ai {
+    max-width: none;
+    margin-top: 2pt;
+    padding: 0;
+    box-shadow: none;
+    line-height: 1.24;
+  }
+  html #content .timeline .ai b {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  /* The skills as one line of words. */
+  html #content .timeline .skills {
+    margin-top: 2pt;
+  }
+  html #content .timeline .skills :is(h3, ul, li) {
+    display: inline;
+  }
+  html #content .timeline .skills li {
+    position: static;
+    padding: 0;
+    line-height: inherit;
+    white-space: normal;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-weight: 400;
+    animation: none;
+  }
+  html #content .timeline .skills ul {
+    padding: 0;
+  }
+  html #content .timeline .skills h3::after {
+    content: ": ";
+  }
+  html #content .timeline .skills li::before {
+    content: none;
+  }
+  html #content .timeline .skills li::after {
+    content: ", ";
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+    mask: none;
+  }
+  html #content .timeline .skills li:last-child::after {
+    content: ". ";
+  }
+}

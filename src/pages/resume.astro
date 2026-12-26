@@ -1,0 +1,85 @@
+---
+import Threads from "../components/resume/Threads.astro";
+import Timeline from "../components/resume/Timeline.astro";
+import Hi from "../components/sections/hi/index.astro";
+import Page from "../layouts/Page.astro";
+import { email, links } from "../data/site";
+import "../styles/resume-print.css";
+
+/* On paper it opens with a name and how to reach him instead. */
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+const contact = [
+  "Denver, CO (remote)",
+  email,
+  bare(String(Astro.site)),
+  bare(links.linkedin),
+  bare(links.github),
+];
+---
+
+<Page
+  title="Résumé | John McGuinness"
+  description="Work history and education for John McGuinness, Tech Lead Manager and full-stack engineer in Denver, Colorado."
+  back={{ href: "/", label: "John McGuinness" }}
+  bare
+>
+  <div class="resume">
+    <div class="paper-head">
+      <p>
+        <b>John McGuinness</b>
+      </p>
+      <p>{contact.join("  |  ")}</p>
+    </div>
+    <div class="screen-head">
+      <h1>
+        The <b>résumé</b>
+      </h1>
+      <p class="claim">My résumé, backwards.</p>
+      <p class="proof">
+        Scroll back through each job. Each portrait started from a photo of me
+        at the time.
+      </p>
+    </div>
+    <Timeline />
+    <Threads />
+  </div>
+  <Hi resume={false} />
+</Page>
+
+<script>
+  import { startSettle } from "../lib/settle";
+
+  startSettle();
+</script>
+
+<style>
+  .resume {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--side) [main-start] minmax(0, 1fr)
+      [main-end] var(--side) [full-end];
+    padding-block: var(--section-y);
+  }
+  .resume > :global(*) {
+    grid-column: main;
+  }
+  h1 {
+    font-size: var(--text-2);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  b {
+    font-weight: 750;
+  }
+  @media (min-width: 60rem) {
+    /* The same larger reading size the homepage sections have. */
+    .resume {
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      font-size: var(--text-1);
+    }
+    h1 {
+      font-size: var(--text-3);
+    }
+  }
+</style>

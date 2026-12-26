@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Page from "./Page.astro";
+
+/* A blog post or a year of music picks. */
+interface Props {
+  post: CollectionEntry<"blog" | "music">["data"];
+  back: { href: string; label: string };
+}
+const { post, back } = Astro.props;
+const { title, description, author, date } = post;
+---
+
+<Page
+  title={`${title} | John the Dev`}
+  description={description ?? `${title}, by ${author}.`}
+  back={back}
+>
+  <article>
+    <header>
+      <h1>{title}</h1>
+      {description && <p class="about">{description}</p>}
+      <p class="meta">
+        <span>{author}</span>
+        <span>{date}</span>
+      </p>
+    </header>
+    <slot />
+  </article>
+</Page>
+
+<style>
+  header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .about {
+    font-size: var(--text-2);
+    line-height: 1.4;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+</style>

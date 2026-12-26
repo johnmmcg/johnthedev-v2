@@ -1,0 +1,298 @@
+---
+/* A page load drawn as a waterfall, and four switches that speed it up in any order. The
+   bars come from timeline() in data/hood.ts. The script is in checkout.ts. */
+import { faster, fixes, loads, timeline, type Load } from "../../../data/hood";
+import BrushButton from "../../ui/BrushButton.astro";
+import Model from "./Model.astro";
+import Say from "./Say.astro";
+
+const start = timeline({
+  dedupe: false,
+  defer: false,
+  lazy: false,
+  cache: false,
+});
+---
+
+<checkout-model>
+  <Model note="The timeline is a made-up model." class="layout">
+    <div class="picture" aria-hidden="true">
+      <div
+        class="chart"
+        style={`--ready: ${start.ready}; --was: ${start.ready}`}
+      >
+        {(Object.keys(loads) as Load[]).map((id) => {
+          const { from, takes } = start.bars[id];
+          return (
+            <div class="load" data-load={id}>
+              <span>{loads[id].name}</span>
+              <span class="track">
+                <i
+                  class:list={["bar", loads[id].look]}
+                  style={`--from: ${from}; --takes: ${takes}`}
+                />
+              </span>
+            </div>
+          );
+        })}
+        <div class="marks">
+          <span class="time">Time</span>
+          <span class="mark was">
+            <b>Before</b>
+          </span>
+          <span class="mark ready">
+            <b>Page ready</b>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="switches">
+      {Object.entries(fixes).map(([id, name]) => (
+        <button type="button" role="switch" aria-checked="false" data-fix={id}>
+          <span class="switch" aria-hidden="true" />
+          {name}
+        </button>
+      ))}
+    </div>
+    <Say
+      start="Nothing changed yet. Flip a switch."
+      longest={[faster(["defer", "lazy", "cache"])]}
+    />
+    <div class="actions">
+      <BrushButton look="quiet" small data-reset aria-disabled="true">
+        Put it back
+      </BrushButton>
+    </div>
+  </Model>
+</checkout-model>
+
+<script>
+  import "./checkout";
+</script>
+
+<style>
+  checkout-model {
+    /* How many of the timeline's units fit across the chart. */
+    --units: 102;
+    --names: 8.25rem;
+    display: block;
+    min-width: 0;
+  }
+  .picture {
+    display: grid;
+  }
+  .chart {
+    position: relative;
+    display: grid;
+    gap: 0.3125rem;
+    padding: 2rem 0.375rem 1.875rem;
+  }
+  .load {
+    display: grid;
+    grid-template-columns: var(--names) minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: center;
+    height: 1.5rem;
+    font-size: var(--text-0);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .track {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  .bar {
+    position: absolute;
+    top: 0.1875rem;
+    bottom: 0.1875rem;
+    left: calc(var(--from) / var(--units) * 100%);
+    width: calc(var(--takes) / var(--units) * 100%);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--ink);
+    transition:
+      left var(--t3) var(--ease),
+      width var(--t3) var(--ease),
+      background-color var(--t2) var(--ease),
+      border-color var(--t2) var(--ease);
+  }
+  .asset {
+    background: var(--field-dev);
+  }
+  .script {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--ink) 0 3px,
+      transparent 3px 6px
+    );
+  }
+  /* Loads after the page is ready. */
+  .load[data-is="later"] .bar {
+    background: transparent;
+  }
+  /* Doesn't happen any more. */
+  .load[data-is="cut"] {
+    color: var(--mute);
+    text-decoration: line-through;
+  }
+  .load[data-is="cut"] .bar {
+    border-color: var(--edge);
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .marks {
+    position: absolute;
+    inset: 0 0.375rem 0 calc(0.875rem + var(--names));
+    font-size: var(--text-0);
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+  .time {
+    position: absolute;
+    bottom: 0.125rem;
+    color: var(--mute);
+    transition: opacity var(--t2) var(--ease);
+  }
+  .time::after {
+    content: "";
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin: 0 0.125rem 0.0625rem 0.3125rem;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
+  .mark {
+    position: absolute;
+    top: 2rem;
+    bottom: 1.625rem;
+    width: 0;
+    transition:
+      left var(--t3) var(--ease),
+      opacity var(--t2) var(--ease);
+  }
+  .mark b {
+    position: absolute;
+    right: -0.125rem;
+  }
+  .ready {
+    left: calc(var(--ready) / var(--units) * 100%);
+    border-left: 2px solid var(--ink);
+  }
+  .ready b {
+    bottom: 100%;
+    padding: 0 0.4375rem;
+    border-radius: 0.375rem 0.375rem 0;
+    background: var(--ink);
+    color: var(--raise);
+  }
+  .was {
+    left: calc(var(--was) / var(--units) * 100%);
+    border-left: 2px dashed var(--edge);
+    opacity: 0;
+  }
+  .was b {
+    top: 100%;
+    color: var(--mute);
+    font-weight: 600;
+  }
+
+  checkout-model[data-moved] .was {
+    opacity: 1;
+  }
+  .switches {
+    display: grid;
+    padding: 0 0.375rem;
+    border-top: 1px solid var(--rule);
+  }
+  :global(html:not([data-js])) .switches {
+    display: none;
+  }
+  .switches button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0;
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+  }
+  .switches button + button {
+    border-top: 1px solid var(--rule);
+  }
+  .switches button:focus-visible {
+    border-radius: 4px;
+    outline-offset: 0;
+  }
+  .switch {
+    position: relative;
+    flex: none;
+    width: 2.875rem;
+    height: 1.625rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transition: background-color var(--t2) var(--ease);
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--ink);
+    transition:
+      translate var(--t2) var(--ease),
+      scale var(--t2) var(--ease),
+      background-color var(--t2) var(--ease);
+  }
+  [aria-checked="true"] .switch {
+    background: var(--ink);
+  }
+  [aria-checked="true"] .switch::after {
+    background: var(--raise);
+    translate: 1.25rem;
+  }
+  @media (hover: hover) {
+    button:hover .switch::after {
+      scale: 1.12;
+    }
+  }
+  button:active .switch::after {
+    scale: 0.88;
+  }
+
+  @media (max-width: 23.99rem) {
+    /* "Before" needs the room. */
+    checkout-model[data-moved] .time {
+      opacity: 0;
+    }
+  }
+  @media (min-width: 30rem) {
+    checkout-model {
+      --names: 8.5rem;
+    }
+  }
+  @media (min-width: 60rem) {
+    checkout-model :global(.layout) {
+      grid-template-rows: auto auto auto 1fr;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      column-gap: 1rem;
+    }
+    .picture {
+      grid-row: 1 / 5;
+      align-content: space-between;
+    }
+    .switches {
+      border-top: 0;
+    }
+  }
+</style>

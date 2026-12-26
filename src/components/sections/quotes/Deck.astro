@@ -1,0 +1,324 @@
+---
+import { quotes } from "../../../data/quotes";
+import Arrow from "../../ui/Arrow.astro";
+import BrushButton from "../../ui/BrushButton.astro";
+import Node from "../../ui/Node.astro";
+
+/* The best line of each quote, on two pages: the three long ones, then the four short. Press one to read all of it. Pages turn
+   with the arrows, a swipe, the arrow keys, or a dot. Dots can be pressed from 48rem up,
+   where each has 44 pixels. On a phone they only show where you are. Without script every
+   quote is on the page in full. */
+const pages = [quotes.slice(0, 3), quotes.slice(3)];
+const count = pages.length;
+const split = (text: string, strong: string) => {
+  const at = text.indexOf(strong);
+  if (at < 0) throw new Error(`Not in the quote: ${strong}`);
+  return [text.slice(0, at), text.slice(at + strong.length)];
+};
+---
+
+<quote-deck
+  class="deck"
+  role="group"
+  aria-roledescription="carousel"
+  aria-label="References from people I worked with"
+>
+  <div class="pages" data-list>
+    {pages.map((quotes, i) => (
+      <ul class="page" role="list" data-page data-current={i === 0 ? "" : null}>
+        {quotes.map(({ name, role, text, strong }) => {
+          const [before, after] = split(text, strong);
+          return (
+            <li class="quote" data-quote>
+              <figure>
+                <blockquote>
+                  <p data-words>
+                    {/* In a list, so that no space gets in between. */}
+                    {[
+                      '"',
+                      before && <span class="rest">{before}</span>,
+                      <b>{strong}</b>,
+                      after && <span class="rest">{after}</span>,
+                      '"',
+                    ]}
+                  </p>
+                </blockquote>
+                <figcaption>
+                  <b>{name}</b> <span>{role}</span>
+                </figcaption>
+              </figure>
+              <button
+                type="button"
+                class="open"
+                aria-expanded="false"
+                aria-label={`Read all of what ${name} wrote`}
+                data-brush
+                data-open
+              >
+                <Node />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
+  </div>
+  <div class="controls">
+    <BrushButton
+      look="quiet"
+      class="step"
+      aria-label="Previous references"
+      aria-disabled="true"
+      data-previous
+    >
+      <Arrow to="left" />
+    </BrushButton>
+    <ol class="dots" role="list">
+      {pages.map((_, i) => (
+        <li class="dot">
+          <button
+            type="button"
+            aria-label={`Page ${i + 1} of ${count}`}
+            aria-current={i === 0 ? "true" : undefined}
+            data-dot
+          ></button>
+        </li>
+      ))}
+    </ol>
+    <BrushButton
+      look="quiet"
+      class="step"
+      aria-label="More references"
+      data-next
+    >
+      <Arrow />
+    </BrushButton>
+    <span class="count" aria-hidden="true" data-count>
+      1 of {count}
+    </span>
+  </div>
+  <span class="sr-only" role="status" data-status></span>
+</quote-deck>
+
+<script>
+  import "./deck";
+</script>
+
+<style>
+  .deck {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+  }
+  .quote {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .page:first-child .quote:first-child,
+  :global(html[data-js]) .quote:first-child {
+    padding-top: 0;
+  }
+  blockquote p {
+    max-width: 34em;
+    overflow: clip;
+    /* Room for the hanging quote mark, which the clip would cut. */
+    margin-left: -0.5em;
+    padding-left: 0.5em;
+    color: var(--c-mute);
+    font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    /* The opening quote mark hangs in the margin. */
+    text-indent: -0.27em;
+    text-wrap: pretty;
+  }
+  b {
+    color: var(--c-ink);
+    font-weight: 650;
+  }
+  figcaption {
+    margin-top: 0.375rem;
+    color: var(--c-mute);
+    font-size: var(--text-0);
+    line-height: 1.4;
+  }
+  figcaption b {
+    margin-right: 0.25rem;
+  }
+  .open {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.375rem -0.375rem 0 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  /* Closed, the whole quote can be pressed. Open, its words can be selected. */
+  .open[aria-expanded="false"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .open :global([data-node]) {
+    --node-turn: 90deg;
+    background: color-mix(
+      in srgb,
+      var(--c-ink) calc(var(--on) * 100%),
+      transparent
+    );
+    box-shadow: inset 0 0 0 1.5px var(--c-ink);
+    color: color-mix(
+      in srgb,
+      var(--c-paper) calc(var(--on) * 100%),
+      var(--c-ink)
+    );
+    transition:
+      background-color var(--t1) var(--ease),
+      color var(--t1) var(--ease);
+  }
+  .open[aria-expanded="true"] :global([data-node]) {
+    --node-turn: 270deg;
+  }
+  :global(html:not([data-js])) .open {
+    display: none;
+  }
+  :global(html[data-js]) .quote:not([data-full]) .rest {
+    display: none;
+  }
+  .quote[data-full] .rest {
+    animation: read var(--t3) var(--ease) both;
+  }
+  @keyframes read {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The pages share one cell, so the controls stay put. */
+  .pages {
+    flex: 1;
+    display: grid;
+  }
+  /* Room left over goes between the quotes. */
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :global(html[data-js]) .pages {
+    touch-action: pan-y;
+  }
+  :global(html[data-js]) .page {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(calc(var(--side-of, 1) * 2.5rem));
+    transition:
+      opacity var(--t2) var(--ease),
+      transform var(--t2) var(--ease),
+      visibility 0s linear var(--t2);
+  }
+  :global(html[data-js]) .page[data-current] {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(var(--drag, 0));
+    transition-delay: 0s;
+  }
+  :global(html[data-js]) .page[data-held] {
+    transition: none;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: 1.125rem;
+  }
+  :global(html:not([data-js])) .controls {
+    display: none;
+  }
+  .controls :global(.step) {
+    flex: none;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+  }
+  .controls :global(.step .arrow) {
+    width: 1.375rem;
+    height: 1.375rem;
+    transform: translateX(calc(var(--on) * 3px));
+    transition: transform var(--t2) var(--ease);
+  }
+  .dots {
+    display: flex;
+  }
+  .dot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(1.5rem, 6.6vw, 2.75rem);
+    height: 2.75rem;
+  }
+  .dot::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--c-ink);
+    transition:
+      transform var(--t2) cubic-bezier(0.34, 1.5, 0.64, 1),
+      box-shadow var(--t2) var(--ease);
+  }
+  @media (hover: hover) {
+    .dot:hover::before {
+      transform: scale(1.3);
+    }
+  }
+  .dot:has([aria-current])::before {
+    box-shadow: inset 0 0 0 0.3125rem var(--c-ink);
+    transform: scale(1.5);
+  }
+  .dot button {
+    position: absolute;
+    inset: 0;
+    display: none;
+    border-radius: 50%;
+  }
+  .dot button:focus-visible {
+    outline-offset: -4px;
+  }
+  .count {
+    margin-left: 0.25rem;
+    color: var(--c-mute);
+    font-size: var(--text-0);
+    white-space: nowrap;
+  }
+  @media (min-width: 60rem) {
+    .deck {
+      --text-0: 1rem;
+    }
+    .quote {
+      padding-block: 1.875rem;
+    }
+    blockquote p {
+      font-size: clamp(1.5rem, 0.75rem + 1.55vw, 2.125rem);
+      line-height: 1.3;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .count {
+      display: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    .dot button {
+      display: block;
+    }
+  }
+</style>

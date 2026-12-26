@@ -1,0 +1,176 @@
+/* Shared by the title scenes, the still "John the" over them, and the header.
+
+   .title-frame    the sizes and margins of the words. "John the" and every scene use it,
+                   which is why the words can change while "John the" holds still.
+   .title-john     the words "John the" on the first screen
+   .title-mark     the rest of a title, with the mark that belongs to it */
+
+/* How much of the wipe is done, and how many letters of "dev" are typed. */
+@property --wipe {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --typed {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 3;
+}
+
+[data-title="dev"] {
+  --title-field: var(--field-dev);
+}
+[data-title="lead"] {
+  --title-field: var(--field-lead);
+}
+[data-title="product"] {
+  --title-field: var(--field-product);
+}
+[data-title="designer"] {
+  --title-field: var(--field-designer);
+}
+[data-title="puzzle"] {
+  --title-field: var(--field-puzzle);
+}
+[data-title="coffee"] {
+  --title-field: var(--field-coffee);
+}
+
+/* ---------- sizes ---------- */
+.title-frame {
+  --word: min(13cqw, 5.5rem);
+  /* A title that is one word is set larger. */
+  --word-alone: calc(var(--word) * 1.75);
+  --john: 1.375rem;
+  --line: 1.0625rem;
+  padding: 1.625rem var(--pad) 0;
+  text-align: center;
+}
+@container stage (min-width: 40rem) and (max-width: 55.99rem) {
+  .title-frame {
+    --john: 2.25rem;
+    --line: 1.375rem;
+    padding-top: 2.25rem;
+  }
+}
+@container stage (min-width: 56rem) {
+  .title-frame {
+    --word: min(7.4cqw, 15.5cqh);
+    --word-alone: calc(var(--word) * 1.72);
+    --john: calc(var(--word) * 0.52);
+    --line: clamp(1.125rem, 1.55cqw, 1.5rem);
+    padding: 19cqh 0 0 var(--pad);
+    text-align: left;
+  }
+}
+
+.title-john {
+  display: block;
+  font: 400 var(--john) / 1 var(--font-text);
+  letter-spacing: -0.015em;
+  text-box: trim-both cap alphabetic;
+}
+
+/* ---------- the six marks ----------
+   Each sits under the baseline or behind the letters, so no title moves to make room. */
+.title-mark {
+  --mark: currentColor;
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  width: fit-content;
+  line-height: 1;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+.title-mark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(100% + 0.1em);
+  right: 0;
+  left: 0;
+  height: 0.13em;
+  background: var(--mark);
+  pointer-events: none;
+  /* Drawn from left to right as the scene opens. */
+  clip-path: inset(-1em calc((1 - var(--wipe)) * 110%) -1em -0.2em);
+}
+
+/* dev: typed at a terminal. The letters are cut after the last one typed. Under them
+   there is room for the cursor, which stands on the next cell. */
+.title-mark[data-mark="dev"] {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0;
+  --end: calc(var(--typed) * 1ch + 0.02em);
+  --under: calc(100% + 0.02em);
+  clip-path: polygon(
+    -0.2em -1em,
+    var(--end) -1em,
+    var(--end) var(--under),
+    calc(var(--end) + 0.6em) var(--under),
+    calc(var(--end) + 0.6em) calc(100% + 1em),
+    -0.2em calc(100% + 1em)
+  );
+}
+.title-mark[data-mark="dev"]::after {
+  top: calc(100% + 0.02em);
+  right: auto;
+  left: calc(var(--typed) * 1ch + 0.04em);
+  z-index: 1;
+  width: 0.5em;
+  height: 0.11em;
+  clip-path: none;
+}
+/* lead: bold, on a solid bar. */
+.title-mark[data-mark="lead"] {
+  -webkit-text-stroke: 0.028em currentColor;
+}
+/* product mind: a highlighter. */
+.title-mark[data-mark="product"] {
+  --mark: var(--highlight, var(--on-field-paper));
+}
+.title-mark[data-mark="product"]::after {
+  top: 42%;
+  right: -0.1em;
+  left: -0.1em;
+  height: 0.52em;
+  border-radius: 0.16em 0.06em 0.2em 0.05em;
+  transform: rotate(-0.8deg);
+}
+/* UX designer: the line and handles of a selected layer. */
+.title-mark[data-mark="designer"] {
+  --mark: var(--mark-blue, #2257a8);
+}
+.title-mark[data-mark="designer"]::after {
+  --handle: max(5px, 0.13em);
+  top: calc(100% + 0.17em);
+  height: var(--handle);
+  background:
+    linear-gradient(var(--mark) 0 0) 0 50% / var(--handle) 100% no-repeat,
+    linear-gradient(var(--mark) 0 0) 100% 50% / var(--handle) 100% no-repeat,
+    linear-gradient(var(--mark) 0 0) 0 50% / 100% max(1.5px, 0.04em) no-repeat;
+}
+/* puzzle maker: a row of nodes, starting to the right of the p. */
+.title-mark[data-mark="puzzle"] {
+  --mark: var(--mark-red, var(--unfurl-red));
+}
+.title-mark[data-mark="puzzle"]::after {
+  top: calc(100% + 0.06em);
+  height: 0.14em;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'><circle cx='6' cy='5' r='4'/></svg>")
+    0 0 / 0.2em 100% round;
+}
+.title-mark[data-mark="puzzle"]:first-child::after {
+  left: 0.35em;
+}
+/* coffee nerd: a pour. */
+.title-mark[data-mark="coffee"] {
+  --mark: var(--mark-coffee, #5a2f12);
+}
+.title-mark[data-mark="coffee"]::after {
+  height: 0.18em;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10' preserveAspectRatio='none'><path d='M-12 5C-8 -0.500 -4 -0.500 0 5S8 10.500 12 5 20 -0.500 24 5 32 10.500 36 5' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='butt' stroke-linejoin='round'/></svg>")
+    0 0 / 0.46em 100% round;
+}

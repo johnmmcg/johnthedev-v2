@@ -1,0 +1,308 @@
+---
+/* Four emails failed to send. The visitor checks them, runs the resend in local and in
+   staging, and only then can press "Resend in prod". The script is in on-call.ts. */
+import { callSteps, emails, followUp, stages } from "../../../data/hood";
+import BrushButton from "../../ui/BrushButton.astro";
+import Swap from "../../ui/Swap.astro";
+import Model from "./Model.astro";
+import Say from "./Say.astro";
+
+const buttons = Object.fromEntries(
+  Object.entries(callSteps).map(([step, { button }]) => [step, button]),
+);
+---
+
+<on-call-model data-step="alert">
+  <Model note="Made-up emails and numbers.">
+    <ol class="stages" role="list" aria-hidden="true">
+      {stages.map((stage, i) => (
+        <li data-reached={i === 0 || undefined}>{stage}</li>
+      ))}
+    </ol>
+    <div class="board on-field" aria-hidden="true">
+      <div class="columns">
+        <b>Failed to send</b>
+        <b>Sent</b>
+      </div>
+      {emails.map(({ name, check, held }, i) => (
+        <div class:list={["row", { held }]} style={`--delay: ${i * 110}ms`}>
+          <i class="slot" />
+          <i class="slot to" />
+          <span class="email">
+            <svg viewBox="0 0 20 16">
+              <path d="M2 2.5h16v11H2zM2.5 3l7.5 6 7.5-6" />
+            </svg>
+            <span>
+              <b>{name}</b>
+              <span class="status">
+                <span>Not sent</span>
+                <span>{check}</span>
+              </span>
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+    <ul class="follow-up" role="list" aria-hidden="true">
+      {followUp.map((line, i) => (
+        <li style={`--delay: ${i * 160}ms`}>{line}</li>
+      ))}
+    </ul>
+    <Say
+      start={callSteps.alert.say}
+      longest={Object.values(callSteps).map(({ say }) => say)}
+    />
+    <div class="actions">
+      <BrushButton class="press" small data-next>
+        <Swap labels={buttons} ticked="staging" />
+      </BrushButton>
+      <BrushButton
+        class="press"
+        small
+        data-resend
+        aria-disabled="true"
+        aria-describedby="hood-why"
+      >
+        <Swap
+          labels={{ ready: "Resend in prod", sent: "Resent" }}
+          ticked="sent"
+        />
+      </BrushButton>
+    </div>
+    <p class="why" id="hood-why" data-why>
+      {callSteps.alert.why}
+    </p>
+  </Model>
+</on-call-model>
+
+<script>
+  import "./on-call";
+</script>
+
+<style>
+  on-call-model {
+    display: block;
+    min-width: 0;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem 0.25rem 0;
+    font-size: var(--text-0);
+    line-height: 1.2;
+  }
+  .stages li {
+    position: relative;
+    padding-top: 0.625rem;
+    color: var(--mute);
+    transition: color var(--t2) var(--ease);
+  }
+  .stages li::before,
+  .stages li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--rule);
+  }
+  .stages li::after {
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--t3) var(--ease);
+  }
+  .stages [data-reached] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .stages [data-reached]::after {
+    transform: none;
+  }
+
+  .board {
+    --between: 0.5rem;
+    --dash: color-mix(in srgb, var(--on-field) 62%, transparent);
+    display: grid;
+    gap: 0.375rem;
+    padding: 0.625rem;
+    border-radius: 0.9375rem;
+    background: var(--field);
+    font-size: var(--text-0);
+  }
+  .columns,
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--between);
+    line-height: 1.4;
+  }
+  .row {
+    height: 3rem;
+  }
+  .slot,
+  .email {
+    grid-row: 1;
+    border-radius: 0.5rem;
+  }
+  .slot {
+    grid-column: 1;
+    border: 1.5px dashed var(--dash);
+    transition:
+      background-color var(--t2) var(--ease),
+      border-color var(--t2) var(--ease);
+  }
+  .to {
+    grid-column: 2;
+  }
+  .email {
+    z-index: 1;
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0 0.625rem;
+    background: var(--on-field);
+    box-shadow: inset 0 0 0 1.5px var(--on-field);
+    color: var(--unfurl-cream);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      transform var(--t3) var(--ease) var(--delay),
+      background-color var(--t2) var(--ease) var(--delay),
+      color var(--t2) var(--ease) var(--delay);
+  }
+  .email svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .email b {
+    font-weight: 650;
+  }
+  .status {
+    display: grid;
+  }
+  .status > span {
+    grid-area: 1 / 1;
+    transition: opacity var(--t2) var(--ease) var(--delay);
+  }
+  [data-step="alert"] .status > :last-child,
+  on-call-model:not([data-step="alert"]) .status > :first-child {
+    opacity: 0;
+  }
+
+  /* No longer true, so it is held back and never moves. */
+  on-call-model:not([data-step="alert"]) .held .email {
+    background: var(--field);
+    color: var(--on-field);
+  }
+  on-call-model:not([data-step="alert"]) .held b {
+    text-decoration: line-through;
+  }
+  /* A run outside prod only shows where the emails would land. */
+  :is([data-step="dry"], [data-step="local"], [data-step="staging"])
+    .row:not(.held)
+    .to {
+    border-color: var(--on-field);
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--on-field) 22%, transparent) 5px 6.5px
+    );
+  }
+  :is([data-step="resent"], [data-step="done"]) .row:not(.held) .email {
+    transform: translateX(calc(100% + var(--between)));
+  }
+
+  .follow-up {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0 0.375rem;
+    font-size: var(--text-0);
+    line-height: 1.25;
+  }
+  .follow-up li {
+    position: relative;
+    padding-left: 1.375rem;
+    color: var(--mute);
+    transition: color var(--t2) var(--ease) var(--delay);
+  }
+  .follow-up li::before {
+    content: "";
+    position: absolute;
+    top: 0.1em;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--edge);
+    transition: box-shadow var(--t2) var(--ease) var(--delay);
+  }
+  .follow-up li::after {
+    content: "";
+    position: absolute;
+    top: calc(0.1em + 0.16rem);
+    left: 0.34rem;
+    width: 0.3125rem;
+    height: 0.5625rem;
+    border: solid var(--raise);
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg) scale(0);
+    transition: transform var(--t2) var(--ease) var(--delay);
+  }
+  [data-step="done"] .follow-up li {
+    color: var(--ink);
+  }
+  [data-step="done"] .follow-up li::before {
+    box-shadow: inset 0 0 0 0.5rem var(--ink);
+  }
+  [data-step="done"] .follow-up li::after {
+    transform: rotate(42deg);
+  }
+
+  .why {
+    min-height: 2.9em;
+  }
+  .actions :global(.press) {
+    flex: 1;
+    padding-inline: 0.75rem;
+  }
+
+  @media (max-width: 23.99rem) {
+    .stages {
+      font-size: 0.875rem;
+    }
+    .follow-up {
+      font-size: 0.875rem;
+    }
+    .email svg {
+      display: none;
+    }
+    .why {
+      min-height: 4.35em;
+    }
+  }
+  @media (min-width: 48rem) {
+    .board {
+      padding: 0.875rem;
+    }
+    .row {
+      height: 3.125rem;
+    }
+    .actions :global(.press) {
+      flex: none;
+      min-width: 10.5rem;
+    }
+  }
+</style>

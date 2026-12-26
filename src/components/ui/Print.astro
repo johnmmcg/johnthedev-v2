@@ -1,0 +1,45 @@
+---
+/* A framed letter on the wall, one per principle. `field` is the color behind it. The
+   letter is a picture here: say the word next to it. */
+import type { TitleId } from "../../data/site";
+
+interface Props {
+  letter: string;
+  field: TitleId;
+  class?: string;
+}
+const { letter, field, class: className, ...rest } = Astro.props;
+---
+
+<span
+  class:list={["print", className]}
+  style={`--print: var(--field-${field})`}
+  aria-hidden="true"
+  {...rest}
+>
+  <span>{letter}</span>
+</span>
+
+<style>
+  .print {
+    container-type: inline-size;
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 50 / 65;
+    border: 3px solid var(--on-field);
+    background: var(--on-field-paper);
+    color: var(--on-field);
+  }
+  /* The mat is 9% of the print's width on every side. */
+  .print > span {
+    position: absolute;
+    inset: 9cqw;
+    display: grid;
+    place-items: center;
+    background: var(--print);
+    font-family: var(--font-display);
+    font-size: 61cqw;
+    line-height: 1;
+  }
+</style>

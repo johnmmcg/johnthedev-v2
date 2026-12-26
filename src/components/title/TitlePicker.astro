@@ -1,0 +1,179 @@
+---
+import { titleIds, titleNames } from "../../data/site";
+
+/* The six titles as radio buttons. Choosing one is selectTitle() in lib/title.ts. The
+   fill is one marker that slides between them. Without script each button fills itself. */
+---
+
+<fieldset class="picker" data-title-picker>
+  <legend class="sr-only">Which John are you here for?</legend>
+  <div class="options">
+    <span class="marker" aria-hidden="true" data-marker></span>
+    {titleIds.map((title) => (
+      <label class="option" data-title={title}>
+        <input
+          type="radio"
+          name="title"
+          id={`pick-${title}`}
+          value={title}
+          checked={title === "dev"}
+          autocomplete="off"
+        />
+        <span class="card">
+          <span class="sr-only">John the </span>
+          {titleNames[title]}
+        </span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+{/* A link to /?t=lead has lead picked before the page's own scripts arrive. */}
+<script is:inline>
+  document.getElementById(
+    "pick-" + document.documentElement.dataset.title,
+  ).checked = true;
+</script>
+
+<script>
+  import { isTitleId, type TitleId } from "../../data/site";
+  import { currentTitle, selectTitle } from "../../lib/title";
+
+  const picker = document.querySelector<HTMLElement>("[data-title-picker]")!;
+  const marker = picker.querySelector<HTMLElement>("[data-marker]")!;
+
+  function show(title: TitleId) {
+    const option = picker.querySelector<HTMLElement>(
+      `[data-title="${title}"]`,
+    )!;
+    option.querySelector("input")!.checked = true;
+    marker.style.width = `${option.offsetWidth}px`;
+    marker.style.height = `${option.offsetHeight}px`;
+    marker.style.transform = `translate(${option.offsetLeft}px, ${option.offsetTop}px)`;
+  }
+
+  // Resizes and late fonts move the options. The marker follows without a slide.
+  new ResizeObserver(() => {
+    marker.style.transition = "none";
+    show(currentTitle());
+    marker.offsetWidth;
+    marker.style.transition = "";
+    marker.dataset.placed = "";
+  }).observe(marker.parentElement!);
+
+  picker.addEventListener("change", (event) => {
+    const { value } = event.target as HTMLInputElement;
+    if (isTitleId(value)) selectTitle(value);
+  });
+  document.addEventListener("title:change", (event) =>
+    show(event.detail.title),
+  );
+</script>
+
+<style>
+  .picker {
+    min-width: 0;
+    padding: 0.625rem var(--pad) 0;
+  }
+  .options {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .option {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 1.5px solid var(--edge);
+    border-radius: 0.75rem;
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+      transform var(--t1) var(--ease),
+      border-color var(--t1) var(--ease),
+      color var(--t3) var(--ease);
+  }
+  .option:hover .card {
+    border-color: var(--ink);
+  }
+  .option:active .card {
+    transform: scale(0.96);
+  }
+  input:checked + .card {
+    border-color: var(--on-field);
+    background: var(--title-field);
+    color: var(--on-field);
+  }
+  input:focus-visible + .card {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    border-radius: 0.75rem;
+    background: var(--title-field);
+    transition:
+      transform var(--t3) var(--ease-wipe),
+      width var(--t3) var(--ease-wipe),
+      background-color var(--t3) var(--ease-wipe);
+  }
+  .marker[data-placed] {
+    visibility: visible;
+  }
+  .marker[data-placed] ~ .option input:checked + .card {
+    background: none;
+  }
+
+  @media (max-width: 22.49rem) {
+    .picker {
+      padding-inline: 0.5rem;
+    }
+  }
+  @media (min-width: 40rem) {
+    .options {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .card {
+      font-size: var(--text-1);
+    }
+  }
+  @media (min-width: 60rem) {
+    .picker {
+      padding-top: 0.875rem;
+    }
+    .options {
+      grid-template-columns: repeat(6, auto);
+      justify-content: start;
+    }
+    .card {
+      min-height: 3rem;
+      padding: 0 1.125rem;
+    }
+  }
+</style>

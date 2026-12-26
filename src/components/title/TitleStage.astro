@@ -1,0 +1,149 @@
+---
+import "../../styles/title.css";
+import { titleIds } from "../../data/site";
+import TitlePicker from "./TitlePicker.astro";
+import Coffee from "./scenes/Coffee.astro";
+import Designer from "./scenes/Designer.astro";
+import Dev from "./scenes/Dev.astro";
+import Lead from "./scenes/Lead.astro";
+import Product from "./scenes/Product.astro";
+import Puzzle from "./scenes/Puzzle.astro";
+
+/* The first screen: six scenes stacked in one stage, the picker, and who this is.
+   The stage gets whatever height the rest leaves over. stage.ts runs the wipe. */
+---
+
+{/* Runs before the stage paints, so a link to /?t=lead opens on lead. */}
+<script is:inline define:vars={{ titleIds }}>
+  (function (root) {
+    var asked = new URLSearchParams(location.search).get("t");
+    root.dataset.title = titleIds.indexOf(asked) < 0 ? "dev" : asked;
+  })(document.documentElement);
+</script>
+
+<div class="first" id="top" data-first-screen>
+  <div class="stage" data-stage>
+    <Dev />
+    <Lead />
+    <Product />
+    <Designer />
+    <Puzzle />
+    <Coffee />
+    <p class="still title-frame" aria-hidden="true">
+      <span class="title-john" data-title-john>
+        John the
+      </span>
+    </p>
+  </div>
+  <p class="sr-only" aria-live="polite" data-title-live></p>
+  <TitlePicker />
+  <div class="by">
+    <div class="who">
+      <h1>John McGuinness</h1>
+      <p>Tech Lead Manager, Greenlight Rent</p>
+    </div>
+    <p>Previously Spotify, Music Choice, and Comcast</p>
+  </div>
+</div>
+
+<script>
+  import { startStage } from "./stage";
+  startStage(document.querySelector<HTMLElement>("[data-stage]")!);
+</script>
+
+<style>
+  .first {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    /* A little taller than the screen, so the next section shows that it is there. */
+    height: clamp(41rem, 100svh + 1.875rem, 60rem);
+  }
+  .stage {
+    position: relative;
+    container: stage / size;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .still {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 100;
+    color: var(--on-field);
+    pointer-events: none;
+  }
+  /* While the title is in the header, or on its way there (lib/title-flight.ts). */
+  :global(html[data-lifted]) .still,
+  :global(html[data-lifted]) .stage :global(.title-mark) {
+    opacity: 0;
+  }
+
+  .by {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.625rem var(--pad) 0.875rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.35;
+  }
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.625rem;
+  }
+  h1 {
+    color: var(--ink);
+    font-size: var(--text-1);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  @media (min-width: 60rem) {
+    h1 {
+      font-size: 1.125rem;
+    }
+    .by {
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 76rem) {
+    .first {
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      height: clamp(41rem, 100svh, 60rem);
+    }
+    .stage {
+      grid-column: 1 / -1;
+    }
+    .first > :global([data-title-picker]) {
+      padding: 0.875rem 0 1rem var(--pad);
+    }
+    .by {
+      align-self: center;
+      padding: 0.875rem var(--pad) 1rem 1.5rem;
+      text-align: right;
+    }
+    .who {
+      justify-content: flex-end;
+    }
+  }
+  /* The same side margin as the sections below, until the drawings need the width. */
+  @media (min-width: 86rem) and (max-width: 110rem) {
+    .first {
+      --pad: calc(50vw - 40rem);
+    }
+  }
+</style>
+
+{/* The rules for "script hasn't run yet" and "no script", one pair per title. */}
+<style
+  is:inline
+  set:html={
+    titleIds
+      .flatMap((title) => [
+        `html[data-js][data-title=${title}] [data-stage]:not([data-ready]) [data-scene=${title}]`,
+        `html:not([data-js]) :has(#pick-${title}:checked) > [data-stage] [data-scene=${title}]`,
+      ])
+      .join(",") + "{display:grid}"
+  }
+/>

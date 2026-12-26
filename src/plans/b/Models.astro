@@ -1,0 +1,133 @@
+---
+import Checkout from "../../components/sections/hood/Checkout.astro";
+import Combobox from "../../components/sections/hood/Combobox.astro";
+import Decision from "../../components/sections/hood/Decision.astro";
+import OnCall from "../../components/sections/hood/OnCall.astro";
+import Proofs from "../../components/sections/hood/Proofs.astro";
+import Staging from "../../components/sections/hood/Staging.astro";
+import BrushTab from "../../components/ui/BrushTab.astro";
+import { parts, type PartId } from "../../data/hood";
+
+/* "Under the hood" for the closer look in dev: one decision, four models and his own
+   game behind tabs, with a claim each. Without script they all show, one under another. */
+interface Props {
+  /** Other words for a claim the page has already made. */
+  claims?: Partial<Record<PartId, string>>;
+}
+const { claims = {} } = Astro.props;
+const models: Record<PartId, typeof Checkout> = {
+  analytics: Decision,
+  checkout: Checkout,
+  "on-call": OnCall,
+  staging: Staging,
+  "design-system": Combobox,
+  unfurl: Proofs,
+};
+---
+
+<dev-models>
+  <div class="tabs" role="tablist" aria-label="Under the hood">
+    {parts.map(({ id, tab, more }, i) => (
+      <BrushTab
+        id={`model-tab-${id}`}
+        controls={`model-${id}`}
+        selected={i === 0}
+      >
+        {more ? `${tab} ${more}` : tab}
+      </BrushTab>
+    ))}
+  </div>
+  {parts.map(({ id, tone, claim, facts }, i) => {
+    const Model = models[id];
+    return (
+      <div
+        class="part"
+        role="tabpanel"
+        id={`model-${id}`}
+        aria-labelledby={`model-tab-${id}`}
+        data-shown={i === 0 || undefined}
+        style={`--accent: var(--accent-${tone}); --field: var(--field-${tone})`}
+      >
+        <div>
+          <h4>{claims[id] ?? claim}</h4>
+          <ul role="list">
+            {facts.map((fact) => (
+              <li>{fact}</li>
+            ))}
+          </ul>
+        </div>
+        <Model />
+      </div>
+    );
+  })}
+</dev-models>
+
+<script>
+  import { startTabs } from "../../lib/tabs";
+
+  class DevModels extends HTMLElement {
+    connectedCallback() {
+      startTabs(this);
+    }
+  }
+  customElements.define("dev-models", DevModels);
+</script>
+
+<style>
+  dev-models {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  :global(html:not([data-js])) .tabs {
+    display: none;
+  }
+  .part {
+    /* A link to one lands with the tabs still in view. */
+    scroll-margin-top: calc(var(--bar-h) + 9rem);
+    display: grid;
+    gap: 1.125rem;
+    align-items: start;
+  }
+  :global(html[data-js]) .part:not([data-shown]) {
+    display: none;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: clamp(1.4375rem, 1.15rem + 1vw, 1.875rem);
+    font-variant-numeric: lining-nums;
+    line-height: 1.12;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+  ul {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+  li {
+    position: relative;
+    padding-left: 1.25rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    top: 0.62em;
+    left: 0;
+    width: 0.625rem;
+    height: 2px;
+    background: currentColor;
+  }
+  @media (min-width: 60rem) {
+    .part {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      column-gap: 3rem;
+    }
+  }
+</style>

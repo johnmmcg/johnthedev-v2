@@ -1,0 +1,106 @@
+---
+import { borrowed, tools } from "../../../data/ai";
+
+/* Skills that started with someone else, who gets the credit, and what John changed. */
+const list = new Intl.ListFormat("en");
+---
+
+<div>
+  <h3 id="ai-borrowed">Other people's skills I use and extend</h3>
+  <p class="intro">
+    I didn't start from zero. These people share their work, and it made mine
+    better.
+  </p>
+  <ul role="list" aria-labelledby="ai-borrowed">
+    {borrowed.map(({ name, from, does, mine }) => (
+      <li>
+        <div>
+          <h4>{name}</h4>
+          <p class="from">
+            from{" "}
+            {list
+              .formatToParts(from.map(({ by }) => by))
+              .map(({ type, value }) =>
+                type === "element" ? (
+                  <a
+                    href={from.find(({ by }) => by === value)!.href}
+                    set:text={value}
+                  />
+                ) : (
+                  value
+                ),
+              )}
+          </p>
+        </div>
+        <p>{does}</p>
+        <p>{mine}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="tools">
+    {list
+      .formatToParts(tools.map(({ name }) => name))
+      .map(({ type, value }) =>
+        type === "element" ? (
+          <a href={tools.find(({ name }) => name === value)!.href}>{value}</a>
+        ) : (
+          value
+        ),
+      )}{" "}
+    are where I run them.
+  </p>
+</div>
+
+<style>
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .intro {
+    max-width: 42rem;
+    margin-top: 0.5rem;
+  }
+  p {
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  ul {
+    margin-top: 1rem;
+    border-top: 1px solid var(--c-rule);
+  }
+  li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  h4 {
+    display: inline;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .from {
+    display: inline;
+  }
+  a {
+    font-weight: 650;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  .tools {
+    margin-top: 1rem;
+  }
+  @media (min-width: 60rem) {
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 4vw, 3.5rem);
+    }
+    li {
+      align-content: start;
+    }
+  }
+</style>

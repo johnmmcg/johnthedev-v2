@@ -1,0 +1,49 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Arrow from "./Arrow.astro";
+
+/* A link on its own line: a thin underline, and a brush stroke over it on hover.
+   Links inside a sentence are plain <a>. */
+interface Props extends HTMLAttributes<"a"> {
+  arrow?: "right" | "down" | "back";
+}
+const { arrow, class: className, ...rest } = Astro.props;
+---
+
+<a class:list={["link", arrow, className]} data-brush {...rest}>
+  {arrow === "back" && <Arrow to="left" />}
+  <span class="brush-line">
+    <slot />
+  </span>
+  {arrow && arrow !== "back" && <Arrow to={arrow} />}
+</a>
+
+<style>
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .link:focus-visible {
+    border-radius: 4px;
+  }
+  .link :global(.arrow) {
+    transition: translate var(--t2) var(--ease);
+    translate: calc(var(--on) * var(--dx, 0) * 0.2em)
+      calc(var(--on) * var(--dy, 0) * 0.2em);
+  }
+  .right {
+    --dx: 1;
+  }
+  .down {
+    --dy: 1;
+  }
+  .back {
+    --dx: -1;
+  }
+</style>

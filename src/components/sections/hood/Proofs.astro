@@ -1,0 +1,84 @@
+---
+import { links } from "../../../data/site";
+import BrushButton from "../../ui/BrushButton.astro";
+
+/* Three facts about unfurl's boards, each with how it is known. They are real, and
+   unfurl's own mathematics page has the working. */
+const facts = [
+  {
+    how: "Counted",
+    what: "3.83 quadrillion",
+    line: "truly different boards. A turn, flip, or color swap doesn't make a new one.",
+  },
+  {
+    how: "Proved",
+    what: "54 turns",
+    line: "in the longest chain one tap can set off. Every chain stops.",
+  },
+  {
+    how: "Still open",
+    what: "6 to 45 moves",
+    line: "for the hardest board there is. Nobody knows the exact number yet.",
+    open: true,
+  },
+];
+---
+
+<div class="proofs on-raise">
+  <ul role="list">
+    {facts.map(({ how, what, line, open }) => (
+      <li class:list={["on-field", { open }]}>
+        <p class="how">{how}</p>
+        <p class="what">{what}</p>
+        <p>{line}</p>
+      </li>
+    ))}
+  </ul>
+  <BrushButton href={`${links.unfurl}/mathematics/`} look="quiet" small node>
+    See the mathematics
+  </BrushButton>
+</div>
+
+<style>
+  .proofs {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    min-width: 0;
+    padding: 0.75rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    line-height: 1.4;
+  }
+  ul {
+    display: grid;
+    gap: 0.625rem;
+    width: 100%;
+  }
+  li {
+    padding: 0.75rem 1rem 0.875rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.9375rem;
+    background: var(--field);
+    text-wrap: pretty;
+  }
+  /* Nobody knows this one yet. */
+  .open {
+    border-style: dashed;
+    background: none;
+    color: var(--ink);
+  }
+  .how {
+    font-size: var(--text-0);
+    font-weight: 650;
+  }
+  .what {
+    margin-block: 0.125rem 0.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.4375rem, 1.15rem + 1vw, 1.875rem);
+    font-variant-numeric: lining-nums;
+    line-height: 1.15;
+    letter-spacing: -0.008em;
+  }
+</style>

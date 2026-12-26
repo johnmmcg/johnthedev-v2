@@ -1,0 +1,43 @@
+---
+import RealProblem from "../../components/sections/product/RealProblem.astro";
+---
+
+<div class="two">
+  <p>
+    I plan with product managers, and I've done the job myself when one was on
+    leave. I agreed with my product partner what my team would not own, then
+    posted the out-of-scope list where everyone affected could see it.
+  </p>
+  <div class="demo">
+    <RealProblem rest={0} />
+  </div>
+</div>
+
+<style>
+  .two {
+    display: grid;
+    gap: 1.25rem;
+  }
+  p {
+    max-width: 33rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  /* The card is paper, not the field, so its accent is the section's own. */
+  .demo {
+    --accent: var(--accent-product);
+  }
+  :global(html:not([data-js])) .demo {
+    display: none;
+  }
+  @media (min-width: 60rem) {
+    .two {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+    p {
+      font-size: var(--text-2);
+    }
+  }
+</style>

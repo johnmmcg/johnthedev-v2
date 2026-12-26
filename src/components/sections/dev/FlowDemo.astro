@@ -1,0 +1,315 @@
+---
+/* Two enrollment flows fold into one. "Change the Rules step" marks every copy that needs
+   the edit, so the count drops as the flows fold in. The script is in flow-demo.ts. */
+import { flows, flowSteps, type FlowStep } from "../../../data/flows";
+import BrushButton from "../../ui/BrushButton.astro";
+import Node from "../../ui/Node.astro";
+import Window from "../../ui/Window.astro";
+
+const oneFlow = Object.keys(flowSteps) as FlowStep[];
+const words = (steps: FlowStep[]) =>
+  steps.map((step) => flowSteps[step]).join(", ");
+---
+
+<flow-demo class="demo" role="group" aria-label="Fold two flows into one">
+  <Window title="Fold two flows into one" note="Simplified steps">
+    <div class="board">
+      <ul role="list">
+        {flows.map(({ name, tone, steps }) => (
+          <li style={`--tone: var(--accent-${tone})`}>
+            <button
+              type="button"
+              class="row"
+              data-brush
+              data-flow={name}
+              aria-label={`Fold ${name} into the one flow. Its steps now: ${words(steps)}`}
+            >
+              <span class="name">{name}</span>
+              {steps.map((step) => (
+                <span class="step" data-step={step}>
+                  {flowSteps[step]}
+                </span>
+              ))}
+              <span class="folded">uses the one flow</span>
+              <Node />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="row one" data-one>
+        <span class="name">One flow</span>
+        {oneFlow.map((step) => (
+          <span class="step" data-step={step}>
+            {flowSteps[step]}
+          </span>
+        ))}
+        <span class="count" aria-hidden="true" data-count></span>
+      </div>
+    </div>
+    <p class="say" role="status" data-say>
+      Invited by hand, or synced from a property's system. Tap one to fold it
+      in.
+    </p>
+    <div class="actions">
+      <BrushButton small data-change>
+        Change the Rules step
+      </BrushButton>
+      <BrushButton
+        class="reset"
+        look="quiet"
+        small
+        data-reset
+        aria-disabled="true"
+      >
+        Start over
+      </BrushButton>
+    </div>
+  </Window>
+</flow-demo>
+
+<script>
+  import "./flow-demo";
+</script>
+
+<style>
+  .demo {
+    --columns: 4.25rem repeat(4, minmax(0, 1fr)) 1.75rem;
+    --between: 0.25rem;
+    position: relative;
+    display: block;
+    width: calc(100% - 2 * var(--pad));
+    max-width: 36rem;
+  }
+  :global(html:not([data-js])) .demo {
+    display: none;
+  }
+  .board,
+  ul {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: var(--columns);
+    column-gap: var(--between);
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.375rem 0 0.625rem;
+    border-radius: 0.75rem;
+    font-size: var(--text-0);
+    line-height: 1.2;
+    text-align: left;
+  }
+  /* Every part has its own column, so the folded words can lie over the steps. */
+  .row > * {
+    grid-row: 1;
+  }
+  .step:nth-child(2) {
+    grid-column: 2;
+  }
+  .step:nth-child(3) {
+    grid-column: 3;
+  }
+  .step:nth-child(4) {
+    grid-column: 4;
+  }
+  .step:nth-child(5) {
+    grid-column: 5;
+  }
+  button.row {
+    background: color-mix(
+      in srgb,
+      var(--tone) calc(9% + var(--on) * 9%),
+      transparent
+    );
+    transition: background-color var(--t1) var(--ease);
+  }
+  .name {
+    font-weight: 700;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 1.875rem;
+    border-radius: 0.5rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--tone);
+    transition:
+      opacity var(--t1) var(--ease),
+      background-color var(--t2) var(--ease),
+      color var(--t2) var(--ease),
+      transform var(--t2) var(--ease);
+  }
+  /* The line that runs from one step to the next. */
+  .step + .step::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    right: 100%;
+    width: var(--between);
+    height: 2px;
+    background: var(--tone);
+  }
+  .folded {
+    grid-column: 2 / 6;
+    color: var(--mute);
+    opacity: 0;
+    transition: opacity var(--t2) var(--ease);
+  }
+  .row :global([data-node]) {
+    grid-column: 6;
+    justify-self: end;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--ink);
+    color: var(--raise);
+  }
+  .row :global(.go) {
+    rotate: 90deg;
+  }
+
+  .row[data-done] {
+    background: none;
+    cursor: default;
+  }
+  .row[data-done] .step {
+    opacity: 0;
+  }
+  .row[data-done] .folded {
+    opacity: 1;
+    transition-delay: 160ms;
+  }
+  .row[data-done] :global([data-node]) {
+    background: none;
+    color: var(--tone);
+  }
+
+  /* The one flow is an empty slot until the first one lands. */
+  .one {
+    --tone: var(--edge);
+    min-height: 3.25rem;
+    margin-top: 0.25rem;
+    box-shadow: inset 0 0 0 1.5px var(--edge);
+    transition:
+      background-color var(--t2) var(--ease),
+      box-shadow var(--t2) var(--ease),
+      color var(--t2) var(--ease);
+  }
+  .one .step {
+    background: none;
+    color: var(--mute);
+  }
+  .one[data-used] {
+    --tone: var(--on-field);
+    background: var(--field-dev);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    color: var(--on-field);
+  }
+  .one[data-used] .step {
+    background: var(--unfurl-cream);
+    color: inherit;
+    font-weight: 700;
+  }
+  .count {
+    grid-column: 6;
+    justify-self: end;
+    padding-right: 0.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A copy of the step that needs the edit. */
+  .row .step[data-edit] {
+    z-index: 1;
+    background: var(--unfurl-red);
+    box-shadow: none;
+    color: var(--unfurl-cream);
+    font-weight: 700;
+    transform: scale(1.08);
+  }
+
+  /* A step on its way down to the one flow. */
+  .step[data-flying] {
+    position: absolute;
+    z-index: 5;
+    font-size: var(--text-0);
+    line-height: 1.2;
+    pointer-events: none;
+    transition: none;
+  }
+  .step[data-flying]::before {
+    content: none;
+  }
+
+  .say {
+    display: flex;
+    align-items: center;
+    min-height: 2.8em;
+    font-size: var(--text-0);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  /* The way back shows once there is something to take back. Its room is always kept. */
+  .reset {
+    transition:
+      opacity var(--t2) var(--ease),
+      visibility 0s;
+  }
+  .reset[aria-disabled="true"] {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, var(--t2);
+  }
+
+  @media (min-width: 26rem) {
+    .actions {
+      justify-content: start;
+    }
+  }
+  @media (max-width: 23.4rem) {
+    .demo {
+      --columns: 3.75rem repeat(4, minmax(0, 1fr)) 1.5rem;
+      --between: 0.1875rem;
+    }
+    .row,
+    .step[data-flying] {
+      font-size: 0.875rem;
+    }
+    .row {
+      padding-inline: 0.375rem 0.25rem;
+    }
+    .step,
+    .step[data-flying] {
+      font-size: 0.8125rem;
+    }
+    .row :global([data-node]) {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+    .actions :global(.button) {
+      padding-inline: 0.875rem;
+    }
+    .say {
+      min-height: 4.2em;
+    }
+  }
+  @media (min-width: 60rem) {
+    .demo {
+      max-width: none;
+      --columns: 5.5rem repeat(4, minmax(0, 1fr)) 2rem;
+      --between: 0.5rem;
+    }
+    .step {
+      height: 2rem;
+    }
+  }
+</style>

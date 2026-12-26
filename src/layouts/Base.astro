@@ -1,0 +1,84 @@
+---
+import hankenUrl from "../assets/fonts/hanken-grotesk-latin.woff2?url";
+import youngUrl from "../assets/fonts/young-serif-latin.woff2?url";
+import SkipLink from "../components/shell/SkipLink.astro";
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/brush.css";
+
+/* The document every page shares: metadata, fonts, theme, skip link. Pages other than
+   the homepage use Page.astro, which adds the bar and the footer. */
+export interface Props {
+  title: string;
+  description?: string;
+  skipTo?: { href: string; label: string };
+  /** Keep it out of search results. */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = "John McGuinness builds web products in Denver, Colorado.",
+  skipTo = { href: "#content", label: "Skip to the content" },
+  noindex = false,
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
+const url = new URL(path, Astro.site);
+const image = new URL("/share-card.png", Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="John the dev: a drawing of John McGuinness at a laptop, Tech Lead Manager at Greenlight Rent"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {[hankenUrl, youngUrl].map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
+    {/* Runs before the first paint. data-js lets CSS tell "no script" from "not yet". */}
+    <script is:inline>
+      (function (root) {
+        root.dataset.js = "";
+        try {
+          if (localStorage.getItem("theme") === "dark")
+            root.dataset.theme = "dark";
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
+  </head>
+  <body>
+    <SkipLink {...skipTo} />
+    <slot />
+    <script>
+      import { startBrush } from "../lib/motion";
+      import { startThemeSwitches } from "../lib/theme";
+
+      startBrush();
+      startThemeSwitches();
+    </script>
+  </body>
+</html>

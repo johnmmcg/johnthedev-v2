@@ -1,0 +1,593 @@
+---
+import grin from "../../../assets/drawings/lead/grin.webp";
+import laugh from "../../../assets/drawings/quotes/laugh.webp";
+import peace from "../../../assets/drawings/hi/peace.webp";
+import spotify from "../../../assets/drawings/resume/spotify.webp";
+import { skillPage, workflows } from "../../../data/ai";
+import BrushTab from "../../ui/BrushTab.astro";
+import Drawing from "../../ui/Drawing.astro";
+import Mark from "./Mark.astro";
+import Turn from "./Turn.astro";
+
+/* The workflows John built: what each one does, beside a chat with it. The drawings of
+   John are real. The chats are made up, in the shape each skill really answers. */
+const colors: Record<string, { tile: string; mark: string }> = {
+  conductor: { tile: "dev", mark: "product" },
+  gavel: { tile: "product", mark: "designer" },
+  verify: { tile: "designer", mark: "lead" },
+  "figjam-review": { tile: "lead", mark: "product" },
+  "design-agency": { tile: "lead", mark: "product" },
+  backburner: { tile: "product", mark: "designer" },
+  dream: { tile: "coffee", mark: "product" },
+  "character-art": { tile: "dev", mark: "product" },
+};
+const faces = [
+  { src: spotify, field: "designer" },
+  { src: grin, field: "lead" },
+  { src: laugh, field: "product" },
+  { src: peace, field: "dev" },
+];
+---
+
+<skill-chats>
+  <h3 id="skills-heading">Workflows I built</h3>
+  <p class="intro">
+    A skill is a file of instructions an agent loads when the job calls for it.
+    Pick one to see how a chat with it goes.
+  </p>
+  <div class="tabs" role="tablist" aria-labelledby="skills-heading">
+    {workflows.map(({ id, skills }, i) => (
+      <BrushTab
+        id={`skill-tab-${id}`}
+        controls={`skill-${id}`}
+        selected={i === 0}
+      >
+        {skills.map(({ name }) => name).join(" + ")}
+      </BrushTab>
+    ))}
+  </div>
+  <div class="window on-raise">
+    {workflows.map(({ id, claim, skills }, i) => (
+      <div
+        class="workflow"
+        role="tabpanel"
+        id={`skill-${id}`}
+        aria-labelledby={`skill-tab-${id}`}
+        data-shown={i === 0 || undefined}
+      >
+        <div class="about">
+          <h4>{claim}</h4>
+          <ul role="list">
+            {skills.map(({ name, does, open }) => (
+              <li>
+                <span
+                  class="tile"
+                  style={`background: var(--field-${colors[name].tile}); --mark: var(--field-${colors[name].mark})`}
+                >
+                  <Mark name={name} />
+                </span>
+                <div>
+                  <h5>{open ? <a href={skillPage(name)}>{name}</a> : name}</h5>
+                  <p>{does}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="chat">
+          {id === "conductor" && (
+            <>
+              <Turn who="me">
+                receipts show the wrong day, and search feels slow. also, what
+                needs my call?
+              </Turn>
+              <Turn who="claude">
+                <p>
+                  Both are out, each with its own agent. One call for you while
+                  they run:
+                </p>
+                <p>
+                  <b>12. Merge the new date picker tonight?</b>
+                </p>
+                <ul class="answers" role="list">
+                  <li>
+                    <b>A</b> Tonight. People get it a day sooner.
+                  </li>
+                  <li class="pick">
+                    <b>B</b> Tomorrow morning, while everyone's around.
+                  </li>
+                  <li>
+                    <b>C</b> After the holiday.
+                  </li>
+                </ul>
+                <p>I'd go with B. If it breaks at 9 pm, that's your evening.</p>
+              </Turn>
+              <Turn who="me">12b</Turn>
+              <Turn who="claude">
+                <p>Parked until morning. The receipt fix is up for review.</p>
+              </Turn>
+            </>
+          )}
+          {id === "verify" && (
+            <>
+              <Turn who="me">
+                does checkout work, or do the tests just pass?
+              </Turn>
+              <Turn who="claude">
+                <p>
+                  It works. I bought a plan with a test card on a phone-size
+                  screen. The receipt went out, and the order is in the
+                  database.
+                </p>
+                <ol class="shots" role="list">
+                  <li>
+                    <svg viewBox="0 0 64 84" aria-hidden="true">
+                      <path d="M10 14h28M10 28h44M10 38h44M10 48h30" />
+                      <rect
+                        class="blue"
+                        x="10"
+                        y="62"
+                        width="44"
+                        height="12"
+                        rx="6"
+                      />
+                    </svg>
+                    Before
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 64 84" aria-hidden="true">
+                      <rect x="10" y="12" width="44" height="26" rx="4" />
+                      <path d="M10 21h44M16 31h12M10 50h44" />
+                      <rect
+                        class="blue"
+                        x="10"
+                        y="62"
+                        width="44"
+                        height="12"
+                        rx="6"
+                      />
+                    </svg>
+                    Paying
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 64 84" aria-hidden="true">
+                      <circle class="green" cx="32" cy="30" r="14" />
+                      <path d="M25 31l5 5 9-11M16 58h32M22 68h20" />
+                    </svg>
+                    After
+                  </li>
+                </ol>
+              </Turn>
+              <Turn who="me">nice. get it in front of design</Turn>
+              <Turn who="claude">
+                <p>
+                  It's on the board. One comment so far, pinned to the pay
+                  button: “Looks turned off.” I darkened it, and the new
+                  screenshot is next to the old one.
+                </p>
+              </Turn>
+            </>
+          )}
+          {id === "design-agency" && (
+            <>
+              <Turn who="me">give me 3 options for the saved page</Turn>
+              <Turn who="claude">
+                <p>Here you go, from quiet to bold:</p>
+                <ol class="ideas" role="list">
+                  <li>
+                    <svg viewBox="0 0 80 96" aria-hidden="true">
+                      <path d="M12 14h34M12 30h56M12 42h56M12 54h56M12 78h26" />
+                    </svg>
+                    <b>A</b> A list
+                  </li>
+                  <li class="pick">
+                    <svg viewBox="0 0 80 96" aria-hidden="true">
+                      <rect
+                        class="fill"
+                        x="12"
+                        y="12"
+                        width="56"
+                        height="40"
+                        rx="5"
+                      />
+                      <path d="M12 64h40M12 78h26" />
+                    </svg>
+                    <b>B</b> One big card
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 80 96" aria-hidden="true">
+                      <path d="M12 14h24v28H12zM44 14h24v28H44zM12 54h24v28H12zM44 54h24v28H44z" />
+                    </svg>
+                    <b>C</b> A grid
+                  </li>
+                </ol>
+              </Turn>
+              <Turn who="me">b, but steal the spacing from c</Turn>
+              <Turn who="claude">
+                <p>
+                  Good mix. Round two is only B. The critic says the small text
+                  is too small, so I'm fixing that everywhere, too.
+                </p>
+              </Turn>
+            </>
+          )}
+          {id === "backburner" && (
+            <>
+              <Turn who="me">
+                put these on the backburner: the flaky date test, the two dead
+                feature flags, and the missing alt text
+              </Turn>
+              <Turn who="claude">
+                <p>
+                  All three are clear enough to hand off. I'd take them one at a
+                  time, flags first. Good to go?
+                </p>
+              </Turn>
+              <Turn who="me">yep, go</Turn>
+              <Turn who="claude">
+                <p>Two are ready for you to review, and I'm on the third:</p>
+                <ul class="checks" role="list">
+                  <li class="done">Take out two dead feature flags</li>
+                  <li class="done">Write the missing alt text</li>
+                  <li>
+                    Fix the flaky date test. It fails near midnight, so I know
+                    where to look.
+                  </li>
+                </ul>
+              </Turn>
+            </>
+          )}
+          {id === "dream" && (
+            <>
+              <Turn who="claude">
+                <p>
+                  Your weekly dream. I read 23 chats from the last two weeks,
+                  and I'd change two things:
+                </p>
+                <ul class="answers" role="list">
+                  <li>
+                    <b>1</b> “Button text never wraps.” You said it in four
+                    chats. Make it a design rule?
+                  </li>
+                  <li>
+                    <b>2</b> The note on test setup is out of date. Retire it?
+                  </li>
+                </ul>
+              </Turn>
+              <Turn who="me">1 yes, 2 yes</Turn>
+              <Turn who="claude">
+                <p>
+                  Both done. The old note is in the history if you want it back.
+                </p>
+              </Turn>
+            </>
+          )}
+          {id === "character-art" && (
+            <>
+              <Turn who="me">draw me in 2022, with the big headphones</Turn>
+              <Turn who="claude">
+                <p>Here's 2022 you, next to a few from the same set:</p>
+                <div class="faces">
+                  {faces.map(({ src, field }) => (
+                    <span style={`background: var(--field-${field})`}>
+                      <Drawing
+                        src={src}
+                        alt=""
+                        sizes="(min-width: 60rem) 170px, 130px"
+                        widths={[170, 260, 340]}
+                      />
+                    </span>
+                  ))}
+                </div>
+              </Turn>
+            </>
+          )}
+          <p class="note">
+            Made-up chat.{" "}
+            {skills.some(({ open }) => open) && (
+              <>
+                Read{" "}
+                {skills
+                  .filter(({ open }) => open)
+                  .map(({ name }, n) => (
+                    <>
+                      {n > 0 && " and "}
+                      <a href={skillPage(name)}>{name}</a>
+                    </>
+                  ))}{" "}
+                on GitHub.
+              </>
+            )}
+            {id === "dream" && (
+              <>
+                {" "}
+                The idea came from{" "}
+                <a
+                  href="https://www.youtube.com/watch?v=tTcxVv8HHNw"
+                  set:text="Learning while you sleep"
+                />{" "}
+                by Lamis Mukta.
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    ))}
+  </div>
+</skill-chats>
+
+<script>
+  import { startTabs } from "../../../lib/tabs";
+
+  class SkillChats extends HTMLElement {
+    connectedCallback() {
+      startTabs(this);
+    }
+  }
+  customElements.define("skill-chats", SkillChats);
+</script>
+
+<style>
+  skill-chats {
+    display: block;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    max-width: 42rem;
+    margin-top: 0.5rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .note {
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  a {
+    font-weight: 650;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 1rem;
+  }
+  .window {
+    display: grid;
+    padding: 1.125rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .workflow {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    min-width: 0;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .about ul {
+    display: grid;
+    gap: 1.125rem;
+    margin-top: 1rem;
+  }
+  .about li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+  .tile {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    aspect-ratio: 1;
+    padding: 0.5rem;
+    border-radius: 0.875rem;
+  }
+  h5 {
+    font-size: 1em;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  h5 a {
+    font-weight: inherit;
+  }
+  .about p {
+    margin-top: 0.125rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .chat {
+    display: grid;
+    gap: 0.875rem;
+    align-content: start;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .answers {
+    display: grid;
+    gap: 0.375rem;
+  }
+  .answers li {
+    display: grid;
+    grid-template-columns: 0.875rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .answers .pick {
+    background: var(--field-product);
+    box-shadow: none;
+    color: var(--on-field);
+  }
+
+  .shots,
+  .ideas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-width: 24rem;
+  }
+  .shots li,
+  .ideas li {
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--edge);
+    font-size: var(--text-0);
+    line-height: 1.25;
+  }
+  .shots svg,
+  .ideas svg {
+    display: block;
+    width: 100%;
+    max-height: 5.5rem;
+    margin-bottom: 0.375rem;
+    fill: none;
+    stroke: var(--mute);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .shots svg {
+    stroke-width: 3;
+  }
+  .shots .blue {
+    fill: var(--field-dev);
+    stroke: none;
+  }
+  .shots .green {
+    fill: var(--field-lead);
+    stroke: none;
+  }
+  .shots .green + path {
+    stroke: var(--on-field);
+  }
+  .shots li:last-child path {
+    stroke: var(--ink);
+  }
+  .ideas .fill {
+    fill: var(--field-designer);
+    stroke: var(--on-field);
+  }
+  .ideas .pick {
+    box-shadow: inset 0 0 0 2.5px var(--ink);
+  }
+
+  .checks {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .checks li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .checks li::before {
+    content: "";
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1em;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px var(--edge);
+  }
+  .checks .done::before {
+    background: var(--field-lead)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%231c1814' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.500l3.500 3.500L16 8'/%3E%3C/svg%3E");
+    box-shadow: none;
+  }
+
+  .faces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-width: 21rem;
+  }
+  .faces span {
+    display: grid;
+    align-items: end;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.875rem;
+  }
+  .faces :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  :global(html:not([data-js])) .tabs {
+    display: none;
+  }
+  :global(html:not([data-js])) .window {
+    gap: 3rem;
+  }
+  :global(html[data-js]) .workflow:not([data-shown]) {
+    display: none;
+  }
+  /* The chat comes in a turn at a time. */
+  .workflow[data-shown] .chat > :global(*) {
+    animation: turn var(--t3) var(--ease) backwards;
+  }
+  .workflow[data-shown] .chat > :global(:nth-child(2)) {
+    animation-delay: 450ms;
+  }
+  .workflow[data-shown] .chat > :global(:nth-child(3)) {
+    animation-delay: 1100ms;
+  }
+  .workflow[data-shown] .chat > :global(:nth-child(4)) {
+    animation-delay: 1550ms;
+  }
+  @keyframes turn {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem);
+    }
+  }
+  @media (min-width: 60rem) {
+    .window {
+      padding: 1.75rem;
+    }
+    .workflow {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 2.5rem;
+      align-content: stretch;
+    }
+    /* Here the workflows are close in height, so they share one place, as tall as the
+       longest, and nothing under them jumps. */
+    :global(html[data-js]) .workflow,
+    :global(html[data-js]) .workflow:not([data-shown]) {
+      display: grid;
+      grid-area: 1 / 1;
+    }
+    :global(html[data-js]) .workflow:not([data-shown]) {
+      visibility: hidden;
+    }
+    h4 {
+      font-size: var(--text-3);
+    }
+    .chat {
+      padding-top: 0;
+      padding-left: 2.5rem;
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+    }
+  }
+</style>

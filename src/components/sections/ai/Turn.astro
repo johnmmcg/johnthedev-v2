@@ -1,0 +1,48 @@
+---
+import Agent from "./Agent.astro";
+
+/* One turn of a chat: John in a bubble on the right, or Claude beside its little block. */
+interface Props {
+  who: "me" | "claude";
+}
+const { who } = Astro.props;
+---
+
+<div class:list={["turn", who]}>
+  {who === "claude" && (
+    <span class="block">
+      <Agent />
+    </span>
+  )}
+  <div class="says">
+    <span class="sr-only">{who === "me" ? "John: " : "Claude: "}</span>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .turn {
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .me {
+    justify-self: end;
+    max-width: min(88%, 27rem);
+    padding: 0.625rem 0.9375rem;
+    border-radius: 1.25rem 1.25rem 0.375rem 1.25rem;
+    background: color-mix(in srgb, var(--field-dev) 42%, transparent);
+  }
+  .claude {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+  .block {
+    width: 1.75rem;
+  }
+  .claude .says {
+    display: grid;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+</style>

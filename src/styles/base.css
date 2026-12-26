@@ -1,0 +1,148 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--text-1) / 1.5 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+:where(dd) {
+  text-wrap: pretty;
+}
+:where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  blockquote,
+  fieldset
+) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:where(h1, h2, h3, h4, h5, h6) {
+  font: inherit;
+}
+:where(ul, ol)[role="list"] {
+  list-style: none;
+}
+:where(img, svg, picture) {
+  display: block;
+}
+:where(img) {
+  max-width: 100%;
+  height: auto;
+}
+:where(a, button, summary, label) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:where(a) {
+  color: inherit;
+}
+:where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 3px;
+}
+[role="tabpanel"]:focus-visible {
+  border-radius: 0.75rem;
+  outline-width: 2px;
+  outline-offset: 0.5rem;
+}
+/* A section takes focus after a jump so the keyboard carries on from there. */
+[data-section]:focus {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The one big sentence of a section, and the paragraph under it. */
+.claim {
+  margin-top: 0.5rem;
+  max-width: 15em;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.15rem + 2.9vw, 3.25rem);
+  font-variant-numeric: lining-nums;
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.proof {
+  margin-top: 0.75rem;
+  max-width: 33rem;
+  font-size: var(--text-1);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@media (min-width: 60rem) {
+  .proof {
+    max-width: 36rem;
+    font-size: 1.375rem;
+    line-height: 1.4;
+  }
+}
+
+/* A jump to a far section fades the page. The header holds still. See lib/jump.ts. */
+::view-transition {
+  background: var(--paper);
+}
+::view-transition-old(root) {
+  animation: page-out 90ms linear both;
+}
+::view-transition-new(root) {
+  animation: page-in 180ms ease-out 80ms both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Every state has to be reachable without motion, so this turns it all off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,157 @@
+---
+import phone from "../../../assets/drawings/design/phone.webp";
+import { says } from "../../../data/enrollment";
+import BrushButton from "../../ui/BrushButton.astro";
+import Drawing from "../../ui/Drawing.astro";
+import OneOf from "../../ui/OneOf.astro";
+import Form from "./Form.astro";
+
+/* "Simplify it", on John's own phone: drop the repeated questions, then five screens become
+   one that is already filled in.
+
+   simplify.ts only marks where the story is: data-joined, once the screens are one. The
+   motion is CSS transitions between the two, so pressing halfway turns a move around from
+   where it is. The picture has one fixed height, so nothing below it moves. */
+const title = "Simplify it";
+---
+
+<simplify-demo role="group" aria-label={title}>
+  <div class="devices">
+    <div class="phone">
+      <Drawing
+        src={phone}
+        alt="A drawing of John's hand holding up his phone."
+        sizes="min(142vw, 528px)"
+        widths={[450, 528, 750, 1056, 1400]}
+      />
+    </div>
+    <div class="screen">
+      <div class="top">
+        <h3>{title}</h3>
+        <p>Made-up enrollment</p>
+      </div>
+      <p class="tally" data-tally>
+        <b>5</b> screens, <b>11</b> questions
+      </p>
+      <div class="stage">
+        <Form />
+      </div>
+      <p class="say">
+        <OneOf lines={says} on={4} data-say />
+      </p>
+      <div class="actions">
+        <BrushButton node data-go>
+          <span data-label>Drop a repeat</span>
+        </BrushButton>
+      </div>
+    </div>
+  </div>
+  <span class="sr-only" role="status" data-status></span>
+</simplify-demo>
+
+<script>
+  import "./simplify";
+</script>
+
+<style>
+  simplify-demo {
+    /* Red on the made-up screens, dark enough to read on cream. */
+    --fix: #a3202f;
+    /* How wide each drawing is. Everything on it follows. */
+    --phone: min(142vw, 33rem);
+    display: grid;
+    justify-items: center;
+  }
+  :global(html:not([data-js])) .actions {
+    display: none;
+  }
+
+  /* The drawing and the screen start at the top, in the middle. */
+  .devices {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    height: calc(var(--phone) * 1.5);
+    overflow: hidden;
+  }
+  .devices > * {
+    grid-area: 1 / 1;
+    justify-self: center;
+  }
+  .devices :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* The hand reaches further on one side, so this puts the phone itself in the middle. */
+  .phone {
+    width: var(--phone);
+    translate: -5.46%;
+  }
+
+  /* What is on the display. The made-up screens stay light in both themes, like the
+     drawings. */
+  .screen {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    width: calc(var(--phone) * 0.5536);
+    height: calc(var(--phone) * 1.1973);
+    margin-top: calc(var(--phone) * 0.0452);
+    padding: 1.375rem 0.75rem 1.25rem;
+    color: var(--unfurl-ink);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+    padding-inline: 0.25rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-1);
+    line-height: 1.25;
+    letter-spacing: -0.008em;
+  }
+  .top p {
+    font-size: 0.875rem;
+    line-height: 1.25;
+    opacity: 0.8;
+  }
+  .tally {
+    padding-inline: 0.25rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .tally :global(b) {
+    font-size: 1.625rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .say {
+    display: grid;
+    padding-inline: 0.25rem;
+    font-size: var(--text-0);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: grid;
+  }
+
+  @media (min-width: 60rem) {
+    .devices {
+      height: calc(var(--phone) * 1.34);
+    }
+  }
+</style>

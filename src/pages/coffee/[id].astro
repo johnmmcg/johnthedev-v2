@@ -1,164 +1,205 @@
 ---
-import { parse } from "path";
-import Layout from "../../components/Layout.astro";
-import coffees from "../../constants/coffees.json";
-import CoffeeBeansSvg from "../../svg/coffeeBeans.svg";
-
-export type Coffee = {
-  id: number;
-  country: string;
-  flag_emoji: string;
-  name: string;
-  notes: string[];
-  process: string;
-  producer: string;
-  farm?: string;
-  region: string;
-  roaster: {
-    location: string;
-    name: string;
-    url: string;
-  };
-  variety: string;
-  harvest_year: string;
-  elevation?: string;
-};
+import "../../components/coffee/morph.css";
+import coffees, { shortCountry } from "../../data/coffee";
+import { coffeeMoves, coffeeStyle, noteDrawing } from "../../data/notes";
+import Page from "../../layouts/Page.astro";
 
 export function getStaticPaths() {
-  return coffees.map((coffee) => {
-    return {
-      params: {
-        id: coffee.id,
-      },
-    };
-  });
+  return coffees.map((coffee) => ({
+    params: { id: String(coffee.id) },
+    props: { coffee },
+  }));
 }
 
-const { id } = Astro.params;
-
-const coffee = coffees[parseInt(id!, 10) - 1];
-
-const {
-  name,
-  producer,
-  farm,
-  region,
-  country,
-  flag_emoji,
-  roaster,
-  variety,
-  process,
-  harvest_year,
-  elevation,
-} = coffee;
-
-export const prerender = true;
+const { coffee } = Astro.props;
+const { id, name, producer, farm, region, country, flag_emoji, roaster } =
+  coffee;
+const { variety, process, harvest_year, elevation, notes } = coffee;
 ---
 
-<Layout title="John the Dev">
-  <main
-    class="relative flex h-full w-full max-w-5xl flex-col items-center justify-center gap-4 p-4"
+<Page
+  title={`${name}, ${country} | John the Dev`}
+  description={`${name} from ${region}, ${country}, roasted by ${roaster.name}.`}
+  back={{ href: `/coffee#${id}`, label: "Coffee" }}
+  wide
+>
+  <article
+    class="on-field"
+    data-move="card"
+    style={`${coffeeStyle(coffee)}; ${coffeeMoves(coffee)}`}
   >
-    <div
-      transition:name="coffees-header"
-      class="flex flex-row items-center justify-center gap-1 self-center p-2 text-lg sm:self-start"
-    >
-      <p>&larr;</p>
-      <a href={`/coffee#${id}`} class="hover:underline"> Coffee</a>
-      <div
-        class="flex h-6 w-6 rounded-full bg-[#d63031]"
-        transition:name="coffees-icon"
-      >
-        <img
-          src={CoffeeBeansSvg.src}
-          class="m-auto h-full w-full place-self-center"
-        />
-      </div>
-    </div>
-    <section
-      class="relative flex w-full flex-col items-start justify-start gap-2 overflow-hidden rounded-xl rounded-tr-none border border-slate-500 bg-slate-700 p-4 text-left md:gap-4"
-      transition:name={`coffee-container-${id}`}
-    >
-      <h2
-        class="absolute right-0 top-0 w-full border-b border-b-slate-500 border-l-slate-500 bg-slate-900 p-2 text-center text-base text-slate-300 md:w-auto md:rounded-bl-xl md:border-l md:p-3 md:text-xl"
-      >
-        {region},
-        <span>
-          {country}
-        </span>
-        <span transition:name={`coffee-flag-${id}`}>{` ${flag_emoji}`}</span>
-      </h2>
-      <div class="flex w-full flex-wrap items-center justify-between gap-4">
-        <h1
-          class="w-full pt-8 text-center text-3xl font-bold md:pt-0 md:text-left md:text-4xl"
-          transition:name={`coffee-name-${id}`}
-        >
-          {name}
-        </h1>
-      </div>
-      <p class="text-lg">
-        <strong>{variety}</strong> variety
+    <p class="from" data-move="flag">
+      {region}, {country}&nbsp;<span aria-hidden="true">{flag_emoji}</span>
+    </p>
+    <div class="facts">
+      <p class="code" data-move="code" aria-hidden="true">
+        {shortCountry(coffee)}
       </p>
-      <p class="text-lg">
-        <strong>{process}</strong> process
-      </p>
-      {
-        elevation ? (
-          <p class="text-lg">
+      <h1>
+        <span data-move="name">{name}</span>
+      </h1>
+      <ul role="list">
+        <li>
+          <strong>{variety}</strong> variety
+        </li>
+        <li>
+          <strong>{process}</strong> process
+        </li>
+        {elevation && (
+          <li>
             Grown at <strong>{elevation}</strong> meters above sea level
-          </p>
-        ) : null
-      }
-      <p class="text-lg">
-        Produced by <strong>{producer}</strong>{
-          farm ? (
+          </li>
+        )}
+        <li>
+          Produced by <strong>{producer}</strong>
+          {farm && (
             <Fragment>
               at <strong>{farm}</strong>
             </Fragment>
-          ) : null
-        }
-      </p>
-      {
-        harvest_year ? (
-          <p class="text-lg">
+          )}
+        </li>
+        {harvest_year && (
+          <li>
             Harvested in <strong>{harvest_year}</strong>
-          </p>
-        ) : null
-      }
-      <p class="text-lg">
-        Roasted by <strong
-          ><a
-            href={roaster.url}
-            class="bg-gradient-to-tr from-teal-600 to-green-400 bg-clip-text text-lg font-extrabold text-transparent transition hover:text-green-400 hover:underline"
-            target="_blank"
-          >
-            {roaster.name}
-          </a></strong
-        > in {roaster.location}
-      </p>
-      <div class="flex flex-row flex-wrap items-center gap-2">
-        <h3 class="text-left text-lg">Tasting Notes:</h3>
-        <ul class="flex flex-row flex-wrap gap-2">
-          {
-            coffee.notes.map((note, index) => {
-              const hue = Math.floor(Math.random() * 360);
-              const gradient = `linear-gradient(to right, hsl(${hue}, 100%, 50%), hsl(${
-                hue + 60
-              }, 100%, 50%))`;
-              return (
-                <li class="rounded-full bg-slate-900 p-2 px-4">
-                  <span
-                    class="bg-gradient-to-tr bg-clip-text text-base font-extrabold text-transparent sm:text-lg"
-                    style={{ backgroundImage: gradient }}
-                  >
-                    {note}
-                  </span>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </div>
-    </section>
-  </main>
-</Layout>
+          </li>
+        )}
+        <li>
+          Roasted by <a href={roaster.url}>{roaster.name}</a> in{" "}
+          {roaster.location}
+        </li>
+      </ul>
+    </div>
+    <div class="tastes">
+      <h2>Tasting notes</h2>
+      <ul role="list">
+        {notes.map((note) => (
+          <li>
+            <svg viewBox="-16 -16 32 32" aria-hidden="true">
+              <Fragment set:html={noteDrawing(note)} />
+            </svg>
+            {note}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </article>
+</Page>
+
+<style>
+  article {
+    --in: 1.25rem;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    gap: 2rem;
+    padding: 0 var(--in) var(--in);
+    border-radius: 1.375rem 0 1.375rem 1.375rem;
+    background: var(--pour);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+  }
+  /* The notes again, beside the facts. */
+  article::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    z-index: -1;
+    margin: 1.5px calc(1.5px - var(--in)) 0 0;
+    background: currentColor;
+    opacity: 0.2;
+    mask:
+      linear-gradient(90deg, transparent 55%, #000 88%),
+      var(--notes) 100% 100%;
+    mask-composite: intersect;
+  }
+  /* The flag's corner, cut out of the card. */
+  article > .from {
+    grid-area: 1 / 1;
+    justify-self: end;
+    margin: 0 calc(-1 * var(--in)) 0 0;
+    padding: 0.75rem 1.125rem;
+    border: 1.5px solid var(--on-field);
+    border-bottom-left-radius: 1.125rem;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .facts {
+    grid-area: 2 / 1;
+  }
+  .facts > .code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 2.5rem + 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  h1 {
+    margin-top: 0.75rem;
+  }
+  .facts ul {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+    font-size: var(--text-1);
+    line-height: 1.45;
+  }
+  a {
+    font-weight: 700;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+  .tastes > h2 {
+    margin-top: 0;
+    font-size: var(--text-2);
+  }
+  .tastes ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .tastes li {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.5rem;
+    padding: 1.25rem 0.5rem 1rem;
+    border-radius: 1rem;
+    background: var(--on-field-paper);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+  }
+  svg {
+    width: 4.5rem;
+    height: 4.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* On a phone the facts run the full width, so the pattern stays above them. */
+  @media (max-width: 47.99rem) {
+    article::before {
+      height: 11rem;
+      mask:
+        linear-gradient(#000 45%, transparent),
+        linear-gradient(90deg, transparent 45%, #000 80%),
+        var(--notes) 100% 0;
+      mask-composite: intersect;
+    }
+  }
+  @media (min-width: 48rem) {
+    article {
+      --in: 2.5rem;
+    }
+    article > .from {
+      font-size: var(--text-2);
+    }
+  }
+</style>

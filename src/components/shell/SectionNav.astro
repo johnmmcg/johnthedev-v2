@@ -1,0 +1,206 @@
+---
+import { menuOf, type SectionInfo } from "../../data/site";
+
+/* The list of sections. From 73rem wide it is a row in the header. Below that it is a
+   panel under the header, opened by the title. SiteHeader's script runs both. The way back
+   to the first screen is only in the panel: in the row, the title does that. */
+const listed = menuOf().filter(({ unlisted }) => !unlisted);
+const dot = ({ id, title }: SectionInfo) =>
+  title
+    ? `var(--field-${title})`
+    : id === "hi"
+      ? "var(--field-dev)"
+      : "var(--unfurl-ink)";
+
+/* The chip behind a name in the row. A section with no color of its own gets a plain one. */
+const chip = ({ id, title }: SectionInfo) => {
+  if (title) return `var(--chip-${title}, var(--field-${title}))`;
+  return id === "ai" || id === "hi" ? "var(--field-dev)" : "var(--rule)";
+};
+const onChip = (section: SectionInfo) =>
+  chip(section) === "var(--rule)" ? "var(--ink)" : "var(--on-field)";
+---
+
+<nav class="nav" id="section-menu" aria-label="Sections" data-section-nav>
+  <ol role="list">
+    {listed.map((section) => (
+      <li>
+        <a
+          href={`#${section.id}`}
+          data-to={section.id}
+          data-brush
+          style={`--dot: ${dot(section)}; --chip: ${chip(section)}; --on-chip: ${onChip(section)}`}
+        >
+          {section.title && <span class="sr-only">John the </span>}
+          {section.name}
+        </a>
+      </li>
+    ))}
+    <li class="up">
+      <a href="#top" data-brush>
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M6 11V1.500M1.500 6L6 1.500 10.500 6"></path>
+        </svg>
+        back to top
+      </a>
+    </li>
+  </ol>
+  <span class="mark" aria-hidden="true"></span>
+</nav>
+
+<style>
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 72.99rem) {
+    .nav {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      padding: 0.5rem var(--side) 0.875rem;
+      border-bottom: 1.5px solid var(--ink);
+      background: var(--paper);
+      visibility: hidden;
+      clip-path: inset(0 0 100% 0);
+      transition:
+        clip-path var(--t2) var(--ease),
+        visibility 0s linear var(--t2);
+    }
+    .nav[data-open] {
+      visibility: visible;
+      clip-path: inset(0 0 -2px 0);
+      transition-delay: 0s;
+    }
+    ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 1rem;
+    }
+    a {
+      gap: 0.625rem;
+    }
+    .up svg {
+      flex: none;
+      width: 0.75rem;
+      height: 0.75rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    a[data-to]::before {
+      content: "";
+      flex: none;
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: var(--dot);
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+    }
+    a[aria-current] {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 0.3em;
+    }
+    a:focus-visible {
+      border-radius: 4px;
+      outline-offset: -2px;
+    }
+    .mark {
+      display: none;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 72.99rem) {
+    ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 73rem) {
+    .up {
+      display: none;
+    }
+    .nav {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    ol {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 0.25rem;
+    }
+    a {
+      position: relative;
+      isolation: isolate;
+      justify-content: center;
+      min-width: 2.75rem;
+      padding-inline: 0.5rem;
+      color: var(--mute);
+      font-size: var(--text-0);
+      transition: color var(--t1) var(--ease);
+    }
+    a:is(:hover, :focus-visible) {
+      color: var(--ink);
+    }
+    a[aria-current] {
+      color: var(--on-chip);
+    }
+    a:focus-visible {
+      border-radius: 99px;
+      outline-offset: -2px;
+    }
+    /* A full chip where you are, and a wash of its color where you reach. */
+    a::after,
+    .mark {
+      position: absolute;
+      top: 0.25rem;
+      height: 2.25rem;
+      border-radius: 99px;
+      pointer-events: none;
+    }
+    a::after {
+      content: "";
+      right: 0;
+      left: 0;
+      z-index: -1;
+      background: color-mix(in srgb, var(--chip) 36%, transparent);
+      opacity: var(--on);
+      transition: opacity var(--t1) var(--ease);
+    }
+    a[aria-current]::after {
+      opacity: 0;
+    }
+    .mark {
+      left: 0;
+      width: var(--mark-width, 0);
+      background: var(--mark);
+      transform: translateX(var(--mark-x, 0));
+      transition:
+        transform var(--t2) var(--ease),
+        width var(--t2) var(--ease),
+        background-color var(--t2) var(--ease);
+    }
+  }
+  @media (min-width: 80rem) {
+    a {
+      padding-inline: 0.6875rem;
+    }
+  }
+  /* High contrast mode paints over the chip. */
+  @media (min-width: 73rem) and (forced-colors: active) {
+    a[aria-current] {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+    }
+  }
+</style>
