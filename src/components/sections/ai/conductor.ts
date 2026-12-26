@@ -1,66 +1,48 @@
 import { showLabel, Timers } from "../../../lib/demo";
 import { reducedMotion } from "../../../lib/motion";
-import type { tasks } from "../../../data/ai";
 
-type Task = (typeof tasks)[number];
-type State =
-  "idle" | "planning" | "planned" | "working" | "failed" | "ready" | "merged";
-type Step = "plan" | "build" | "test" | "review" | "merge";
-type Face = "plan" | "cue" | "conduct" | "hold" | "finale";
+type State = "asked" | "working" | "failed" | "waiting" | "done";
+type Step = "ask" | "build" | "review" | "scenes" | "call";
+type Face = "cue" | "conduct" | "hold" | "finale";
+type Lane = "waiting" | "working" | "passed" | "failed" | "done";
 
-const STEPS: Step[] = ["plan", "build", "test", "review", "merge"];
+const STEPS: Step[] = ["ask", "build", "review", "scenes", "call"];
 const FACES: Record<State, Face> = {
-  idle: "plan",
-  planning: "plan",
-  planned: "cue",
+  asked: "cue",
   working: "conduct",
   failed: "hold",
-  ready: "cue",
-  merged: "finale",
+  waiting: "cue",
+  done: "finale",
 };
 
-/* The plan is written one part at a time. Each beat is long enough to read. */
-const BEATS = [
-  { part: "done", says: "First, what done looks like.", ms: 1900 },
-  { part: "out", says: "What to leave out, so it stays small.", ms: 1900 },
-  { part: "jobs", says: "Small pieces, one pull request each.", ms: 2300 },
-  {
-    part: "edges",
-    says: "And what could break. Every edge case gets an owner.",
-    ms: 2900,
-  },
-];
-const BUILD_MS = 3200;
-const TEST_MS = 2600;
-const FIX_MS = 2800;
-const REVIEW_MS = 2800;
+const BUILD_MS = 3600;
+const REVIEW_MS = 3200;
+const FIX_MS = 3200;
+const SCENES_MS = 3200;
 /** A second click this soon was meant for the button's last label. */
 const DOUBLE_CLICK_MS = 450;
 
 class ConductorDemo extends HTMLElement {
   #lanes = [...this.querySelectorAll<HTMLElement>("[data-lane]")];
   #steps = [...this.querySelectorAll<HTMLElement>("[data-step]")];
-  #tasks = [...this.querySelectorAll<HTMLInputElement>("input")];
   #face = this.querySelector<HTMLElement>("[data-face]")!;
   #say = this.querySelector<HTMLElement>("[data-say]")!;
+  #opening = this.#say.textContent!.trim();
   #main = this.querySelector<HTMLElement>("[data-main]")!;
   #reset = this.querySelector<HTMLElement>("[data-reset]")!;
   #timers = new Timers();
-  #state: State = "idle";
+  #state: State = "asked";
   #since = 0;
-  /** Its plan is there from the start, so there is nothing to clear back to. */
-  #rests = this.hasAttribute("data-rest");
   /** Where the wait ends. The main button goes straight there. */
   #next = () => {};
 
   connectedCallback() {
     this.#main.addEventListener("click", () => {
       if (performance.now() - this.#since < DOUBLE_CLICK_MS) return;
-      if (this.#state === "idle") this.#plan();
-      else if (this.#state === "planned") this.#handOff();
+      if (this.#state === "asked") this.#handOff();
       else if (this.#state === "failed") this.#sendBack();
-      else if (this.#state === "ready") this.#merge();
-      else if (this.#state !== "merged") {
+      else if (this.#state === "waiting") this.#settle();
+      else if (this.#state === "working") {
         this.#timers.clear();
         this.#next();
       }
@@ -68,26 +50,18 @@ class ConductorDemo extends HTMLElement {
     this.#reset.addEventListener("click", () => {
       if (this.#reset.ariaDisabled !== "true") this.#clear();
     });
-    for (const task of this.#tasks) {
-      task.addEventListener("change", () => this.#clear());
-    }
-    // The browser can bring back a choice from an earlier visit.
     this.#clear();
   }
   disconnectedCallback() {
     this.#timers.clear();
   }
 
-  get #task(): Task {
-    return JSON.parse(this.#tasks.find((task) => task.checked)!.dataset.task!);
-  }
-
   #set(state: State, step: Step, say: string) {
     this.#state = this.dataset.state = state;
     this.#face.dataset.face = FACES[state];
     this.#since = performance.now();
-    this.#main.ariaDisabled = String(state === "merged");
-    this.#reset.ariaDisabled = String(state === "idle");
+    this.#main.ariaDisabled = String(state === "done");
+    this.#reset.ariaDisabled = String(state === "asked");
     showLabel(this.#main, state);
     this.#go(step, say);
   }
@@ -102,133 +76,88 @@ class ConductorDemo extends HTMLElement {
     this.#say.textContent = say;
   }
 
-  #write(name: string, text: string, inside: HTMLElement = this) {
-    inside.querySelector(`[data-${name}]`)!.textContent = text;
-  }
-  #lane(i: number, state: string, doing: string) {
-    this.#lanes[i].dataset.state = state;
-    this.#write("doing", doing, this.#lanes[i]);
-  }
-  #all(state: string, doing: string) {
-    this.#lanes.forEach((_, i) => this.#lane(i, state, doing));
+  #lane(agent: 1 | 2 | 3, state: Lane, doing: string) {
+    const lane = this.#lanes[agent - 1];
+    lane.dataset.state = state;
+    lane.querySelector("[data-doing]")!.textContent = doing;
   }
 
   #clear() {
     this.#timers.clear();
-    const { done, leaveOut, pieces } = this.#task;
-    this.dataset.written = "";
-    this.#write("done", done);
-    this.#write("out", leaveOut);
-    pieces.forEach(({ job, edge }, i) => {
-      this.#write("who", `Piece ${i + 1}`, this.#lanes[i]);
-      this.#write("job", job, this.#lanes[i]);
-      this.#write("edge", edge, this.#lanes[i]);
-    });
-    this.#all("idle", "");
-    this.#set(
-      "idle",
-      "plan",
-      "Pick a task. I scope it before any agent starts.",
-    );
-    if (this.#rests) {
-      this.#lanes.forEach((lane, i) =>
-        this.#write("who", `Agent ${i + 1}`, lane),
-      );
-      this.#all("waiting", "Standing by");
-      this.#written("I scoped it first. The agents are standing by.");
-      this.#reset.ariaDisabled = "true";
-    }
-  }
-
-  #written(say: string) {
-    this.dataset.written = BEATS.map(({ part }) => part).join(" ");
-    this.#set("planned", "plan", say);
-  }
-
-  #plan() {
-    this.#next = () => this.#written("That's the plan. Ready when you are.");
-    if (reducedMotion()) return this.#next();
-    let time = 0;
-    BEATS.forEach(({ part, says, ms }, i) => {
-      const write = () => {
-        this.dataset.written += ` ${part}`;
-        this.#say.textContent = says;
-      };
-      if (i === 0) {
-        this.#set("planning", "plan", says);
-        write();
-      } else this.#timers.after(time, write);
-      time += ms;
-    });
-    this.#timers.after(time, this.#next);
+    this.#lane(1, "waiting", "Standing by");
+    this.#lane(2, "waiting", "Standing by");
+    this.#lane(3, "waiting", "Standing by");
+    this.#set("asked", "ask", this.#opening);
   }
 
   #handOff() {
-    this.#lanes.forEach((lane, i) =>
-      this.#write("who", `Agent ${i + 1}`, lane),
-    );
-    this.#all("working", "Building");
+    this.#lane(1, "working", "Building");
     this.#set(
       "working",
       "build",
-      "They build at once, each in its own copy of the code.",
+      "Agent 1 goes first. The title scenes get built on top of its work.",
     );
     this.#next = () => this.#fail();
     if (reducedMotion()) return this.#next();
     this.#timers.after(BUILD_MS, () => {
-      this.#all("working", "Testing");
-      this.#go("test", "Now the tests. Every edge case has one.");
+      this.#lane(1, "passed", "Built");
+      this.#lane(2, "working", "Reviewing");
+      this.#go(
+        "review",
+        "Agent 2 didn't build any of it. Its job is to find what's wrong.",
+      );
     });
-    this.#timers.after(BUILD_MS + TEST_MS, this.#next);
+    this.#timers.after(BUILD_MS + REVIEW_MS, this.#next);
   }
 
   #fail() {
-    const { failing } = this.#task;
-    this.#all("passed", "Tests pass");
-    this.#lane(failing, "failed", "Test failed");
+    this.#lane(1, "failed", "Needs a fix");
+    this.#lane(2, "passed", "Found 7 problems");
     this.#set(
       "failed",
-      "test",
-      `Hold on. Agent ${failing + 1} missed its edge case. It was in the plan, so a test caught it.`,
+      "review",
+      "On a quick scroll, the title snapped into the header instead of flying. Agent\u00a02 caught it.",
     );
   }
 
   #sendBack() {
-    const { failing } = this.#task;
-    this.#lane(failing, "working", "Fixing it");
+    this.#lane(1, "working", "Fixing all seven");
     this.#set(
       "working",
-      "test",
-      `Agent ${failing + 1} fixes it and tests again. The others wait.`,
+      "review",
+      "Agent 1 fixes all seven. Nothing merges until it has.",
     );
-    this.#next = () => this.#ready();
+    this.#next = () => this.#ask();
     if (reducedMotion()) return this.#next();
     this.#timers.after(FIX_MS, () => {
-      this.#all("working", "In review");
+      this.#lane(1, "passed", "Merged");
+      this.#lane(3, "working", "Building");
       this.#go(
-        "review",
-        "All the tests pass. Now screenshots, and a review of each one.",
+        "scenes",
+        "The fix is in. Now Agent 3 builds a scene for each title.",
       );
     });
-    this.#timers.after(FIX_MS + REVIEW_MS, this.#next);
+    this.#timers.after(FIX_MS + SCENES_MS, this.#next);
   }
 
-  #ready() {
-    const { risk } = this.#task;
-    this.#all("ready", "Ready");
+  #ask() {
+    this.#lane(1, "passed", "Merged");
+    this.#lane(3, "passed", "Merged");
     this.#set(
-      "ready",
-      "merge",
-      `Tests pass. AI rates this high risk: ${risk}. I check it first.`,
+      "waiting",
+      "call",
+      "The build is in. The words still wait for me, like “I lead a team of five, and I still build.”",
     );
   }
 
-  #merge() {
-    this.#all("merged", "Merged");
+  #settle() {
+    this.#lane(1, "done", "Merged");
+    this.#lane(2, "done", "Found 7 problems");
+    this.#lane(3, "done", "Merged");
     this.#set(
-      "merged",
-      "merge",
-      `I checked it myself, because ${this.#task.risk}. Merged. Nice work, everyone.`,
+      "done",
+      "call",
+      "I changed it to “I run a team of three engineers and a designer, and I build and ship every day.”",
     );
   }
 }

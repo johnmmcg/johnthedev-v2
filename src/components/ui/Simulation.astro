@@ -1,5 +1,5 @@
 ---
-/* The tag that says a demo is made up. */
+/* The tag that says what a demo is: a simulation, unless `label` says otherwise. */
 interface Props {
   label?: string;
   class?: string;
@@ -9,9 +9,11 @@ const { label = "Simulation", class: className, ...rest } = Astro.props;
 
 <p class:list={["simulation", className]} {...rest}>
   <b>{label}</b>
-  <span>
-    <slot />
-  </span>
+  {Astro.slots.has("default") && (
+    <span>
+      <slot />
+    </span>
+  )}
 </p>
 
 <style>

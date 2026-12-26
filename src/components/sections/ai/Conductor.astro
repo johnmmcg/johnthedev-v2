@@ -1,77 +1,54 @@
 ---
-/* John plans a made-up task, then conducts three agents through it. The visitor presses
-   one button for each of John's calls: plan, hand off, send back, merge. Between presses
-   only one thing changes at a time, and the same button skips the wait. The script is in conductor.ts. */
+/* A real run from building this site, one press for each time it stopped: hand it over,
+   send it back, settle the words. Between presses only one thing changes at a time, and
+   the same button skips the wait. The script is in conductor.ts, the facts in data/ai.ts. */
 import conduct from "../../../assets/drawings/ai/conduct.webp";
 import cue from "../../../assets/drawings/ai/cue.webp";
 import finale from "../../../assets/drawings/ai/finale.webp";
 import hold from "../../../assets/drawings/ai/hold.webp";
-import plan from "../../../assets/drawings/ai/plan.webp";
-import { tasks } from "../../../data/ai";
+import { run } from "../../../data/ai";
 import BrushButton from "../../ui/BrushButton.astro";
-import BrushChip from "../../ui/BrushChip.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Simulation from "../../ui/Simulation.astro";
 import Swap from "../../ui/Swap.astro";
 import Agent from "./Agent.astro";
 
-interface Props {
-  /** Open on the written plan, one press from handing it off, instead of a blank one. */
-  rest?: boolean;
-}
-const { rest } = Astro.props;
-const faces = { plan, cue, conduct, hold, finale };
+const faces = { cue, conduct, hold, finale };
 const steps = {
-  plan: "Plan",
+  ask: "Ask",
   build: "Build",
-  test: "Test",
   review: "Review",
-  merge: "Merge",
+  scenes: "Scenes",
+  call: "My call",
 };
-const [first] = tasks;
 ---
 
-<conductor-demo
-  class="demo on-raise"
-  data-state="planned"
-  data-written="done out jobs edges"
-  data-rest={rest}
->
+<conductor-demo class="demo on-raise" data-state="asked">
   <div class="podium on-field">
     <div class="score">
-      <Simulation class="made-up">Made-up tasks. No real code runs.</Simulation>
-      <fieldset>
-        <legend class="sr-only">Pick a task</legend>
-        <div class="tasks">
-          {tasks.map((task, i) => (
-            <BrushChip
-              class="task"
-              name="ai-task"
-              value={task.name}
-              checked={i === 0}
-              data-task={JSON.stringify(task)}
-            >
-              {task.name}
-            </BrushChip>
-          ))}
-        </div>
-      </fieldset>
+      <Simulation class="tag" label="A real run, from building this site" />
       <p class="say" role="status" data-say>
-        I scope the work before any agent starts.
+        I'd approved the design, so I said go. Three agents took this part.
       </p>
+      {/* What the script would play. */}
+      <noscript>
+        <p class="say">
+          Three agents took this part. On a quick scroll, the title snapped into
+          the header instead of flying. Agent&nbsp;2 caught it, and Agent&nbsp;1
+          fixed it before anything merged.
+        </p>
+      </noscript>
       <div class="actions">
         <BrushButton class="main" data-main>
           <Swap
             labels={{
-              idle: "Plan it first",
-              planning: "Skip ahead",
-              planned: "Hand it to the agents",
+              asked: "Hand it to the agents",
               working: "Skip ahead",
               failed: "Send it back",
-              ready: "Merge all three",
-              merged: "Merged",
+              waiting: "Change the line",
+              done: "Done",
             }}
-            ticked="merged"
+            ticked="done"
           />
         </BrushButton>
         <BrushButton look="quiet" data-reset aria-disabled="true">
@@ -83,14 +60,14 @@ const [first] = tasks;
       class="faces"
       role="img"
       aria-label="John, in drawing form, conducting with a baton. His face follows how the agents are doing."
-      data-face="plan"
+      data-face="cue"
     >
       {Object.entries(faces).map(([name, face]) => (
         <div data-name={name}>
           <Drawing
             src={face}
             alt=""
-            sizes="(min-width: 48rem) 288px, 128px"
+            sizes="(min-width: 75rem) 288px, (min-width: 48rem) 24vw, 128px"
             widths={[256, 384, 576, 800]}
           />
         </div>
@@ -104,38 +81,39 @@ const [first] = tasks;
     ))}
   </ol>
 
-  <dl class="scope">
+  <dl class="facts">
     <div>
-      <dt>Done means</dt>
-      <dd data-done data-part="done">
-        {first.done}
+      <dt>The ask</dt>
+      <dd>{run.ask}</dd>
+    </div>
+    <div>
+      <dt>My call</dt>
+      <dd>
+        {run.call.text} <a href={run.call.href}>{run.call.link}</a>.
       </dd>
     </div>
     <div>
-      <dt>Left out</dt>
-      <dd data-out data-part="out">
-        {first.leaveOut}
+      <dt>The result</dt>
+      <dd>
+        <a href={run.result.href}>{run.result.link}</a> {run.result.text}
       </dd>
     </div>
   </dl>
 
   <ol class="lanes" role="list">
-    {first.pieces.map(({ job, edge }, i) => (
-      <li class="lane" data-lane data-state="idle">
-        <h4 data-who>Piece {i + 1}</h4>
-        <p class="job" data-job data-part="jobs">
-          {job}
-        </p>
+    {run.agents.map(({ job, note, commit, href }, i) => (
+      <li class="lane" data-lane data-state="waiting">
+        <h4>Agent {i + 1}</h4>
+        <p class="job">{job}</p>
         <div class="player">
           <Agent player={i} />
         </div>
-        <p class="edge">
-          <b>Edge case</b>
-          <span data-edge data-part="edges">
-            {edge}
-          </span>
+        <p class="commit">
+          <b>{note}</b> <a href={href}>{commit}</a>
         </p>
-        <p class="doing" data-doing />
+        <p class="doing" data-doing>
+          Standing by
+        </p>
       </li>
     ))}
   </ol>
@@ -166,29 +144,10 @@ const [first] = tasks;
   .score {
     display: contents;
   }
-  .podium :global(.made-up) {
+  .podium :global(.tag) {
     grid-column: 1 / -1;
     padding: 0.625rem 0.75rem 0;
     font-size: 0.875rem;
-  }
-  fieldset {
-    grid-column: 1 / -1;
-    min-width: 0;
-    padding: 0.5rem 0.625rem 0;
-  }
-  .tasks {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.375rem;
-  }
-  .tasks :global(.task) {
-    min-height: 3.25rem;
-    padding: 0.25rem 0.375rem;
-    border-radius: 0.75rem;
-    font-size: 0.9375rem;
-    line-height: 1.15;
-    text-align: center;
-    text-wrap: balance;
   }
   .say {
     align-self: center;
@@ -200,6 +159,9 @@ const [first] = tasks;
     font-weight: 600;
     line-height: 1.25;
     text-wrap: pretty;
+  }
+  noscript {
+    display: contents;
   }
   .faces {
     display: grid;
@@ -215,7 +177,6 @@ const [first] = tasks;
       opacity 90ms linear,
       transform var(--t2) var(--ease);
   }
-  .faces[data-face="plan"] [data-name="plan"],
   .faces[data-face="cue"] [data-name="cue"],
   .faces[data-face="conduct"] [data-name="conduct"],
   .faces[data-face="hold"] [data-name="hold"],
@@ -242,7 +203,7 @@ const [first] = tasks;
     }
   }
 
-  /* Plan, Build, Test, Review, Merge: the one thing that says how far along it is. */
+  /* The one thing that says how far along it is. */
   .steps {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -268,32 +229,14 @@ const [first] = tasks;
     font-weight: 700;
   }
 
-  /* The plan is written in part by part. */
-  [data-part] {
-    transition:
-      opacity var(--t3) var(--ease) calc(var(--nth, 0) * 380ms),
-      transform var(--t3) var(--ease) calc(var(--nth, 0) * 380ms);
-  }
-  .demo:not([data-written~="done"]) [data-part="done"],
-  .demo:not([data-written~="out"]) [data-part="out"],
-  .demo:not([data-written~="jobs"]) [data-part="jobs"],
-  .demo:not([data-written~="edges"]) [data-part="edges"] {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(0.375rem);
-    transition: none;
-  }
-  [data-edge] {
-    display: inline-block;
-  }
-  .scope {
+  .facts {
     display: grid;
     gap: 0.125rem;
     padding: 0 0.375rem 0.625rem;
     font-size: var(--text-0);
     line-height: 1.3;
   }
-  .scope > div {
+  .facts > div {
     display: flex;
     gap: 0.5rem;
   }
@@ -309,7 +252,7 @@ const [first] = tasks;
   .lane {
     display: grid;
     grid-template:
-      "who doing player" auto "job job player" auto "edge edge edge" auto / auto
+      "who doing player" auto "job job player" auto "commit commit commit" auto / auto
       minmax(0, 1fr) 2.75rem;
     align-items: center;
     gap: 0.125rem 0.5rem;
@@ -328,17 +271,14 @@ const [first] = tasks;
   .lane:nth-child(3) {
     --nth: 2;
   }
-  .demo:not([data-written~="jobs"]) .lane {
-    border-style: dashed;
-  }
-  .lane:not([data-state="idle"]) {
+  .lane:not([data-state="waiting"]) {
     border-color: var(--ink);
   }
   .lane[data-state="failed"] {
     border-color: var(--accent-designer);
     box-shadow: inset 0 0 0 1px var(--accent-designer);
   }
-  .lane[data-state="merged"] {
+  .lane[data-state="done"] {
     --late: calc(var(--nth, 0) * 160ms);
     --c-mute: var(--on-field);
     --c-rule: color-mix(in srgb, var(--on-field) 30%, transparent);
@@ -369,36 +309,26 @@ const [first] = tasks;
     color: var(--accent-designer);
     font-weight: 700;
   }
-  .edge {
-    grid-area: edge;
+  .commit {
+    grid-area: commit;
     font-size: var(--text-0);
     line-height: 1.25;
   }
-  .edge b {
+  .commit b {
     margin-right: 0.25rem;
     color: var(--c-mute);
     font-weight: 600;
   }
-  .lane[data-state="failed"] .edge {
-    color: var(--accent-designer);
-    font-weight: 650;
+  /* A finger's height, without the room it would take. */
+  .commit a {
+    display: inline-block;
+    margin-block: -0.875rem;
+    padding-block: 0.875rem;
   }
-  .lane[data-state="failed"] .edge b {
-    color: inherit;
-  }
-  /* Each agent hops onto its card when the plan is handed over. */
+
   .player {
     grid-area: player;
     align-self: start;
-    transform-origin: 50% 100%;
-    transition:
-      opacity var(--t1) linear calc(var(--nth, 0) * 260ms),
-      transform var(--t3) var(--ease) calc(var(--nth, 0) * 260ms);
-  }
-  .lane[data-state="idle"] .player {
-    opacity: 0;
-    transform: translateY(0.75rem) scale(0.7);
-    transition: none;
   }
 
   /* Right under what he says. On a phone his drawing stands on them. */
@@ -418,21 +348,17 @@ const [first] = tasks;
     flex: 1;
   }
 
-  /* Without script it is a picture of a plan. */
-  :global(html:not([data-js])) .demo :is(fieldset, .steps, .actions) {
+  /* Without script it is the whole run, told at once. */
+  :global(html:not([data-js])) .demo :is([data-say], .steps, .actions, .doing) {
     display: none;
   }
-  :global(html:not([data-js])) .scope {
+  :global(html:not([data-js])) .facts {
     padding-top: 0.625rem;
   }
 
   @media (max-width: 22.49rem) {
     .podium {
       grid-template-columns: minmax(0, 1fr) 6rem;
-    }
-    .tasks :global(.task) {
-      padding-inline: 0.125rem;
-      font-size: 0.875rem;
     }
     .steps li {
       font-size: 0.875rem;
@@ -453,7 +379,7 @@ const [first] = tasks;
       padding: 0.75rem;
     }
     .podium {
-      grid-template-columns: minmax(0, 1fr) 18rem;
+      grid-template-columns: minmax(0, 1fr) clamp(13rem, 24vw, 18rem);
       column-gap: 1.5rem;
       min-height: 20.5rem;
       border-radius: 0.9375rem;
@@ -464,23 +390,8 @@ const [first] = tasks;
       justify-items: start;
       padding: 1.125rem 0 1.375rem 1.25rem;
     }
-    .podium :global(.made-up),
-    fieldset {
+    .podium :global(.tag) {
       padding: 0;
-      font-size: var(--text-0);
-    }
-    .podium :global(.made-up) {
-      order: 2;
-    }
-    .tasks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.625rem;
-    }
-    .tasks :global(.task) {
-      min-height: 2.75rem;
-      padding-inline: 1rem;
-      border-radius: 99px;
       font-size: var(--text-0);
     }
     .say {
@@ -503,8 +414,8 @@ const [first] = tasks;
       gap: 0.5rem;
       padding: 1rem 0.25rem 0.875rem;
     }
-    .scope {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 1rem;
       padding: 0 0.25rem 0.875rem;
       font-size: var(--text-1);
@@ -515,7 +426,7 @@ const [first] = tasks;
     }
     .lane {
       grid-template:
-        "who player" auto "job player" 1fr "edge edge" auto "doing doing" auto / minmax(
+        "who player" auto "job player" 1fr "commit commit" auto "doing doing" auto / minmax(
           0,
           1fr
         )
@@ -531,13 +442,13 @@ const [first] = tasks;
       line-height: 1.25;
       text-wrap: balance;
     }
-    .edge {
+    .commit {
       margin-top: 0.375rem;
       padding-top: 0.625rem;
       border-top: 1px solid var(--c-rule);
       font-size: var(--text-1);
     }
-    .edge b {
+    .commit b {
       display: block;
       font-size: var(--text-0);
     }
@@ -547,9 +458,8 @@ const [first] = tasks;
     }
     .actions {
       grid-area: auto;
-      order: 1;
       gap: 0.5rem;
-      padding: 0 0 1.25rem;
+      padding: 0;
       border-top: 0;
     }
     .actions > :global(*) {

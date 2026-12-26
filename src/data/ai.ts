@@ -1,59 +1,48 @@
-/* The words of the AI section's demo and skill lists. The tasks are made up. */
+/* The words of the AI section's demo and skill lists. */
 
 export const jstack = "https://github.com/johnmmcg/jstack";
 const tstack = "https://github.com/t3dotgg/tstack";
 export const skillPage = (name: string) => `${jstack}/tree/main/skills/${name}`;
 
-/** Each piece of the plan is one small pull request for one agent, with the edge case it
-    owns. `failing` is the agent whose edge case fails its test once.
-    `risk` is why the change needs John's review before it merges. */
-export const tasks = [
-  {
-    name: "Add a loading state",
-    done: "Nothing jumps while the page loads.",
-    leaveOut: "Redesigning the page.",
-    pieces: [
-      { job: "Hold the space", edge: "A small phone with large text" },
-      { job: "Show it while the page waits", edge: "A load that never ends" },
-      { job: "Test slow and fast loads", edge: "A load so fast it flashes" },
-    ],
-    failing: 1,
-    risk: "every visitor loads this page",
+const commit = (sha: string) =>
+  `https://github.com/johnmmcg/johnthedev-v2/commit/${sha}`;
+
+/** The run in the AI section's demo, from December 24, 2026. The commits hold what was
+    built, what was fixed, and when, so check them before a rewrite. It was one part of
+    a bigger night, with other agents building other sections. */
+export const run = {
+  ask: "Build my new site from the design I'd approved.",
+  call: {
+    text: "The words. The same day, I",
+    link: "changed one line",
+    href: commit("0a71fe6"),
   },
-  {
-    name: "Expire a document link",
-    done: "An old link stops working, and says why.",
-    leaveOut: "Links that renew themselves.",
-    pieces: [
-      {
-        job: "Give every link an end time",
-        edge: "Links that were already sent",
-      },
-      {
-        job: "Explain why it stopped",
-        edge: "Time runs out on an open page",
-      },
-      { job: "Test fresh and old links", edge: "It ends in another time zone" },
-    ],
-    failing: 2,
-    risk: "it sets who can open a file",
+  result: {
+    link: "The first screen",
+    href: "/?t=lead",
+    text: "at the top of this page.",
   },
-  {
-    name: "Fix a date on a receipt",
-    done: "The receipt shows the day the person paid.",
-    leaveOut: "A new receipt design.",
-    pieces: [
-      { job: "Find and fix the date", edge: "A payment just before midnight" },
-      { job: "Pin the bug with a test", edge: "The day the clocks change" },
-      {
-        job: "Check the other receipts",
-        edge: "A refund, which has two dates",
-      },
-    ],
-    failing: 0,
-    risk: "receipts are payment records",
-  },
-];
+  agents: [
+    {
+      job: "Build the title and header",
+      note: "Commit",
+      commit: "rebuild the shell for the redesign",
+      href: commit("6307178"),
+    },
+    {
+      job: "Review it, and try to break it",
+      note: "The fix",
+      commit: "fix seven review findings in the shell",
+      href: commit("30cb36a"),
+    },
+    {
+      job: "Build a scene for each title",
+      note: "Commit",
+      commit: "build the six title scenes",
+      href: commit("a9f682e"),
+    },
+  ],
+};
 
 interface Skill {
   name: string;
