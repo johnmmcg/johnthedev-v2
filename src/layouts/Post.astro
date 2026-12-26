@@ -16,7 +16,7 @@ const { title, description, author, date } = post;
   description={description ?? `${title}, by ${author}.`}
   back={back}
 >
-  <article>
+  <article class="post">
     <header>
       <h1>{title}</h1>
       {description && <p class="about">{description}</p>}
@@ -30,6 +30,15 @@ const { title, description, author, date } = post;
 </Page>
 
 <style>
+  /* The sections of a post, and the names under them, one size down from a page's own. */
+  .post.post :global(h2) {
+    font-size: var(--text-2);
+  }
+  .post.post :global(h3) {
+    margin-top: 0.5rem;
+    font: 650 var(--text-1) / 1.5 var(--font-text);
+    letter-spacing: normal;
+  }
   header {
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--rule);
