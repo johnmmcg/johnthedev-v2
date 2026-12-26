@@ -1,0 +1,192 @@
+---
+import Agent from "../../components/sections/ai/Agent.astro";
+
+/* How John's team has grown, beside one review comment on its way to a commit. The
+   people have no names here, and the comment is made up. */
+---
+
+<div class="growth">
+  <div>
+    <h3>How my team has grown</h3>
+    <dl>
+      <div>
+        <dt>Two senior engineers</dt>
+        <dd>They now own more features and projects, with me as their lead.</dd>
+      </div>
+      <div>
+        <dt>A designer</dt>
+        <dd>
+          They've leaned into the technical side. With my guidance, they make
+          some changes on their own with AI agents. Some commits start straight
+          from their comments, through <span class="name">figjam-review</span>,
+          a skill I wrote.
+        </dd>
+      </div>
+    </dl>
+  </div>
+  <figure class="on-raise">
+    <figcaption>
+      <b>From a comment to a commit</b>
+      <span>Made-up example</span>
+    </figcaption>
+    <ol role="list">
+      <li>
+        <span class="mark pen" aria-hidden="true">
+          <svg viewBox="0 0 40 30">
+            <path d="M11 25l2-8L26 4l6 6-13 13zM22 8l6 6" />
+          </svg>
+        </span>
+        <div>
+          <b>Designer</b>
+          <p>Can this button say what it does?</p>
+        </div>
+      </li>
+      <li>
+        <span class="mark" aria-hidden="true">
+          <Agent />
+        </span>
+        <div>
+          <b>Agent</b>
+          <p>Changed “Submit” to “See my price.” New screenshots are up.</p>
+        </div>
+      </li>
+      <li>
+        <span class="mark commit" aria-hidden="true">
+          <svg viewBox="0 0 40 30">
+            <path d="M4 15h10M26 15h10M14 15a6 6 0 1 0 12 0a6 6 0 1 0-12 0" />
+          </svg>
+        </span>
+        <div>
+          <b>Commit</b>
+          <p>Name the action on the quote button</p>
+        </div>
+      </li>
+    </ol>
+  </figure>
+</div>
+
+<style>
+  .growth {
+    display: grid;
+    gap: 1.5rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  dl {
+    display: grid;
+    gap: 0.875rem;
+    margin-top: 0.875rem;
+  }
+  dt {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  dd,
+  p {
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .name {
+    white-space: nowrap;
+  }
+  figure {
+    align-self: start;
+    padding: 1.25rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+  }
+  figcaption b {
+    font-family: var(--font-display);
+    font-size: var(--text-1);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  figcaption span {
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  ol {
+    display: grid;
+    margin-top: 1rem;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+    padding-bottom: 1.125rem;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  /* One line runs from the comment to the commit. */
+  li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 2.75rem;
+    bottom: 0;
+    left: calc(1.375rem - 1px);
+    width: 2px;
+    background: var(--ink);
+  }
+  li b {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.875rem;
+    background: var(--field-puzzle);
+    color: #1b1813;
+  }
+  .pen {
+    background: var(--field-designer);
+  }
+  .commit {
+    background: var(--field-lead);
+  }
+  .mark svg {
+    width: 1.75rem;
+    overflow: visible;
+  }
+  /* The little Claude is drawn to the edges of its box. */
+  .mark :global(.agent) {
+    width: 2.125rem;
+    translate: 0 0.125rem;
+  }
+  :is(.pen, .commit) svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (min-width: 60rem) {
+    .growth {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+    figure {
+      align-self: center;
+      padding: 1.75rem;
+    }
+  }
+</style>

@@ -95,6 +95,7 @@ export const stops: Stop[] = [
     ],
     professional: [
       "Tech lead for a staff engineer, two senior engineers, and a designer, with regular 1:1s.",
+      "Helped the two senior engineers take on more features and projects, and the designer ship some changes on their own with AI agents.",
       "Architected a new insurance product. I set its technical direction and laid the foundation its growth is built on.",
       "Plan and launch major new products, from scoping to the staged rollout.",
       "Folded two enrollment flows into one.",

@@ -14,6 +14,7 @@ import Models from "../plans/b/Models.astro";
 import Also from "../plans/d/Also.astro";
 import Band from "../plans/d/Band.astro";
 import Experiment from "../plans/d/Experiment.astro";
+import Growth from "../plans/d/Growth.astro";
 import LeadWeek from "../plans/LeadWeek.astro";
 import Lineup from "../plans/Lineup.astro";
 import Home from "../layouts/Home.astro";
@@ -28,10 +29,11 @@ import Standard from "../plans/Standard.astro";
     id="lead"
     claim="I set direction, coach, and still build."
     proof="My team is a staff engineer, two senior engineers, a designer, and me."
-    more="My week, and how I experiment"
+    more="My week, team, and experiments"
   >
     <TeamCall slot="side" />
     <LeadWeek />
+    <Growth />
     <Experiment />
   </Band>
   <Band
