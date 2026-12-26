@@ -1,12 +1,11 @@
 ---
-import type { Shape } from "../../../../data/mathematics";
 import { nodeName, readBoard } from "./board";
 
 /* A board of sixteen nodes. Each is a button, and live-board.ts turns them. `only` leaves
-   one node to tap, and marks it. */
+   one node to tap, and lights it. */
 interface Props {
   code: string;
-  only?: Shape;
+  only?: number;
 }
 const { code, only } = Astro.props;
 ---
@@ -16,8 +15,8 @@ const { code, only } = Astro.props;
     <button
       type="button"
       data-shape={node.shape}
-      data-reached={node.shape === only ? "" : undefined}
-      disabled={only !== undefined && node.shape !== only}
+      data-reached={i === only ? "" : undefined}
+      disabled={only !== undefined && i !== only}
       style={node.turns ? `--turn: ${node.turns * 90}deg` : undefined}
       aria-label={nodeName(node, i)}
     >

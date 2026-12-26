@@ -8,6 +8,7 @@ export function liveBoard(root: HTMLElement) {
   const code = root.dataset.board!;
   const nodes = [...root.querySelectorAll<HTMLButtonElement>("button")];
   let board = readBoard(code);
+  const lit = nodes.filter((node) => "reached" in node.dataset);
   let clean = true;
   /** Goes up on every reset, so whatever was still playing knows to stop. */
   let run = 0;
@@ -33,6 +34,7 @@ export function liveBoard(root: HTMLElement) {
     board = rewound(board, code);
     nodes.forEach((_, i) => paint(i));
     unmark();
+    lit.forEach((node) => (node.dataset.reached = ""));
   };
 
   return {
@@ -48,15 +50,24 @@ export function liveBoard(root: HTMLElement) {
       reset();
       return wait(still ? 0 : 450);
     },
-    /** Plays a tap, `pace` ms a turn. False if the board was reset before it ended. */
-    async play(move: Move, pace: number, onTurn?: () => void) {
+    /** Plays a tap, `pace` ms a turn. False if the board was reset before it ended. With
+        reduced motion it goes straight to the end, unless it is played `inSteps`. */
+    async play(
+      move: Move,
+      pace: number | ((turn: number) => number),
+      onTurn?: (turn: number) => void,
+      inSteps = false,
+    ) {
+      let turn = 0;
       clean = false;
       unmark();
       for (const i of tap(board, move)) {
         paint(i);
         nodes[i].dataset.reached = "";
-        onTurn?.();
-        if (!reducedMotion() && !(await wait(pace))) return false;
+        onTurn?.(++turn);
+        if (reducedMotion() && !inSteps) continue;
+        const ms = typeof pace === "number" ? pace : pace(turn);
+        if (!(await wait(ms))) return false;
       }
       return true;
     },

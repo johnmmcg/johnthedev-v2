@@ -6,7 +6,8 @@ import Swap from "../../../ui/Swap.astro";
 import Say from "../Say.astro";
 
 /* What goes with one card: a count, a line that says what is happening, and buttons.
-   toys.ts runs them, and deck.ts turns the card over. */
+   toys.ts runs them, and deck.ts turns the card over. Every card fits in the same few rows,
+   so the ones with less don't leave a hole. */
 interface Props {
   id: CardId;
   current: boolean;
@@ -14,19 +15,20 @@ interface Props {
 const { id, current } = Astro.props;
 
 const count: Partial<Record<CardId, string>> = {
+  how: "Taps",
   chain: "Turns",
   spread: "Taps",
-  detour: "Moves",
-  loop: "Moves",
-  hardest: "Moves",
+  detour: "Taps",
+  loop: "Taps",
+  hardest: "Taps",
 };
 const buttons: Partial<Record<CardId, Record<string, string>>> = {
+  how: { play: "Play one tap" },
   chain: { play: "Play the chain" },
-  spread: { reset: "Start over" },
   detour: { short: "Play the 3", long: "Play the 5" },
-  loop: { reset: "Start over" },
-  hardest: { show: "Show the 6", reset: "Start over" },
+  hardest: { show: "Show the 6" },
 };
+const resets = id === "spread" || id === "loop" || id === "hardest";
 const longest = Object.values(says[id]).map((line) =>
   typeof line === "string" ? line : line(1, 99, false),
 );
@@ -39,11 +41,22 @@ const longest = Object.values(says[id]).map((line) =>
   data-for={id}
   data-current={current ? "" : undefined}
 >
-  {count[id] && (
-    <p class="count">
-      {count[id]} <b data-count>0</b>
-    </p>
-  )}
+  <div class="count">
+    {count[id] ? (
+      <p>
+        {count[id]} <b data-count>0</b>
+      </p>
+    ) : (
+      <p>
+        Boards <b class="exact">3,834,163,577,244,032</b>
+      </p>
+    )}
+    {resets && (
+      <BrushButton look="quiet" small data-press="reset">
+        Start over
+      </BrushButton>
+    )}
+  </div>
   <Say start={says[id].start} longest={longest} />
   {id === "hardest" && (
     <div
@@ -61,17 +74,19 @@ const longest = Object.values(says[id]).map((line) =>
   )}
   <div class="row">
     {Object.entries(buttons[id] ?? {}).map(([name, label]) => (
-      <BrushButton
-        small
-        look={name === "reset" ? "quiet" : "solid"}
-        data-press={name}
-      >
+      <BrushButton small data-press={name}>
         {label}
       </BrushButton>
     ))}
-    <BrushButton look="quiet" small data-turn>
-      <Swap labels={{ why: "Why it's true", back: "Turn it back" }} />
-    </BrushButton>
+    {id === "how" ? (
+      <BrushButton look="quiet" small data-onward>
+        See the math
+      </BrushButton>
+    ) : (
+      <BrushButton look="quiet" small data-turn>
+        <Swap labels={{ why: "Why it's true", back: "Turn it back" }} />
+      </BrushButton>
+    )}
   </div>
 </div>
 
@@ -79,7 +94,7 @@ const longest = Object.values(says[id]).map((line) =>
   .controls {
     grid-area: 1 / 1;
     display: grid;
-    align-content: start;
+    align-content: space-between;
     gap: 0.75rem;
   }
   /* The label on a Swap would show through on its own. */
@@ -88,16 +103,29 @@ const longest = Object.values(says[id]).map((line) =>
     visibility: hidden;
   }
   .count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+  }
+  .count p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
     margin-inline: 0.375rem;
     font-weight: 600;
     line-height: 1.1;
   }
   .count b {
-    margin-left: 0.25rem;
     font-family: var(--font-display);
     font-size: 2.5rem;
     font-variant-numeric: lining-nums tabular-nums;
     font-weight: 400;
+  }
+  .count .exact {
+    font-size: min(1.375rem, 8.5cqi);
+    font-variant-numeric: lining-nums;
   }
   .row {
     display: flex;

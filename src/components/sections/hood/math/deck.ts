@@ -1,4 +1,4 @@
-/* Runs the deck of cards: one in front, turned over by a tap, changed by the arrows, the
+/* Runs the deck of cards: one in front, turned over by a tap if it has a back, changed by the arrows, the
    dots, a swipe, or the arrow keys while the focus is inside. index.astro loads this when
    the deck is about to be seen. */
 import { showLabel } from "../../../../lib/demo";
@@ -23,11 +23,13 @@ export function startDeck(root: HTMLElement) {
   const [status] = all("status");
   const dots = all("dot");
   const controls = all("for");
-  const turnButtons = all("turn");
   const cards = all("card").map((card, i) => {
-    const [front, back] = card.querySelectorAll<HTMLElement>("[data-side]");
+    const [front, back = null] =
+      card.querySelectorAll<HTMLElement>("[data-side]");
     const flip = front.parentElement!;
-    return { card, flip, front, back, reset: startToy(card, controls[i]) };
+    const button = controls[i].querySelector<HTMLElement>("[data-turn]");
+    const reset = startToy(card, controls[i]);
+    return { card, flip, front, back, button, reset };
   });
 
   let at = 0;
@@ -46,10 +48,11 @@ export function startDeck(root: HTMLElement) {
 
   /** Turns the front card over, or back. */
   const turn = async () => {
+    const { card, flip, front, back, button } = cards[at];
+    if (!back || !button) return;
     turned = !turned;
-    const { card, flip, front, back } = cards[at];
     card.toggleAttribute("data-turned", turned);
-    showLabel(turnButtons[at], turned ? "back" : "why");
+    showLabel(button, turned ? "back" : "why");
     if (reducedMotion()) return;
     const timing = {
       duration: TURN_MS,
@@ -121,24 +124,25 @@ export function startDeck(root: HTMLElement) {
   const step = (way: 1 | -1) =>
     go((at + way + cards.length) % cards.length, way);
   const turnOver = () => {
-    if (moving) return;
+    if (moving || !cards[at].back) return;
     void animate(turn);
     const { title, why } = cards[at].card.dataset;
     if (turned) status.textContent = `${title}. ${why}`;
   };
 
-  cards.forEach(({ card, front, back }, i) => {
-    [front, back].forEach((side, isBack) =>
+  cards.forEach(({ card, front, back, button }, i) => {
+    [front, back].forEach((side, isBack) => {
+      if (!side) return;
       startLean(side.querySelector<HTMLElement>(".lean")!, {
         may: () => i === at && !moving && turned === !!isBack,
-      }),
-    );
+      });
+    });
+    button?.addEventListener("click", turnOver);
     card.addEventListener("click", (event) => {
       if (swiped || (event.target as Element).closest("[data-board]")) return;
       turnOver();
     });
   });
-  turnButtons.forEach((button) => button.addEventListener("click", turnOver));
   // Playing the board brings it back to the front.
   controls.forEach((panel) =>
     panel.addEventListener("click", ({ target }) => {
@@ -147,6 +151,11 @@ export function startDeck(root: HTMLElement) {
   );
   all("previous")[0].addEventListener("click", () => step(-1));
   all("next")[0].addEventListener("click", () => step(1));
+  // This button goes away with its card, so the deck takes the focus.
+  all("onward")[0].addEventListener("click", () => {
+    root.focus({ preventScroll: true });
+    step(1);
+  });
   dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
 
   root.addEventListener("keydown", (event) => {

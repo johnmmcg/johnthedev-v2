@@ -1,21 +1,29 @@
 ---
-import { cards, type CardId } from "../../../../data/mathematics";
+import { cards, lines, type CardId } from "../../../../data/mathematics";
 import Board from "./Board.astro";
+import { readMoves } from "./board";
 import Notation from "./Notation.astro";
 import { withShapes } from "./shapes";
 
-/* One of unfurl's cards, front and back, with unfurl's colors and light. It is dark in both
-   themes, as it is in the game. Without script the front is a few plain lines of text. */
+/* One of unfurl's cards, with unfurl's colors and light. It is dark in both themes, as it is
+   in the game. The front is for everyone, and the back has the reason and the math. The first
+   card, on how the game works, has steps and no back. Without script the front is a few
+   plain lines of text. */
 interface Props {
   id: CardId;
   current: boolean;
 }
 const { id, current } = Astro.props;
 const card = cards[id];
-const { name, mark, hero, unit, caption, known, front, back } = card;
+const { name, mark, hero, unit, caption, board } = card;
+const how = "steps" in card ? card : undefined;
+const claim = "why" in card ? card : undefined;
+const lit =
+  id === "how" || id === "chain" ? readMoves(lines[id])[0].node : undefined;
 
-/** The signs for "every", "there is", a count, and "at most". */
+/** A question mark, and the signs for "every", "there is", a count, and "at most". */
 const marks = {
+  how: "M7.5 8.5a4.5 4.5 0 1 1 6.6 4C12.7 13.3 12 14 12 15.5M12 19.8v.01",
   every: "M5 4.5 12 19.5 19 4.5M8.3 11.5h7.4",
   exists: "M6.5 4.5h11v15h-11M9.5 12h8",
   count: "M10.2 4 8.2 20M15.8 4l-2 16M4.5 9h15M3.8 15h15",
@@ -27,8 +35,8 @@ const marks = {
   class="card"
   data-card={id}
   data-name={name}
-  data-title={card.title}
-  data-why={card.why.replaceAll("●", "circles").replaceAll("◆", "diamond")}
+  data-title={claim?.title}
+  data-why={claim?.why.replaceAll("●", "circle").replaceAll("◆", "diamond")}
   data-current={current ? "" : undefined}
 >
   <div class="flip">
@@ -47,42 +55,52 @@ const marks = {
               {hero}
               {unit && <span>{unit}</span>}
             </p>
-            <p set:html={withShapes(caption)} />
+            <p data-goal={how && ""} set:html={withShapes(caption)} />
           </div>
           <div class="art">
-            {card.board ? (
-              <Board code={card.board} only={id === "chain" ? 0 : undefined} />
+            {board ? (
+              <Board code={board} only={lit} />
             ) : (
               <>
                 <canvas
                   role="img"
                   aria-label="Small boards, running past every edge"
                 />
-                <p>at one a morning, 761 times the universe's age</p>
+                <p>
+                  playing one a day would take 761 times the age of the universe
+                </p>
               </>
             )}
           </div>
           <div class="plate foot">
-            <Notation {...front} />
-            <p class="known">{known}</p>
+            {how && (
+              <ol role="list">
+                {how.steps.map((step) => (
+                  <li data-step>{step}</li>
+                ))}
+              </ol>
+            )}
+            {claim && <p class="known">{claim.known}</p>}
           </div>
         </div>
       </div>
     </div>
-    <div class="side back" data-side>
-      <div class="face lean">
-        <div class="inside">
-          <i class="rays" aria-hidden="true"></i>
-          <div class="plate reason">
-            <p>{name}</p>
-            <Notation {...back} />
-            <h5>{card.title}</h5>
-            <p class="why" set:html={withShapes(card.why)} />
-            <p class="known">{known}</p>
+    {claim && (
+      <div class="side back" data-side>
+        <div class="face lean">
+          <div class="inside">
+            <i class="rays" aria-hidden="true" />
+            <div class="plate reason">
+              <p>{name}</p>
+              <h5>{claim.title}</h5>
+              <p class="why" set:html={withShapes(claim.why)} />
+              <Notation math={claim.math} key={claim.key} />
+              <p class="known">{claim.known}</p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    )}
   </div>
 </li>
 
@@ -106,6 +124,20 @@ const marks = {
     font-size: 1rem;
     font-weight: 400;
   }
+  /* The number of each step. */
+  ol {
+    display: grid;
+    gap: 0.25rem;
+    counter-reset: step;
+  }
+  li[data-step] {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    counter-increment: step;
+  }
+  li[data-step]::before {
+    content: counter(step);
+  }
 
   /* Without script. */
   :global(html:not([data-js])) .card {
@@ -113,8 +145,10 @@ const marks = {
     border-bottom: 1px solid var(--c-rule);
     line-height: 1.4;
   }
-  :global(html:not([data-js])) .card :is(.back, .art, svg),
-  :global(html:not([data-js])) .foot > :global(.notation) {
+  :global(html:not([data-js])) ol {
+    margin-top: 0.375rem;
+  }
+  :global(html:not([data-js])) .card :is(.back, .art, svg) {
     display: none;
   }
 
@@ -130,9 +164,12 @@ const marks = {
     font-size: 0.875rem;
     line-height: 1.25rem;
     text-align: center;
-    cursor: pointer;
     user-select: none;
     -webkit-touch-callout: none;
+  }
+  /* The ones that turn over. */
+  :global(html[data-js]) .card[data-why] {
+    cursor: pointer;
   }
   :global(html[data-js]) .card:not([data-current]) {
     visibility: hidden;
@@ -369,6 +406,7 @@ const marks = {
       display: grid;
       place-content: center;
       gap: 0.5rem;
+      padding-block: 0.25rem;
     }
     canvas {
       justify-self: center;
@@ -377,13 +415,17 @@ const marks = {
       mask-image: radial-gradient(closest-side, #000 55%, transparent);
     }
     .foot {
-      display: grid;
-      gap: 0.5rem;
       padding: 0.75rem;
     }
+    ol {
+      text-align: left;
+    }
+    /* What is happening on the board right now. In this font bold is no wider. */
+    :is([data-step], [data-goal])[data-on] {
+      color: var(--strong);
+      font-weight: 700;
+    }
     .known {
-      padding-top: 0.5rem;
-      border-top: 1px solid color-mix(in srgb, var(--strong) 16%, transparent);
       color: var(--strong);
       font-weight: 700;
     }
@@ -397,14 +439,17 @@ const marks = {
       text-align: left;
     }
     .reason h5 {
-      padding-top: 0.75rem;
-      border-top: 1px solid color-mix(in srgb, var(--strong) 16%, transparent);
       font-size: 1rem;
       line-height: 1.5rem;
     }
     .why {
       color: var(--strong);
       text-wrap: pretty;
+    }
+    .reason > :global(.notation) {
+      margin-top: 0.25rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid color-mix(in srgb, var(--strong) 16%, transparent);
     }
     .reason .known {
       margin-top: auto;
