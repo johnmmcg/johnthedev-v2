@@ -1,0 +1,115 @@
+---
+import { cards, says, type CardId } from "../../../../data/mathematics";
+import BrushButton from "../../../ui/BrushButton.astro";
+import BrushChip from "../../../ui/BrushChip.astro";
+import Swap from "../../../ui/Swap.astro";
+import Say from "../Say.astro";
+
+/* What goes with one card: a count, a line that says what is happening, and buttons.
+   toys.ts runs them, and deck.ts turns the card over. */
+interface Props {
+  id: CardId;
+  current: boolean;
+}
+const { id, current } = Astro.props;
+
+const count: Partial<Record<CardId, string>> = {
+  chain: "Turns",
+  spread: "Taps",
+  detour: "Moves",
+  loop: "Moves",
+  hardest: "Moves",
+};
+const buttons: Partial<Record<CardId, Record<string, string>>> = {
+  chain: { play: "Play the chain" },
+  spread: { reset: "Start over" },
+  detour: { short: "Play the 3", long: "Play the 5" },
+  loop: { reset: "Start over" },
+  hardest: { show: "Show the 6", reset: "Start over" },
+};
+const longest = Object.values(says[id]).map((line) =>
+  typeof line === "string" ? line : line(1, 99, false),
+);
+---
+
+<div
+  class="controls"
+  role="group"
+  aria-label={cards[id].name}
+  data-for={id}
+  data-current={current ? "" : undefined}
+>
+  {count[id] && (
+    <p class="count">
+      {count[id]} <b data-count>0</b>
+    </p>
+  )}
+  <Say start={says[id].start} longest={longest} />
+  {id === "hardest" && (
+    <div
+      class="row"
+      role="radiogroup"
+      aria-label="Which way a tap turns a node"
+    >
+      <BrushChip name="math-way" value="-1" autocomplete="off">
+        Turn left
+      </BrushChip>
+      <BrushChip name="math-way" value="1" checked autocomplete="off">
+        Turn right
+      </BrushChip>
+    </div>
+  )}
+  <div class="row">
+    {Object.entries(buttons[id] ?? {}).map(([name, label]) => (
+      <BrushButton
+        small
+        look={name === "reset" ? "quiet" : "solid"}
+        data-press={name}
+      >
+        {label}
+      </BrushButton>
+    ))}
+    <BrushButton look="quiet" small data-turn>
+      <Swap labels={{ why: "Why it's true", back: "Turn it back" }} />
+    </BrushButton>
+  </div>
+</div>
+
+<style>
+  .controls {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+  /* The label on a Swap would show through on its own. */
+  .controls:not([data-current]),
+  .controls:not([data-current]) :global(.swap > [data-shown]) {
+    visibility: hidden;
+  }
+  .count {
+    margin-inline: 0.375rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .count b {
+    margin-left: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 400;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .row > :global(*) {
+    flex: 1 1 0;
+    padding-inline: 0.625rem;
+    white-space: nowrap;
+  }
+  .row > :global(:nth-child(3)) {
+    flex-basis: 100%;
+  }
+</style>

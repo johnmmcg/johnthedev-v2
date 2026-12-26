@@ -3,7 +3,7 @@ import Checkout from "../../components/sections/hood/Checkout.astro";
 import Combobox from "../../components/sections/hood/Combobox.astro";
 import Decision from "../../components/sections/hood/Decision.astro";
 import OnCall from "../../components/sections/hood/OnCall.astro";
-import Proofs from "../../components/sections/hood/Proofs.astro";
+import MathDeck from "../../components/sections/hood/math/index.astro";
 import Staging from "../../components/sections/hood/Staging.astro";
 import BrushTab from "../../components/ui/BrushTab.astro";
 import { parts, type PartId } from "../../data/hood";
@@ -21,7 +21,7 @@ const models: Record<PartId, typeof Checkout> = {
   "on-call": OnCall,
   staging: Staging,
   "design-system": Combobox,
-  unfurl: Proofs,
+  unfurl: MathDeck,
 };
 ---
 
