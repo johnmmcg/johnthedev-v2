@@ -56,7 +56,7 @@ export const stops: Stop[] = [
     role: "Tech Lead Manager",
     scope: "Enrollment, Underwriting, & Claims",
     when: "December 2025 to today",
-    note: "Squad lead until July 2026.",
+    note: "Tech Lead Manager since July 2026. Squad lead before that.",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
       when: "Leading since December 2025",
@@ -110,7 +110,7 @@ export const stops: Stop[] = [
       "Serve on call. When emails fail, I resend them with scripts that start with a dry run.",
     ],
     personal: [
-      "Designed and launched unfurl on my own in November 2026, directing the AI agents that wrote most of the code. It's a free daily logic puzzle, and an exact solver searches every board ahead of time.",
+      "Designed and launched unfurl on my own in November 2026, directing the AI agents that wrote most of the code. It's a free daily logic puzzle, and an exact solver searches every daily board ahead of time.",
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },

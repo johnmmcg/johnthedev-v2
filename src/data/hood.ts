@@ -93,7 +93,7 @@ export const parts: {
     name: "unfurl",
     claim: "My own game, so this one you can check.",
     facts: [
-      "An exact solver searches every daily board ahead of time, so the fewest moves is always known.",
+      "An exact solver searches every daily board ahead of time, so the fewest moves are always known.",
       "The board is plain TypeScript with no UI framework, and the service worker never touches the API.",
       "Scripts load only from the game's own domain, and each inline one is allowed by its hash.",
       "AI agents wrote most of the code. I directed, and tests check every release.",
