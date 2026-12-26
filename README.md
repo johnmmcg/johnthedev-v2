@@ -14,5 +14,17 @@ Needs Node 24 and [bun](https://bun.sh): `bun install`, then `bun run dev`. Ever
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/d3861aa0-3f95-4d9f-8dc0-49cf3bdd3cf3/deploy-status)](https://app.netlify.com/sites/moonlit-empanada-3d7c2c/deploys)
 
+## Tests
+
+[![Tests](https://github.com/johnmmcg/johnthedev-v2/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/johnmmcg/johnthedev-v2/actions/workflows/tests.yml)
+
+[Playwright](https://playwright.dev) opens the built site in Chromium and WebKit. It checks every page for errors, broken links, sideways scroll, and accessibility, and tries the title picker, the folds, the tabs, dark mode, and the résumé, down to its two printed pages. GitHub runs it on every push and pull request.
+
+```sh
+bunx playwright install chromium webkit # once
+bun run build && bun run test
+```
+
 ## Font credits
+
 [Young Serif](https://github.com/google/fonts/tree/main/ofl/youngserif) and [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk), both under the SIL Open Font License. The license texts sit next to the files in `src/assets/fonts/`.

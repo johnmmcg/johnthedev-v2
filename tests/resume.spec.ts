@@ -1,0 +1,83 @@
+import type { Page } from "@playwright/test";
+import { arriveAt, expect, test } from "./site";
+
+/** The address of each job, newest first. */
+const jobsOf = (page: Page) =>
+  page
+    .locator("main [data-stop] header[id]")
+    .evaluateAll((all) => all.map((job) => job.id));
+
+/** The job is the one the page says it's on, and its dates and portrait can be seen, with
+    nothing lying over the dates. */
+async function expectJob(page: Page, id: string) {
+  const stop = page.locator("[data-stop]", { has: page.locator(`#${id}`) });
+  await expect(stop).toHaveAttribute("data-on");
+  await expect(page.locator("[data-stop][data-on]")).toHaveCount(1);
+  const dates = stop.locator("header .when");
+  await expect(dates).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(() =>
+      dates.evaluate((el) => {
+        const { left, top, height } = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(left + 4, top + height / 2),
+        );
+      }),
+    )
+    .toBe(true);
+  await expect(stop.locator("figure")).toBeInViewport();
+}
+
+test("the buttons step between jobs, and stop at the ends", async ({
+  page,
+}) => {
+  await page.goto("/resume");
+  const jobs = await jobsOf(page);
+  const later = page.getByRole("button", { name: "Later" });
+  const earlier = page.getByRole("button", { name: "Earlier" });
+  await expect(later).toHaveAttribute("aria-disabled", "true");
+  for (const id of jobs.slice(1)) {
+    await earlier.click();
+    await expect(page).toHaveURL(`/resume#${id}`);
+    await expectJob(page, id);
+  }
+  await expect(earlier).toHaveAttribute("aria-disabled", "true");
+  await later.click();
+  await expectJob(page, jobs.at(-2)!);
+});
+
+test("the arrow keys step between jobs", async ({ page }) => {
+  await page.goto("/resume");
+  const [first, second, third] = await jobsOf(page);
+  for (const [key, id] of [
+    ["ArrowLeft", second],
+    ["ArrowLeft", third],
+    ["ArrowRight", second],
+    ["ArrowRight", first],
+  ]) {
+    await page.keyboard.press(key);
+    await expect(page).toHaveURL(`/resume#${id}`);
+    await expectJob(page, id);
+  }
+});
+
+for (const width of [1440, 390]) {
+  test(`a link to one job lands on it at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/resume");
+    const jobs = await jobsOf(page);
+    expect(jobs.length).toBeGreaterThan(1);
+    for (const id of jobs) {
+      await arriveAt(page, `/resume#${id}`);
+      await expectJob(page, id);
+    }
+  });
+}
+
+test("it prints on exactly two pages", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium can make a PDF");
+  await page.goto("/resume");
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  const sheets = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);
+  expect(sheets).toHaveLength(2);
+});

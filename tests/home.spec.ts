@@ -1,0 +1,234 @@
+import type { Locator, Page } from "@playwright/test";
+import { titleIds, titleNames, type TitleId } from "../src/data/site";
+import { arriveAt, expect, folds, openerOf, test } from "./site";
+
+const radio = (page: Page, title: TitleId) =>
+  page.getByRole("radio", { name: titleNames[title] });
+
+/** The picker, the drawing, and the address all agree on the title. */
+async function expectTitle(page: Page, title: TitleId) {
+  await expect(radio(page, title)).toBeChecked();
+  await expect(page.locator(`[data-scene=${title}]`)).toBeVisible();
+  await expect(page.locator("[data-scene]:visible")).toHaveCount(1);
+  await expect(page).toHaveURL(title === "dev" ? "/" : `/?t=${title}`);
+}
+
+test.describe("the title picker", () => {
+  test("a click changes the drawing and the address", async ({ page }) => {
+    await page.goto("/");
+    await expectTitle(page, "dev");
+    for (const title of [...titleIds].reverse()) {
+      await radio(page, title).click();
+      await expectTitle(page, title);
+    }
+  });
+
+  test("the arrow keys go from title to title", async ({ page }) => {
+    await page.goto("/");
+    await radio(page, titleIds[0]).focus();
+    for (const title of titleIds.slice(1)) {
+      await page.keyboard.press("ArrowRight");
+      await expect(radio(page, title)).toBeFocused();
+      await expectTitle(page, title);
+    }
+    await page.keyboard.press("ArrowLeft");
+    await expectTitle(page, titleIds.at(-2)!);
+  });
+
+  test("a link to a title opens on it", async ({ page }) => {
+    await page.goto("/?t=lead");
+    await expectTitle(page, "lead");
+    await page.goto("/?t=nonsense");
+    await expect(radio(page, "dev")).toBeChecked();
+  });
+});
+
+test.describe("the folds", () => {
+  test("a click opens each one, and Close closes it", async ({ page }) => {
+    await page.goto("/");
+    const all = await folds(page).all();
+    expect(all.length).toBeGreaterThan(0);
+    for (const fold of all) {
+      const opener = await openerOf(fold);
+      await expect(fold).toBeHidden();
+      await opener.click();
+      await expect(opener).toHaveAttribute("aria-expanded", "true");
+      await expect(fold).toBeVisible();
+      await fold.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(opener).toHaveAttribute("aria-expanded", "false");
+      await expect(fold).toBeHidden();
+      await expect(opener).toBeFocused();
+    }
+  });
+
+  test("a link from outside to something inside opens it", async ({ page }) => {
+    await page.goto("/");
+    const inside = await folds(page).evaluateAll((all) =>
+      all.map((fold) => (fold.querySelector("[id]") ?? fold).id),
+    );
+    expect(inside.length).toBeGreaterThan(0);
+    for (const id of inside) {
+      await arriveAt(page, `/#${id}`);
+      await expect(page.locator(`#${id}`), `/#${id}`).toBeInViewport();
+    }
+  });
+
+  test("a link on the page that promises more opens it", async ({ page }) => {
+    await page.goto("/");
+    const link = page.locator("a[data-opens][href^='#']:visible").first();
+    const target = page.locator((await link.getAttribute("href"))!);
+    await link.click();
+    await expect(target).toBeInViewport();
+    await expect(
+      page.locator("main button[aria-controls][aria-expanded=true]").first(),
+    ).toBeInViewport();
+    await expect(folds(page).filter({ visible: true })).toHaveCount(1);
+  });
+});
+
+test("the arrow keys, Home, and End move through each set of tabs", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const lists = page.getByRole("tablist", { includeHidden: true });
+  const firsts = await lists.evaluateAll((all) =>
+    all.map((list) =>
+      list.querySelector("[role=tab]")!.getAttribute("aria-controls"),
+    ),
+  );
+  expect(firsts.length).toBeGreaterThan(0);
+  for (const [i, first] of firsts.entries()) {
+    await arriveAt(page, `/#${first}`);
+    const tabs = lists.nth(i).getByRole("tab");
+    const last = (await tabs.count()) - 1;
+    await tabs.first().focus();
+    for (const [key, at] of [
+      ["ArrowRight", 1],
+      ["End", last],
+      ["ArrowRight", 0],
+      ["ArrowLeft", last],
+      ["Home", 0],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expectTab(tabs, at);
+    }
+  }
+});
+
+/** One tab is chosen and has the keyboard, and its panel is the only one showing. */
+async function expectTab(tabs: Locator, at: number) {
+  await expect(tabs.nth(at)).toBeFocused();
+  for (const [i, tab] of (await tabs.all()).entries()) {
+    const panel = tab
+      .page()
+      .locator(`#${await tab.getAttribute("aria-controls")}`);
+    await expect(tab).toHaveAttribute("aria-selected", String(i === at));
+    await expect(panel).toBeVisible({ visible: i === at });
+  }
+}
+
+test("dark mode sticks across a reload and on other pages", async ({
+  page,
+}) => {
+  const paper = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const dark = page.getByRole("button", { name: "Dark mode" });
+  const menu = page.locator("summary", { hasText: "Menu" });
+
+  await page.goto("/license");
+  const light = await paper();
+  await menu.click();
+  await dark.click();
+  await expect(dark).toHaveAttribute("aria-pressed", "true");
+  const night = await paper();
+  expect(night).not.toBe(light);
+
+  await page.reload();
+  expect(await paper()).toBe(night);
+  await page.goto("/");
+  expect(await paper()).toBe(night);
+
+  await page.goto("/license");
+  await menu.click();
+  await dark.click();
+  await page.reload();
+  expect(await paper()).toBe(light);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("nothing moves, and everything still works", async ({ page }) => {
+    await page.goto("/");
+    const moving = () =>
+      page.evaluate(
+        () =>
+          document.getAnimations().filter((a) => a.playState === "running")
+            .length,
+      );
+    expect(await moving()).toBe(0);
+
+    await radio(page, "puzzle").click();
+    await expectTitle(page, "puzzle");
+    expect(await moving()).toBe(0);
+
+    // A far jump is there at once: nothing scrolls on the frames after it.
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>("a[href='#also']")!.click();
+    });
+    const after = await page.evaluate(async () => {
+      const spots = [window.scrollY];
+      for (let i = 0; i < 10; i++) {
+        await new Promise((done) => requestAnimationFrame(done));
+        spots.push(window.scrollY);
+      }
+      return spots;
+    });
+    expect(after[0]).toBeGreaterThan(1000);
+    expect(new Set(after).size).toBe(1);
+
+    for (const fold of await folds(page).all()) {
+      await (await openerOf(fold)).click();
+      await expect(fold).toBeVisible();
+      expect(await moving()).toBe(0);
+    }
+  });
+});
+
+test.describe("without script", () => {
+  test.use({
+    javaScriptEnabled: false,
+    contextOptions: { reducedMotion: "reduce" },
+  });
+
+  test("everything folded or behind a tab is there to read", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const parts = page.locator(
+      "main :is([role=region][id], [role=tabpanel], blockquote)",
+    );
+    expect(await parts.count()).toBeGreaterThan(0);
+    expect(await unreadable(parts)).toEqual([]);
+
+    await page.goto("/resume");
+    const jobs = page.locator("main :is(li, h2, h3)");
+    expect(await jobs.count()).toBeGreaterThan(0);
+    expect(await unreadable(jobs)).toEqual([]);
+  });
+});
+
+/** The parts with words in them that take no room on the page, or can't be seen. */
+const unreadable = (parts: Locator) =>
+  parts.evaluateAll((all) =>
+    all
+      .filter((el) => {
+        const { height } = el.getBoundingClientRect();
+        const seen = el.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        });
+        return el.textContent!.trim() && (!seen || height < 12);
+      })
+      .map((el) => el.id || el.textContent!.trim().slice(0, 60)),
+  );
