@@ -1,5 +1,5 @@
 ---
-/* Two enrollment flows fold into one. "Change the Pay step" marks every copy that needs
+/* Two enrollment flows fold into one. "Change the Rules step" marks every copy that needs
    the edit, so the count drops as the flows fold in. The script is in flow-demo.ts. */
 import { flows, flowSteps, type FlowStep } from "../../../data/flows";
 import BrushButton from "../../ui/BrushButton.astro";
@@ -12,7 +12,7 @@ const words = (steps: FlowStep[]) =>
 ---
 
 <flow-demo class="demo" role="group" aria-label="Fold two flows into one">
-  <Window title="Fold two flows into one" note="Made-up flows">
+  <Window title="Fold two flows into one" note="Simplified steps">
     <div class="board">
       <ul role="list">
         {flows.map(({ name, tone, steps }) => (
@@ -47,12 +47,12 @@ const words = (steps: FlowStep[]) =>
       </div>
     </div>
     <p class="say" role="status" data-say>
-      Two ways to enroll, each with its own copy of every step. Tap one to fold
-      it in.
+      Invited by hand, or synced from a property's system. Tap one to fold it
+      in.
     </p>
     <div class="actions">
       <BrushButton small data-change>
-        Change the Pay step
+        Change the Rules step
       </BrushButton>
       <BrushButton
         class="reset"
@@ -285,7 +285,11 @@ const words = (steps: FlowStep[]) =>
       font-size: 0.875rem;
     }
     .row {
-      padding-left: 0.375rem;
+      padding-inline: 0.375rem 0.25rem;
+    }
+    .step,
+    .step[data-flying] {
+      font-size: 0.8125rem;
     }
     .row :global([data-node]) {
       width: 1.5rem;

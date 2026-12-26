@@ -45,7 +45,7 @@ class FlowDemo extends HTMLElement {
     this.#paint(
       folded < this.#rows.length
         ? "One folded in, and one to go."
-        : `One flow for both. Now change the Pay step${this.#changed ? " again" : ""}.`,
+        : `One flow for both. Now change the Rules step${this.#changed ? " again" : ""}.`,
     );
   }
 
@@ -55,13 +55,13 @@ class FlowDemo extends HTMLElement {
     const folded = this.#folded;
     const owners = this.#rows.filter((row) => !("done" in row.dataset));
     for (const owner of folded ? [...owners, this.#one] : owners) {
-      owner.querySelector('[data-step="pay"]')!.toggleAttribute("data-edit");
+      owner.querySelector('[data-step="rules"]')!.toggleAttribute("data-edit");
     }
     const copies = owners.length + (folded ? 1 : 0);
     this.#paint(
       copies === 1
         ? "One edit, and both get it."
-        : `Pay lives in ${copies} places, so one change takes ${copies} edits.${folded ? "" : " Tap a flow to fold it in."}`,
+        : `Rules live in ${copies} places, so one change takes ${copies} edits.${folded ? "" : " Tap a flow to fold it in."}`,
     );
   }
 

@@ -2,7 +2,7 @@
 import type { TitleId } from "./site";
 
 export type PartId =
-  "analytics" | "checkout" | "on-call" | "sign-in" | "design-system" | "unfurl";
+  "analytics" | "checkout" | "on-call" | "staging" | "design-system" | "unfurl";
 
 /** The tab reads `tab` and then `more`. In the header on a phone, `more` is only spoken. */
 export const parts: {
@@ -58,18 +58,17 @@ export const parts: {
     tools: "Iterable, Datadog, Sentry, Rollbar",
   },
   {
-    id: "sign-in",
-    tab: "Sign-in",
+    id: "staging",
+    tab: "Staging tool",
     tone: "designer",
-    name: "Sign-in and security",
-    claim:
-      "Links to renters' policy documents go through sign-in, and they expire.",
+    name: "Staging tool",
+    claim: "Teammates can demo enrollment without touching a real renter.",
     facts: [
-      "I led the work on sign-in, account verification, and permissions.",
-      "A document link in an email asks for sign-in first, and the file opens through a link that expires.",
-      "The logs filter out personal details.",
+      "I built an internal tool that runs the core enrollment flow with test renters.",
+      "It's for demos, training, and testing, with no code to write.",
+      "It lives in staging, and guardrails keep it away from shared data.",
     ],
-    tools: "Ruby on Rails, PostgreSQL",
+    tools: "Ruby on Rails, Hotwire",
   },
   {
     id: "design-system",
@@ -101,6 +100,16 @@ export const parts: {
     tools: "TypeScript, Astro, Drizzle, Turso, Better Auth",
   },
 ];
+
+/* ---------- staging tool: how a made-up renter arrives, and where they start ---------- */
+
+export const testArrivals = {
+  invited: { name: "Invited by hand", as: "invited by hand" },
+  synced: { name: "Synced", as: "synced from a property's system" },
+};
+export type TestArrival = keyof typeof testArrivals;
+export const testSteps = { details: "Details", plan: "Plan", pay: "Pay" };
+export type TestStep = keyof typeof testSteps;
 
 /* ---------- checkout: a page load, and four ways to speed it up ---------- */
 

@@ -1,0 +1,289 @@
+---
+/* A small model of the staging tool: pick how a made-up renter arrives and which step they
+   start on, then set one up. It never works in prod. The script is in staging.ts. */
+import { testArrivals, testSteps } from "../../../data/hood";
+import BrushButton from "../../ui/BrushButton.astro";
+import BrushChip from "../../ui/BrushChip.astro";
+import Model from "./Model.astro";
+import Say from "./Say.astro";
+import { blocked, ready, start } from "./staging-words";
+
+const steps = Object.entries(testSteps);
+---
+
+<staging-model>
+  <Model note="Made-up screens and renters.">
+    <div class="picks">
+      <div role="radiogroup" aria-labelledby="staging-arrives">
+        <b id="staging-arrives">How they arrive</b>
+        <div class="chips">
+          {Object.entries(testArrivals).map(([value, { name }], i) => (
+            <BrushChip
+              name="staging-arrives"
+              value={value}
+              checked={i === 0}
+              autocomplete="off"
+            >
+              {name}
+            </BrushChip>
+          ))}
+        </div>
+      </div>
+      <div role="radiogroup" aria-labelledby="staging-step">
+        <b id="staging-step">Where they start</b>
+        <div class="chips">
+          {steps.map(([value, name], i) => (
+            <BrushChip
+              name="staging-step"
+              value={value}
+              checked={i === 1}
+              autocomplete="off"
+            >
+              {name}
+            </BrushChip>
+          ))}
+        </div>
+      </div>
+    </div>
+    <div class="stage on-field">
+      <div class="phone" aria-hidden="true" data-phone>
+        <span class="tag">Test</span>
+        <span class="bar">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <span class="screens">
+          <span class="screen" data-screen="details">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span class="screen" data-screen="plan">
+            <i></i>
+            <i></i>
+          </span>
+          <span class="screen" data-screen="pay">
+            <i></i>
+            <i></i>
+          </span>
+        </span>
+      </div>
+      <ul role="list">
+        <li>
+          <span>Runs in</span>
+          <b data-lock>Staging</b>
+        </li>
+        <li>
+          <span>Test renters</span>
+          <b data-count>0</b>
+        </li>
+        <li>
+          <span>Real renters</span>
+          <b>0</b>
+        </li>
+      </ul>
+    </div>
+    <Say start={start} longest={[start, blocked, ready("synced", "details")]} />
+    <div class="actions">
+      <BrushButton class="press" small data-set-up>
+        Set up a renter
+      </BrushButton>
+      <BrushButton class="press" look="quiet" small data-prod>
+        Try it in prod
+      </BrushButton>
+    </div>
+  </Model>
+</staging-model>
+
+<script>
+  import "./staging";
+</script>
+
+<style>
+  staging-model {
+    display: block;
+    min-width: 0;
+  }
+  .picks {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.375rem 0.375rem 0.25rem;
+    font-size: var(--text-0);
+  }
+  :global(html:not([data-js])) .picks {
+    display: none;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: center;
+    padding: 0.875rem;
+    border-radius: 0.9375rem;
+    background: var(--field);
+  }
+  .phone {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0.5rem;
+    width: 5.5rem;
+    aspect-ratio: 9 / 14;
+    padding: 0.5rem;
+    border-radius: 0.875rem;
+    background: var(--unfurl-cream);
+    box-shadow: inset 0 0 0 2px var(--on-field);
+    transition: background-color var(--t2) var(--ease);
+  }
+  .tag {
+    justify-self: start;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--on-field);
+    color: var(--unfurl-cream);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    opacity: 0;
+    transition: opacity var(--t2) var(--ease);
+  }
+  [data-at] .tag {
+    opacity: 1;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.1875rem;
+  }
+  .bar i {
+    height: 0.25rem;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--on-field) 22%, transparent);
+    transition: background-color var(--t2) var(--ease);
+  }
+  [data-at="details"] .bar i:nth-child(-n + 1),
+  [data-at="plan"] .bar i:nth-child(-n + 2),
+  [data-at="pay"] .bar i {
+    background: var(--on-field);
+  }
+  .screens {
+    display: grid;
+  }
+  .screen {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    gap: 0.375rem;
+    opacity: 0;
+    transform: translateY(0.375rem);
+    transition:
+      opacity var(--t2) var(--ease),
+      transform var(--t2) var(--ease);
+  }
+  [data-at="details"] [data-screen="details"],
+  [data-at="plan"] [data-screen="plan"],
+  [data-at="pay"] [data-screen="pay"] {
+    opacity: 1;
+    transform: none;
+  }
+  .screen i {
+    border-radius: 0.25rem;
+    box-shadow: inset 0 0 0 1.5px var(--on-field);
+  }
+  /* Three fields, two plans to pick from, then a card and a button. */
+  [data-screen="details"] i {
+    height: 1rem;
+  }
+  [data-screen="plan"] i {
+    height: 1.625rem;
+  }
+  [data-screen="plan"] i:first-child {
+    background: var(--field);
+  }
+  [data-screen="pay"] i:first-child {
+    height: 2rem;
+    background: linear-gradient(
+      var(--field) 30%,
+      var(--on-field) 30% 52%,
+      var(--field) 52%
+    );
+  }
+  [data-screen="pay"] i:last-child {
+    height: 1rem;
+    border-radius: 999px;
+    background: var(--on-field);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.375rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1.5px solid color-mix(in srgb, var(--on-field) 62%, transparent);
+    border-radius: 999px;
+    font-size: var(--text-0);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .actions :global(.press) {
+    flex: 1 1 0;
+    padding-inline: 0.625rem;
+  }
+
+  @media (max-width: 23.99rem) {
+    .stage {
+      gap: 0.625rem;
+      padding: 0.625rem;
+    }
+    .phone {
+      width: 4.75rem;
+    }
+    .chips :global(.chip) {
+      padding-inline: 0.75rem;
+    }
+    li {
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+    }
+  }
+  @media (min-width: 30rem) {
+    .picks {
+      grid-template-columns: auto auto;
+      justify-content: start;
+      column-gap: 2rem;
+    }
+    .phone {
+      width: 6.5rem;
+      padding: 0.625rem;
+    }
+    [data-screen="details"] i {
+      height: 1.25rem;
+    }
+    [data-screen="plan"] i {
+      height: 2rem;
+    }
+    [data-screen="pay"] i:first-child {
+      height: 2.5rem;
+    }
+  }
+  @media (min-width: 48rem) {
+    .actions :global(.press) {
+      flex: none;
+      min-width: 10.5rem;
+    }
+  }
+</style>

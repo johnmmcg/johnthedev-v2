@@ -1,11 +1,21 @@
 import type { TitleId } from "./site";
 
-/* The dev demo: two made-up ways to enroll, each with its own copy of every step. */
-export const flowSteps = { you: "You", unit: "Unit", plan: "Plan", pay: "Pay" };
+/* The dev demo: two ways to get a renter their enrollment link, each with its own copy of
+   every step. The real project had these two. The steps are simplified. */
+export const flowSteps = {
+  who: "Who",
+  unit: "Unit",
+  rules: "Rules",
+  link: "Link",
+};
 export type FlowStep = keyof typeof flowSteps;
 
 /** `tone` is the title whose accent color the flow is drawn in. */
 export const flows: { name: string; tone: TitleId; steps: FlowStep[] }[] = [
-  { name: "Email", tone: "designer", steps: ["you", "unit", "plan", "pay"] },
-  { name: "Website", tone: "product", steps: ["plan", "you", "pay", "unit"] },
+  {
+    name: "Invited",
+    tone: "designer",
+    steps: ["who", "unit", "rules", "link"],
+  },
+  { name: "Synced", tone: "product", steps: ["unit", "who", "rules", "link"] },
 ];
