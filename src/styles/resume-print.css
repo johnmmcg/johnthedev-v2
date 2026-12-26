@@ -29,12 +29,7 @@
   html #content .screen-head,
   html #content .threads,
   html #content .timeline :is(.rail, .face),
-  html
-    #content
-    .timeline
-    .stop:nth-child(n + 3)
-    .skills
-    :is(.in-use, .gained + h3),
+  html #content .timeline .skills .pixels,
   html #content .timeline .did svg {
     display: none !important;
   }
@@ -155,40 +150,36 @@
     color: inherit;
   }
 
-  /* The skills as one line of words. */
+  /* The skills as one line of words, under a name any reader knows. */
   html #content .timeline .skills {
     margin-top: 2pt;
   }
-  html #content .timeline .skills :is(h3, ul, li) {
+  html #content .timeline .skills :is(.unlocked, .tools, h3, ul, li) {
     display: inline;
-  }
-  html #content .timeline .skills li {
-    position: static;
+    margin: 0;
     padding: 0;
-    line-height: inherit;
-    white-space: normal;
     background: none;
     box-shadow: none;
     color: inherit;
-    font-weight: 400;
     animation: none;
   }
-  html #content .timeline .skills ul {
-    padding: 0;
+  html #content .timeline .skills li {
+    font-weight: 400;
+    line-height: inherit;
   }
-  html #content .timeline .skills h3::after {
+  html #content .timeline .skills .unlocked h3 {
+    font-size: 0;
+  }
+  html #content .timeline .skills .unlocked h3::after {
+    content: "Skills: ";
+    font-size: var(--text-0);
+    font-weight: 700;
+  }
+  html #content .timeline .skills .tools h3::after {
     content: ": ";
   }
-  html #content .timeline .skills li::before {
-    content: none;
-  }
-  html #content .timeline .skills li::after {
+  html #content .timeline .skills li:not(:last-child)::after {
     content: ", ";
-    position: static;
-    width: auto;
-    height: auto;
-    background: none;
-    mask: none;
   }
   html #content .timeline .skills li:last-child::after {
     content: ". ";

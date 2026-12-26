@@ -67,7 +67,7 @@ interface Skill {
 export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
   {
     id: "conductor",
-    claim: "One thread runs the work, and I only get the decisions.",
+    claim: "One thread runs the work, and brings me the decisions.",
     skills: [
       {
         name: "conductor",
@@ -108,7 +108,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
   },
   {
     id: "backburner",
-    claim: "The small stuff gets done while I work on the big stuff.",
+    claim: "Small fixes get done instead of piling up.",
     skills: [
       {
         name: "backburner",
@@ -118,7 +118,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
   },
   {
     id: "dream",
-    claim: "I shouldn't have to make the same correction twice.",
+    claim: "My corrections turn into rules that stick.",
     skills: [
       {
         name: "dream",

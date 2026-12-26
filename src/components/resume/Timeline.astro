@@ -67,7 +67,7 @@ import Skills from "./Skills.astro";
           {stop.note && <p class="note">{stop.note}</p>}
         </header>
         <div class="skills">
-          <Skills gained={stop.gained} inUse={stop.inUse} />
+          <Skills unlocked={stop.unlocked} tools={stop.tools} />
         </div>
         <div class="did">
           {stop.titles && (

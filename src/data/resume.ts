@@ -36,9 +36,10 @@ export type Stop = {
     line: string;
     field?: Field;
   };
-  /** Skills he picked up there, and ones he already had and used there. */
-  gained: string[];
-  inUse: string[];
+  /** What he could do by the end that he couldn't before. A few, biggest first, and each
+      one backed by a line of the job. */
+  unlocked: string[];
+  tools: string[];
   /** Titles held at the job, first to last, and when each one started. */
   titles?: { title: string; from?: string }[];
   school?: string[];
@@ -62,22 +63,15 @@ export const stops: Stop[] = [
       when: "Leading since December 2025",
       line: "Greenlight Rent helps renters move into the home they want. From Denver, I run a team of three engineers and a designer on enrollment, underwriting, and claims.",
     },
-    gained: [
+    unlocked: [
+      "Leading a team",
       "Major product launches",
       "Enrollment growth",
       "Rapid A/B experiments",
       "Legal and compliance",
-      "Claude Code",
     ],
-    inUse: [
-      "Project lead",
-      "Mentoring engineers",
-      "System design",
-      "Design systems",
-      "Cross-team launches",
-      "Product scoping",
-      "Accessibility",
-      "Presenting",
+    tools: [
+      "Claude Code",
       "Ruby on Rails",
       "Hotwire",
       "TypeScript",
@@ -85,6 +79,7 @@ export const stops: Stop[] = [
       "Tailwind CSS",
       "Astro",
       "PostgreSQL",
+      "PostHog",
       "Datadog",
     ],
     titles: [
@@ -107,7 +102,7 @@ export const stops: Stop[] = [
       "Work directly with VPs and attorneys outside my department, across legal, compliance, and underwriting.",
       "Led and wrote my department's Human in the Loop standard for AI: a person owns what ships, and someone else approves any high-risk change. The CTO signed off.",
       "Wrote the design for one shared set of funnel events. My team improved it, and built most of it.",
-      "Built a staging tool that lets teammates demo and test the core enrollment flow without touching real renters.",
+      "Built a staging tool that lets teammates demo and test the core enrollment flow without affecting real renters.",
       "Set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors.",
       "Serve on call. When emails fail, I resend them with scripts that start with a dry run.",
     ],
@@ -130,23 +125,21 @@ export const stops: Stop[] = [
       line: "I was technical lead on a renters insurance launch, and lead front-end engineer on the org's shared component library.",
       field: "dev",
     },
-    gained: ["Hotwire"],
-    inUse: [
-      "Mentoring engineers",
-      "Project lead",
-      "System design",
-      "Design systems",
-      "Product scoping",
-      "Cross-team launches",
-      "Accessibility",
+    unlocked: [
+      "Technical lead",
+      "Component library lead",
+      "Presenting AI tools",
+    ],
+    tools: [
       "Ruby on Rails",
+      "Hotwire",
       "TypeScript",
       "React",
       "Tailwind CSS",
       "GitHub Copilot",
     ],
     professional: [
-      "Came back to Rails, with five years of front-end work behind me.",
+      "Brought five years of front-end work back to Rails.",
       "Technical lead on a renters insurance launch in 2024.",
       "Lead front-end engineer on the org's shared component library.",
       "Held its components to accessibility and design standards.",
@@ -160,34 +153,33 @@ export const stops: Stop[] = [
     field: "designer",
     org: "Six months to go deep",
     shortOrg: "Self study",
-    role: "After a layoff at Spotify",
+    role: "System design and full stack",
     when: "February to July 2023",
+    note: "After a layoff at Spotify.",
     alt: "John drawn with long wild hair standing up, a full beard, and a cream tee, grinning.",
     lineup: {
-      role: "System design and full stack",
-      line: "After a layoff at Spotify, I interviewed a lot, studied system design, and built a full-stack news app in TypeScript.",
+      line: "After a layoff at Spotify, I studied system design, built a full-stack news app in TypeScript, and interviewed my way to several offers.",
     },
-    gained: ["Interviewing", "tRPC", "Prisma"],
-    inUse: [
-      "System design",
-      "Web design",
+    unlocked: ["System design in depth", "Full-stack TypeScript"],
+    tools: [
       "TypeScript",
       "React",
       "Next.js",
+      "tRPC",
+      "Prisma",
+      "PostgreSQL",
       "Astro",
       "Tailwind CSS",
-      "PostgreSQL",
     ],
     professional: [
-      "Interviewed a lot. I applied to hundreds of companies and went through dozens of rounds.",
-      "Prepared for them, system design included.",
+      "Interviewed widely, and prepared in depth, system design included.",
       "Got several offers, and joined Rhino, now Greenlight Rent.",
     ],
     personal: [
       "Studied system design in depth.",
       "Built a full-stack news app in TypeScript, with accounts, posting, voting, and search.",
       "Moved React onto the server with Next.js, and wrote the API and database behind it.",
-      "Built a small note-taking app to try out a new TypeScript stack.",
+      "Built a note-taking app to try out a new TypeScript stack.",
       "Kept building out the new johnthedev.com in Astro.",
     ],
   },
@@ -203,28 +195,22 @@ export const stops: Stop[] = [
     lineup: {
       line: "I joined a new team for podcasts and audiobooks, and worked on playback speed and the pop-out video player.",
     },
-    gained: [
+    unlocked: [
       "Setting product direction",
-      "Product scoping",
-      "System design",
       "Working across departments",
       "Coaching junior engineers 1:1",
+      "Shipping at global scale",
       "Iconography",
+    ],
+    tools: [
+      "TypeScript",
+      "React",
       "Next.js",
+      "Node.js",
+      "GraphQL",
       "GitHub Copilot",
       "Astro",
       "Tailwind CSS",
-      "Shipping at global scale",
-    ],
-    inUse: [
-      "Project lead",
-      "Cross-team launches",
-      "Design systems",
-      "Accessibility",
-      "TypeScript",
-      "React",
-      "Node.js",
-      "GraphQL",
     ],
     professional: [
       "Joined a new team for podcasts and audiobooks.",
@@ -233,9 +219,7 @@ export const stops: Stop[] = [
       "Researched coming features, then wrote up and presented what was possible.",
       "Shipped to a codebase shared across platforms, in TypeScript, React, Next.js, and GraphQL.",
     ],
-    personal: [
-      "Rebuilt johnthedev.com with Astro, React, and Tailwind CSS. It was my first time using Astro and Tailwind.",
-    ],
+    personal: ["Rebuilt johnthedev.com with Astro, React, and Tailwind CSS."],
     ai: "ChatGPT came out on November 30, 2022, while I was here. I started using GitHub Copilot right away.",
   },
   {
@@ -249,8 +233,12 @@ export const stops: Stop[] = [
     lineup: {
       line: "My team and I moved a music streaming app to a new framework and design.",
     },
-    gained: ["Cross-team launches", "Shipping at national scale"],
-    inUse: ["Project lead", "Design systems", "TypeScript", "React", "Node.js"],
+    unlocked: [
+      "Cross-team launches",
+      "Shipping at national scale",
+      "Moving an app to a new framework",
+    ],
+    tools: ["TypeScript", "React", "Node.js"],
     titles: [{ title: "Developer I" }, { title: "Developer II" }],
     professional: [
       "Moved a music streaming app to a new framework and design with my team.",
@@ -272,19 +260,19 @@ export const stops: Stop[] = [
       role: "Software Engineer",
       line: "I built reference apps for a real-time web chat SDK, and audited projects for accessibility and design system standards.",
     },
-    gained: [
-      "WebRTC",
-      "Accessibility",
-      "Design systems",
+    unlocked: ["Accessibility audits", "Design systems", "Real-time web chat"],
+    tools: [
       "TypeScript",
+      "React",
       "Redux",
       "GraphQL",
+      "WebRTC",
       "Electron",
+      "Node.js",
     ],
-    inUse: ["Project lead", "React", "Node.js"],
     professional: [
       "Built reference apps for a real-time web chat SDK.",
-      "Was the front-end specialist on the team.",
+      "Front-end specialist on the team.",
       "Audited projects for accessibility and design system standards, and fixed what fell short.",
       "Worked with designers on layouts that could be built and that fit the brand.",
       "Explained technical choices to people outside engineering.",
@@ -304,9 +292,9 @@ export const stops: Stop[] = [
     lineup: {
       line: "I led the build of the company website, from design to code.",
     },
-    gained: [
-      "Project lead",
-      "Web design",
+    unlocked: ["Project lead", "Web design", "Interactive charts"],
+    tools: [
+      "JavaScript",
       "Vue",
       "Node.js",
       "MySQL",
@@ -315,7 +303,6 @@ export const stops: Stop[] = [
       "Webpack",
       "SCSS",
     ],
-    inUse: ["JavaScript"],
     professional: [
       "Led the build of the company website, from design to code.",
       "Built live, filterable charts, and the APIs and tables behind the company's apps.",
@@ -337,20 +324,20 @@ export const stops: Stop[] = [
     lineup: {
       line: "I learned the foundations of programming and full-stack systems. My final project won best website in the cohort.",
     },
-    gained: [
+    unlocked: [
+      "Data modeling",
+      "Data structures and algorithms",
+      "Product design",
+    ],
+    tools: [
       "Ruby",
       "Ruby on Rails",
       "JavaScript",
       "React",
+      "PostgreSQL",
       "HTML",
       "CSS",
-      "PostgreSQL",
-      "Data modeling",
-      "Data structures and algorithms",
-      "Product design",
-      "Branding",
     ],
-    inUse: [],
     school: [
       "Learned the foundations of programming, data structures and algorithms, and full-stack systems.",
       "Started with Ruby, JavaScript, HTML, and CSS, then moved on to Rails and React.",
@@ -373,17 +360,13 @@ export const stops: Stop[] = [
       role: "Media studies and music tech",
       line: "I studied communications, philosophy, and religion alongside music tech, and released my own music.",
     },
-    gained: [
-      "Music technology",
-      "Media production",
-      "Communications",
-      "Philosophy and religion",
+    unlocked: [
       "Presenting",
-      "Website building",
-      "WordPress",
-      "DIY musician",
+      "Communications",
+      "Music technology",
+      "Releasing my own music",
     ],
-    inUse: [],
+    tools: ["WordPress"],
     school: [
       "Got a liberal arts education alongside the technical one, in communications, philosophy, and religion.",
       "Studied media production, with a focus on music technology.",
@@ -414,7 +397,7 @@ const brands: Partial<Record<Field, string>> = {
 export const fieldStyle = (field: Field) =>
   brands[field] ?? `--stop: var(--field-${field}); --on-stop: var(--on-field)`;
 
-/* What came along: a skill across the nine stops, oldest first. `used` lists the stops
+/* What he kept building on: a skill across the nine stops, oldest first. `used` lists the stops
    that used it, and its line starts at the first one. */
 export type Thread = {
   name: string;
@@ -465,19 +448,13 @@ export const tech: Thread[] = [
     used: ["spotify", "gap", "joined", "now"],
     says: "Picked it up in 2022, rebuilding this site. I use it at Greenlight Rent today.",
   },
-  {
-    name: "Claude Code",
-    color: "var(--ink)",
-    used: ["now"],
-    says: "It arrived in February 2025, and it's my go-to today.",
-  },
 ];
 
 export const beyondCode: Thread[] = [
   {
     name: "Presenting",
     color: "var(--accent-designer)",
-    used: ["temple", "now"],
+    used: ["temple", "spotify", "joined", "now"],
     says: "Started at Temple. Town halls and a company workshop now.",
   },
   {
@@ -521,11 +498,5 @@ export const beyondCode: Thread[] = [
     color: "var(--accent-dev)",
     used: ["spotify", "joined", "now"],
     says: "Since Spotify. Now I scope directly with product managers, upper management, the C-suite, and business teams.",
-  },
-  {
-    name: "A/B experiments",
-    color: "var(--accent-designer)",
-    used: ["now"],
-    says: "A regular part of how I ship at Greenlight Rent. PostHog is the tool I know best.",
   },
 ];
