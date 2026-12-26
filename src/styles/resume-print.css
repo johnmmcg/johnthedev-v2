@@ -19,10 +19,12 @@
     --bar-h: 0px;
     --text-0: 8.5pt;
     --text-1: 8.7pt;
+    /* A whole number of pixels, so every browser and system fits the same lines. */
+    --line: 14px;
   }
   html body {
     font-size: 8.7pt;
-    line-height: 1.24;
+    line-height: var(--line);
   }
   html body > *:not(main),
   html #content > :not(.resume),
@@ -56,6 +58,9 @@
   html #content .timeline {
     margin: 0;
   }
+  html #content .timeline .stop :is(h3, p, ul, li, a, b, span) {
+    line-height: var(--line);
+  }
   html #content .timeline .stop {
     display: block;
     padding-block: 3.5pt 4pt;
@@ -74,7 +79,7 @@
   }
   html #content .timeline .stop header p {
     margin: 0;
-    line-height: 1.24;
+    line-height: var(--line);
   }
   html #content .timeline .stop header .when {
     order: 1;
@@ -133,7 +138,7 @@
   html #content .timeline .did li {
     position: static;
     padding: 0;
-    line-height: 1.24;
+    line-height: var(--line);
     break-inside: avoid;
   }
   html #content .timeline .did a::after {
@@ -147,7 +152,7 @@
     margin-top: 2pt;
     padding: 0;
     box-shadow: none;
-    line-height: 1.24;
+    line-height: var(--line);
   }
   html #content .timeline .ai b {
     margin: 0;
@@ -171,14 +176,15 @@
   }
   html #content .timeline .skills li {
     font-weight: 400;
-    line-height: inherit;
   }
   html #content .timeline .skills .unlocked h3 {
     font-size: 0;
+    line-height: 0;
   }
   html #content .timeline .skills .unlocked h3::after {
     content: "Skills: ";
     font-size: var(--text-0);
+    line-height: var(--line);
     font-weight: 700;
   }
   html #content .timeline .skills .tools h3::after {
