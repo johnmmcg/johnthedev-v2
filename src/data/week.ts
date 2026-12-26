@@ -19,7 +19,7 @@ export const week: Card[] = [
   },
   {
     title: "Cross-team syncs",
-    line: "I learn a lot from the attorneys, underwriters, compliance experts, and customer support teams I work with, so I loop them in early.",
+    line: "I run them every week. I set the agenda, ask the questions, loop in who needs to know, delegate tasks, and flag blockers early.",
     field: "product",
     icon: "M4 15a4 4 0 1 0 8 0a4 4 0 1 0-8 0M27 6a4 4 0 1 0 8 0a4 4 0 1 0-8 0M27 24a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 13.5L27 7.5M12 16.5l15 6",
   },

@@ -6,7 +6,7 @@ const lines: Record<string, string> = {
   "1:1s":
     "Each engineer and I talk through their work, their goals, and where they want their career to go.",
   "Cross-team syncs":
-    "I loop in attorneys, underwriters, compliance, and customer support early. They teach me a lot.",
+    "I set the agenda and lead these weekly. I loop in who needs to know, delegate, and flag blockers early.",
   "All hands and tech demos":
     "I show off my team's work, hand out kudos, and share the AI tools I nerd out on.",
 };
