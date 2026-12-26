@@ -33,7 +33,8 @@ export const parts: {
     tab: "Checkout",
     tone: "dev",
     name: "Performance",
-    claim: "I made a checkout page load much faster on phones.",
+    claim:
+      "I led a project that made a checkout page load much faster on phones.",
     facts: [
       "Most of it was doing less work before the page appears.",
       "Traced every vendor call with named spans, and cut the repeats.",
@@ -204,7 +205,7 @@ export const callSteps = {
   alert: {
     stage: 0,
     button: "Check each one",
-    say: "An alert fires. Send failures passed 14% over the last 25 minutes, and 4 emails are stuck.",
+    say: "An alert fires. Too many sends are failing, and 4 emails are stuck.",
     why: "First, check that each email still applies. Things change while an email is stuck.",
   },
   checked: {
