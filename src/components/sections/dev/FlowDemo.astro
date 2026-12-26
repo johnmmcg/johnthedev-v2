@@ -22,7 +22,7 @@ const words = (steps: FlowStep[]) =>
               class="row"
               data-brush
               data-flow={name}
-              aria-label={`Fold ${name} into the one flow. Its steps now: ${words(steps)}`}
+              aria-label={`${name}: ${words(steps)}. Fold it into the one flow`}
             >
               <span class="name">{name}</span>
               {steps.map((step) => (
