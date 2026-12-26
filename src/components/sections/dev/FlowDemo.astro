@@ -1,5 +1,5 @@
 ---
-/* Four enrollment flows fold into one. "Change the Pay step" marks every copy that needs
+/* Two enrollment flows fold into one. "Change the Pay step" marks every copy that needs
    the edit, so the count drops as the flows fold in. The script is in flow-demo.ts. */
 import { flows, flowSteps, type FlowStep } from "../../../data/flows";
 import BrushButton from "../../ui/BrushButton.astro";
@@ -11,8 +11,8 @@ const words = (steps: FlowStep[]) =>
   steps.map((step) => flowSteps[step]).join(", ");
 ---
 
-<flow-demo class="demo" role="group" aria-label="Fold four flows into one">
-  <Window title="Fold four flows into one" note="Made-up flows">
+<flow-demo class="demo" role="group" aria-label="Fold two flows into one">
+  <Window title="Fold two flows into one" note="Made-up flows">
     <div class="board">
       <ul role="list">
         {flows.map(({ name, tone, steps }) => (
@@ -47,7 +47,7 @@ const words = (steps: FlowStep[]) =>
       </div>
     </div>
     <p class="say" role="status" data-say>
-      Four ways to enroll, each with its own copy of every step. Tap one to fold
+      Two ways to enroll, each with its own copy of every step. Tap one to fold
       it in.
     </p>
     <div class="actions">

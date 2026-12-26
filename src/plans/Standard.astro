@@ -10,6 +10,11 @@ const { heading = "I led the Human in the Loop standard for AI." } =
 
 <div class="standard on-field">
   <h3 id="ai-standard">{heading}</h3>
+  <p class="rule">
+    A person owns what ships. They settle requirements early, answer every AI
+    review comment, try every screen change as a user, and get someone else to
+    approve any high-risk change.
+  </p>
   <ol role="list" aria-labelledby="ai-standard">
     <li>
       <svg viewBox="0 0 120 88" aria-hidden="true">
@@ -75,23 +80,23 @@ const { heading = "I led the Human in the Loop standard for AI." } =
       <svg class="page" viewBox="0 0 120 88" aria-hidden="true">
         <path fill="#fffdf8" d="M28 6h64v76H28z"></path>
         <path stroke-width="4" d="M39 18h28"></path>
-        <path d="M39 29h42M39 38h42M39 47h30M39 71h18M64 71h18"></path>
+        <path d="M39 29h42M39 38h42M39 47h30M39 71h24"></path>
         <path
           class="signed"
-          d="M39 66c3-9 7-9 6-3s4 4 6-1 3 1 6 2M64 65c2-6 5-7 5-2s3 3 5-3 2 6 7 3"
+          d="M39 66c3-9 7-9 6-3s4 4 6-1 3 1 6 2c2 1 4-2 6-1"
         ></path>
       </svg>
       <div>
         <h4>The standard</h4>
-        <p>Signed off by the CTO and the Director of Engineering.</p>
+        <p>Signed off by the CTO.</p>
       </div>
     </li>
   </ol>
   <ul role="list" aria-label="Where a person steps in">
     <li>
       <b>What merges.</b> AI scores the risk of each code change, on my own
-      projects and at Greenlight Rent. Below the threshold, it merges on its
-      own. Above it, a person gets an alert with the reason, and reviews it.
+      projects and at Greenlight Rent. A low-risk change can merge on AI review.
+      Above the threshold, a person gets the reason, and reviews it.
     </li>
     <li>
       <b>Who sets the threshold.</b> I work regularly with principal engineers
@@ -118,6 +123,10 @@ const { heading = "I led the Human in the Loop standard for AI." } =
     line-height: 1.12;
     letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+  .rule {
+    max-width: 42rem;
+    margin-top: 0.75rem;
   }
   ol {
     display: grid;

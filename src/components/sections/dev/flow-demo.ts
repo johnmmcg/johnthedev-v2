@@ -1,7 +1,5 @@
 import { reducedMotion } from "../../../lib/motion";
 
-const LEFT = ["Four", "Three", "Two", "One"];
-
 class FlowDemo extends HTMLElement {
   #rows = [...this.querySelectorAll<HTMLButtonElement>("[data-flow]")];
   #one = this.querySelector<HTMLElement>("[data-one]")!;
@@ -46,8 +44,8 @@ class FlowDemo extends HTMLElement {
     const folded = this.#folded;
     this.#paint(
       folded < this.#rows.length
-        ? `${folded} of 4 folded in. ${LEFT[folded]} to go.`
-        : `One flow for all four. Now change the Pay step${this.#changed ? " again" : ""}.`,
+        ? "One folded in, and one to go."
+        : `One flow for both. Now change the Pay step${this.#changed ? " again" : ""}.`,
     );
   }
 
@@ -62,7 +60,7 @@ class FlowDemo extends HTMLElement {
     const copies = owners.length + (folded ? 1 : 0);
     this.#paint(
       copies === 1
-        ? "One edit, and all four get it."
+        ? "One edit, and both get it."
         : `Pay lives in ${copies} places, so one change takes ${copies} edits.${folded ? "" : " Tap a flow to fold it in."}`,
     );
   }

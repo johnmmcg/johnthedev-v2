@@ -1,7 +1,8 @@
 /* The words and the made-up numbers of "Under the hood". */
 import type { TitleId } from "./site";
 
-export type PartId = "checkout" | "on-call" | "sign-in" | "design-system";
+export type PartId =
+  "analytics" | "checkout" | "on-call" | "sign-in" | "design-system";
 
 /** The tab reads `tab` and then `more`. In the header on a phone, `more` is only spoken. */
 export const parts: {
@@ -15,14 +16,27 @@ export const parts: {
   tools: string;
 }[] = [
   {
+    id: "analytics",
+    tab: "Analytics",
+    tone: "designer",
+    name: "Analytics",
+    claim: "One shared set of funnel events, and three ways to send them.",
+    facts: [
+      "A funnel event marks each step a renter takes, from the first page to the last.",
+      "I wrote the design. My team weighed the options with me, and picked one.",
+      "Teammates made the design better, and built most of it.",
+    ],
+    tools: "Ruby on Rails, PostgreSQL",
+  },
+  {
     id: "checkout",
     tab: "Checkout",
     more: "speed",
     tone: "dev",
     name: "Performance",
-    claim: "I made checkout faster, and completion rose 7.5 points.",
+    claim: "I made a checkout page load much faster on phones.",
     facts: [
-      "Measured before and after: page speed, and checkout completion.",
+      "Most of it was doing less work before the page appears.",
       "Traced every vendor call with named spans, and cut the repeats.",
       "Removed scripts that blocked the page.",
       "Cached and compressed assets, and added loading states that don't jump.",
@@ -39,8 +53,8 @@ export const parts: {
       "Greenlight's emails go out through Iterable, the main tool I use for this.",
       "I serve on call, and I lead the response when something breaks.",
       "Before a resend in production, I check that every email still applies.",
-      "Scripts get a dry run and a full run in local, then staging, then prod.",
-      "I set the standard for how Greenlight monitors vendors like PostHog and Iterable: one logging pattern, a reusable Datadog template, and Slack alerts that say what broke, where, and what to do next.",
+      "Every script starts with a dry run, before anything is sent.",
+      "I set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors.",
     ],
     tools: "Iterable, Datadog, Sentry, Rollbar",
   },
@@ -50,11 +64,11 @@ export const parts: {
     tone: "designer",
     name: "Sign-in and security",
     claim:
-      "User documents with PII open only for the right person, for a limited time.",
+      "Links to renters' policy documents go through sign-in, and they expire.",
     facts: [
       "I led the work on sign-in, account verification, and permissions.",
-      "Each document opens only after sign-in, through a link that expires.",
-      "Personal details stay out of the logs.",
+      "A document link in an email asks for sign-in first, and the file opens through a link that expires.",
+      "The logs filter out personal details.",
     ],
     tools: "Ruby on Rails, PostgreSQL",
   },
@@ -64,10 +78,9 @@ export const parts: {
     more: "system",
     tone: "lead",
     name: "Design system",
-    claim:
-      "I'm a lead architect of Greenlight's design system. All four engineering teams build with it.",
+    claim: "I'm one of four core members who built Greenlight's design system.",
     facts: [
-      "I work on it with the Head of Design. One piece I built is this combobox, a text input that suggests answers as you type.",
+      "I work on it with the Head of Design. This combobox is one piece of it, a text input that suggests answers as you type.",
       "Suggestions come from an API. Calls are debounced, and it works fully by keyboard and screen reader.",
       "A reusable Rails wrapper gives every API response the same shape.",
       "The styles use abstract tokens, so a theme swaps in without touching the component.",

@@ -87,7 +87,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
     skills: [
       {
         name: "verify",
-        does: "Builds the app with a throwaway database, then drives it with Playwright, tapping through it like a person would. Proof is a screenshot before and after, plus the rows it wrote.",
+        does: "Runs the change in a real browser and hands back screenshots, or a report for each test. On my own projects, it starts with a throwaway database and shows me the rows it wrote.",
       },
       {
         name: "figjam-review",
@@ -112,7 +112,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
     skills: [
       {
         name: "backburner",
-        does: "Any engineer can hand it well-defined tasks, and background agents take them from there. It plugs into an internal knowledge base, so nobody has to explain the basics first. A spending cap keeps the bill in check.",
+        does: "An engineer approves a plan of well-defined tasks, and background agents work through them one at a time. It searches an internal knowledge base while it plans, and a spending cap limits the bill.",
       },
     ],
   },

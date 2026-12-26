@@ -33,7 +33,8 @@ export type Stop = {
   /** Skills he picked up there, and ones he already had and used there. */
   gained: string[];
   inUse: string[];
-  titles?: string[];
+  /** Titles held at the job, first to last, and when each one started. */
+  titles?: { title: string; from?: string }[];
   school?: string[];
   professional?: string[];
   personal?: string[];
@@ -48,10 +49,11 @@ export const stops: Stop[] = [
     org: "Greenlight Rent",
     role: "Tech Lead Manager",
     scope: "Enrollment, Underwriting, & Claims",
-    when: "December 2025 to today",
+    when: "July 2026 to today",
+    note: "Squad lead from December 2025.",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
-      line: "I run a team of three engineers and a designer, covering enrollment, underwriting, and claims. I work remotely from Denver, Colorado.",
+      line: "Greenlight Rent is software that makes it easier for renters to move into the home they want. I run a team of three engineers and a designer, covering enrollment, underwriting, and claims.",
     },
     gained: [
       "Major product launches",
@@ -78,22 +80,27 @@ export const stops: Stop[] = [
       "PostgreSQL",
       "Datadog",
     ],
-    titles: ["Senior", "Senior II", "Tech Lead Manager"],
+    titles: [
+      { title: "Senior", from: "2023" },
+      { title: "Senior II", from: "2024" },
+      { title: "Squad lead", from: "2025" },
+      { title: "Tech Lead Manager", from: "2026" },
+    ],
     professional: [
       "Tech lead for a staff engineer, two senior engineers, and a designer, with regular 1:1s.",
-      "Architected and led the build of Greenlight Guarantee, a brand new product. I set its technical direction and laid the foundation its growth is built on.",
+      "Architected a new insurance product. I set its technical direction and laid the foundation its growth is built on.",
       "Plan and launch major new products, from scoping to the staged rollout.",
-      "Grow enrollment with simpler flows, steady A/B testing, and a faster checkout. Checkout completion rose 7.5 points.",
-      "A lead architect of the design system Greenlight's apps share. All four engineering teams use it.",
+      "Folded two enrollment flows into one.",
+      "Made a checkout page load much faster on phones, mostly by doing less work before it appears.",
+      "One of four core members who built the design system Greenlight's apps share.",
       "Lead A/B experiments from the first plan to the final call, with metrics and limits agreed before each one.",
-      "Wrote the sign-off every experiment has to pass before it ships.",
-      "Replaced several disparate invitation and enrollment flows with a single, unified flow.",
+      "Wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts.",
       "Work directly with VPs and attorneys outside my department, across legal, compliance, and underwriting.",
       "Work with principal engineers on when AI can merge code: how PR risk is monitored, the auto-merge threshold, and the evidence each change needs.",
-      "Led the design of event-based analytics.",
-      "Built an internal admin tool that simulates enrollment, so anyone in the company can safely and seamlessly test and demo all of Greenlight's products.",
-      "Set the standard for monitoring vendors like PostHog and Iterable: one shared log format for every API response, a reusable Datadog template, and Slack alerts that say what went wrong, where, and what to do next.",
-      "Serve on call, and test fixes with a dry run before they touch production.",
+      "Wrote the design for one shared set of funnel events. My team improved it, and built most of it.",
+      "Built a staging tool that lets teammates demo and test the core enrollment flow without touching real renters.",
+      "Set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors.",
+      "Serve on call. When emails fail, I resend them with scripts that start with a dry run.",
     ],
     personal: [
       "Designed, built, and launched unfurl, a free daily logic puzzle, in November 2026.",
@@ -235,7 +242,7 @@ export const stops: Stop[] = [
     },
     gained: ["Cross-team launches", "Shipping at national scale"],
     inUse: ["Project lead", "Design systems", "TypeScript", "React", "Node.js"],
-    titles: ["Developer I", "Developer II"],
+    titles: [{ title: "Developer I" }, { title: "Developer II" }],
     professional: [
       "Moved a music streaming app to a new framework and design with my team.",
       "Built it from modular animated components.",
@@ -480,7 +487,7 @@ export const beyondCode: Thread[] = [
     name: "Design systems",
     color: "var(--accent-lead)",
     used: ["comcast", "musicchoice", "spotify", "joined", "now"],
-    says: "Since Comcast. Now I'm a lead architect of the system Greenlight's apps share.",
+    says: "Since Comcast. I'm one of four core members who built the one Greenlight's apps share.",
   },
   {
     name: "Cross-team launches",
@@ -492,7 +499,7 @@ export const beyondCode: Thread[] = [
     name: "System design",
     color: "var(--accent-coffee)",
     used: ["spotify", "gap", "joined", "now"],
-    says: "Since Spotify, and studied in depth in 2023. Event-based analytics across Greenlight's apps now.",
+    says: "Since Spotify, and studied in depth in 2023. At Greenlight Rent, I designed one shared set of funnel events.",
   },
   {
     name: "Mentoring engineers",

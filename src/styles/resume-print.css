@@ -103,7 +103,9 @@
     max-width: none;
   }
   html #content .timeline .did .titles li {
-    display: inline;
+    display: inline-flex;
+    white-space: pre;
+    min-height: 0;
     padding: 0;
     background: none;
     color: inherit;
@@ -115,6 +117,12 @@
   }
   html #content .timeline .did .titles li:not(:last-child)::after {
     content: ", then ";
+  }
+  html #content .timeline .did .titles .from::before {
+    content: "(";
+  }
+  html #content .timeline .did .titles .from::after {
+    content: ")";
   }
   html #content .timeline .did .titles + ul {
     margin-top: 2pt;
