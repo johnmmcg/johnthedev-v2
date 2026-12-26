@@ -52,7 +52,7 @@ const models: Record<PartId, typeof Checkout> = {
           <h4>{claims[id] ?? claim}</h4>
           <ul role="list">
             {facts.map((fact) => (
-              <li>{fact}</li>
+              <li set:html={fact} />
             ))}
           </ul>
         </div>
