@@ -74,10 +74,18 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("it prints on exactly two pages", async ({ page, browserName }) => {
+test("it prints on exactly two pages", async ({
+  page,
+  browserName,
+}, testInfo) => {
   test.skip(browserName !== "chromium", "only Chromium can make a PDF");
   await page.goto("/resume");
+  await page.evaluate(() => document.fonts.ready);
   const pdf = await page.pdf({ preferCSSPageSize: true });
+  await testInfo.attach("resume.pdf", {
+    body: pdf,
+    contentType: "application/pdf",
+  });
   const sheets = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);
   expect(sheets).toHaveLength(2);
 });
