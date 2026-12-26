@@ -75,6 +75,12 @@ export function startTimeline(timeline: HTMLElement) {
     stops.forEach((stop, i) => {
       stop.style.setProperty("--skills", `${skills[i].offsetHeight}px`);
       stop.style.setProperty("--title", `${heads[i].offsetHeight}px`);
+      // How far the dates sit below the top of the name, less the gap above them.
+      const dates = heads[i].querySelector(".when")!;
+      const named =
+        dates.getBoundingClientRect().top -
+        heads[i].getBoundingClientRect().top;
+      stop.style.setProperty("--named", `${Math.max(0, named - 14)}px`);
     });
     timeline.style.setProperty(
       "--last-skills",

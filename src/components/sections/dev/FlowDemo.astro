@@ -277,8 +277,8 @@ const words = (steps: FlowStep[]) =>
   }
   @media (max-width: 23.4rem) {
     .demo {
-      --columns: 3.75rem repeat(4, minmax(0, 1fr)) 1.5rem;
-      --between: 0.1875rem;
+      --columns: 3.625rem repeat(4, minmax(0, 1fr)) 1.5rem;
+      --between: 0.125rem;
     }
     .row,
     .step[data-flying] {
@@ -289,7 +289,7 @@ const words = (steps: FlowStep[]) =>
     }
     .step,
     .step[data-flying] {
-      font-size: 0.8125rem;
+      letter-spacing: -0.04em;
     }
     .row :global([data-node]) {
       width: 1.5rem;

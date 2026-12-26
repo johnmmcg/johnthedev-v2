@@ -136,6 +136,9 @@
     line-height: 1.24;
     break-inside: avoid;
   }
+  html #content .timeline .did a::after {
+    content: " (playunfurl.com)";
+  }
   html #content .timeline .ai {
     max-width: none;
     margin-top: 2pt;
@@ -178,7 +181,7 @@
   html #content .timeline .skills .tools h3::after {
     content: ": ";
   }
-  html #content .timeline .skills li:not(:last-child)::after {
+  html #content .timeline .unlocked li:not(:last-child)::after {
     content: ", ";
   }
   html #content .timeline .skills li:last-child::after {
