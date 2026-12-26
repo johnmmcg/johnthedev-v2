@@ -1,6 +1,5 @@
 ---
-/* How John runs an experiment, beside the report that posts to Slack while one is live.
-   The report is made up. */
+/* How John runs an experiment, beside the document his team agrees on first. */
 const steps = [
   {
     name: "Pick the numbers",
@@ -16,23 +15,24 @@ const steps = [
   },
   {
     name: "Watch it every day",
-    how: "PostHog, the tool I know best, is connected to Slack, so a report posts daily.",
+    how: "PostHog posts a report to Slack every day. It's the tool I know best.",
   },
   {
     name: "Make the call",
     how: "A winner goes to everyone. If the original wins, the test gets switched off.",
   },
 ];
-const DAYS = 14;
-const today = 6;
-const report = [
-  {
-    kind: "Should move",
-    what: "Reached payment",
-    now: "Up, too early to call",
-  },
-  { kind: "Explains why", what: "Time to finish", now: "Faster" },
-  { kind: "Can't get worse", what: "Payments made", now: "Steady" },
+/* The real headings of the document the skill makes. */
+const parts = [
+  "Hypothesis & scope",
+  "Who is in the experiment",
+  "Variants & rollout",
+  "Metrics & decision rules",
+  "Duration & power",
+  "Instrumentation & QA",
+  "Launch & ship plan",
+  "Post-launch checkpoints",
+  "Blockers before launch",
 ];
 ---
 
@@ -40,12 +40,11 @@ const report = [
   <div>
     <h3>How I run an experiment</h3>
     <p class="intro">
-      I run them regularly at Greenlight Rent, and I teach them. I walked a
-      backend engineer through how my team runs experiments. They then built,
-      measured, and shipped a change to an enrollment question, using a decision
-      rule set in advance.
+      I run them regularly at Greenlight Rent. I walked a backend engineer
+      through how my team runs them. They then built, measured, and shipped a
+      change to an enrollment question, using a decision rule set in advance.
     </p>
-    <ol role="list">
+    <ol class="steps" role="list">
       {steps.map(({ name, how }, i) => (
         <li>
           <span class="count" aria-hidden="true">
@@ -59,34 +58,16 @@ const report = [
       ))}
     </ol>
   </div>
-  <figure class="report on-raise">
+  <figure class="document on-raise">
     <figcaption>
-      <b>Shorter checkout</b>
-      <span>
-        Day {today} of {DAYS}
-      </span>
+      <b>Experiment sign-off</b>
+      <span>The document my skill makes</span>
     </figcaption>
-    <div class="days" aria-hidden="true">
-      {Array.from({ length: DAYS }, (_, i) => (
-        <i class:list={{ past: i < today }} />
+    <ol role="list">
+      {parts.map((part) => (
+        <li>{part}</li>
       ))}
-    </div>
-    <div class="split">
-      <span>Original</span>
-      <span>Shorter</span>
-    </div>
-    <p class="even">Half the people see each one.</p>
-    <dl>
-      {report.map(({ kind, what, now }) => (
-        <div>
-          <dt>{kind}</dt>
-          <dd>
-            {what} <b>{now}</b>
-          </dd>
-        </div>
-      ))}
-    </dl>
-    <p class="example">A made-up report.</p>
+    </ol>
   </figure>
 </div>
 
@@ -108,22 +89,22 @@ const report = [
     line-height: 1.4;
     text-wrap: pretty;
   }
-  ol {
+  .steps {
     display: grid;
     margin-top: 1.25rem;
   }
-  ol li {
+  .steps li {
     position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.875rem;
     padding-bottom: 1rem;
   }
-  ol li:last-child {
+  .steps li:last-child {
     padding-bottom: 0;
   }
   /* One line runs through all five. */
-  ol li:not(:last-child)::before {
+  .steps li:not(:last-child)::before {
     content: "";
     position: absolute;
     top: 2rem;
@@ -152,21 +133,17 @@ const report = [
   h4 + p {
     margin-top: -0.25rem;
   }
-  .report {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    padding: 1.125rem;
+  .document {
+    align-self: start;
+    padding: 1.25rem;
     border-radius: 1.375rem;
     background: var(--raise);
     box-shadow: inset 0 0 0 1.5px var(--ink);
   }
   figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 0.75rem;
+    display: grid;
+    padding-bottom: 0.875rem;
+    border-bottom: 1.5px solid var(--ink);
   }
   figcaption b {
     font-family: var(--font-display);
@@ -174,65 +151,31 @@ const report = [
     font-weight: 400;
     line-height: 1.25;
   }
-  figcaption span,
-  .even,
-  .example {
+  figcaption span {
     color: var(--mute);
     font-size: var(--text-0);
   }
-  .days {
+  .document ol {
+    margin: 0;
+    counter-reset: part;
+  }
+  .document li {
     display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    gap: 0.25rem;
-  }
-  .days i {
-    height: 0.5rem;
-    border-radius: 99px;
-    background: var(--rule);
-  }
-  .days .past {
-    background: var(--ink);
-  }
-  .split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.25rem;
-    margin-top: 0.25rem;
-    color: var(--on-field);
-    font-weight: 650;
-  }
-  .split span {
-    padding: 0.625rem 0.875rem;
-    border-radius: 0.75rem 0 0 0.75rem;
-    background: var(--field-puzzle);
-  }
-  .split span + span {
-    border-radius: 0 0.75rem 0.75rem 0;
-    background: var(--field-lead);
-  }
-  .even {
-    margin-top: -0.375rem;
-  }
-  dl div {
-    padding-block: 0.625rem;
-    border-top: 1px solid var(--rule);
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    padding-block: 0.5rem;
     line-height: 1.35;
+    counter-increment: part;
   }
-  dl div:last-child {
+  .document li:not(:last-child) {
     border-bottom: 1px solid var(--rule);
   }
-  dt {
+  .document li:last-child {
+    padding-bottom: 0;
+  }
+  .document li::before {
+    content: counter(part);
     color: var(--mute);
-    font-size: var(--text-0);
-  }
-  dd {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 0.75rem;
-  }
-  dd b {
-    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   @media (min-width: 60rem) {
     .experiment {
@@ -240,8 +183,8 @@ const report = [
       gap: clamp(2rem, 4vw, 3.5rem);
       align-items: center;
     }
-    .report {
-      gap: 0.875rem;
+    .document {
+      align-self: center;
       padding: 1.75rem;
     }
   }

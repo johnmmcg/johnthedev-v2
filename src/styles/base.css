@@ -70,6 +70,11 @@ body {
   outline: 3px solid var(--c-ink);
   outline-offset: 3px;
 }
+[role="tabpanel"]:focus-visible {
+  border-radius: 0.75rem;
+  outline-width: 2px;
+  outline-offset: 0.5rem;
+}
 /* A section takes focus after a jump so the keyboard carries on from there. */
 [data-section]:focus {
   outline: none;

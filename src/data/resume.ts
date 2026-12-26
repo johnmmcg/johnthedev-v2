@@ -110,7 +110,7 @@ export const stops: Stop[] = [
       "Serve on call. When emails fail, I resend them with scripts that start with a dry run.",
     ],
     personal: [
-      "Designed, built, and launched unfurl alone, in November 2026. It's a free daily logic puzzle with accounts, an archive, reminders, and settings for high contrast, reduced motion, and keyboard play.",
+      "Designed and launched unfurl on my own in November 2026, directing the AI agents that wrote most of the code. It's a free daily logic puzzle, and an exact solver searches every board ahead of time.",
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },
@@ -121,7 +121,7 @@ export const stops: Stop[] = [
     org: "Rhino",
     role: "Senior Software Engineer II",
     when: "July 2023 to December 2025",
-    note: "Now Greenlight Rent.",
+    note: "Senior until 2024. Rhino is now Greenlight Rent.",
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
       org: "Rhino, now Greenlight Rent",

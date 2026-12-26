@@ -94,8 +94,8 @@ export const parts: {
     claim: "My own game, so this one you can check.",
     facts: [
       "An exact solver searches every daily board ahead of time, so the fewest moves is always known.",
-      "It's TypeScript and Astro, with no UI framework on the board. Drizzle, Turso, and Better Auth keep the scores and accounts.",
-      "The service worker never touches the API, and practice boards still work offline.",
+      "The board is plain TypeScript with no UI framework, and the service worker never touches the API.",
+      "Scripts load only from the game's own domain, and each inline one is allowed by its hash.",
       "AI agents wrote most of the code. I directed, and tests check every release.",
     ],
     tools: "TypeScript, Astro, Drizzle, Turso, Better Auth",

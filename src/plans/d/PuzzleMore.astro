@@ -22,16 +22,12 @@ import { links } from "../../data/site";
           sixteen match in as few moves as you can.
         </dd>
       </div>
-      <div>
-        <dt>How I built it</dt>
-        <dd>
-          I directed AI coding agents, and an exact solver checks every board.
-          <a href="/#model-unfurl" data-opens>
-            See under the hood
-          </a>
-        </dd>
-      </div>
     </dl>
+    <p class="built">
+      <a href="/#model-unfurl" data-opens>
+        How I built it
+      </a>
+    </p>
   </div>
   <div class="game">
     <Game />
@@ -73,6 +69,14 @@ import { links } from "../../data/site";
   }
   #how-to-play:focus {
     outline: none;
+  }
+  .built {
+    margin-top: 0.875rem;
+  }
+  .built a {
+    font-weight: 650;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
   }
   .game {
     width: 100%;

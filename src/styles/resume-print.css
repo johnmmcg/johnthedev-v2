@@ -85,7 +85,7 @@
     order: 1;
     margin-left: auto;
   }
-  html #content .timeline .stop header .scope {
+  html #content .timeline .stop header :is(.note, .scope) {
     order: 2;
     flex-basis: 100%;
   }
@@ -97,29 +97,26 @@
   html #content .timeline .did {
     margin-top: 2pt;
   }
-  /* The titles as one line, first to last. */
-  html #content .timeline .did .titles {
-    display: block;
-    max-width: none;
+  /* The titles as one line after their heading, first to last. */
+  html #content .timeline .did :is(h3:has(+ .titles), .titles) {
+    display: inline;
+  }
+  html #content .timeline .did h3:has(+ .titles)::after {
+    content: ": ";
   }
   html #content .timeline .did .titles li {
     display: inline-flex;
-    white-space: pre;
     min-height: 0;
     padding: 0;
     background: none;
     color: inherit;
     font-weight: 400;
   }
-  html #content .timeline .did .titles::before {
-    content: "Titles held: ";
-    font-weight: 700;
-  }
   html #content .timeline .did .titles li:not(:last-child)::after {
-    content: ", then ";
+    content: ",\00a0then\00a0";
   }
   html #content .timeline .did .titles .from::before {
-    content: "(";
+    content: "\00a0(";
   }
   html #content .timeline .did .titles .from::after {
     content: ")";

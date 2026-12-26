@@ -71,14 +71,28 @@ import Skills from "./Skills.astro";
         </div>
         <div class="did">
           {stop.titles && (
-            <ol class="titles" role="list" aria-label={`Titles at ${stop.org}`}>
-              {stop.titles.map(({ title, from }) => (
-                <li>
-                  <Fragment set:text={title} />
-                  {from && <span class="from" set:text={from} />}
-                </li>
-              ))}
-            </ol>
+            <>
+              <h3
+                id={`${stop.key}-titles`}
+                set:text={
+                  stop.titles[0].from
+                    ? `Titles since ${stop.titles[0].from}`
+                    : "Titles"
+                }
+              />
+              <ol
+                class="titles"
+                role="list"
+                aria-labelledby={`${stop.key}-titles`}
+              >
+                {stop.titles.map(({ title, from }) => (
+                  <li>
+                    <Fragment set:text={title} />
+                    {from && <span class="from" set:text={from} />}
+                  </li>
+                ))}
+              </ol>
+            </>
           )}
           {stop.school && <Duties kind="school" items={stop.school} />}
           {stop.professional && (

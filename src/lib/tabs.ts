@@ -6,6 +6,9 @@ export function startTabs(root: HTMLElement, onPick?: () => void) {
     document.getElementById(tab.getAttribute("aria-controls")!)!,
   );
 
+  // Safari's Tab key skips links, so each panel takes a stop of its own.
+  for (const panel of panels) panel.tabIndex = 0;
+
   const pick = (chosen: number) => {
     tabs.forEach((tab, i) => {
       tab.ariaSelected = String(i === chosen);

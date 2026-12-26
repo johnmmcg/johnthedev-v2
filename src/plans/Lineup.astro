@@ -11,7 +11,6 @@ import Section from "../components/ui/Section.astro";
    place, the job and his face for all nine, and more of him with the open one. */
 const lineup = stops.toReversed();
 const short: Record<string, string> = {
-  joined: "Senior Engineer II",
   gap: "System design, full stack",
   comcast: "Software Engineer",
   temple: "Media and music tech",
@@ -155,6 +154,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
   }
   .place {
     display: grid;
+    padding-block: 0.375rem;
     line-height: 1.25;
   }
   /* His head and collar, cut by the row's bottom edge. The open row has the whole one. */
@@ -166,7 +166,8 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
   }
   .face :global(img) {
     position: absolute;
-    top: -0.125rem;
+    /* In a row taller than the drawing, it still ends at the bottom edge. */
+    top: max(-0.125rem, 100% - 4.25rem);
     left: 50%;
     width: 4.75rem;
     max-width: none;
