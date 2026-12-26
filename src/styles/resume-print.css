@@ -25,6 +25,8 @@
   html body {
     font-size: 8.7pt;
     line-height: var(--line);
+    /* Linux rounds each letter's width up at this size, and that adds a page. */
+    text-rendering: geometricPrecision;
   }
   html body > *:not(main),
   html #content > :not(.resume),
