@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { run } from "../src/data/ai";
 import { titleIds, titleNames, type TitleId } from "../src/data/site";
 import { arriveAt, expect, folds, openerOf, test } from "./site";
 
@@ -127,6 +128,51 @@ async function expectTab(tabs: Locator, at: number) {
   }
 }
 
+test("the real run goes one step at a time, both ways, and holds its size", async ({
+  page,
+}) => {
+  const demo = page.locator("conductor-demo");
+  const next = demo.locator("[data-main]");
+  const back = demo.getByRole("button", { name: "Back" });
+  const steps = Object.values(run.steps);
+  const expectStep = async (at: number) => {
+    await expect(demo.locator("[data-step]:visible")).toHaveCount(1);
+    await expect(
+      demo.getByRole("heading", { name: steps[at].name }),
+    ).toBeVisible();
+    await expect(next).toHaveAccessibleName(steps[at].next);
+  };
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await arriveAt(page, "/#ai-more");
+    await expectStep(0);
+    await expect(back).toHaveAttribute("aria-disabled", "true");
+    const size = (await demo.boundingBox())!.height;
+    expect(size, `at ${width}, under the header`).toBeLessThan(height - 56);
+
+    await next.focus();
+    for (let at = 1; at < steps.length; at++) {
+      await page.keyboard.press("Enter");
+      await expectStep(at);
+      await expect(next).toBeFocused();
+      await expect(demo.getByRole("status")).toContainText(
+        `${steps[at].name}. Step ${at + 1} of ${steps.length}`,
+      );
+      expect((await demo.boundingBox())!.height).toBe(size);
+    }
+    await back.click();
+    await expectStep(steps.length - 2);
+    await next.click();
+    await next.click();
+    await expectStep(0);
+  }
+});
+
 test("dark mode sticks across a reload and on other pages", async ({
   page,
 }) => {
@@ -192,6 +238,10 @@ test.describe("with reduced motion", () => {
       await expect(fold).toBeVisible();
       expect(await moving()).toBe(0);
     }
+    for (const _ of Object.keys(run.steps)) {
+      await page.locator("conductor-demo [data-main]").click();
+      expect(await moving()).toBe(0);
+    }
   });
 });
 
@@ -206,7 +256,7 @@ test.describe("without script", () => {
   }) => {
     await page.goto("/");
     const parts = page.locator(
-      "main :is([role=region][id], [role=tabpanel], blockquote)",
+      "main :is([role=region][id], [role=tabpanel], blockquote, conductor-demo [data-step])",
     );
     expect(await parts.count()).toBeGreaterThan(0);
     expect(await unreadable(parts)).toEqual([]);

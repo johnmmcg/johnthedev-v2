@@ -7,41 +7,63 @@ export const skillPage = (name: string) => `${jstack}/tree/main/skills/${name}`;
 const commit = (sha: string) =>
   `https://github.com/johnmmcg/johnthedev-v2/commit/${sha}`;
 
-/** The run in the AI section's demo, from December 24, 2026. The commits hold what was
-    built, what was fixed, and when, so check them before a rewrite. It was one part of
-    a bigger night, with other agents building other sections. */
+/** The run in the AI section's demo, from December 24, 2026, one step at a time. The
+    commits hold what was built, what was fixed, and when, so check them before a
+    rewrite. It was one part of a bigger night, with other agents building other
+    sections. */
 export const run = {
-  ask: "Build my new site from the design I'd approved.",
-  call: {
-    text: "The words. The same day, I",
-    link: "changed one line",
-    href: commit("0a71fe6"),
-  },
-  result: {
-    link: "The first screen",
-    href: "/?t=lead",
-    text: "at the top of this page.",
-  },
   agents: [
-    {
-      job: "Build the title and header",
-      note: "Commit",
-      commit: "rebuild the shell for the redesign",
-      href: commit("6307178"),
-    },
-    {
-      job: "Review it, and try to break it",
-      note: "The fix",
-      commit: "fix seven review findings in the shell",
-      href: commit("30cb36a"),
-    },
-    {
-      job: "Build a scene for each title",
-      note: "Commit",
-      commit: "build the six title scenes",
-      href: commit("a9f682e"),
-    },
+    { job: "Title and header", did: "Built, then fixed" },
+    { job: "Review", did: "Found 7 problems" },
+    { job: "Title scenes", did: "Built all six" },
   ],
+  /** The line under "John the lead", before and after. */
+  words: {
+    old: "I lead a team of five, and I still build.",
+    new: "I run a team of three engineers and a designer, and I build and ship every day.",
+  },
+  steps: {
+    ask: {
+      name: "The ask",
+      line: "I asked for this site, built from a design I'd approved. Three AI agents took this part.",
+      next: "Hand it to the agents",
+    },
+    build: {
+      name: "The build",
+      line: "Agent 1 went first. It built the title and the header.",
+      link: { text: "See the code on GitHub", href: commit("6307178") },
+      next: "Get it reviewed",
+    },
+    review: {
+      name: "The review",
+      line: "Agent 2 tried to break it. On a quick scroll, the title snapped into the header instead of flying.",
+      next: "Send it back",
+    },
+    fix: {
+      name: "The fix",
+      line: "Agent 1 fixed all seven problems before anything was merged. Now the title flies.",
+      link: { text: "See the fix on GitHub", href: commit("30cb36a") },
+      next: "Build the scenes",
+    },
+    scenes: {
+      name: "The scenes",
+      line: "Then Agent 3 built a scene for each of the six titles.",
+      link: { text: "See the scenes on GitHub", href: commit("a9f682e") },
+      next: "Check the words",
+    },
+    call: {
+      name: "My call",
+      line: "The words still waited for me. The same day, I changed one line.",
+      link: { text: "See the change on GitHub", href: commit("0a71fe6") },
+      next: "See the result",
+    },
+    result: {
+      name: "The result",
+      line: "It's the first screen at the top of this page.",
+      link: { text: "Go to the first screen", href: "/?t=lead" },
+      next: "Start over",
+    },
+  },
 };
 
 interface Skill {

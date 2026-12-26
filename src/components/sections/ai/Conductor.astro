@@ -1,122 +1,193 @@
 ---
-/* A real run from building this site, one press for each time it stopped: hand it over,
-   send it back, settle the words. Between presses only one thing changes at a time, and
-   the same button skips the wait. The script is in conductor.ts, the facts in data/ai.ts. */
-import conduct from "../../../assets/drawings/ai/conduct.webp";
+/* A real run from building this site, one step on screen at a time. The panel takes the
+   color of whoever is acting: John is blue, and each agent keeps its own. The script is
+   in conductor.ts, the facts in data/ai.ts. */
+import type { ImageMetadata } from "astro";
 import cue from "../../../assets/drawings/ai/cue.webp";
 import finale from "../../../assets/drawings/ai/finale.webp";
 import hold from "../../../assets/drawings/ai/hold.webp";
+import coffee from "../../../assets/drawings/title/coffee.webp";
+import designer from "../../../assets/drawings/title/designer.webp";
+import dev from "../../../assets/drawings/title/dev.webp";
+import lead from "../../../assets/drawings/title/lead-john.webp";
+import product from "../../../assets/drawings/title/product-a.webp";
+import puzzle from "../../../assets/drawings/title/puzzle.webp";
 import { run } from "../../../data/ai";
 import BrushButton from "../../ui/BrushButton.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Simulation from "../../ui/Simulation.astro";
 import Swap from "../../ui/Swap.astro";
+import TextLink from "../../ui/TextLink.astro";
 import Agent from "./Agent.astro";
+import Flight from "./Flight.astro";
 
-const faces = { cue, conduct, hold, finale };
-const steps = {
-  ask: "Ask",
-  build: "Build",
-  review: "Review",
-  scenes: "Scenes",
-  call: "My call",
+type Name = keyof typeof run.steps;
+interface Step {
+  name: string;
+  line: string;
+  next: string;
+  link?: { text: string; href: string };
+}
+const steps = Object.entries(run.steps) as [Name, Step][];
+
+/** Whose step it is: an agent and how it went, or John and his face. */
+const acts: Partial<
+  Record<Name, { agent: number; state: string; mark: "tick" | "alert" }>
+> = {
+  build: { agent: 0, state: "Built", mark: "tick" },
+  review: { agent: 1, state: "Found 7 problems", mark: "alert" },
+  fix: { agent: 0, state: "Fixed all 7", mark: "tick" },
+  scenes: { agent: 2, state: "Built all six", mark: "tick" },
+};
+const poses: Partial<Record<Name, { src: ImageMetadata; alt: string }>> = {
+  ask: { src: cue, alt: "John, in drawing form, giving the cue with a baton." },
+  call: { src: hold, alt: "John holds up a hand: wait." },
+  result: { src: finale, alt: "John, beaming, with both arms up." },
+};
+/** Each scene, and the part of it to keep in a narrow frame. */
+const scenes = [
+  { src: dev },
+  { src: lead },
+  { src: product },
+  { src: designer, keep: "12%" },
+  { src: puzzle, keep: "68%" },
+  { src: coffee },
+];
+const marks = {
+  tick: "M3 8.5l3.2 3.2L13 4.8",
+  alert: "M8 2.5v6.700M8 13v.2",
 };
 ---
 
-<conductor-demo class="demo on-raise" data-state="asked">
-  <div class="podium on-field">
-    <div class="score">
-      <Simulation class="tag" label="A real run, from building this site" />
-      <p class="say" role="status" data-say>
-        I'd approved the design, so I said go. Three agents took this part.
-      </p>
-      {/* What the script would play. */}
-      <noscript>
-        <p class="say">
-          Three agents took this part. On a quick scroll, the title snapped into
-          the header instead of flying. Agent&nbsp;2 caught it, and Agent&nbsp;1
-          fixed it before anything merged.
-        </p>
-      </noscript>
-      <div class="actions">
-        <BrushButton class="main" data-main>
-          <Swap
-            labels={{
-              asked: "Hand it to the agents",
-              working: "Skip ahead",
-              failed: "Send it back",
-              waiting: "Change the line",
-              done: "Done",
-            }}
-            ticked="done"
-          />
-        </BrushButton>
-        <BrushButton look="quiet" data-reset aria-disabled="true">
-          Start over
-        </BrushButton>
-      </div>
-    </div>
-    <div
-      class="faces"
-      role="img"
-      aria-label="John, in drawing form, conducting with a baton. His face follows how the agents are doing."
-      data-face="cue"
-    >
-      {Object.entries(faces).map(([name, face]) => (
-        <div data-name={name}>
-          <Drawing
-            src={face}
-            alt=""
-            sizes="(min-width: 75rem) 288px, (min-width: 48rem) 24vw, 128px"
-            widths={[256, 384, 576, 800]}
-          />
-        </div>
-      ))}
-    </div>
+<conductor-demo class="demo on-raise">
+  <Simulation class="tag" label="A real run, from building this site" />
+  <div class="marks" aria-hidden="true">
+    {steps.map((_, i) => (
+      <i data-mark data-reached={i === 0 || undefined} />
+    ))}
   </div>
 
-  <ol class="steps" role="list" aria-label="Steps">
-    {Object.entries(steps).map(([name, label]) => (
-      <li data-step={name}>{label}</li>
-    ))}
+  <ol class="steps" role="list">
+    {steps.map(([id, { name, line, link }], i) => {
+      const act = acts[id];
+      const pose = poses[id];
+      return (
+        <li
+          class="step"
+          data-step={id}
+          data-who={act ? act.agent + 1 : "john"}
+          data-now={i === 0 || undefined}
+        >
+          <div class="head">
+            <h4 data-say>{name}</h4>
+            <p data-say>
+              <span class="sr-only">Step </span>
+              {i + 1} of {steps.length}
+            </p>
+          </div>
+
+          <div class="stage on-field">
+            {act && (
+              <>
+                <p class="who">
+                  <b>Agent {act.agent + 1}</b>
+                  <span class="state">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d={marks[act.mark]} />
+                    </svg>
+                    {act.state}
+                  </span>
+                </p>
+                <div class="player">
+                  <Agent player={act.agent} glad={id === "fix"} working />
+                </div>
+              </>
+            )}
+            {pose && (
+              <>
+                <p class="me">
+                  <b>Me</b>
+                </p>
+                <div class="john">
+                  <Drawing
+                    src={pose.src}
+                    alt={pose.alt}
+                    sizes="(min-width: 48rem) 240px, 136px"
+                    widths={[256, 384, 576]}
+                  />
+                </div>
+              </>
+            )}
+
+            <div class="show">
+              {id === "build" && <Flight how="waits" />}
+              {id === "review" && <Flight how="snaps" />}
+              {id === "fix" && <Flight how="flies" />}
+              {id === "scenes" && (
+                <div class="scenes">
+                  {scenes.map(({ src, keep = "50%" }) => (
+                    <div style={`--keep: ${keep}`}>
+                      <Drawing
+                        src={src}
+                        alt=""
+                        sizes="(min-width: 48rem) 250px, 130px"
+                        widths={[180, 270, 500]}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {id === "call" && (
+                <dl class="words">
+                  <div>
+                    <dt>Old line</dt>
+                    <dd>
+                      <del>{run.words.old}</del>
+                    </dd>
+                  </div>
+                  <div class="new">
+                    <dt>New line</dt>
+                    <dd>{run.words.new}</dd>
+                  </div>
+                </dl>
+              )}
+              {(id === "ask" || id === "result") && (
+                <ul class="cast" role="list">
+                  {run.agents.map(({ job, did }, player) => (
+                    <li data-who={player + 1}>
+                      <Agent player={player} glad={id === "result"} />
+                      <p>
+                        <b>Agent {player + 1}</b> {id === "ask" ? job : did}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <p class="line" data-say>
+            {line.replace(/Agent (\d)/, "Agent\u00a0$1")}
+          </p>
+          <p class="source">
+            {link && <TextLink href={link.href}>{link.text}</TextLink>}
+          </p>
+        </li>
+      );
+    })}
   </ol>
 
-  <dl class="facts">
-    <div>
-      <dt>The ask</dt>
-      <dd>{run.ask}</dd>
-    </div>
-    <div>
-      <dt>My call</dt>
-      <dd>
-        {run.call.text} <a href={run.call.href}>{run.call.link}</a>.
-      </dd>
-    </div>
-    <div>
-      <dt>The result</dt>
-      <dd>
-        <a href={run.result.href}>{run.result.link}</a> {run.result.text}
-      </dd>
-    </div>
-  </dl>
-
-  <ol class="lanes" role="list">
-    {run.agents.map(({ job, note, commit, href }, i) => (
-      <li class="lane" data-lane data-state="waiting">
-        <h4>Agent {i + 1}</h4>
-        <p class="job">{job}</p>
-        <div class="player">
-          <Agent player={i} />
-        </div>
-        <p class="commit">
-          <b>{note}</b> <a href={href}>{commit}</a>
-        </p>
-        <p class="doing" data-doing>
-          Standing by
-        </p>
-      </li>
-    ))}
-  </ol>
+  <div class="actions">
+    <BrushButton look="quiet" data-back aria-disabled="true">
+      Back
+    </BrushButton>
+    <BrushButton class="main" data-main>
+      <Swap
+        labels={Object.fromEntries(steps.map(([id, { next }]) => [id, next]))}
+      />
+    </BrushButton>
+  </div>
+  <p class="sr-only" role="status" data-status></p>
 </conductor-demo>
 
 <script>
@@ -132,244 +203,314 @@ const steps = {
     background: var(--raise);
     box-shadow: inset 0 0 0 1.5px var(--ink);
   }
-
-  /* Phones first: the whole demo fits one screen. */
-  .podium {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 7.5rem;
-    overflow: hidden;
-    border-radius: 1rem;
-    background: var(--field-dev);
-  }
-  .score {
-    display: contents;
-  }
-  .podium :global(.tag) {
-    grid-column: 1 / -1;
-    padding: 0.625rem 0.75rem 0;
+  .demo > :global(.tag) {
+    justify-self: start;
+    padding: 0.5rem 0.5rem 0;
     font-size: 0.875rem;
   }
-  .say {
-    align-self: center;
-    min-height: 6.25em;
-    display: flex;
-    align-items: center;
-    padding: 0.5rem 0 0.5rem 0.75rem;
-    font-size: 1.0625rem;
-    font-weight: 600;
-    line-height: 1.25;
-    text-wrap: pretty;
-  }
-  noscript {
-    display: contents;
-  }
-  .faces {
+
+  .marks {
     display: grid;
-    align-self: end;
-    margin-right: 0.25rem;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: 0.75rem 0.5rem 0;
   }
-  .faces > div {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: translateY(3%);
-    transform-origin: 50% 100%;
-    transition:
-      opacity 90ms linear,
-      transform var(--t2) var(--ease);
+  .marks i {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(var(--ink) 0 0) 0 / 0 100% no-repeat var(--rule);
+    transition: background-size var(--t2) var(--ease);
   }
-  .faces[data-face="cue"] [data-name="cue"],
-  .faces[data-face="conduct"] [data-name="conduct"],
-  .faces[data-face="hold"] [data-name="hold"],
-  .faces[data-face="finale"] [data-name="finale"] {
-    opacity: 1;
-    transform: none;
-  }
-  .faces :global(img) {
-    width: 100%;
-  }
-  /* He keeps time while they work. */
-  @media (prefers-reduced-motion: no-preference) {
-    .faces[data-face="conduct"] [data-name="conduct"] :global(img) {
-      transform-origin: 50% 100%;
-      animation: beat 1.1s ease-in-out infinite alternate;
-    }
-  }
-  @keyframes beat {
-    from {
-      transform: rotate(-1.4deg);
-    }
-    to {
-      transform: rotate(1.4deg);
-    }
+  .marks [data-reached] {
+    background-size: 100% 100%;
   }
 
-  /* The one thing that says how far along it is. */
+  /* The steps lie on top of each other and share their rows, so the tallest one sets
+     the size and nothing moves between them. The new one fades in over the last. */
   .steps {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.25rem;
-    padding: 0.625rem 0.375rem 0.5rem;
+    grid-template-rows: auto 1fr auto auto;
+    min-width: 0;
   }
-  .steps li {
-    padding-top: 0.375rem;
-    border-top: 4px solid var(--rule);
-    color: var(--mute);
-    font-size: var(--text-0);
-    line-height: 1.2;
-    transition:
-      border-color var(--t2) var(--ease),
-      color var(--t2) var(--ease);
+  .step {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    isolation: isolate;
+    background: var(--raise);
+    visibility: hidden;
+    transition: visibility 0s var(--t1);
   }
-  .steps [data-is="past"] {
-    border-color: var(--ink);
+  .step[data-now] {
+    z-index: 1;
+    visibility: visible;
+    transition: none;
   }
-  .steps [data-is="now"] {
-    border-color: var(--accent-dev);
-    color: var(--ink);
-    font-weight: 700;
+  @media (prefers-reduced-motion: no-preference) {
+    .step[data-now] {
+      animation: arrive var(--t1) ease-out;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
   }
 
-  .facts {
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.5rem 0.5rem 0.625rem;
+    line-height: 1.3;
+  }
+  h4 {
+    font-weight: 700;
+  }
+  .head p {
+    color: var(--mute);
+    font-size: var(--text-0);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-who="john"] {
+    --who: var(--field-dev);
+  }
+  [data-who="1"] {
+    --who: var(--field-product);
+  }
+  [data-who="2"] {
+    --who: var(--field-lead);
+  }
+  [data-who="3"] {
+    --who: var(--field-designer);
+  }
+
+  .stage {
     display: grid;
-    gap: 0.125rem;
-    padding: 0 0.375rem 0.625rem;
+    grid-template: auto minmax(0, 1fr) / 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 15rem;
+    padding: 0.75rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--who);
+  }
+  .who,
+  .me {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 1.75rem;
+    line-height: 1.2;
+  }
+  .who {
+    grid-column: 1 / -1;
+  }
+  /* A tick or an exclamation mark, and words. Its color never changes. */
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+    border-radius: 99px;
+    background: var(--on-field-paper);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    font-size: var(--text-0);
+    font-weight: 650;
+  }
+  .state svg {
+    width: 0.95em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .player {
+    align-self: end;
+  }
+
+  [data-who="john"] .stage {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0 0.625rem;
+  }
+  .me ~ .show {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+  .john {
+    align-self: end;
+    margin: 0 0 -0.75rem -0.25rem;
+  }
+  .john :global(img) {
+    width: 100%;
+  }
+  .show {
+    display: grid;
+    min-width: 0;
+  }
+
+  .cast {
+    align-self: center;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .cast li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.75rem;
+    background: var(--who);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    font-size: var(--text-0);
+    line-height: 1.25;
+  }
+  .cast b {
+    display: block;
+  }
+
+  .scenes {
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .scenes > div,
+  .scenes :global(:is(picture, img)) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .scenes :global(img) {
+    border-radius: 0.5rem;
+    background: var(--on-field-paper);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    object-fit: cover;
+    object-position: var(--keep) 0;
+  }
+
+  .words {
+    align-self: center;
+    display: grid;
+    gap: 0.5rem;
     font-size: var(--text-0);
     line-height: 1.3;
   }
-  .facts > div {
-    display: flex;
-    gap: 0.5rem;
+  .words > div {
+    padding: 0.5rem 0.75rem 0.625rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--on-field) 45%, transparent);
+  }
+  .words > .new {
+    background: var(--on-field-paper);
+    box-shadow: 0 0 0 1.5px var(--on-field);
   }
   dt {
-    flex: none;
     font-weight: 700;
+  }
+  dd {
+    text-wrap: balance;
+  }
+  del {
+    background: linear-gradient(currentColor 0 0) 0 58% / 100% 1.5px no-repeat;
+    text-decoration: none;
+  }
+  /* The old line is struck out, and then the new one comes in. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-now] del {
+      animation: strike 700ms var(--ease-wipe) 700ms backwards;
+    }
+    [data-now] .new {
+      animation: arrive var(--t3) ease-out 1400ms backwards;
+    }
+  }
+  @keyframes strike {
+    from {
+      background-size: 0 1.5px;
+    }
   }
 
-  .lanes {
-    display: grid;
-    gap: 0.375rem;
-  }
-  .lane {
-    display: grid;
-    grid-template:
-      "who doing player" auto "job job player" auto "commit commit commit" auto / auto
-      minmax(0, 1fr) 2.75rem;
-    align-items: center;
-    gap: 0.125rem 0.5rem;
-    padding: 0.4375rem 0.625rem 0.5rem;
-    border: 1.5px solid var(--edge);
-    border-radius: 0.75rem;
-    background: var(--raise);
-    transition:
-      background-color var(--t2) var(--ease) var(--late, 0s),
-      border-color var(--t2) var(--ease) var(--late, 0s),
-      color var(--t2) var(--ease) var(--late, 0s);
-  }
-  .lane:nth-child(2) {
-    --nth: 1;
-  }
-  .lane:nth-child(3) {
-    --nth: 2;
-  }
-  .lane:not([data-state="waiting"]) {
-    border-color: var(--ink);
-  }
-  .lane[data-state="failed"] {
-    border-color: var(--accent-designer);
-    box-shadow: inset 0 0 0 1px var(--accent-designer);
-  }
-  .lane[data-state="done"] {
-    --late: calc(var(--nth, 0) * 160ms);
-    --c-mute: var(--on-field);
-    --c-rule: color-mix(in srgb, var(--on-field) 30%, transparent);
-    border-color: var(--on-field);
-    background: var(--field-dev);
-    color: var(--on-field);
-  }
-  h4 {
-    grid-area: who;
-    margin: 0;
-    font-size: var(--text-0);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .job {
-    grid-area: job;
-    font-weight: 650;
-    line-height: 1.2;
-  }
-  .doing {
-    grid-area: doing;
-    min-height: 1.2em;
-    color: var(--c-mute);
-    font-size: var(--text-0);
-    line-height: 1.2;
-  }
-  .lane[data-state="failed"] .doing {
-    color: var(--accent-designer);
-    font-weight: 700;
-  }
-  .commit {
-    grid-area: commit;
-    font-size: var(--text-0);
-    line-height: 1.25;
-  }
-  .commit b {
-    margin-right: 0.25rem;
-    color: var(--c-mute);
+  .line {
+    padding: 0.875rem 0.5rem 0;
+    font-size: 1.125rem;
     font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
   }
-  /* A finger's height, without the room it would take. */
-  .commit a {
-    display: inline-block;
-    margin-block: -0.875rem;
-    padding-block: 0.875rem;
-  }
-
-  .player {
-    grid-area: player;
-    align-self: start;
-  }
-
-  /* Right under what he says. On a phone his drawing stands on them. */
-  .actions {
-    grid-row: 4;
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 0.375rem;
-    padding: 0.5rem;
-    border-top: 1.5px solid var(--on-field);
-  }
-  .actions > :global(*) {
-    padding-inline: 0.75rem;
+  .source {
+    padding-inline: 0.5rem;
     font-size: var(--text-0);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.375rem;
   }
   .actions > :global(.main) {
     flex: 1;
   }
 
-  /* Without script it is the whole run, told at once. */
-  :global(html:not([data-js])) .demo :is([data-say], .steps, .actions, .doing) {
-    display: none;
-  }
-  :global(html:not([data-js])) .facts {
-    padding-top: 0.625rem;
+  /* Without script every step is there, one under the other. */
+  :global(html:not([data-js])) {
+    .marks,
+    .actions {
+      display: none;
+    }
+    .steps {
+      grid-template-rows: none;
+      gap: 1rem;
+    }
+    .step {
+      grid-row: auto;
+      grid-template-rows: auto;
+      visibility: visible;
+    }
   }
 
   @media (max-width: 22.49rem) {
-    .podium {
-      grid-template-columns: minmax(0, 1fr) 6rem;
+    .stage {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      min-height: 13rem;
+      padding: 0.625rem;
     }
-    .steps li {
+    .marks,
+    .demo > :global(.tag) {
+      padding-top: 0.5rem;
+    }
+    .head {
+      padding-block: 0.375rem 0.5rem;
+    }
+    .john {
+      margin-bottom: -0.625rem;
+    }
+    [data-who="john"] .stage {
+      grid-template-columns: 4.75rem minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .cast li {
+      grid-template-columns: 1.625rem minmax(0, 1fr);
+      gap: 0.5rem;
+      min-height: 3.25rem;
+      padding: 0.375rem 0.5rem;
       font-size: 0.875rem;
     }
-    .say {
-      min-height: 8.75em;
-      font-size: 1rem;
+    .words > div {
+      padding: 0.375rem 0.625rem 0.5rem;
+    }
+    .line {
+      padding-top: 0.625rem;
+      font-size: 1.0625rem;
     }
     .actions > :global(*) {
-      padding-inline: 0.5rem;
-      font-size: 0.875rem;
+      padding-inline: 1rem;
+      font-size: var(--text-0);
     }
   }
 
@@ -378,97 +519,115 @@ const steps = {
       margin-top: 1.25rem;
       padding: 0.75rem;
     }
-    .podium {
-      grid-template-columns: minmax(0, 1fr) clamp(13rem, 24vw, 18rem);
-      column-gap: 1.5rem;
-      min-height: 20.5rem;
-      border-radius: 0.9375rem;
-    }
-    .score {
-      display: grid;
-      align-content: space-between;
-      justify-items: start;
-      padding: 1.125rem 0 1.375rem 1.25rem;
-    }
-    .podium :global(.tag) {
-      padding: 0;
+    .demo > :global(.tag) {
       font-size: var(--text-0);
     }
-    .say {
-      align-self: center;
-      max-width: 38rem;
-      min-height: calc(3.6em + 1.5rem);
-      padding: 0.75rem 0;
+    .marks {
+      gap: 0.5rem;
+      padding-top: 0.875rem;
+    }
+    .stage {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1rem 1.25rem;
+      min-height: 23rem;
+      padding: 1.25rem;
+    }
+    .who,
+    .me {
+      min-height: 2rem;
+      font-size: 1.1875rem;
+    }
+    .state {
+      font-size: var(--text-1);
+    }
+    [data-who="john"] .stage {
+      grid-template-columns: clamp(14rem, 21vw, 18.5rem) minmax(0, 1fr);
+      column-gap: 1.5rem;
+    }
+    .john {
+      margin-bottom: -1.25rem;
+    }
+    .cast {
+      gap: 0.75rem;
+    }
+    .cast li {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: var(--text-1);
+    }
+    .words {
+      gap: 0.75rem;
+      font-size: 1.1875rem;
+    }
+    .words > div {
+      padding: 0.75rem 1rem 0.875rem;
+    }
+    .line {
       font-family: var(--font-display);
-      font-size: clamp(1.375rem, 0.8rem + 1.6vw, 2rem);
+      font-size: clamp(1.375rem, 0.8rem + 1.4vw, 1.875rem);
+      font-variant-numeric: lining-nums;
       font-weight: 400;
       line-height: 1.2;
       letter-spacing: -0.012em;
-      text-wrap: balance;
     }
-    .faces {
-      margin: 0.5rem 1.25rem 0 0;
-    }
-
-    .steps {
-      gap: 0.5rem;
-      padding: 1rem 0.25rem 0.875rem;
-    }
-    .facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem;
-      padding: 0 0.25rem 0.875rem;
+    .source {
       font-size: var(--text-1);
-    }
-    .lanes {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.625rem;
-    }
-    .lane {
-      grid-template:
-        "who player" auto "job player" 1fr "commit commit" auto "doing doing" auto / minmax(
-          0,
-          1fr
-        )
-        4.5rem;
-      align-items: start;
-      gap: 0.25rem 0.5rem;
-      padding: 0.875rem 1rem;
-      border-radius: 0.9375rem;
-    }
-    .job {
-      min-height: 2.5em;
-      font-size: 1.1875rem;
-      line-height: 1.25;
-      text-wrap: balance;
-    }
-    .commit {
-      margin-top: 0.375rem;
-      padding-top: 0.625rem;
-      border-top: 1px solid var(--c-rule);
-      font-size: var(--text-1);
-    }
-    .commit b {
-      display: block;
-      font-size: var(--text-0);
-    }
-    .doing {
-      margin-top: 0.375rem;
-      font-weight: 600;
     }
     .actions {
-      grid-area: auto;
-      gap: 0.5rem;
-      padding: 0;
-      border-top: 0;
-    }
-    .actions > :global(*) {
-      padding-inline: 1.125rem;
-      font-size: var(--text-1);
+      padding: 0.5rem;
     }
     .actions > :global(.main) {
       flex: none;
       min-width: 13.5rem;
+    }
+  }
+
+  /* With room beside it, the panel stands to the right of the words. */
+  @media (min-width: 72rem) {
+    .marks {
+      padding-bottom: 0.875rem;
+    }
+    .steps,
+    .actions {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .steps {
+      grid-template: auto auto 1fr / minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .step {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: 1.5rem;
+    }
+    .head {
+      justify-content: start;
+      gap: 0.75rem;
+      padding: 0.75rem 0.5rem 0;
+    }
+    .head p {
+      font-size: inherit;
+    }
+    .stage {
+      grid-row: 1 / -1;
+      grid-column: 2;
+    }
+    .line {
+      padding-top: 0.75rem;
+    }
+    /* The buttons stand in the room this leaves, in the same place on every step. */
+    .source {
+      padding: 0.5rem 0.5rem 5rem;
+    }
+    .actions {
+      z-index: 2;
+      align-self: end;
+      justify-self: start;
+    }
+    :global(html:not([data-js])) .step {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      grid-template-rows: auto auto 1fr;
     }
   }
 </style>

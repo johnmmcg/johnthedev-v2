@@ -1,24 +1,26 @@
 ---
 /* An agent, drawn as a little Claude block in the orchestra. They look the same and are
-   told apart by what they play: a violin, a trumpet or a drum. The face follows
-   data-state on the .lane around it. */
+   told apart by what they play: a violin, a trumpet or a drum. One that is `working`
+   plays for a moment when the [data-now] around it is set. */
 interface Props {
   /** Left out, it has nothing to play: it is only talking. */
   player?: number;
+  working?: boolean;
+  glad?: boolean;
 }
-const { player } = Astro.props;
+const { player, working = false, glad = false } = Astro.props;
 ---
 
-<svg class="agent" viewBox="0 0 66 64" aria-hidden="true">
+<svg class:list={["agent", { working }]} viewBox="0 0 66 64" aria-hidden="true">
   <g class="body">
     <path
       fill="#d98a68"
       d="M12 9h40v13h7v10h-7v19h-3v8h-7v-8H22v8h-7v-8h-3V32H5V22h7z"
     ></path>
     <g class="eyes" transform="translate(0 -9)">
-      <path class="on" d="M26 27v7M38 27v7"></path>
-      <path class="worried" d="M26 29v5M38 29v5M22 24l6-2M42 24l-6-2"></path>
-      <path class="glad" d="M23 32l3-4 3 4M35 32l3-4 3 4"></path>
+      <path
+        d={glad ? "M23 32l3-4 3 4M35 32l3-4 3 4" : "M26 27v7M38 27v7"}
+      ></path>
     </g>
     {player === 0 && (
       <>
@@ -71,50 +73,35 @@ const { player } = Astro.props;
   .eyes {
     stroke-width: 3.2;
   }
-  .worried,
-  .glad {
-    opacity: 0;
-  }
-  :global(.lane[data-state="failed"]) :is(.on, .glad),
-  :global(.lane:is([data-state="ready"], [data-state="merged"]))
-    :is(.on, .worried) {
-    opacity: 0;
-  }
-  :global(.lane[data-state="failed"]) .worried,
-  :global(.lane:is([data-state="ready"], [data-state="merged"])) .glad {
-    opacity: 1;
-  }
 
-  /* They only play while they work, softly. */
+  /* They play softly, and stop where they started. */
   .plays {
     transform-box: fill-box;
     transform-origin: 50% 50%;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.lane[data-state="working"]) .bow {
-      animation: bow 1.5s ease-in-out infinite alternate;
+    :global([data-now]) .working .bow {
+      animation: bow 3s ease-in-out 2;
     }
-    :global(.lane[data-state="working"]) .horn {
+    :global([data-now]) .working .horn {
       transform-origin: 0 50%;
-      animation: horn 1.1s ease-in-out infinite alternate;
+      animation: horn 1.1s ease-in-out 6 alternate;
     }
-    :global(.lane[data-state="working"]) :is(.left, .right) {
-      animation: drum 0.55s ease-in-out infinite alternate;
-    }
-    :global(.lane[data-state="working"]) .left {
+    :global([data-now]) .working :is(.left, .right) {
       transform-origin: 0 0;
+      animation: drum 0.55s ease-in-out 10 alternate;
     }
-    :global(.lane[data-state="working"]) .right {
-      transform-origin: 100% 0;
+    :global([data-now]) .working .right {
       --hit: 16deg;
-      animation-delay: -0.55s;
+      transform-origin: 100% 0;
+      animation-delay: 0.55s;
     }
   }
   @keyframes bow {
-    from {
+    25% {
       transform: translate(-3px, -2.5px);
     }
-    to {
+    75% {
       transform: translate(4px, 3px);
     }
   }

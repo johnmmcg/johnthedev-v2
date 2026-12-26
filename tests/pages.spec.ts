@@ -127,6 +127,13 @@ for (const theme of ["light", "dark"]) {
           const panel = `#${await tab.getAttribute("aria-controls")}`;
           await audit(page, panel, panel);
         }
+        for (const step of await fold
+          .locator("conductor-demo [data-step]")
+          .all()) {
+          await expect(step).toBeVisible();
+          await audit(page, "the real run", "conductor-demo");
+          await fold.locator("conductor-demo [data-main]").click();
+        }
       }
     });
   });
