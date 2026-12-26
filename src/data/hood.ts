@@ -2,7 +2,7 @@
 import type { TitleId } from "./site";
 
 export type PartId =
-  "analytics" | "checkout" | "on-call" | "sign-in" | "design-system";
+  "analytics" | "checkout" | "on-call" | "sign-in" | "design-system" | "unfurl";
 
 /** The tab reads `tab` and then `more`. In the header on a phone, `more` is only spoken. */
 export const parts: {
@@ -31,7 +31,6 @@ export const parts: {
   {
     id: "checkout",
     tab: "Checkout",
-    more: "speed",
     tone: "dev",
     name: "Performance",
     claim: "I made a checkout page load much faster on phones.",
@@ -86,6 +85,20 @@ export const parts: {
       "The styles use abstract tokens, so a theme swaps in without touching the component.",
     ],
     tools: "Stencil web components, Ruby on Rails",
+  },
+  {
+    id: "unfurl",
+    tab: "unfurl",
+    tone: "puzzle",
+    name: "unfurl",
+    claim: "My own game, so this one you can check.",
+    facts: [
+      "An exact solver searches every daily board ahead of time, so the fewest moves is always known.",
+      "It's TypeScript and Astro, with no UI framework on the board. Drizzle, Turso, and Better Auth keep the scores and accounts.",
+      "The service worker never touches the API, and practice boards still work offline.",
+      "AI agents wrote most of the code. I directed, and tests check every release.",
+    ],
+    tools: "TypeScript, Astro, Drizzle, Turso, Better Auth",
   },
 ];
 
@@ -182,7 +195,7 @@ export const callSteps = {
   alert: {
     stage: 0,
     button: "Check each one",
-    say: "An alert fires. 4 emails failed to send in Iterable.",
+    say: "An alert fires. Send failures passed 14% over the last 25 minutes, and 4 emails are stuck.",
     why: "First, check that each email still applies. Things change while an email is stuck.",
   },
   checked: {

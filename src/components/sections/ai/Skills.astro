@@ -3,7 +3,7 @@ import grin from "../../../assets/drawings/lead/grin.webp";
 import laugh from "../../../assets/drawings/quotes/laugh.webp";
 import peace from "../../../assets/drawings/hi/peace.webp";
 import spotify from "../../../assets/drawings/resume/spotify.webp";
-import { jstack, skillPage, workflows } from "../../../data/ai";
+import { skillPage, workflows } from "../../../data/ai";
 import BrushTab from "../../ui/BrushTab.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Mark from "./Mark.astro";
@@ -21,11 +21,6 @@ const colors: Record<string, { tile: string; mark: string }> = {
   dream: { tile: "coffee", mark: "product" },
   "character-art": { tile: "dev", mark: "product" },
 };
-const shared = new Intl.ListFormat("en").format(
-  workflows.flatMap(({ skills }) =>
-    skills.filter(({ open }) => open).map(({ name }) => name),
-  ),
-);
 const faces = [
   { src: spotify, field: "designer" },
   { src: grin, field: "lead" },
@@ -287,19 +282,38 @@ const faces = [
               </Turn>
             </>
           )}
+          <p class="note">
+            Made-up chat.{" "}
+            {skills.some(({ open }) => open) && (
+              <>
+                Read{" "}
+                {skills
+                  .filter(({ open }) => open)
+                  .map(({ name }, n) => (
+                    <>
+                      {n > 0 && " and "}
+                      <a href={skillPage(name)}>{name}</a>
+                    </>
+                  ))}{" "}
+                on GitHub.
+              </>
+            )}
+            {id === "dream" && (
+              <>
+                {" "}
+                The idea came from{" "}
+                <a
+                  href="https://www.youtube.com/watch?v=tTcxVv8HHNw"
+                  set:text="Learning while you sleep"
+                />{" "}
+                by Lamis Mukta.
+              </>
+            )}
+          </p>
         </div>
       </div>
     ))}
   </div>
-  <p class="public">
-    I made up the chats. You can read {shared} in{" "}
-    <a href={jstack}>JStack on GitHub</a>. The idea for dream came from{" "}
-    <a
-      href="https://www.youtube.com/watch?v=tTcxVv8HHNw"
-      set:text="Learning while you sleep"
-    />{" "}
-    by Lamis Mukta.
-  </p>
 </skill-chats>
 
 <script>
@@ -323,15 +337,17 @@ const faces = [
     line-height: 1.12;
     letter-spacing: -0.02em;
   }
-  .intro,
-  .public {
+  .intro {
     max-width: 42rem;
     margin-top: 0.5rem;
     line-height: 1.45;
     text-wrap: pretty;
   }
-  .public {
-    margin-top: 0.875rem;
+  .note {
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.45;
+    text-wrap: pretty;
   }
   a {
     font-weight: 650;

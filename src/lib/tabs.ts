@@ -15,6 +15,15 @@ export function startTabs(root: HTMLElement, onPick?: () => void) {
     onPick?.();
   };
 
+  // A link to a panel, or to something in one, shows it.
+  const reveal = (target: Element | null) => {
+    const i = panels.findIndex((panel) => panel.contains(target));
+    if (target && i >= 0) pick(i);
+  };
+  root.addEventListener("reveal", (event) => reveal(event.target as Element));
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (id) reveal(document.getElementById(id));
+
   tabs.forEach((tab, i) => {
     tab.addEventListener("click", () => pick(i));
     tab.addEventListener("keydown", (event) => {

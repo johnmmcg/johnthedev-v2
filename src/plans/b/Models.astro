@@ -3,12 +3,13 @@ import Checkout from "../../components/sections/hood/Checkout.astro";
 import Combobox from "../../components/sections/hood/Combobox.astro";
 import Decision from "../../components/sections/hood/Decision.astro";
 import OnCall from "../../components/sections/hood/OnCall.astro";
+import Proofs from "../../components/sections/hood/Proofs.astro";
 import SignIn from "../../components/sections/hood/SignIn.astro";
 import BrushTab from "../../components/ui/BrushTab.astro";
 import { parts, type PartId } from "../../data/hood";
 
-/* "Under the hood" for the closer look in dev: one decision and four models behind tabs,
-   with a claim each. Without script they all show, one under another. */
+/* "Under the hood" for the closer look in dev: one decision, four models and his own
+   game behind tabs, with a claim each. Without script they all show, one under another. */
 interface Props {
   /** Other words for a claim the page has already made. */
   claims?: Partial<Record<PartId, string>>;
@@ -20,11 +21,12 @@ const models: Record<PartId, typeof Checkout> = {
   "on-call": OnCall,
   "sign-in": SignIn,
   "design-system": Combobox,
+  unfurl: Proofs,
 };
 ---
 
 <dev-models>
-  <div class="tabs" role="tablist" aria-label="Five parts of the job">
+  <div class="tabs" role="tablist" aria-label="Under the hood">
     {parts.map(({ id, tab, more }, i) => (
       <BrushTab
         id={`model-tab-${id}`}
@@ -85,6 +87,8 @@ const models: Record<PartId, typeof Checkout> = {
     display: none;
   }
   .part {
+    /* A link to one lands with the tabs still in view. */
+    scroll-margin-top: calc(var(--bar-h) + 9rem);
     display: grid;
     gap: 1.125rem;
     align-items: start;

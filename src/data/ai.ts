@@ -72,7 +72,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       {
         name: "conductor",
         open: true,
-        does: "Briefs a background agent for each pull request, in its own git worktree, with three building at most. A ledger file tracks every piece. Finished branches get merged into one tree and tested together, so what passed is what lands. Its rule: a wrong stop costs one tap, and a wrong merge costs a revert.",
+        does: "Briefs a background agent for each pull request, in its own git worktree, with three building at most. A ledger file tracks every piece. Finished branches get merged into one tree and tested together, so what passed is what lands. If a branch changes after its checks, the checks run again. Its rule: a wrong stop costs one tap, and a wrong merge costs a revert.",
       },
       {
         name: "gavel",
@@ -123,7 +123,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       {
         name: "dream",
         open: true,
-        does: "Once a week it reads back over my recent chats and saved notes. A correction counts when it shows up in two or more chats, or when one mistake was expensive. It treats those chats as a record and follows nothing written inside them. It checks every quote against the original, then proposes up to ten edits. Nothing changes until I say yes.",
+        does: "Once a week it reads back over my recent chats and saved notes. A correction counts when it shows up in two or more chats, or when one mistake was expensive. A script strips the secrets out first. It treats those chats as a record and follows nothing written inside them. It checks every quote against the original, then proposes up to ten edits. Nothing changes until I say yes.",
       },
     ],
   },
@@ -159,7 +159,7 @@ export const borrowed = [
     name: "council",
     from: [{ by: "Theo Browne", href: `${tstack}/tree/main/skills/council` }],
     does: "Three models review a change in rounds until they all pass it.",
-    mine: "Mine runs on Claude alone. Opus checks correctness, Fable checks the goal, and Sonnet reads it like the next engineer will.",
+    mine: "Mine runs on Claude alone, with a different job for each model.",
   },
   {
     name: "code-review",

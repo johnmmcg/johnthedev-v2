@@ -29,7 +29,13 @@ export type Stop = {
   note?: string;
   alt: string;
   /** What the homepage says instead or as well. */
-  lineup: { org?: string; role?: string; line: string; field?: Field };
+  lineup: {
+    org?: string;
+    role?: string;
+    when?: string;
+    line: string;
+    field?: Field;
+  };
   /** Skills he picked up there, and ones he already had and used there. */
   gained: string[];
   inUse: string[];
@@ -49,11 +55,12 @@ export const stops: Stop[] = [
     org: "Greenlight Rent",
     role: "Tech Lead Manager",
     scope: "Enrollment, Underwriting, & Claims",
-    when: "July 2026 to today",
-    note: "Squad lead from December 2025.",
+    when: "December 2025 to today",
+    note: "Squad lead until July 2026.",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
-      line: "Greenlight Rent is software that makes it easier for renters to move into the home they want. I run a team of three engineers and a designer, covering enrollment, underwriting, and claims.",
+      when: "Leading since December 2025",
+      line: "Greenlight Rent helps renters move into the home they want. From Denver, I run a team of three engineers and a designer on enrollment, underwriting, and claims.",
     },
     gained: [
       "Major product launches",
@@ -93,8 +100,8 @@ export const stops: Stop[] = [
       "Folded two enrollment flows into one.",
       "Made a checkout page load much faster on phones, mostly by doing less work before it appears.",
       "One of four core members who built the design system Greenlight's apps share.",
-      "Lead A/B experiments from the first plan to the final call, with metrics and limits agreed before each one.",
-      "Wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts.",
+      "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts.",
+      "Walked a backend engineer through how my team runs experiments. They then built, measured, and shipped a change to an enrollment question, using a decision rule set in advance.",
       "Work directly with VPs and attorneys outside my department, across legal, compliance, and underwriting.",
       "Work with principal engineers on when AI can merge code: how PR risk is monitored, the auto-merge threshold, and the evidence each change needs.",
       "Wrote the design for one shared set of funnel events. My team improved it, and built most of it.",
@@ -103,7 +110,7 @@ export const stops: Stop[] = [
       "Serve on call. When emails fail, I resend them with scripts that start with a dry run.",
     ],
     personal: [
-      "Designed, built, and launched unfurl, a free daily logic puzzle, in November 2026.",
+      "Designed, built, and launched unfurl alone, in November 2026. It's a free daily logic puzzle with accounts, an archive, reminders, and settings for high contrast, reduced motion, and keyboard play.",
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },
@@ -112,8 +119,8 @@ export const stops: Stop[] = [
     year: "2024",
     field: "product",
     org: "Rhino",
-    role: "Senior Software Engineer",
-    when: "Joined July 2023",
+    role: "Senior Software Engineer II",
+    when: "July 2023 to December 2025",
     note: "Now Greenlight Rent.",
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
