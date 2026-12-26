@@ -1,0 +1,250 @@
+---
+import Page from "../../layouts/Page.astro";
+import { links } from "../../data/site";
+
+/* How unfurl's slowest requests got faster. The numbers are from December 2026, so the
+   page keeps its date instead of being updated. */
+
+/** One square is one file, 49 to a row, so both pictures are at the same scale. */
+const across = 49;
+const loads = [
+  { files: 1274, when: "before" },
+  { files: 69, when: "after" },
+].map(({ files, when }) => {
+  const full = Math.floor(files / across);
+  const left = files % across;
+  return {
+    files: files.toLocaleString("en-US"),
+    when,
+    rows: Math.ceil(files / across),
+    path: `M0 0H${across}V${full}${left ? `H${left}V${full + 1}` : ""}H0Z`,
+  };
+});
+---
+
+<Page
+  title="The slow first request | John the Dev"
+  description="How the slowest requests in unfurl, my daily puzzle game, went from 5 to 6 seconds to 2.04 at worst."
+  back={{ href: "/#model-unfurl", label: "Under the hood" }}
+>
+  <h1>The slow first request</h1>
+  <p class="about">
+    In December 2026, the slowest requests in <a href={links.unfurl}>unfurl</a>,
+    my daily puzzle game, went from 5 to 6 seconds to 2.04 at worst.
+  </p>
+
+  <h2>What was slow</h2>
+  <p>
+    After a quiet spell, the next request has to wait for a fresh copy of the
+    server to start. If that request needed to know who’s signed in, like
+    loading your scores, it could take 5 to 6 seconds.
+  </p>
+  <p>
+    Most requests never hit it. A typical one took 0.13 to 0.37 seconds, and
+    fewer than one in ten requests for scores met the slow start.
+  </p>
+
+  <h2>Who found it</h2>
+  <p>
+    On December 4, I opened the board and my score was missing. It filled in a
+    moment later. I asked the AI agent I work with to fix that, and it handed
+    the job to a second agent, which found that the board waited 4 seconds for
+    scores while the server sometimes took 5 to 6.
+  </p>
+  <p>
+    A third agent was sent to find out where those seconds went. It found the
+    cause and wrote the fix. So I didn’t trace this one myself. I noticed it,
+    questioned the first fix, and approved the second.
+  </p>
+
+  <h2>The cause</h2>
+  <p>
+    The code for sign-in, the database, and error tracking sat in about 1,270
+    separate files. A fresh server found and read them one by one before it
+    could answer anything.
+  </p>
+  <figure>
+    {loads.map(({ files, when, rows, path }) => (
+      <div>
+        <p>
+          <b>{files}</b> files {when}
+        </p>
+        <svg viewBox={`0 0 ${across} ${rows}`} aria-hidden="true">
+          <defs>
+            <pattern
+              id={`files-${when}`}
+              width="1"
+              height="1"
+              patternUnits="userSpaceOnUse"
+            >
+              <rect width="0.75" height="0.75" />
+            </pattern>
+          </defs>
+          <path d={path} fill={`url(#files-${when})`} />
+        </svg>
+      </div>
+    ))}
+    <figcaption>
+      Each square is one file a fresh server reads before its first answer,
+      counted on my Mac.
+    </figcaption>
+  </figure>
+
+  <h2>What it wasn’t</h2>
+  <ul>
+    <li>
+      <b>A timeout.</b> That would add the same wait every time. This wait grew
+      with the files: up to 3.7 seconds for the home page’s 396, and 5 to 6 for
+      about 1,270.
+    </li>
+    <li>
+      <b>The database.</b> A page that doesn’t exist never asks it for anything,
+      and one still took 5.9 seconds.
+    </li>
+    <li>
+      <b>Error tracking.</b> The home page loads the same 228 files of it, and
+      stayed at 3.7 seconds or less.
+    </li>
+    <li>
+      <b>The size of the server.</b> It’s about 15 MB, small for a function on
+      Netlify.
+    </li>
+  </ul>
+
+  <h2>The fix</h2>
+  <p>
+    The build now packs that code in with the game’s own, so a fresh server
+    reads 69 files. It also uses a lighter version of the database client. On my
+    Mac, the first request to a fresh server went from 815 milliseconds to 113,
+    the middle of seven runs each.
+  </p>
+  <p>
+    It cost two lines of settings, one changed import, and an update to the
+    script that checks licenses. There’s one risk. A package that reads files
+    sitting next to its own code could break once it’s packed. None does today.
+  </p>
+  <p>
+    The fix I passed on was to have the board wait 8 seconds for scores instead
+    of 4. It was built and tested, and it would have filled in the missing
+    score. But the wait would still be there, and I asked why it should ever
+    take that long.
+  </p>
+
+  <h2>Before and after</h2>
+  <p>
+    These cover every route that reads the sign-in session, in production. They
+    weren’t measured the same way.
+  </p>
+  <dl>
+    <div>
+      <dt>Before</dt>
+      <dd>
+        <b>5.44 to 5.71 seconds</b>
+        The 99th percentile, route by route, over the week to December 5. That’s
+        hundreds of requests.
+      </dd>
+    </div>
+    <div>
+      <dt>After</dt>
+      <dd>
+        <b>2.04 seconds</b>
+        The slowest single request in about three days, December 5 to 8. That’s
+        about a thousand requests.
+      </dd>
+    </div>
+  </dl>
+  <p>
+    Most of the requests on both sides are automatic health checks, and the 2.04
+    was one of them. The slowest on a route players use was 1.80. Three more
+    releases went out in those days, so the after isn’t this fix alone. One
+    request outside this group took 3.32 seconds. It was automated, and the
+    server turned it away.
+  </p>
+
+  <h2>What’s left</h2>
+  <p>
+    A fresh start still takes 1.4 to 2 seconds. Most of that is probably Netlify
+    starting the server, but that’s an estimate, because the logs don’t time
+    that part. The two halves of the fix went out together, so I don’t know how
+    much each one did.
+  </p>
+  <p>
+    Work stopped here because the result landed in the 1 to 2 seconds we
+    expected. Next up were the files a first visit downloads, since every new
+    player waits for those.
+  </p>
+  <p>
+    You can’t check this one from the outside. A response doesn’t say whether it
+    met a fresh server, and the logs are private.
+  </p>
+</Page>
+
+<style>
+  .about {
+    font-size: var(--text-2);
+    line-height: 1.4;
+  }
+  figure {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  figure p {
+    margin: 0;
+    line-height: 1.3;
+  }
+  figure b {
+    font-family: var(--font-display);
+    font-size: var(--text-3);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+  }
+  /* A whole number of pixels to a square, so every gap comes out the same. */
+  svg {
+    display: block;
+    width: 100%;
+    width: round(down, 100%, 49px);
+    margin-top: 0.5rem;
+    fill: var(--accent-dev);
+  }
+  figcaption {
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.4;
+  }
+  ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-left: 1.25rem;
+    line-height: 1.6;
+  }
+  dl {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    margin-top: 1.25rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--rule);
+  }
+  dt {
+    color: var(--mute);
+  }
+  dd {
+    margin: 0;
+    line-height: 1.5;
+  }
+  dd b {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-3);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    line-height: 1.2;
+  }
+  @media (min-width: 40rem) {
+    dl {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

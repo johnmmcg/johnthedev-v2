@@ -1,6 +1,14 @@
 /* The words and the made-up numbers of "Under the hood". */
 import type { TitleId } from "./site";
 
+/** A fact that holds a link. Models.astro prints facts with `{fact}`, which escapes HTML
+    unless it carries this mark of Astro's. Importing Astro's own helper would send its
+    server code to the browser. With `<li set:html={fact} />` there, this can go. */
+const withLink = (html: string) =>
+  Object.assign(new String(html), {
+    [Symbol.for("astro:html-string")]: true,
+  }) as unknown as string;
+
 export type PartId =
   "analytics" | "checkout" | "on-call" | "staging" | "design-system" | "unfurl";
 
@@ -26,6 +34,9 @@ export const parts: {
       "The board is plain TypeScript with no UI framework, and the service worker never touches the API.",
       "Scripts load only from the game's own domain, and each inline one is allowed by its hash.",
       "I designed it, and directed the AI agents that wrote most of the code. Tests check every release.",
+      /* @__PURE__ */ withLink(
+        `After a quiet spell, checking who's signed in could take 5 to 6 seconds. After a fix, the worst in three days was 2.04. <a href="/unfurl/cold-start">What was slow</a>`,
+      ),
     ],
     tools: "TypeScript, Astro, Drizzle, Turso, Better Auth",
   },
