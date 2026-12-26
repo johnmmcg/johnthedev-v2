@@ -99,7 +99,7 @@ export const stops: Stop[] = [
       "Architected a new insurance product. I set its technical direction and laid the foundation its growth is built on.",
       "Plan and launch major new products, from scoping to the staged rollout.",
       "Folded two enrollment flows into one.",
-      "Made a checkout page load much faster on phones, mostly by doing less work before it appears.",
+      "Made a checkout page load much faster on phones, mostly by doing less work before it appears. Also fixed a timing bug that kept a phone wallet from opening.",
       "One of four core members who built the design system Greenlight's apps share.",
       "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts.",
       "Walked a backend engineer through how my team runs experiments. They then built, measured, and shipped a change to an enrollment question, using a decision rule set in advance.",
