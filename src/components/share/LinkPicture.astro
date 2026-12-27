@@ -2,7 +2,9 @@
 import { picks, shareCard, type Picks, type ShareId } from "../../data/share";
 import Art from "./Art.astro";
 import Words from "./Words.astro";
-import { agents, flatLine, motif, shelf, staff, type Standing } from "./art";
+import { agents, flatLine, staff, type Standing } from "./art";
+import { shelf } from "./coffee";
+import { motif } from "./front";
 import { shelfPicture } from "./pictures";
 
 /* The picture a share card's link shows, 1200 by 630: the card's color with its title and
@@ -10,11 +12,12 @@ import { shelfPicture } from "./pictures";
    this and saves it as public/the/<id>.png. Its styles are styles/share-link.css. */
 interface Props {
   id: ShareId;
-  /** How the agents are drawn, which is still being chosen (data/share.ts). */
-  look?: Picks["agents"];
+  /** Other choices than data/share.ts makes, to try them. */
+  look?: Partial<Picks>;
 }
-const { id, look = picks.agents } = Astro.props;
-const card = shareCard(id);
+const { id, look: other } = Astro.props;
+const look = { ...picks, ...other };
+const card = shareCard(id, look);
 
 /* What is drawn with him, in a box 1000 wide: the color above the strip. */
 const BOX = { w: 1000, h: 431 };
@@ -24,14 +27,15 @@ const ROW: Standing[] = [
   ["gemini", 466, 380, 160],
 ];
 const behind =
-  id === "coffee"
-    ? shelf(-40, 374, 800, await shelfPicture(1680), 50, 636, 1.14)
+  motif(id, "link", card.field, look, id) +
+  (id === "coffee"
+    ? shelf(-40, 374, 800, await shelfPicture(1680), 50, 616, 0.98, look.coffee)
     : id === "resume"
       ? flatLine(60, 606, 330, 34)
       : id === "ai"
         ? staff(304, 19, -20, 1020)
-        : motif(id, "link", card.field, id);
-const over = id === "ai" ? agents(ROW, look, id) : "";
+        : "");
+const over = id === "ai" ? agents(ROW, id) : "";
 const layer = {
   viewBox: `0 0 ${BOX.w} ${BOX.h}`,
   preserveAspectRatio: "xMidYMin slice",
@@ -47,7 +51,7 @@ const layer = {
   <div class="sc-face">
     <div class="sc-scene">
       {behind && <svg class="sc-layer" {...layer} set:html={behind} />}
-      <Art id={id} sizes="600px" />
+      <Art id={id} sizes="600px" phone={look.phone} />
       {id === "resume" && (
         <>
           <span class="sc-year sc-first">2013</span>

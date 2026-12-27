@@ -1,12 +1,12 @@
 ---
 import type { ShareId } from "../../data/share";
-import { picks, shareCard, shareTitle } from "../../data/share";
+import { shareCard, shareTitle } from "../../data/share";
 import BrushButton from "../ui/BrushButton.astro";
 
 /* The button that opens a share card. `card` is which one, and "title" is the first
    screen's: it shares whichever John is picked. It needs script, so without script it
-   isn't there. The coffee nerd has no card, and what the first screen's button does while
-   he is picked is still being chosen (data/share.ts). */
+   isn't there. The coffee nerd has no card, so while he is picked it opens his link
+   picture. */
 interface Props {
   card: ShareId | "title";
   class?: string;
@@ -22,7 +22,6 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
   aria-label={`Share ${title}`}
   aria-haspopup="dialog"
   data-share={card}
-  data-share-not={card === "title" && picks.coffee === "none" ? "coffee" : null}
 >
   <svg viewBox="0 0 16 16" aria-hidden="true">
     <path d="M8 10V1.75M4.9 4.6 8 1.5l3.1 3.1M3 8.5v4.250c0 .7.550 1.250 1.250 1.250h7.500c.7 0 1.250-.550 1.250-1.250V8.500"></path>
@@ -39,9 +38,6 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
   .share {
     gap: 0.4375rem;
     padding-inline: 0.875rem 1rem;
-  }
-  .share[hidden] {
-    display: none;
   }
   svg {
     flex: none;

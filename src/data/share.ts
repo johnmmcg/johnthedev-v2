@@ -3,7 +3,7 @@
    address, /the/<id>, with its own link picture. The coffee nerd has the address and the
    picture without the card.
 
-   Every line on a card is one the site already says. */
+   Every line on a card has to be true. */
 
 export const shareIds = [
   "dev",
@@ -21,25 +21,35 @@ export type ShareId = (typeof shareIds)[number];
     picture. */
 export const cardIds = shareIds.filter((id) => id !== "coffee");
 
-/* What is still being chosen. Each is one word here, and a card or a link picture can be
+/* What is still being chosen. Each is one letter here, and a card or a link picture can be
    handed another to try it (see pages/share/mock).
-   agents: how the three agents are drawn (components/share/art.ts, AgentLook).
-   back: how a card's back is laid out. "open" has the words on the left and the picture
-     straight on the card's color, "band" has the picture filling a band across the top,
-     and "framed" has everything in the middle with paper that hugs the picture.
-   coffee: what Share does on the first screen while the coffee nerd is picked. "picture"
-     opens the dialog with his link picture where a card would be, and "none" takes the
-     button away. */
-export const picks = {
-  agents: "inked",
-  back: "band",
-  coffee: "picture",
-} as {
-  agents: "icons" | "inked" | "characters";
-  back: "open" | "band" | "framed";
-  coffee: "picture" | "none";
+   dev, leadBack, product, ai: the words on that card's back, and for dev and leadBack the
+     picture with them (`said`, below, and components/share/back.ts).
+   lead, puzzle: what is behind John on that front (components/share/front.ts).
+   phone: what is on his phone's screen (components/share/unfurl.ts).
+   coffee: the names on the coffees, real ones (A) or squiggles (B). */
+export type Letter = "A" | "B" | "C";
+export type Picks = Record<
+  | "dev"
+  | "lead"
+  | "leadBack"
+  | "product"
+  | "ai"
+  | "puzzle"
+  | "phone"
+  | "coffee",
+  Letter
+>;
+export const picks: Picks = {
+  dev: "B",
+  lead: "A",
+  leadBack: "B",
+  product: "A",
+  ai: "B",
+  puzzle: "C",
+  phone: "B",
+  coffee: "A",
 };
-export type Picks = typeof picks;
 
 /** How a word of the title is marked. The six are the first screen's own marks. */
 export type Mark =
@@ -66,14 +76,80 @@ export const name = "John McGuinness";
    they are written. */
 export const roles = ["Tech Lead Manager", "Staff Product Engineer"] as const;
 
-export const shareCards: readonly ShareCard[] = [
+/* The two lines on a back that is still being chosen: the claim, then the proof. */
+type Said = readonly [claim: string, proof: string];
+const said: Partial<
+  Record<ShareId, { by: keyof Picks; says: Partial<Record<Letter, Said>> }>
+> = {
+  dev: {
+    by: "dev",
+    says: {
+      A: [
+        "I work across the whole stack.",
+        "Interfaces, APIs, databases, background jobs, and the alerts that watch them, from the design to production.",
+      ],
+      B: [
+        "From the database to the button.",
+        "I design the system, write the API, build the interface, and keep an eye on it in production.",
+      ],
+      C: [
+        "Big systems, small details.",
+        "I helped build a design system, designed a shared set of funnel events, and made a daily game with its own solver.",
+      ],
+    },
+  },
+  lead: {
+    by: "leadBack",
+    says: {
+      A: [
+        "I turn goals into plans people can build.",
+        "I've led projects at every company since 2018, from the first scope to the staged rollout.",
+      ],
+      B: [
+        "I get everyone pointed the same way.",
+        "I plan and launch major products with design, legal, compliance, and underwriting.",
+      ],
+      C: [
+        "I set direction, coach, and build.",
+        "I lead the work, mentor the people doing it, and still ship every day.",
+      ],
+    },
+  },
+  product: {
+    by: "product",
+    says: {
+      A: [
+        "I tie the work to the goal.",
+        "I learn the business, agree on what counts as a win, and connect what engineering measures to what the company needs.",
+      ],
+      B: [
+        "I ask why before anything gets built.",
+        "I know the industry, and I link engineering metrics to the product and the company's goals.",
+      ],
+    },
+  },
+  ai: {
+    by: "ai",
+    says: {
+      A: [
+        "I plan the work, then conduct the agents.",
+        "I write my own skills and invent ways for people and agents to work together. I led and wrote my department's Human in the Loop standard.",
+      ],
+      B: [
+        "I plan the work, then conduct the agents.",
+        "I've written skills my agents run on and workflows people share. I\u00a0led and wrote my department's Human in the Loop standard.",
+      ],
+    },
+  },
+};
+
+const cards: readonly (Omit<ShareCard, "claim" | "proof"> &
+  Partial<Pick<ShareCard, "claim" | "proof">>)[] = [
   {
     id: "dev",
     lead: "John the",
     words: [["dev", "dev"]],
     field: "#a9c6ee",
-    claim: "I build products end to end.",
-    proof: "I simplify how renters enroll, and I ship every day.",
     alt: "John at a desk, smiling, typing on a blue laptop.",
     to: "/",
   },
@@ -82,9 +158,6 @@ export const shareCards: readonly ShareCard[] = [
     lead: "John the",
     words: [["lead", "lead"]],
     field: "#62b88f",
-    claim: "I set direction, coach, and build.",
-    proof:
-      "I've led projects at every company since 2018. Now I lead a team of three engineers and a designer.",
     alt: "John mid-sentence, both hands open.",
     to: "/?t=lead",
   },
@@ -93,8 +166,6 @@ export const shareCards: readonly ShareCard[] = [
     lead: "John the",
     words: [["product mind", "product"]],
     field: "#f4cf5b",
-    claim: "I ask why before anything gets built.",
-    proof: "Before anything ships, I get agreement on what counts as a win.",
     alt: "John with a hand on his chin, smiling.",
     to: "/?t=product",
   },
@@ -104,7 +175,7 @@ export const shareCards: readonly ShareCard[] = [
     words: [["UX designer", "designer"]],
     field: "#f4a6a0",
     claim: "The best form is already filled in.",
-    proof: "With product and design, I cut steps from enrollment.",
+    proof: "I help optimize customer flows to boost conversions.",
     alt: "John at a standing desk, a hand on the mouse, smiling.",
     to: "/?t=designer",
   },
@@ -134,7 +205,8 @@ export const shareCards: readonly ShareCard[] = [
     words: [["résumé", "none"]],
     field: "#d9d2c4",
     claim: "From music tech to Tech Lead Manager.",
-    proof: "Previously Spotify, Music Choice, and Comcast.",
+    proof:
+      "Now at Greenlight Rent. Before that, Spotify, Music Choice, and Comcast.",
     alt: "John today, smiling, under a line with nine stops from 2013 to now.",
     to: "/resume",
   },
@@ -146,9 +218,6 @@ export const shareCards: readonly ShareCard[] = [
       ["dev", "dev"],
     ],
     field: "#f1e7d0",
-    claim: "I plan the work, then conduct the agents.",
-    proof:
-      "I led my department's Human in the Loop standard for AI. A person owns what ships, and the CTO signed off.",
     alt: "John conducting with a baton, eyes closed and smiling, beside three small agents standing in a row on a music staff.",
     to: "/#ai",
   },
@@ -157,8 +226,14 @@ export const shareCards: readonly ShareCard[] = [
 export const isShareId = (value: unknown): value is ShareId =>
   shareIds.includes(value as ShareId);
 
-export function shareCard(id: ShareId): ShareCard {
-  return shareCards.find((card) => card.id === id)!;
+export function shareCard(id: ShareId, look: Picks = picks): ShareCard {
+  const card = cards.find((card) => card.id === id)!;
+  const options = said[id];
+  const [claim, proof] = options?.says[look[options.by]] ?? [
+    card.claim!,
+    card.proof!,
+  ];
+  return { ...card, claim, proof };
 }
 
 /** "John the dev", "The résumé". */

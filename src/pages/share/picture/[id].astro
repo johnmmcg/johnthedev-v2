@@ -11,17 +11,26 @@ import "../../../styles/share-link.css";
 /* Where the link pictures are drawn. It is only there while `astro dev` runs, so the
    built site has no such page: scripts/link-pictures.mjs opens each one, 1200 by 630, and
    saves a picture of it as public/the/<id>.png. */
-/* The things still being chosen have addresses too, to look at side by side:
-   /share/picture/ai-icons. */
-export const getStaticPaths = () =>
-  import.meta.env.DEV
-    ? [...shareIds, "ai-icons", "ai-inked", "ai-characters"].map((id) => ({
-        params: { id },
-      }))
-    : [];
+/* The ones still being chosen have an address for each choice too, to look at side by side:
+   /share/picture/lead-leadA, /share/picture/puzzle-puzzleC-phoneB. */
+export const getStaticPaths = () => {
+  if (!import.meta.env.DEV) return [];
+  const letters = ["A", "B", "C"];
+  return [
+    ...shareIds,
+    ...letters.map((a) => `lead-lead${a}`),
+    ...letters.flatMap((a) =>
+      letters.map((b) => `puzzle-puzzle${a}-phone${b}`),
+    ),
+    "coffee-coffeeA",
+    "coffee-coffeeB",
+  ].map((id) => ({ params: { id } }));
+};
 
-const [id, other] = Astro.params.id!.split("-") as [ShareId, string?];
-const look = other as Picks["agents"] | undefined;
+const [id, ...chosen] = Astro.params.id!.split("-") as [ShareId, ...string[]];
+const look: Partial<Picks> = Object.fromEntries(
+  chosen.map((choice) => [choice.slice(0, -1), choice.slice(-1)]),
+);
 ---
 
 <!doctype html>

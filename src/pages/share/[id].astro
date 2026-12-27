@@ -2,9 +2,8 @@
 import Card from "../../components/share/Card.astro";
 import BrushButton from "../../components/ui/BrushButton.astro";
 import {
-  cardIds,
-  picks,
   shareCard,
+  shareIds,
   sharePicture,
   shareTitle,
   shareUrl,
@@ -12,15 +11,12 @@ import {
 } from "../../data/share";
 
 /* The share dialog for one card, or for the coffee nerd, who has no card: his link picture
-   stands where one would, with the same buttons under it. It is not a page: lib/share-dialog.ts fetches it the
-   first time someone presses Share, so none of it loads with the homepage. Its styles are
+   stands where one would, with the same buttons under it. It is not a page:
+   lib/share-dialog.ts fetches it the first time someone presses Share, so none of it loads with the homepage. Its styles are
    plain files that load with that script (a partial can't carry scoped styles), and the
    buttons are styled by the page it lands in. */
 export const partial = true;
-export const getStaticPaths = () =>
-  [...cardIds, ...(picks.coffee === "picture" ? ["coffee"] : [])].map((id) => ({
-    params: { id },
-  }));
+export const getStaticPaths = () => shareIds.map((id) => ({ params: { id } }));
 
 const id = Astro.params.id as ShareId;
 const title = shareTitle(shareCard(id));

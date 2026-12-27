@@ -10,17 +10,9 @@ import {
 import { qr } from "../../lib/qr";
 import Art from "./Art.astro";
 import Words from "./Words.astro";
-import {
-  agents,
-  arcLine,
-  backBand,
-  backPicture,
-  motif,
-  PAPER,
-  QUATREFOIL,
-  staff,
-  type Standing,
-} from "./art";
+import { agents, arcLine, QUATREFOIL, staff, type Standing } from "./art";
+import { backBand } from "./back";
+import { motif } from "./front";
 
 /* A share card, 63 by 88, with a front and a back. The front is John on the card's color
    over a dark band with his name. The back is two lines the site says, one picture, and a
@@ -31,12 +23,12 @@ import {
    This is a page partial's markup, so nothing here can be a scoped style. */
 interface Props {
   id: ShareId;
-  /** The two things still being chosen (data/share.ts), to try another. */
-  look?: Picks["agents"];
-  back?: Picks["back"];
+  /** Other choices than data/share.ts makes, to try them. */
+  look?: Partial<Picks>;
 }
-const { id, look = picks.agents, back = picks.back } = Astro.props;
-const card = shareCard(id);
+const { id, look: other } = Astro.props;
+const look = { ...picks, ...other };
+const card = shareCard(id, look);
 
 /* What is drawn with him, in a box 1000 by 1120: the part of the card above his name. */
 const BOX = { w: 1000, h: 1120 };
@@ -47,27 +39,13 @@ const ROW: Standing[] = [
   ["gemini", 805, 580, 262],
 ];
 const behind =
-  id === "resume"
+  motif(id, "card", card.field, look, id) +
+  (id === "resume"
     ? arcLine(500, 1130, 700, 235, 305, 50)
     : id === "ai"
       ? staff(476, 26, 0, 1000)
-      : motif(id, "card", card.field, id);
-const over = id === "ai" ? agents(ROW, look, id) : "";
-
-/* The picture on the back. Each layout sizes it from the picture's own size, in the
-   card's units (a hundredth of its width), so nothing around it is wider than it. */
-const picture = backPicture(id);
-const fit = (wide: number, tall: number) =>
-  Math.min(wide / picture.w, tall / picture.h);
-const cqw = (value: number) => `${+value.toFixed(2)}cqw`;
-/* Paper around the picture, when it isn't a sheet of paper itself. */
-const edge = picture.sheet ? 0 : 3;
-const k = back === "framed" ? fit(84 - 2 * edge, 36 - 2 * edge) : fit(84, 40);
-const pad = back === "framed" ? edge / k : 0;
-const drawn = {
-  viewBox: `${-pad} ${-pad} ${picture.w + 2 * pad} ${picture.h + 2 * pad}`,
-  style: `width: ${cqw(picture.w * k + 2 * pad * k)}; height: ${cqw(picture.h * k + 2 * pad * k)}`,
-};
+      : "");
+const over = id === "ai" ? agents(ROW, id) : "";
 
 /* The code: round dots, soft-cornered eyes, and the Quatrefoil mark in the middle, where
    error correction covers for it. */
@@ -96,7 +74,6 @@ const eyes = [
 <div
   class="share-card"
   data-share-card={id}
-  data-back={back}
   style={`--sc-field: ${card.field}`}
 >
   <i class="sc-shade" aria-hidden="true" data-share-shade></i>
@@ -115,7 +92,7 @@ const eyes = [
                   set:html={behind}
                 />
               )}
-              <Art id={id} sizes="16rem" />
+              <Art id={id} sizes="16rem" phone={look.phone} />
               {id === "resume" && (
                 <>
                   <span class="sc-year sc-first">2013</span>
@@ -142,29 +119,13 @@ const eyes = [
             <div class="sc-words">
               <p class="sc-claim">{card.claim}</p>
               <p class="sc-proof">{card.proof}</p>
-              {back === "band" ? (
-                <svg
-                  class="sc-picture"
-                  viewBox="0 0 840 386"
-                  preserveAspectRatio="xMidYMid slice"
-                  aria-hidden="true"
-                  set:html={backBand(id, card.field)}
-                />
-              ) : (
-                <svg class="sc-picture" aria-hidden="true" {...drawn}>
-                  {pad > 0 && (
-                    <rect
-                      x={-pad}
-                      y={-pad}
-                      width={picture.w + 2 * pad}
-                      height={picture.h + 2 * pad}
-                      rx={2.2 / k}
-                      fill={PAPER}
-                    />
-                  )}
-                  <Fragment set:html={picture.inner} />
-                </svg>
-              )}
+              <svg
+                class="sc-picture"
+                viewBox="0 0 840 386"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+                set:html={backBand(id, card.field, look)}
+              />
             </div>
             <button
               class="sc-code"
@@ -195,7 +156,7 @@ const eyes = [
                 ></path>
               </svg>
             </button>
-            {/* One address. Two layouts set it on two lines, the site over the card. */}
+            {/* One address on two lines, the site over the card. */}
             <p
               class="sc-address"
               set:html={shareAddress(id).replace(/^[^/]+/, "<b>$&</b>")}

@@ -9,20 +9,23 @@ import dev from "../../assets/drawings/title/dev.webp";
 import lead from "../../assets/drawings/title/lead-john.webp";
 import puzzle from "../../assets/drawings/title/puzzle.webp";
 import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
-import { shareCard, type ShareId } from "../../data/share";
+import { shareCard, type Letter, type ShareId } from "../../data/share";
 import Drawing from "../ui/Drawing.astro";
-import { board, QUATREFOIL } from "./art";
+import { QUATREFOIL } from "./art";
+import { board } from "./unfurl";
 
 /* John on a share card or a link picture: the drawing its part of the site uses, with
    the two things the site draws on top of one. The product mind and the UX designer have
-   drawings of their own here, the same poses with a friendlier face. The dev's laptop gets the mark on its lid,
-   and the phone in the puzzle drawing gets unfurl on its screen. */
+   drawings of their own here, the same poses with a friendlier face. The dev's laptop gets the mark on
+   its lid, and the phone in the puzzle drawing gets unfurl on its screen. */
 interface Props {
   id: ShareId;
   /** How wide it is drawn, as on an <img>. */
   sizes: string;
+  /** What is on his phone's screen (unfurl.ts). */
+  phone: Letter;
 }
-const { id, sizes } = Astro.props;
+const { id, sizes, phone } = Astro.props;
 const drawings: Record<ShareId, ImageMetadata> = {
   dev,
   lead,
@@ -73,6 +76,7 @@ const top = screen.y + (screen.h - (word.h + 64 + size)) / 2;
           screen.x + (screen.w - size) / 2,
           top + word.h + 64,
           size,
+          phone,
         )}
       />
     </svg>

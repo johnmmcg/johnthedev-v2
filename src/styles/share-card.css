@@ -218,10 +218,9 @@
 }
 
 /* ---------- the back ---------- */
-/* The same on every card: the words from one height, one picture in one place, and the
-   address and the code along the bottom. Three layouts are still being chosen between
-   (data/share.ts): "open" and "band" set everything from the left edge and tuck the code
-   in the corner, and "framed" sets everything in the middle. */
+/* The same on every card: one picture in a band across the top, the words under it, and
+   the address and the code along the bottom. Everything is set from the left edge, and the
+   code is tucked in the corner. */
 .sc-words {
   position: absolute;
   top: 8cqw;
@@ -231,6 +230,7 @@
   align-content: start;
   gap: 2.4cqw;
   height: 95.7cqw;
+  padding-top: 43cqw;
   transition: opacity var(--sc-grow-time);
 }
 .sc-claim {
@@ -244,9 +244,11 @@
 }
 .sc-picture {
   position: absolute;
-  bottom: 0;
-  left: 0;
+  top: -8cqw;
+  left: -8cqw;
   display: block;
+  width: 100cqw;
+  height: 46cqw;
 }
 .sc-address {
   position: absolute;
@@ -260,43 +262,6 @@
   display: block;
   font-weight: 700;
 }
-/* The picture fills a band across the top, and the words start under it. */
-[data-back="band"] .sc-words {
-  padding-top: 43cqw;
-}
-[data-back="band"] .sc-picture {
-  top: -8cqw;
-  bottom: auto;
-  left: -8cqw;
-  width: 100cqw;
-  height: 46cqw;
-}
-[data-back="framed"] {
-  --sc-code-rest-at: 0, 50.6cqw;
-}
-[data-back="framed"] .sc-words {
-  justify-items: center;
-  height: 84.8cqw;
-  text-align: center;
-}
-[data-back="framed"] .sc-proof {
-  text-wrap: balance;
-}
-[data-back="framed"] .sc-picture {
-  left: 50%;
-  translate: -50% 0;
-}
-[data-back="framed"] .sc-address {
-  right: 0;
-  bottom: 7.8cqw;
-  left: 0;
-  width: fit-content;
-  margin-inline: auto;
-}
-[data-back="framed"] .sc-address b {
-  display: inline;
-}
-
 /* The code. A press lets its transform go while the words fade: one move, on one clock,
    of transform and opacity only. Nothing is clipped and nothing is laid out again. */
 .sc-code {

@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import {
-  picks,
   shareCard,
   shareIds,
   sharePicture,
@@ -94,10 +93,6 @@ test.describe("the dialog", () => {
     await expect(page.locator("[data-share=coffee]")).toHaveCount(0);
     const first = page.locator("[data-first-screen] [data-share]");
     await page.getByRole("radio", { name: titleNames.coffee }).click();
-    if (picks.coffee === "none") {
-      await expect(first).toBeHidden();
-      return;
-    }
     await expect(first).toHaveAccessibleName("Share John the coffee nerd");
     await open(page, first, "coffee");
     await expect(sheet(page).locator("[data-share-card]")).toHaveCount(0);
