@@ -30,38 +30,49 @@ const loads = [
   <h1>The slow first request</h1>
   <p class="about">
     In December 2026, the slowest requests in <a href={links.unfurl}>unfurl</a>,
-    my daily puzzle game, went from 5 to 6 seconds to 2.04 at worst.
+    my daily puzzle game, took 5 to 6 seconds. That’s a long time to stare at a
+    missing score. After the fix, the worst one in three days took 2.04.
   </p>
 
   <h2>What was slow</h2>
   <p>
-    After a quiet spell, the next request has to wait for a fresh copy of the
-    server to start. If that request needed to know who’s signed in, like
-    loading your scores, it could take 5 to 6 seconds.
+    When unfurl goes quiet for a while, its server goes to sleep. Whoever shows
+    up next waits for a fresh one to start. If their request needed to know
+    who’s signed in, like loading your scores, it could take 5 to 6 seconds.
   </p>
   <p>
-    Most requests never hit it. A typical one took 0.13 to 0.37 seconds, and
-    fewer than one in ten requests for scores met the slow start.
+    Most requests never ran into it. A typical one took 0.13 to 0.37 seconds,
+    and fewer than one in ten requests for scores met the slow start. But if you
+    were the unlucky one, you felt it.
   </p>
 
   <h2>Who found it</h2>
   <p>
-    On December 4, I opened the board and my score was missing. It filled in a
-    moment later. I asked the AI agent I work with to fix that, and it handed
-    the job to a second agent, which found that the board waited 4 seconds for
-    scores while the server sometimes took 5 to 6.
+    I noticed it by playing my own game. On December 4, I opened the board and
+    my score was missing. A moment later, it popped in. It’s a tiny thing, and I
+    can’t leave tiny things like that alone.
   </p>
   <p>
-    A third agent was sent to find out where those seconds went. It found the
-    cause and wrote the fix. My part was noticing it, questioning the first fix,
-    and approving the second.
+    I asked the AI agent I work with to fix it, and it handed the job to a
+    second agent. That one found the mismatch: the board gave up on scores after
+    4 seconds, and the server sometimes took 5 to 6.
+  </p>
+  <p>
+    The first fix was to have the board wait 8 seconds instead. It was built and
+    tested, and it would have filled in my score. But that’s just waiting more
+    patiently for something slow. I asked why it should ever take that long.
+  </p>
+  <p>
+    A third agent went looking for those seconds, found the cause, and wrote the
+    real fix. So the agents get credit for the digging and the code. I noticed
+    it, questioned the first fix, and approved the second.
   </p>
 
   <h2>The cause</h2>
   <p>
     The code for sign-in, the database, and error tracking sat in about 1,270
-    separate files. A fresh server found and read them one by one before it
-    could answer anything.
+    separate files. A fresh server had to find and read them one by one before
+    it could answer anything. That’s a lot of homework just to say hi.
   </p>
   <figure>
     {loads.map(({ files, when, rows, path }) => (
@@ -91,6 +102,7 @@ const loads = [
   </figure>
 
   <h2>What it wasn’t</h2>
+  <p>Four fair guesses, and what ruled each one out.</p>
   <ul>
     <li>
       <b>A timeout.</b> That would add the same wait every time. This wait grew
@@ -114,26 +126,24 @@ const loads = [
   <h2>The fix</h2>
   <p>
     The build now packs that code in with the game’s own, so a fresh server
-    reads 69 files. It also uses a lighter version of the database client. On my
-    Mac, the first request to a fresh server went from 815 milliseconds to 113,
-    the middle of seven runs each.
+    reads 69 files instead. It also uses a lighter version of the database
+    client. On my Mac, the first request to a fresh server went from 815
+    milliseconds to 113, the middle of seven runs each.
   </p>
   <p>
-    It cost two lines of settings, one changed import, and an update to the
-    script that checks licenses. There’s one risk. A package that reads files
-    sitting next to its own code could break once it’s packed. None does today.
+    All of that took two lines of settings, one changed import, and an update to
+    the script that checks licenses. I love a small change that does a lot.
   </p>
   <p>
-    The fix I passed on was to have the board wait 8 seconds for scores instead
-    of 4. It was built and tested, and it would have filled in the missing
-    score. But the wait would still be there, and I asked why it should ever
-    take that long.
+    There’s one catch. A package that reads files sitting next to its own code
+    could break once it’s packed. None does today.
   </p>
 
   <h2>Before and after</h2>
   <p>
-    These cover every route that reads the sign-in session, in production. They
-    weren’t measured the same way.
+    These cover every route that reads the sign-in session, in production. I
+    wish both had been measured the same way, but they weren’t, so here’s what
+    each one counts.
   </p>
   <dl>
     <div>
@@ -154,28 +164,29 @@ const loads = [
     </div>
   </dl>
   <p>
-    Most of the requests on both sides are automatic health checks, and the 2.04
-    was one of them. The slowest on a route players use was 1.80. Three more
-    releases went out in those days, so the after isn’t this fix alone. One
-    request outside this group took 3.32 seconds. It was automated, and the
-    server turned it away.
+    Now the fine print, because I’d want to know. Most of the requests on both
+    sides are automatic health checks, and the 2.04 was one of them. The slowest
+    on a route players use was 1.80. Three more releases went out in those days,
+    so the after isn’t this fix alone. One request outside this group took 3.32
+    seconds. It was automated, and the server turned it away.
   </p>
 
   <h2>What’s left</h2>
   <p>
     A fresh start still takes 1.4 to 2 seconds. Most of that is probably Netlify
     starting the server, but that’s an estimate, because the logs don’t time
-    that part. The two halves of the fix went out together, so I don’t know how
-    much each one did.
+    that part. The two halves of the fix went out together, so I can’t tell you
+    which one deserves more of the credit.
   </p>
   <p>
-    Work stopped here because the result landed in the 1 to 2 seconds we
-    expected. Next up were the files a first visit downloads, since every new
-    player waits for those.
+    We stopped here because it landed in the 1 to 2 seconds we expected. Next up
+    were the files a first visit downloads, because every single new player
+    waits for those.
   </p>
   <p>
     You can’t check this one from the outside. A response doesn’t say whether it
-    met a fresh server, and the logs are private.
+    met a fresh server, and the logs are private. You’ll have to take my word
+    for it, or <a href={links.unfurl}>play a round</a> and see how it feels.
   </p>
 </Page>
 

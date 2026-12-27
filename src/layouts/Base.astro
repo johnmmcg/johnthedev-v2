@@ -2,6 +2,12 @@
 import hankenUrl from "../assets/fonts/hanken-grotesk-latin.woff2?url";
 import youngUrl from "../assets/fonts/young-serif-latin.woff2?url";
 import SkipLink from "../components/shell/SkipLink.astro";
+import {
+  shareCard,
+  sharePicture,
+  shareTitle,
+  type ShareId,
+} from "../data/share";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -15,6 +21,8 @@ export interface Props {
   skipTo?: { href: string; label: string };
   /** Keep it out of search results. */
   noindex?: boolean;
+  /** Which share card's picture a link to this page shows. */
+  picture?: ShareId;
 }
 
 const {
@@ -22,11 +30,13 @@ const {
   description = "John McGuinness builds web products in Denver, Colorado.",
   skipTo = { href: "#content", label: "Skip to the content" },
   noindex = false,
+  picture = "dev",
 } = Astro.props;
 
 const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
 const url = new URL(path, Astro.site);
-const image = new URL("/share-card.png", Astro.site);
+const image = new URL(sharePicture(picture), Astro.site);
+const imageAlt = `${shareTitle(shareCard(picture))}. ${shareCard(picture).alt}`;
 ---
 
 <!doctype html>
@@ -50,10 +60,7 @@ const image = new URL("/share-card.png", Astro.site);
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="John the dev: a drawing of John McGuinness at a laptop, Tech Lead Manager at Greenlight Rent"
-    />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
 
     {[hankenUrl, youngUrl].map((href) => (
