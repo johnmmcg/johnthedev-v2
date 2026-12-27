@@ -3,18 +3,24 @@ import base from "../../../assets/drawings/title/coffee.webp";
 import grinder from "../../../assets/drawings/title/coffee-grinder.webp";
 import mug from "../../../assets/drawings/title/coffee-mug.webp";
 import scale from "../../../assets/drawings/title/coffee-scale.webp";
-import shelf from "../../../assets/drawings/title/coffee-shelf.webp";
 import v60 from "../../../assets/drawings/title/coffee-v60.webp";
-import { SHELF, TABLE } from "../../share/coffee";
+import { plank, SHELF, TABLE } from "../../share/coffee";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
-import SceneLink from "../SceneLink.astro";
 import TitleScene from "../TitleScene.astro";
 
 /* Four on the shelf, two on each side of his head, and one on the table. Tapping one on
    the shelf puts it on the table, and the one that was there takes its place. */
 const coffees = [...SHELF, TABLE];
 const places = ["0", "1", "2", "3", "table"];
+
+/* The shelf behind him, in tenths of a percent of the drawing's width. On a wide screen it
+   is a board with two ends. On a narrow one it runs off both sides. */
+const [DEEP, TALL] = [42, 27];
+const boards = [
+  { wide: true, from: -30, w: 1106 },
+  { wide: false, from: -1300, w: 3600 },
+];
 
 const small = {
   alt: "",
@@ -23,20 +29,22 @@ const small = {
 };
 ---
 
-<TitleScene title="coffee" line="I brew by hand, and I take notes.">
+<TitleScene
+  title="coffee"
+  line="I brew by hand, and I take notes."
+  link={{ href: "#coffee", label: "The coffee list" }}
+>
   <SceneFigure class="bar" ratio={0.96154} ledge={{ at: 0.1082, line: 0.0026 }}>
-    <span class="shelf" aria-hidden="true">
-      <span class="wood">
-        {Array.from({ length: 6 }, () => (
-          <Drawing
-            src={shelf}
-            alt=""
-            sizes="(min-width: 56rem) 33vw, 58vw"
-            widths={[360, 720, 1080]}
-          />
-        ))}
-      </span>
-    </span>
+    {boards.map(({ wide, from, w }) => (
+      <svg
+        class:list={["shelf", { wide }]}
+        viewBox={`${from} ${-DEEP} ${w + DEEP} ${DEEP + TALL}`}
+        overflow="visible"
+        aria-hidden="true"
+        style={`--from: ${from}; --w: ${w + DEEP}`}
+        set:html={plank(from, w, DEEP, TALL, 'class="outline"')}
+      />
+    ))}
     <div class="base">
       <Drawing
         src={base}
@@ -64,9 +72,6 @@ const small = {
           />
         </button>
       ))}
-    </div>
-    <div class="list" data-list style={`--w: ${TABLE.w}; --h: ${TABLE.h}`}>
-      <SceneLink href="#coffee">the coffee list</SceneLink>
     </div>
     <div class="prop grinder">
       <Drawing src={grinder} {...small} />
@@ -140,7 +145,6 @@ const small = {
     const coffees = [
       ...scene.querySelectorAll<HTMLButtonElement>("[data-coffee]"),
     ];
-    const list = scene.querySelector<HTMLElement>("[data-list]");
 
     function land() {
       for (const coffee of coffees) {
@@ -158,8 +162,6 @@ const small = {
       table.setAttribute("aria-pressed", "false");
       picked.dataset.place = "table";
       picked.setAttribute("aria-pressed", "true");
-      list?.style.setProperty("--h", picked.style.getPropertyValue("--h"));
-      list?.style.setProperty("--w", picked.style.getPropertyValue("--w"));
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       fly(picked, was[0], false);
       fly(table, was[1], true);
@@ -219,58 +221,23 @@ const small = {
   }
 
   /* ---------- the shelf ----------
-     The table is drawn from a little above, so the shelf is too: its top runs back to
-     the wall and they stand on it, with a thin front edge below. */
+     Seen from where the coffees on it are: a little above and to the right. */
   .shelf {
-    --edge-w: max(2px, 0.4cqw);
-    --deep: 4.3cqw;
-    --slant: 0cqw;
-    --end: 0px;
     position: absolute;
     z-index: -2;
-    top: 30.6cqw;
-    right: -100vw;
-    left: -100vw;
-    height: 2.9cqw;
-    border: solid var(--line);
-    border-width: var(--edge-w) 0;
-    background: #c89c6b;
+    top: 26.4cqw;
+    left: calc(var(--from) * 0.1cqw);
+    width: calc(var(--w) * 0.1cqw);
+    max-width: none;
+    height: auto;
   }
-  .shelf::before,
-  .wood {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + var(--edge-w));
-    left: 0;
+  .shelf.wide {
+    display: none;
   }
-  .shelf::before {
-    content: "";
-    height: var(--deep);
-    background: var(--line);
-    clip-path: polygon(
-      var(--slant) 0,
-      calc(100% - var(--slant)) 0,
-      100% 100%,
-      0 100%
-    );
-  }
-  .wood {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: calc(var(--deep) - var(--edge-w));
-    overflow: hidden;
-    background: #ecc48f;
-    clip-path: polygon(
-      calc(var(--slant) + var(--end)) 0,
-      calc(100% - var(--slant) - var(--end)) 0,
-      calc(100% - var(--end)) 100%,
-      var(--end) 100%
-    );
-  }
-  .wood :global(picture) {
-    flex: none;
-    width: 69cqw;
+  .shelf :global(.outline) {
+    stroke: var(--line);
+    stroke-width: max(2px, 0.4cqw);
+    vector-effect: non-scaling-stroke;
   }
 
   /* One unit of a coffee's drawing is `--unit` wide: smaller up on the shelf, which is
@@ -331,16 +298,19 @@ const small = {
       translate: 0 -0.8cqw;
     }
   }
-  /* The shadow on the shelf, which it leaves behind when it goes. */
+  /* The shadow on the shelf, which goes back the way the shelf does. It stays behind when
+     the coffee goes. */
   .coffee::before {
     content: "";
     position: absolute;
-    right: -1%;
-    bottom: -0.7cqw;
-    left: -3%;
-    height: 1.9cqw;
-    border-radius: 50%;
-    background: rgb(74 42 14 / 0.42);
+    right: -8%;
+    bottom: 0;
+    left: 8%;
+    height: 2.2cqw;
+    border-radius: 0.2cqw;
+    background: rgb(74 42 14 / 0.36);
+    transform: skewX(-45deg);
+    transform-origin: 50% 100%;
     transition: opacity var(--t2) var(--ease);
   }
   .coffee:is([data-place="table"], [data-moving])::before {
@@ -406,49 +376,6 @@ const small = {
     bottom: 16.5625cqw;
     left: calc(48.4% - 0.418 * 17.5cqw);
     width: 17.5cqw;
-  }
-
-  /* A paper label on top of the coffee on the table, which is part of what you can tap. It
-     goes up and down with how tall that one is. */
-  .list {
-    position: absolute;
-    bottom: calc(3.2cqw + var(--h) * var(--near) + 0.25rem);
-    transition: bottom 820ms cubic-bezier(0.65, 0, 0.35, 1);
-    left: 2.5%;
-    z-index: 2;
-  }
-  .list :global(p) {
-    margin: 0;
-  }
-  .list :global(a) {
-    position: relative;
-    min-height: 1.625rem;
-    padding: 0 0.7em 0.1em;
-    border: 1.5px solid var(--on-field);
-    border-radius: 99px;
-    background: var(--on-field-paper);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .list :global(a:hover) {
-    background: #f4e6d2;
-  }
-  .list :global(.under) {
-    text-decoration: none;
-  }
-  .list :global(a::before) {
-    content: "";
-    position: absolute;
-    inset: -0.375rem 0 -0.25rem;
-  }
-  .list :global(a::after) {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: calc(var(--w) * var(--near));
-    height: calc(var(--h) * var(--near) + 0.25rem);
   }
 
   /* ---------- water and steam ---------- */
@@ -522,9 +449,6 @@ const small = {
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .list {
-      transition: none;
-    }
     :global([data-pouring]) .water {
       stroke-dashoffset: 0;
       opacity: 1;
@@ -534,32 +458,16 @@ const small = {
     }
   }
 
-  @container stage (max-width: 22.49rem) {
-    .list {
-      left: calc(2.5% - 0.75rem);
-    }
-  }
   @container stage (min-width: 56rem) {
     .bar {
       --figure-width: min(88cqh * var(--ratio), 82cqw);
       --figure-left: calc((100cqw - 1.08 * var(--figure-width)) / 2 + 0.5rem);
     }
-    /* A board with two ends. */
-    .shelf {
-      --slant: 3cqw;
-      --end: calc(var(--edge-w) * 1.2);
-      right: -11%;
-      left: -3%;
-      border-width: var(--edge-w);
+    .shelf.wide {
+      display: block;
     }
-    .shelf::before,
-    .wood {
-      right: calc(var(--edge-w) * -1);
-      left: calc(var(--edge-w) * -1);
-    }
-    .list :global(a) {
-      min-height: 1.875rem;
-      font-size: 0.9375rem;
+    .shelf:not(.wide) {
+      display: none;
     }
   }
 </style>

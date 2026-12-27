@@ -23,20 +23,15 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
 
 /* What is still being chosen. Each is one letter here, and a card or a link picture can be
    handed another to try it (see pages/share/mock).
-   dev, leadBack, product, ai: the words on that card's back, and for dev and leadBack the
-     picture with them (`said`, below, and components/share/back.ts).
-   lead: what is behind him on that front (components/share/front.ts).
-   devFront: what is behind him on the dev card (dev.ts has D1 to D3). lead's F1 to F3 and
-     leadBack's A1 to B3, with the words of A and of B, are in lead.ts.
+   lead: what everyone agreed on, on that front. leadBack and leadColors: how the lines on
+     its back run, and their colors. All three are in components/share/lead.ts.
+   devFront: what is behind him on the dev card (dev.ts).
    resume, puzzle, designer: what is behind him on theirs, and resumeBack, puzzleBack, aiBack, and
      designerBack are the pictures on those backs (resume.ts, unfurl.ts, designer.ts, and
-     score.ts, beside front.ts).
-   phone: what is on his phone's screen (components/share/unfurl.ts). */
+     score.ts).
+   phone: what is on his phone's screen (unfurl.ts). */
 export type Letter = "A" | "B" | "C";
 export type Picks = Record<
-  | "dev"
-  | "product"
-  | "ai"
   | "aiBack"
   | "puzzle"
   | "puzzleBack"
@@ -47,17 +42,16 @@ export type Picks = Record<
   | "phone",
   Letter
 > & {
-  devFront: "A" | "D1" | "D2" | "D3";
-  lead: Letter | "F1" | "F2" | "F3";
-  leadBack: Letter | "A1" | "A2" | "A3" | "B1" | "B2" | "B3";
+  devFront: "D1" | "D2" | "D3" | "E1" | "E2" | "E3";
+  lead: "L1" | "L2" | "L3" | "L4" | "L5";
+  leadBack: "S1" | "S2" | "S3" | "S4";
+  leadColors: "C1" | "C2" | "C3" | "C4";
 };
 export const picks: Picks = {
-  dev: "C",
   devFront: "D1",
-  lead: "F2",
-  leadBack: "B1",
-  product: "A",
-  ai: "C",
+  lead: "L5",
+  leadBack: "S2",
+  leadColors: "C1",
   aiBack: "A",
   puzzle: "A",
   puzzleBack: "A",
@@ -93,84 +87,15 @@ export const name = "John McGuinness";
    they are written. */
 export const roles = ["Tech Lead Manager", "Staff Product Engineer"] as const;
 
-/* The two lines on a back that is still being chosen: the claim, then the proof. */
-type Said = readonly [claim: string, proof: string];
-const said: Partial<
-  Record<ShareId, { by: keyof Picks; says: Partial<Record<Letter, Said>> }>
-> = {
-  dev: {
-    by: "dev",
-    says: {
-      A: [
-        "I work across the whole stack.",
-        "Interfaces, APIs, databases, background jobs, and the alerts that watch them, from the design to production.",
-      ],
-      B: [
-        "From the database to the button.",
-        "I design the system, write the API, build the interface, and keep an eye on it in production.",
-      ],
-      C: [
-        "Big systems, small details.",
-        "I helped build a design system, designed a shared set of funnel events, and made a daily game with its own solver.",
-      ],
-    },
-  },
-  lead: {
-    by: "leadBack",
-    says: {
-      A: [
-        "I turn goals into plans people can build.",
-        "I've led projects at every company since 2018, from the first scope to the staged rollout.",
-      ],
-      B: [
-        "I get everyone pointed the same way.",
-        "I plan and launch major products with design, legal, and business leaders.",
-      ],
-      C: [
-        "I set direction, coach, and build.",
-        "I lead the work, mentor the people doing it, and still ship every day.",
-      ],
-    },
-  },
-  product: {
-    by: "product",
-    says: {
-      A: [
-        "I tie the work to the goal.",
-        "I learn the business, agree on what counts as a win, and connect what engineering measures to what the company needs.",
-      ],
-      B: [
-        "I ask why before anything gets built.",
-        "I know the industry, and I link engineering metrics to the product and the company's goals.",
-      ],
-    },
-  },
-  ai: {
-    by: "ai",
-    says: {
-      A: [
-        "I plan the work, then conduct the agents.",
-        "I write my own skills and invent ways for people and agents to work together. I led and wrote my department's Human in the Loop standard.",
-      ],
-      B: [
-        "I plan the work, then conduct the agents.",
-        "I've written skills my agents run on and workflows people share. I\u00a0led and wrote my department's Human in the Loop standard.",
-      ],
-      C: [
-        "I plan the work, then conduct the agents.",
-        "I author skills and invent workflows for people and agents. I\u00a0led and wrote my department's Human in the Loop standard.",
-      ],
-    },
-  },
-};
-
-const cards: readonly (Omit<ShareCard, "claim" | "proof"> &
-  Partial<Pick<ShareCard, "claim" | "proof">>)[] = [
+const cards: readonly ShareCard[] = [
   {
     id: "dev",
     lead: "John the",
     words: [["dev", "dev"]],
     field: "#a9c6ee",
+    claim: "Big systems, small details.",
+    proof:
+      "I helped build a design system, designed a shared set of funnel events, and made a daily game with its own solver.",
     alt: "John at a desk, smiling, typing on a blue laptop.",
     to: "/",
   },
@@ -179,6 +104,9 @@ const cards: readonly (Omit<ShareCard, "claim" | "proof"> &
     lead: "John the",
     words: [["lead", "lead"]],
     field: "#62b88f",
+    claim: "I get everyone pointed the same way.",
+    proof:
+      "I plan and launch major products with design, legal, and business leaders.",
     alt: "John mid-sentence, both hands open.",
     to: "/?t=lead",
   },
@@ -187,6 +115,9 @@ const cards: readonly (Omit<ShareCard, "claim" | "proof"> &
     lead: "John the",
     words: [["product mind", "product"]],
     field: "#f4cf5b",
+    claim: "I tie the work to the goal.",
+    proof:
+      "I learn the business, agree on what counts as a win, and connect what engineering measures to what the company needs.",
     alt: "John with a hand on his chin, smiling.",
     to: "/?t=product",
   },
@@ -239,6 +170,9 @@ const cards: readonly (Omit<ShareCard, "claim" | "proof"> &
       ["dev", "dev"],
     ],
     field: "#f1e7d0",
+    claim: "I plan the work, then conduct the agents.",
+    proof:
+      "I author skills and invent workflows for people and agents. I\u00a0led and wrote my department's Human in the Loop standard.",
     alt: "John conducting with a baton, eyes closed and smiling, beside three small agents standing in a row on a music staff.",
     to: "/#ai",
   },
@@ -247,15 +181,8 @@ const cards: readonly (Omit<ShareCard, "claim" | "proof"> &
 export const isShareId = (value: unknown): value is ShareId =>
   shareIds.includes(value as ShareId);
 
-export function shareCard(id: ShareId, look: Picks = picks): ShareCard {
-  const card = cards.find((card) => card.id === id)!;
-  const options = said[id];
-  const [claim, proof] = options?.says[look[options.by][0] as Letter] ?? [
-    card.claim!,
-    card.proof!,
-  ];
-  return { ...card, claim, proof };
-}
+export const shareCard = (id: ShareId): ShareCard =>
+  cards.find((card) => card.id === id)!;
 
 /** "John the dev", "The résumé". */
 export const shareTitle = (card: ShareCard) =>

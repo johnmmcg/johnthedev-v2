@@ -226,26 +226,131 @@ export const TABLE: Coffee = {
   ),
 };
 
+/* The shelf's wood, as seen from where the coffees are: its front edge, then its top and
+   its right end going back to the same point. One long plank, so its grain never repeats
+   or mirrors: each line wanders on its own, bends around the knots, and breaks off now
+   and then. */
+const WOOD = {
+  top: "#ecc48f",
+  edge: "#c89c6b",
+  end: "#a97d4f",
+  grain: "#d2a268",
+};
+/** Numbers from 0 to 1 that look random and are the same in every build. */
+function dice(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** A curve through every point. */
+const through = (points: [number, number][]) =>
+  points
+    .map(([x, y], i) => {
+      if (!i) return `M${n(x)} ${n(y)}`;
+      const [a, b] = [points[i - 1], points[i + 1] ?? [x, y]];
+      const z = points[i - 2] ?? a;
+      return `C${n(a[0] + (x - z[0]) / 6)} ${n(a[1] + (y - z[1]) / 6)} ${n(x - (b[0] - a[0]) / 6)} ${n(y - (b[1] - a[1]) / 6)} ${n(x)} ${n(y)}`;
+    })
+    .join("");
+/** The plank, `w` wide from x, its top running `deep` back and its front `tall`. The
+    front corner of its top is at y 0. `line` goes on its outlines. */
+export function plank(
+  x: number,
+  w: number,
+  deep: number,
+  tall: number,
+  line: string,
+) {
+  const roll = dice(11);
+  const knots: { u: number; v: number; r: number }[] = [];
+  for (let u = x + 90 + roll() * 120; u < x + w - 60; u += 230 + roll() * 330)
+    knots.push({ u, v: 0.3 + roll() * 0.42, r: 0.075 + roll() * 0.05 });
+  /** From along the plank and how far back, to the drawing. */
+  const place = (u: number, v: number): [number, number] => [
+    u + v * deep,
+    -v * deep,
+  ];
+  const lines: string[] = [];
+  for (let k = 0; k < 7; k++) {
+    const rest = 0.1 + (k + (roll() - 0.5) * 0.5) * 0.135;
+    const waves = [620, 270, 130].map((long, i) => ({
+      long: long * (0.8 + roll() * 0.5),
+      from: roll() * 7,
+      high: [0.03, 0.02, 0.008][i],
+    }));
+    let u = x - roll() * 200;
+    while (u < x + w) {
+      const until = u + 170 + roll() * 520;
+      const points: [number, number][] = [];
+      for (; u <= until; u += 22) {
+        if (u < x + 6 || u > x + w - 6) continue;
+        let v = rest;
+        for (const { long, from, high } of waves)
+          v += Math.sin((u / long) * 2 * Math.PI + from) * high;
+        for (const knot of knots) {
+          const off = rest - knot.v;
+          v +=
+            Math.sign(off) *
+            knot.r *
+            1.5 *
+            Math.exp(-(((u - knot.u) / 46) ** 2)) *
+            Math.exp(-Math.abs(off) / 0.22);
+        }
+        points.push(place(u, Math.min(0.94, Math.max(0.06, v))));
+      }
+      if (points.length > 2) lines.push(through(points));
+      u += 16 + roll() * 90;
+    }
+  }
+  const rings = knots.flatMap(({ u, v, r }) =>
+    [1, 0.42].map((size) => {
+      const round = Array.from({ length: 9 }, (_, i): [number, number] => {
+        const turn = (i / 8) * 2 * Math.PI;
+        return place(
+          u + Math.cos(turn) * r * size * deep * 2.6,
+          v + Math.sin(turn) * r * size,
+        );
+      });
+      return through(round);
+    }),
+  );
+  const [right, back] = [x + w, x + w + deep];
+  return (
+    `<path d="M${n(x)} 0L${n(x + deep)} ${n(-deep)}H${n(back)}L${n(right)} 0z" fill="${WOOD.top}"/>` +
+    `<path d="${lines.join("")}${rings.join("")}" fill="none" stroke="${WOOD.grain}" stroke-width="${n(deep / 20)}" stroke-linecap="round"/>` +
+    `<path d="M${n(right)} 0L${n(back)} ${n(-deep)}V${n(tall - deep)}L${n(right)} ${n(tall)}z" fill="${WOOD.end}"/>` +
+    `<path d="M${n(x)} 0H${n(right)}V${n(tall)}H${n(x)}z" fill="${WOOD.edge}"/>` +
+    `<path d="M${n(x)} 0H${n(right)}V${n(tall)}H${n(x)}zL${n(x + deep)} ${n(-deep)}H${n(back)}V${n(tall - deep)}L${n(right)} ${n(tall)}M${n(right)} 0L${n(back)} ${n(-deep)}" fill="none" stroke-linejoin="round" ${line}/>`
+  );
+}
+
 /** A shelf `w` wide with the four coffees standing on it, from `from` to `to` along it,
-    each `scale` times as big as it is drawn. `plank` is the address of the shelf's
-    drawing. */
+    each `scale` times as big as it is drawn. Its top's front edge is at y. */
 export function shelf(
   x: number,
   y: number,
   w: number,
-  plank: string,
   from: number,
   to: number,
   scale: number,
 ) {
-  const tall = w / 13.2545;
   const gap =
     (to - from - SHELF.reduce((sum, { w }) => sum + w * scale, 0)) / 3;
   let left = from;
   const coffees = SHELF.map(({ w: wide, h, draw }) => {
-    const here = at(left, y - h * scale + 1, scale, draw);
+    const [reach, foot] = [18 * scale, y - 5];
+    const here =
+      `<path d="M${n(left + 6)} ${n(foot)}l${n(reach)} ${n(-reach)}h${n(wide * scale)}l${n(-reach)} ${n(reach)}z" fill="${INK}" opacity=".22"/>` +
+      at(left, foot - h * scale, scale, draw);
     left += wide * scale + gap;
     return here;
   }).join("");
-  return `${coffees}<image href="${plank}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(tall)}" preserveAspectRatio="none"/><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(tall)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  return (
+    at(0, y, 1, plank(x, w, 40, 34, `stroke="${INK}" stroke-width="3"`)) +
+    coffees
+  );
 }

@@ -1,17 +1,6 @@
 import { getImage } from "astro:assets";
 import thumbDown from "../../assets/drawings/share/thumb-down.webp";
 import thumbUp from "../../assets/drawings/share/thumb-up.webp";
-import plank from "../../assets/drawings/title/coffee-shelf.webp";
-
-/** The address of the shelf's drawing, `width` pixels wide. */
-export const shelfPicture = async (width: number) =>
-  (
-    await getImage({
-      src: plank,
-      width: Math.min(plank.width, width),
-      format: "webp",
-    })
-  ).src;
 
 export type Hand = { src: string; tall: number };
 const hand = async (src: ImageMetadata): Promise<Hand> => ({

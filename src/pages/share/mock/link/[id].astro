@@ -9,12 +9,12 @@ import "../../../../styles/share-card.css";
 import "../../../../styles/share-link.css";
 
 /* A link picture with other choices than data/share.ts makes, for the sheets:
-   /share/mock/link/lead-lead-F1, /share/mock/link/dev-devFront-D2. Only while `astro dev`
+   /share/mock/link/lead-lead-L1, /share/mock/link/dev-devFront-D2. Only while `astro dev`
    runs, like the rest of them. */
 export const getStaticPaths = () => {
   const options = {
-    lead: ["A", "B", "C", "F1", "F2", "F3"],
-    devFront: ["A", "D1", "D2", "D3"],
+    lead: ["L1", "L2", "L3", "L4", "L5"],
+    devFront: ["D1", "D2", "D3", "E1", "E2", "E3"],
   };
   return import.meta.env.DEV
     ? Object.entries(options).flatMap(([key, letters]) =>

@@ -29,7 +29,7 @@ interface Props {
 }
 const { id, look: other } = Astro.props;
 const look = { ...picks, ...other };
-const card = shareCard(id, look);
+const card = shareCard(id);
 
 /* What is drawn with him, in a box 1000 by 1120: the part of the card above his name. */
 const BOX = { w: 1000, h: 1120 };

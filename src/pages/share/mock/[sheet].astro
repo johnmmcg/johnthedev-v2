@@ -17,10 +17,10 @@ import "../../../styles/share-color.css";
 
 /* The share cards laid out to choose from. Like the link pictures' page, this is only
    there while `astro dev` runs, so the built site has none of it.
-     /share/mock/dev, lead, product, designer, ai, puzzle, resume, coffee
+     /share/mock/designer, ai, puzzle, resume, coffee
                         one card, with everything still being chosen on it side by side
-     /share/mock/lead-front, lead-back-a, lead-back-b, dev-front
-                        four of one thing, today's first
+     /share/mock/lead-front, lead-back, lead-colors, dev-front
+                        every choice of one thing
      /share/mock/cards  every card, front and back, as data/share.ts picks
      /share/mock/links  every link picture */
 export const getStaticPaths = () =>
@@ -30,8 +30,8 @@ export const getStaticPaths = () =>
         "cards",
         "links",
         "lead-front",
-        "lead-back-a",
-        "lead-back-b",
+        "lead-back",
+        "lead-colors",
         "dev-front",
       ].map((sheet) => ({ params: { sheet } }))
     : [];
@@ -65,10 +65,11 @@ const GRIDS = ["One grid", "The same grid, mirrored"];
 const RESUME_BACKS = ["A quilt of skills", "Nine rings", "The page"];
 const CANVAS = ["The pen", "Selected", "A flow"];
 const FORMS = ["From an email", "Desktop and phone", "Already known"];
-/* Four of one thing, two by two, today's first. A front has its link picture under it. */
-const four = (
+/* Every choice of one thing, `across` in a row. A front has its link picture under it. */
+const all = (
   id: ShareId,
-  key: "lead" | "leadBack" | "devFront",
+  key: "lead" | "leadBack" | "leadColors" | "devFront",
+  across: number,
   labels: Record<string, string>,
 ): [title: string, row: Shown[]][] => {
   const shown = (side: Shown["side"]) =>
@@ -82,96 +83,45 @@ const four = (
       look: { [key]: letter },
     }));
   const sides: Shown["side"][] =
-    key === "leadBack" ? ["back"] : ["front", "link"];
-  return [0, 2].flatMap((from) =>
-    sides.map((side): [string, Shown[]] => [
-      "",
-      shown(side).slice(from, from + 2),
-    ]),
+    key === "lead" || key === "devFront" ? ["front", "link"] : ["back"];
+  const count = Object.keys(labels).length;
+  return Array.from({ length: Math.ceil(count / across) }, (_, i) => i).flatMap(
+    (row) =>
+      sides.map((side): [string, Shown[]] => [
+        "",
+        shown(side).slice(row * across, (row + 1) * across),
+      ]),
   );
 };
 const sheets: Record<string, [title: string, row: Shown[]][]> = {
-  "lead-front": four("lead", "lead", {
-    A: "Today",
-    F1: "A route to the flag",
-    F2: "The flag they agreed on",
-    F3: "The flag on a hill",
+  "lead-front": all("lead", "lead", 3, {
+    L1: "A pennant",
+    L2: "A notched flag",
+    L3: "The finish flag",
+    L4: "Every box checked",
+    L5: "A rocket",
   }),
-  "dev-front": four("dev", "devFront", {
-    A: "Today",
-    D1: "One pair of braces",
-    D2: "Two big shapes",
-    D3: "Four on a line",
+  "lead-back": all("lead", "leadBack", 2, {
+    S1: "One at a time, from the top",
+    S2: "Spread out, then gathered",
+    S3: "All at once, on the slant",
+    S4: "Each from its own start",
   }),
-  "lead-back-a": four("lead", "leadBack", {
-    A: "Today",
-    A1: "Tidied steps",
-    A2: "The road (best of these)",
-    A3: "Edge to edge",
+  "lead-colors": all("lead", "leadColors", 2, {
+    C1: "As it was",
+    C2: "The other five Johns",
+    C3: "The card's green",
+    C4: "Warm",
   }),
-  "lead-back-b": four("lead", "leadBack", {
-    B: "Today",
-    B1: "Stripes",
-    B2: "Braid",
-    B3: "Darts",
+  "dev-front": all("dev", "devFront", 3, {
+    D1: "Braces, database and page",
+    D2: "Braces, servers and code",
+    D3: "Braces, two a side",
+    E1: "Wire, database and page",
+    E2: "Wire that turns",
+    E3: "Wire, three a side",
   }),
-  dev: [
-    [
-      "The back, three ways",
-      each("dev", "dev", "back", [
-        "The whole stack",
-        "Database to button",
-        "Systems and details",
-      ]),
-    ],
-    [
-      "The front, and its link picture",
-      [
-        { label: "Back end left, front end right", side: "front", id: "dev" },
-        { label: "Link picture", side: "link", id: "dev" },
-      ],
-    ],
-  ],
-  lead: [
-    [
-      "The front, three ways",
-      each("lead", "lead", "front", ["Conversation", "Roadmap", "Trail map"]),
-    ],
-    [
-      "The same three as link pictures",
-      each("lead", "lead", "link", ["Conversation", "Roadmap", "Trail map"]),
-    ],
-    [
-      "The back, three ways",
-      each("lead", "leadBack", "back", [
-        "Roadmap",
-        "Many lines, one way",
-        "Going up",
-      ]),
-    ],
-  ],
-  product: [
-    [
-      "The front, and the back two ways",
-      [
-        { label: "A note for each concern", side: "front", id: "product" },
-        ...each("product", "product", "back", [
-          "Tie it to the goal",
-          "Ask why",
-        ]),
-      ],
-    ],
-    ["", [{ label: "Link picture", side: "link", id: "product" }]],
-  ],
   ai: [
-    [
-      "The back, three ways",
-      each("ai", "ai", "back", [
-        "I write, I invent",
-        "I've written",
-        "I author",
-      ]),
-    ],
     [
       "The music, two ways",
       each("ai", "aiBack", "back", ["Refract, all of it", "Depths, up close"]),
@@ -359,7 +309,6 @@ const picture = ({ id, look = {} }: Shown) => {
     transform: scale(var(--k));
     transform-origin: 0 0;
   }
-  [data-sheet="lead"] .frame,
   [data-sheet$="-front"] .frame,
   [data-sheet="puzzle"] .frame,
   [data-sheet="resume"] .frame,
