@@ -127,6 +127,16 @@
 [data-share-card="lead"] .title-mark::after {
   height: 0.1em;
 }
+/* The underscore hangs off the end of "dev", so the word sits a little left to look
+   centered over him. */
+[data-share-card="dev"]:not(.sc-link) .sc-word,
+[data-share-card="ai"]:not(.sc-link) .sc-word {
+  translate: -2.5cqw 0;
+}
+/* The selection line sits clear of the g. */
+[data-share-card="designer"] .title-mark::after {
+  top: calc(100% + 0.3em);
+}
 [data-share-card="lead"] .title-mark::after {
   top: calc(100% + 0.08em);
 }

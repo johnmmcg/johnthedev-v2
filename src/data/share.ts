@@ -134,7 +134,7 @@ export const shareCards: readonly ShareCard[] = [
     words: [["résumé", "none"]],
     field: "#d9d2c4",
     claim: "From music tech to Tech Lead Manager.",
-    proof: "Previously Spotify, Music Choice, and Comcast",
+    proof: "Previously Spotify, Music Choice, and Comcast.",
     alt: "John today, smiling, under a line with nine stops from 2013 to now.",
     to: "/resume",
   },

@@ -84,27 +84,35 @@ const icons: Record<AgentKey, (uid: string) => string> = {
 /* The same marks in John's line. The ink goes around the outside of each, so the mark
    keeps its own shape and color inside it. */
 const INKED = 'stroke-linejoin="round" paint-order="stroke"';
+/* How much thinner OpenAI's own line is drawn, to sit with his. */
+const THINNER = 0.38;
+/* A point of ink past each of Gemini's four, so its edge ends in a taper. */
+const TAPERS =
+  "M11.200 .4L12 -1.500 12.800 .4zM23.600 11.200L25.500 12 23.600 12.800zM12.800 23.600L12 25.500 11.200 23.600zM.4 12.800L-1.500 12 .4 11.200z";
 const inked: Record<AgentKey, (uid: string) => string> = {
   claude: () =>
     mark(
       33,
       54,
       47,
-      `<path fill="${CLAUDE_ORANGE}" stroke-width="1.650" ${INKED} d="${CLAUDE}"/>`,
+      `<path fill="${CLAUDE_ORANGE}" stroke-width="1.300" ${INKED} d="${CLAUDE}"/>`,
     ),
-  openai: () =>
-    mark(
+  openai: (uid) => {
+    const thin = (id: string, d: string) =>
+      `<mask id="${id}${uid}" maskUnits="userSpaceOnUse" x="-1" y="-1" width="26" height="26"><path fill="#fff" stroke="#000" stroke-width="${THINNER}" d="${d}"/></mask>`;
+    return mark(
       33,
       55,
       49,
-      `<path fill="${PAPER}" stroke="none" d="${OPENAI_EDGE}"/><path fill="${INK}" stroke="none" d="${OPENAI}"/>`,
-    ),
+      `${thin("knot", OPENAI)}${thin("edge", OPENAI_EDGE)}<path fill="${PAPER}" stroke="none" mask="url(#edge${uid})" d="${OPENAI_EDGE}"/><path fill="${INK}" stroke="none" mask="url(#knot${uid})" d="${OPENAI}"/>`,
+    );
+  },
   gemini: (uid) =>
     mark(
       33,
-      55,
-      51,
-      `<path stroke-width="2.300" ${INKED} d="${GEMINI}"/>${geminiFlat(uid)}`,
+      54,
+      45,
+      `<path fill="${INK}" stroke-width="1.500" stroke-linejoin="bevel" d="${GEMINI}"/><path fill="${INK}" stroke="none" d="${TAPERS}"/>${geminiFlat(uid)}`,
     ),
 };
 
@@ -194,22 +202,49 @@ const seal = (color: string, gap: string) =>
 type Keep = readonly [x0: number, y0: number, x1: number, y1: number];
 const outside = (keep: Keep, x: number, y: number, r: number) =>
   x + r < keep[0] || x - r > keep[2] || y + r < keep[1] || y - r > keep[3];
-/* Spots across a box, a step apart. Every other row can sit half a step over. */
-function spots(
-  w: number,
-  h: number,
-  stepX: number,
-  stepY: number,
-  top: number,
-  halfStep: boolean,
-) {
+/* Spots across a box, a step apart. */
+function spots(w: number, h: number, step: number, top: number) {
   const all: [number, number][] = [];
-  const each = Math.ceil(w / stepX / 2) + 1;
-  for (let row = 0, y = top; y < h + stepY; row++, y += stepY) {
-    const over = halfStep && row % 2 ? stepX / 2 : 0;
-    for (let k = -each; k <= each; k++) all.push([w / 2 + k * stepX + over, y]);
+  const each = Math.ceil(w / step / 2) + 1;
+  for (let y = top; y < h + step; y += step) {
+    for (let k = -each; k <= each; k++) all.push([w / 2 + k * step, y]);
   }
   return all;
+}
+
+/* One line of code, `tall` high from its top left corner: a number is a bar that wide,
+   and anything else is that mark, drawn as a line. */
+const GLYPHS: Record<string, [wide: number, d: string]> = {
+  "/": [0.42, "M.42 0L0 1"],
+  "//": [0.82, "M.42 0L0 1M.82 0L.4 1"],
+  "{": [
+    0.36,
+    "M.36 0C.1 0 .2 .1 .2 .28C.2 .44 .14 .5 0 .5C.14 .5 .2 .56 .2 .72C.2 .9 .1 1 .36 1",
+  ],
+  "}": [
+    0.36,
+    "M0 0C.26 0 .16 .1 .16 .28C.16 .44 .22 .5 .36 .5C.22 .5 .16 .56 .16 .72C.16 .9 .26 1 0 1",
+  ],
+  "(": [0.26, "M.26 0Q-.1 .5 .26 1"],
+  ")": [0.26, "M0 0Q.36 .5 0 1"],
+  "<": [0.46, "M.46 .08L0 .5L.46 .92"],
+  ">": [0.46, "M0 .08L.46 .5L0 .92"],
+};
+function codeLine(x: number, y: number, tall: number, words: string) {
+  let left = x;
+  return words
+    .split(" ")
+    .map((word) => {
+      const here = left;
+      if (+word) {
+        left += +word + tall * 0.5;
+        return `<rect x="${n(here)}" y="${y}" width="${word}" height="${tall}" rx="${tall / 2}" stroke="none"/>`;
+      }
+      const [wide, d] = GLYPHS[word];
+      left += (wide + 0.5) * tall;
+      return `<path fill="none" stroke-width=".270" transform="translate(${n(here)} ${y}) scale(${tall})" d="${d}"/>`;
+    })
+    .join("");
 }
 
 /** Where a drawing goes: on a card's front, 1000 by 1120, or in a link picture, 1000 by
@@ -217,7 +252,7 @@ function spots(
 export type Where = "card" | "link";
 
 /** What is behind John, for the cards that have something:
-    dev, lines of code as an editor's small map shows them;
+    dev, lines of code, with words as bars and a few of its marks;
     lead, a route with its stops and where it ends;
     product mind, sticky notes;
     UX designer, the dots of a design canvas;
@@ -228,31 +263,28 @@ export function motif(id: ShareId, where: Where, field: string, uid = "") {
   const tone = (part: number) => mix(field, INK, part);
   switch (id) {
     case "dev": {
+      /* Each line is bars for words and a few of the marks code is full of. */
       const tall = card ? 24 : 18;
-      const lines: [number, number, number][] = card
+      const lines: [number, number, string][] = card
         ? [
-            [60, 470, 170],
-            [110, 526, 230],
-            [110, 582, 150],
-            [160, 638, 190],
-            [110, 694, 110],
-            [60, 750, 80],
-            [740, 470, 200],
-            [780, 526, 130],
-            [780, 582, 180],
-            [740, 638, 90],
-            [740, 694, 170],
-            [780, 750, 120],
+            [60, 470, "// 110"],
+            [110, 526, "150 {"],
+            [160, 582, "150"],
+            [160, 638, "70 ( )"],
+            [110, 694, "}"],
+            [60, 750, "80"],
+            [740, 470, "< 110 >"],
+            [790, 526, "130"],
+            [790, 582, "60 { }"],
+            [740, 638, "< / 80 >"],
+            [740, 750, "// 120"],
           ]
         : [
-            [50, 296, 130],
-            [196, 296, 70],
-            [90, 336, 200],
-            [306, 336, 90],
-            [90, 376, 110],
-            [216, 376, 160],
+            [50, 296, "// 150"],
+            [50, 336, "120 ( ) {"],
+            [90, 376, "110 60"],
           ];
-      return `<g fill="${tone(0.1)}">${lines.map(([x, y, wide]) => `<rect x="${x}" y="${y}" width="${wide}" height="${tall}" rx="${tall / 2}"/>`).join("")}</g>`;
+      return `<g fill="${tone(0.1)}" stroke="${tone(0.1)}" stroke-width="${n(tall * 0.27)}" stroke-linecap="round" stroke-linejoin="round">${lines.map(([x, y, words]) => codeLine(x, y, tall, words)).join("")}</g>`;
     }
     case "lead": {
       /* On a card it goes behind his shoulders, never behind his head. */
@@ -301,22 +333,35 @@ export function motif(id: ShareId, where: Where, field: string, uid = "") {
         .join("");
     }
     case "designer": {
-      const keep: Keep = card ? [-9, -9, 1009, 410] : [-9, -9, 500, 228];
-      return `<g fill="${tone(0.16)}">${spots(w, h, 60, 60, 20, false)
+      /* One even field under the title, from edge to edge. */
+      const keep: Keep = card ? [-9, -9, 1009, 410] : [-9, -9, 1009, 228];
+      const r = card ? 5.5 : 3.3;
+      return `<g fill="${tone(0.16)}">${spots(w, h, 60, 20)
         .filter(([x, y]) => outside(keep, x, y, 6))
-        .map(([x, y]) => `<circle cx="${n(x)}" cy="${n(y)}" r="5.500"/>`)
+        .map(([x, y]) => `<circle cx="${n(x)}" cy="${n(y)}" r="${r}"/>`)
         .join("")}</g>`;
     }
     case "puzzle": {
-      const keep: Keep = card ? [-9, -9, 1009, 385] : [-9, -9, 585, 232];
-      const seals = spots(w, h, 164, 142, card ? 40 : 8, true)
-        .filter(([x, y]) => outside(keep, x, y, 36))
-        .map(
-          ([x, y]) =>
-            `<use href="#seal${uid}" x="${n(x - 36)}" y="${n(y - 36)}"/>`,
-        )
-        .join("");
-      return `<defs><g id="seal${uid}" transform="scale(1.500)">${seal(tone(0.085), field)}</g></defs>${seals}`;
+      /* A few, each whole: clear of the edges, the phone, and him. */
+      const [across, seals]: [number, [number, number][]] = card
+        ? [
+            110,
+            [
+              [77, 470],
+              [542, 470],
+              [927, 470],
+              [77, 1020],
+            ],
+          ]
+        : [
+            80,
+            [
+              [90, 312],
+              [273, 312],
+              [456, 312],
+            ],
+          ];
+      return `<defs><g id="seal${uid}" transform="scale(${+(across / 48).toFixed(3)})">${seal(tone(0.085), field)}</g></defs>${seals.map(([x, y]) => `<use href="#seal${uid}" x="${n(x - across / 2)}" y="${n(y - across / 2)}"/>`).join("")}`;
     }
     default:
       return "";
@@ -344,8 +389,7 @@ function stop(i: number, x: number, y: number, size: number, line: number) {
   const k = across / 100;
   return `<path transform="translate(${n(x - across / 2)} ${n(y - across / 2)}) scale(${+k.toFixed(3)})" d="${outlines[i % 3]}" fill="${STOPS[i]}" stroke="${INK}" stroke-width="${n(line / k)}" stroke-linejoin="round"/>${last ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(across * 0.15)}" fill="${INK}"/>` : ""}`;
 }
-/** The line over his head, as part of a circle, with small marks between the stops in a
-    shade of the card's color, as on a ruler. */
+/** The line over his head, as part of a circle. */
 export function arcLine(
   cx: number,
   cy: number,
@@ -353,82 +397,73 @@ export function arcLine(
   from: number,
   to: number,
   size: number,
-  tone: string,
 ) {
-  const point = (degrees: number, radius = r) => [
-    cx + radius * Math.cos((degrees * Math.PI) / 180),
-    cy + radius * Math.sin((degrees * Math.PI) / 180),
+  const point = (degrees: number) => [
+    cx + r * Math.cos((degrees * Math.PI) / 180),
+    cy + r * Math.sin((degrees * Math.PI) / 180),
   ];
   const [x0, y0] = point(from);
   const [x1, y1] = point(to);
-  let marks = "";
-  for (let i = 1; i < 32; i++) {
-    if (i % 4 === 0) continue;
-    const degrees = from + ((to - from) * i) / 32;
-    const [ax, ay] = point(degrees, r - 16);
-    const [bx, by] = point(degrees, r - (i % 2 ? 34 : 46));
-    marks += `M${n(ax)} ${n(ay)}L${n(bx)} ${n(by)}`;
-  }
   const stops = STOPS.map((_, i) => {
     const [x, y] = point(from + ((to - from) * i) / 8);
     return stop(i, x, y, size, 3.5);
   }).join("");
-  return `<path d="${marks}" fill="none" stroke="${tone}" stroke-width="5" stroke-linecap="round"/><path d="M${n(x0)} ${n(y0)}A${r} ${r} 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${INK}" stroke-width="3.500"/>${stops}`;
+  return `<path d="M${n(x0)} ${n(y0)}A${r} ${r} 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${INK}" stroke-width="3.500"/>${stops}`;
 }
-/** The same line laid flat, for the link picture. */
+/** The same line laid flat, with a line `line` thick. */
 export function flatLine(
   x0: number,
   x1: number,
   y: number,
   size: number,
-  tone: string,
+  line = 3,
 ) {
-  let marks = "";
-  for (let i = 1; i < 32; i++) {
-    if (i % 4 === 0) continue;
-    const x = n(x0 + ((x1 - x0) * i) / 32);
-    marks += `M${x} ${y + 12}V${y + (i % 2 ? 25 : 34)}`;
-  }
-  return `<path d="${marks}" fill="none" stroke="${tone}" stroke-width="4" stroke-linecap="round"/><path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="3"/>${STOPS.map((_, i) => stop(i, x0 + ((x1 - x0) * i) / 8, y, size, 3)).join("")}`;
+  return `<path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="${line}"/>${STOPS.map((_, i) => stop(i, x0 + ((x1 - x0) * i) / 8, y, size, line)).join("")}`;
 }
 
 // ---------- coffee: the shelf ----------
 /* Four coffees John drinks, drawn from their own packages in his line and flat color,
    with the small print left off. Each is drawn from its top left corner.
    Ilse's box: a label with an arch cut out of it, and the name low on the left.
-   Persimmon's bag, in its own colors: kraft paper, a white label, the fruit, and the name
-   in script.
+   Persimmon's bag, in its own colors: kraft paper, a white label, the fruit under its
+   leaves, and the name in its own hand.
    Sey's box: white, with a corner of its card showing behind the curve of the flap.
    Tandem's bag: kraft paper, a label, and two riders on a tandem. Its front has no name. */
 const PACK = `stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"`;
 const THIN = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"`;
 const SANS = "Hanken Grotesk,system-ui,sans-serif";
+/* Persimmon's own colors, taken from a photo of the bag in the sun: the paper under the
+   label, the label, the fruit, the gray of its leaves, and the ink of its name. */
 const PERSIMMON = {
-  kraft: "#b1845b",
+  kraft: "#c5a27c",
   label: "#ebe7dd",
-  fruit: "#df8d70",
+  fruit: "#d99879",
+  leaf: "#7b7672",
   ink: "#2e2723",
 };
+/* Its name as the bag writes it: one loose line, a little uphill, with a long tail. */
+const PERSIMMON_NAME =
+  "M3 -8C2 -2 1 6 -1 12C-3 17 -7 14 -4 9C-1 4 2 -3 5 -7C7 -10 11 -9 10 -5C9 -1 5 1 4 -1C7 1 11 0 13 -3C15 -5 18 -8 16 -9.500C14 -11 12 -6 13 -3C14 0 18 0 21 -3L23 -9C24 -7 26 -8 28 -8C28 -5 27 -2 28 -1C29 0 31 -2 32 -4L35 -9.500C37 -6 39 -3 37 -1C35.500 0.500 33 0 32.500 -1.500M37 -1C39 0 41 -3 42 -5L44 -9C43 -5 43 -1 45 -0.500C46.500 0 48 -2 49 -4L51 -9C51 -6 50.500 -3 50.500 0C51 -5 54 -10 56 -9C58 -8 56 -3 56.500 0C57 -5 60 -10 62 -9C64 -8 62 -2 63 -0.500C64 0.500 66 -2 67 -4L69 -9C69 -6 68.500 -3 68.500 0C69 -5 72 -10 74 -9C76 -8 74 -3 74.500 0C75 -5 78 -10 80 -9C82 -8 80 -2 81 -0.500C82 0.500 84 -2 85 -4C86 -7 89 -10 91 -9C94 -8 93 -1 90 -0.500C87 0 86 -5 89 -8C91 -9.500 94 -8 96 -8C97 -8 97.500 -4 97.500 0C98 -5 101 -10 103 -9C105 -8 103 -2 104 -0.500C106 1 111 -3 117 -3C121 -3 123 -1 127 -2M45 -14.500v.5";
 const COFFEES: readonly { w: number; h: number; draw: string }[] = [
   {
     w: 92,
     h: 124,
-    draw: `<rect width="92" height="124" rx="3" fill="#f4cf5b" ${PACK}/><path d="M11 9H81V86A35 35 0 0 0 11 86Z" fill="${PAPER}" ${THIN}/><text x="8" y="114" font-family="${SANS}" font-weight="800" font-size="37" letter-spacing="-1.500" fill="#30527d">ilse</text>`,
+    draw: `<rect width="92" height="124" rx="3" fill="#f4cf5b" ${PACK}/><path d="M11 9H81V68.800A42 42 0 0 0 11 68.800Z" fill="${PAPER}" ${THIN}/><text x="8" y="114" font-family="${SANS}" font-weight="800" font-size="37" letter-spacing="-1.500" fill="#30527d">ilse</text>`,
   },
   {
-    w: 96,
-    h: 126,
-    draw: `<path d="M5 8h86l3 114a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="${PERSIMMON.kraft}" ${PACK}/><path d="M4.500 20H91.500" fill="none" ${THIN} stroke-opacity=".45"/><rect x="12" y="8" width="72" height="98" fill="${PERSIMMON.label}" ${THIN}/><circle cx="48" cy="50" r="24" fill="${PERSIMMON.fruit}"/><path d="M30 34C35 27 42 25 48 25S61 27 66 34C62 34 59 36 57 39 54 40 50 43 48 47 46 43 42 40 39 39 37 36 34 34 30 34ZM48 25v-5" fill="none" stroke="${PERSIMMON.ink}" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round"/><text x="48" y="94" text-anchor="middle" font-family="'Snell Roundhand','Apple Chancery',cursive" font-weight="700" font-size="15" fill="${PERSIMMON.ink}">persimmon</text>`,
+    w: 112,
+    h: 124,
+    draw: `<path d="M5 6h102l3 114a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="${PERSIMMON.kraft}" ${PACK}/><rect x="11" y="6" width="90" height="94" fill="${PERSIMMON.label}" ${THIN}/><ellipse cx="56" cy="43" rx="33" ry="28" fill="${PERSIMMON.fruit}"/><path d="M28 22C34 15.500 42 13.800 50 14.500C61 13.200 71 15 78 19.500C73 19.500 69 20.500 67 22.500C65.500 27 61 29.500 56 31.500C50 30 45 28 41.500 23.500C37 21.500 32 21.500 28 22ZM50 16.500V10.500" fill="none" stroke="${PERSIMMON.leaf}" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(22 87) rotate(-4) scale(.520)" d="${PERSIMMON_NAME}" fill="none" stroke="${PERSIMMON.ink}" stroke-width="2.100" stroke-linejoin="round" stroke-linecap="round"/>`,
   },
   {
     w: 104,
     h: 104,
-    draw: `<rect width="104" height="104" rx="2" fill="#a9c6ee"/><path d="M0 104A104 104 0 0 1 104 0V104Z" fill="${PAPER}" ${THIN}/><rect width="104" height="104" rx="2" fill="none" ${PACK}/><text x="97" y="95" text-anchor="end" font-family="${SANS}" font-weight="500" font-size="15" letter-spacing="3.500" fill="${INK}">SEY</text>`,
+    draw: `<rect width="104" height="104" rx="2" fill="#a9c6ee"/><path d="M0 104A104 104 0 0 1 104 0V104Z" fill="${PAPER}" ${THIN}/><rect width="104" height="104" rx="2" fill="none" ${PACK}/><text x="100" y="95" text-anchor="end" font-family="${SANS}" font-weight="500" font-size="19" letter-spacing="4.400" fill="${INK}">SEY</text>`,
   },
   {
-    w: 100,
-    h: 130,
-    draw: `<path d="M4 0h92l2 126a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#c5ad86"/><rect x="29" width="42" height="40" fill="#62b88f"/><path d="M4 0h92l2 126a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="none" ${PACK}/><g fill="none" stroke="${PAPER}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="101" r="15"/><circle cx="74" cy="101" r="15"/><path d="M26 101L37 82H65L74 101M26 101H55L65 82M37 82L46 101M46 101L55 82M40 82V68M55 82V60M65 82L62 73"/><circle cx="40" cy="61" r="7"/><circle cx="55" cy="53" r="7"/></g>`,
+    w: 116,
+    h: 120,
+    draw: `<path d="M3 0h110l1.500 116a4 4 0 0 1-4 4H5.500a4 4 0 0 1-4-4z" fill="#d8c29d"/><rect x="33.700" width="49.400" height="32" fill="#62b88f" ${THIN}/><path d="M3 0h110l1.500 116a4 4 0 0 1-4 4H5.500a4 4 0 0 1-4-4z" fill="none" ${PACK}/><g fill="none" stroke="${PAPER}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><circle cx="28.600" cy="88.400" r="14.800"/><circle cx="89.200" cy="88.400" r="14.800"/><path d="M28.600 88.400L39.800 69.900H75.700L65.800 88.400H28.600M71.900 62L89.200 88.400M49 88.400V59.500M60.900 88.400V54.200"/><circle cx="45.900" cy="53.200" r="6.400"/><circle cx="62" cy="47.100" r="6.400"/></g>`,
   },
 ];
 /** A shelf `w` wide with the four coffees standing on it, from `from` to `to` along it,
@@ -519,15 +554,19 @@ const TEAM = [
   },
 ];
 /** The team on a call: four tiles, two by two, each the color the site gives that
-    teammate. */
+    teammate. With no gap they fill their box, and only the lines between them are
+    drawn. */
 function teamCall(w = 196, h = 140, gap = 16, rx = 14): BackPicture {
+  const edge = gap
+    ? ""
+    : `<path d="M${w} 0V${2 * h}M0 ${h}H${2 * w}" fill="none" stroke="${INK}" stroke-width="3"/>`;
   const inner = TEAM.map((mate, i) => {
     const x = (i % 2) * (w + gap);
     const y = Math.floor(i / 2) * (h + gap);
     const tile = `x="${x}" y="${y}" width="${w}" height="${h}"`;
-    return `<rect ${tile} rx="${rx}" fill="${mate.field}"/><svg ${tile} viewBox="-8.200 2 64.400 46" stroke="${INK}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" fill="none">${mate.back}<path fill="${mate.shirt}" d="M6 50c0-9 6-13.500 13-14.500h10c7 1 13 5.500 13 14.500z"/><path fill="${PAPER}" d="M20 29v7c1 3 7 3 8 0v-7"/><ellipse cx="24" cy="22" rx="8.500" ry="10" fill="${PAPER}"/>${mate.hair}</svg><rect ${tile} rx="${rx}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    return `<rect ${tile} rx="${rx}" fill="${mate.field}"/><svg ${tile} viewBox="-8.200 -3 64.400 46" stroke="${INK}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" fill="none">${mate.back}<path fill="${mate.shirt}" d="M6 50c0-9 6-13.500 13-14.500h10c7 1 13 5.500 13 14.500z"/><path fill="${PAPER}" d="M20 29v7c1 3 7 3 8 0v-7"/><ellipse cx="24" cy="22" rx="8.500" ry="10" fill="${PAPER}"/>${mate.hair}</svg>${gap ? `<rect ${tile} rx="${rx}" fill="none" stroke="${INK}" stroke-width="3"/>` : ""}`;
   }).join("");
-  return { w: 2 * w + gap, h: 2 * h + gap, inner };
+  return { w: 2 * w + gap, h: 2 * h + gap, inner: inner + edge };
 }
 
 /** One page of the product scene's A and B, 56 by 64, with its letter under it. */
@@ -560,17 +599,15 @@ function form() {
   return `<rect x=".750" y=".750" width="148.500" height="194.500" rx="12" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>${steps}${field(32, 50)}${field(73, 62)}${field(114, 44)}<rect x="14" y="160" width="122" height="24" rx="8" fill="${INK}"/>`;
 }
 
-/** The résumé's line, 2013 to now. */
-function stopsLine(): BackPicture {
-  const [y, x0, x1] = [112, 30, 724];
+/** The résumé's line, 2013 to now, from `left` to `right`: the first and last stops end
+    there, and so do the years over them. */
+function stopsLine(left = 0, right = 760): BackPicture {
+  const [y, size] = [112, 52];
   const text = `font-family="${SANS}" font-weight="650" font-size="56" fill="${INK}"`;
-  const stops = STOPS.map((_, i) =>
-    stop(i, x0 + ((x1 - x0) * i) / 8, y, 52, 4),
-  ).join("");
   return {
     w: 760,
     h: 150,
-    inner: `<path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="4"/>${stops}<text x="2" y="42" ${text}>2013</text><text x="758" y="42" text-anchor="end" ${text}>Now</text>`,
+    inner: `${flatLine(left + size / 2, right - (size * 1.32) / 2, y, size, 4)}<text x="${left}" y="42" ${text}>2013</text><text x="${right}" y="42" text-anchor="end" ${text}>Now</text>`,
   };
 }
 
@@ -672,7 +709,9 @@ export function backBand(id: ShareId, field: string) {
     case "puzzle":
       return fill(board(95, -132, 650));
     case "resume":
-      return fill(at(40, 118, 1, stopsLine().inner));
+      /* Its ends are where the words start and the code ends: 8 of the card's 100 in
+         from each side. */
+      return fill(at(0, 118, 1, stopsLine(67.2, 772.8).inner));
     case "ai":
       return fill(at(0, 37, 1, sheetMusic(0, 840)));
     default:

@@ -2,16 +2,7 @@
 import { picks, shareCard, type Picks, type ShareId } from "../../data/share";
 import Art from "./Art.astro";
 import Words from "./Words.astro";
-import {
-  agents,
-  flatLine,
-  INK,
-  mix,
-  motif,
-  shelf,
-  staff,
-  type Standing,
-} from "./art";
+import { agents, flatLine, motif, shelf, staff, type Standing } from "./art";
 import { shelfPicture } from "./pictures";
 
 /* The picture a share card's link shows, 1200 by 630: the card's color with its title and
@@ -36,7 +27,7 @@ const behind =
   id === "coffee"
     ? shelf(-40, 374, 800, await shelfPicture(1680), 50, 636, 1.14)
     : id === "resume"
-      ? flatLine(60, 606, 330, 34, mix(card.field, INK, 0.2))
+      ? flatLine(60, 606, 330, 34)
       : id === "ai"
         ? staff(304, 19, -20, 1020)
         : motif(id, "link", card.field, id);

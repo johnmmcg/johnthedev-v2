@@ -15,8 +15,6 @@ import {
   arcLine,
   backBand,
   backPicture,
-  INK,
-  mix,
   motif,
   PAPER,
   QUATREFOIL,
@@ -50,7 +48,7 @@ const ROW: Standing[] = [
 ];
 const behind =
   id === "resume"
-    ? arcLine(500, 1130, 700, 235, 305, 50, mix(card.field, INK, 0.2))
+    ? arcLine(500, 1130, 700, 235, 305, 50)
     : id === "ai"
       ? staff(476, 26, 0, 1000)
       : motif(id, "card", card.field, id);
