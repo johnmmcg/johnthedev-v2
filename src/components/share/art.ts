@@ -1,7 +1,8 @@
 /* What the share cards draw besides John: the agents he conducts, the résumé's line, and
    the tools the other drawings here use. What is behind him is in front.ts, the pictures
-   on the backs are in back.ts, unfurl's own pieces are in unfurl.ts, and the coffees are in
-   coffee.ts. All of it is SVG made when the site is built. */
+   on the backs are in back.ts, the résumé's and the UX designer's are in files of their
+   own, the music is in score.ts, unfurl's own pieces are in unfurl.ts, and the coffees are
+   in coffee.ts. All of it is SVG made when the site is built. */
 import { outlines } from "../sections/hood/math/shapes";
 
 export const INK = "#1c1814";
@@ -50,7 +51,7 @@ const mark = (x: number, foot: number, size: number, inner: string) =>
 const geminiFlat = (uid: string) =>
   `<clipPath id="spark${uid}"><path d="${GEMINI}"/></clipPath><path fill="${GOOGLE[0]}" stroke="none" d="${GEMINI}"/><g clip-path="url(#spark${uid})" stroke="none"><circle cx="12" r="6.800" fill="${GOOGLE[1]}"/><circle cy="12" r="6.800" fill="${GOOGLE[2]}"/><circle cx="12" cy="24" r="6.800" fill="${GOOGLE[3]}"/></g>`;
 
-type AgentKey = "claude" | "openai" | "gemini";
+export type AgentKey = "claude" | "openai" | "gemini";
 
 /* Each mark in John's line and flat color. The ink goes around the outside of each, so the mark
    keeps its own shape and color inside it. */
@@ -105,6 +106,25 @@ export const agents = (row: readonly Standing[], uid = "") =>
     })
     .join("");
 
+/* Where the middle of each mark is in that box. */
+const MIDDLE: Record<AgentKey, number> = {
+  claude: 30.5,
+  openai: 30.5,
+  gemini: 31.5,
+};
+/** One agent's mark as the head of a note: its middle at x and y, `across` wide. */
+export function agentHead(
+  key: AgentKey,
+  x: number,
+  y: number,
+  across: number,
+  uid: string,
+) {
+  const w = (across * 66) / 48;
+  const k = w / 66;
+  return agents([[key, x, y + (55 - MIDDLE[key]) * k, w]], uid);
+}
+
 /** The staff they stand on: five lines from x0 to x1, the first at `top`. */
 export const staff = (top: number, gap: number, x0: number, x1: number) =>
   `<path fill="none" stroke="${INK}" stroke-opacity=".28" stroke-width="3" d="${[0, 1, 2, 3, 4].map((i) => `M${x0} ${top + i * gap}H${x1}`).join("")}"/>`;
@@ -112,7 +132,7 @@ export const staff = (top: number, gap: number, x0: number, x1: number) =>
 // ---------- the résumé's line ----------
 /* Nine stops, oldest first, in the color the résumé gives each (data/resume.ts), and each
    one of unfurl's three shapes in turn: the circle, the diamond, the octagon. */
-const STOPS = [
+export const STOPS = [
   "#9e1b34",
   "#62b88f",
   "#cc8f58",
@@ -124,7 +144,13 @@ const STOPS = [
   "#62b88f",
 ];
 /* One stop, `size` across. The last one, now, is larger and has a dot of ink in it. */
-function stop(i: number, x: number, y: number, size: number, line: number) {
+export function stop(
+  i: number,
+  x: number,
+  y: number,
+  size: number,
+  line: number,
+) {
   const last = i === STOPS.length - 1;
   const across = last ? size * 1.32 : size;
   const k = across / 100;

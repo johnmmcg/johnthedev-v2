@@ -1,7 +1,7 @@
 /* What is behind John on the front of a share card and on a link picture: one quiet thing
    in a shade of the card's own color, laid out for each shape. Each keeps clear of the
    title and of his face, and none of them moves. */
-import type { Letter, Picks, ShareId } from "../../data/share";
+import type { Picks, ShareId } from "../../data/share";
 import {
   at,
   dot,
@@ -15,10 +15,11 @@ import {
   type Tone,
   type Where,
 } from "./art";
+import { canvas } from "./designer";
 import { devFront } from "./dev";
 import { flag, leadFront } from "./lead";
-import { skills, type Skill } from "./symbols";
-import { node, seal, shape } from "./unfurl";
+import { pattern } from "./resume";
+import { cardBack } from "./unfurl";
 
 // ---------- dev: the whole stack ----------
 /* Each piece is a flat shape with its detail cut out, drawn from its top left corner. */
@@ -315,172 +316,6 @@ const NOTES: Record<
   ],
 };
 
-// ---------- the résumé: a pattern of skills ----------
-const ORDER: Skill[] = [
-  "coding",
-  "coaching",
-  "ruby",
-  "design",
-  "analytics",
-  "html",
-  "speaking",
-  "javascript",
-  "systems",
-  "rails",
-  "collaborating",
-  "css",
-];
-/** Rows a half step apart, like wrapping paper, every symbol whole. It leaves out what is
-    over the title, the line and its years, and him. */
-function pattern(where: Where, color: string) {
-  const card = where === "card";
-  const [columns, edge, top, rise, rows, size] = card
-    ? [8, 66, 62, 99.5, 11, 58]
-    : [11, 52, 38, 61, 7, 38];
-  const step = (1000 - 2 * edge) / (columns - 1);
-  const r = size * 0.62;
-  /* What each symbol keeps out of: x from and to, y from and to. */
-  const taken = card
-    ? [
-        [165, 835, 0, 350],
-        [0, 180, 530, 660],
-        [830, 1000, 530, 660],
-        [345, 655, 555, 1120],
-        [260, 740, 930, 1120],
-        [185, 815, 1005, 1120],
-      ]
-    : [
-        [0, 455, 0, 208],
-        [0, 640, 264, 356],
-        [715, 890, 122, 431],
-        [632, 980, 340, 431],
-      ];
-  const clear = (x: number, y: number) =>
-    taken.every(
-      ([x0, x1, y0, y1]) =>
-        x < x0 - r || x > x1 + r || y < y0 - r || y > y1 + r,
-    ) &&
-    /* On a card the line is part of a circle 700 around (500, 1130). */
-    !(
-      card &&
-      x > 40 &&
-      x < 960 &&
-      Math.abs(Math.hypot(x - 500, y - 1130) - 700) < 34 + r
-    );
-  let drawn = "";
-  let count = 0;
-  for (let row = 0; row < rows; row++) {
-    const odd = row % 2;
-    for (let k = 0; k < columns - odd; k++) {
-      const [x, y] = [edge + (k + odd / 2) * step, top + row * rise];
-      if (!clear(x, y)) continue;
-      drawn += `<path transform="translate(${n(x - size / 2)} ${n(y - size / 2)}) scale(${+(size / 24).toFixed(3)})" d="${skills[ORDER[count++ % 12]]}"/>`;
-    }
-  }
-  return `<g ${ROUND} stroke="${color}" stroke-width="1.700">${drawn}</g>`;
-}
-
-// ---------- the puzzle maker ----------
-/* A: a few seals, each whole. */
-const SEALS: Record<Where, [across: number, at: [number, number][]]> = {
-  card: [
-    110,
-    [
-      [77, 470],
-      [542, 470],
-      [927, 470],
-      [77, 1020],
-    ],
-  ],
-  link: [
-    80,
-    [
-      [90, 312],
-      [273, 312],
-      [456, 312],
-    ],
-  ],
-};
-/* B: the three shapes, loose. Which one, where, how big. */
-const LOOSE: Record<Where, [number, number, number, number][]> = {
-  card: [
-    [0, 76, 446, 104],
-    [2, 546, 460, 150],
-    [1, 932, 470, 128],
-    [1, 70, 640, 96],
-    [2, 80, 940, 150],
-    [0, 500, 640, 70],
-    [0, 940, 700, 84],
-    [1, 236, 1058, 104],
-    [0, 412, 1060, 78],
-  ],
-  link: [
-    [2, 96, 318, 92],
-    [1, 206, 356, 74],
-    [0, 296, 298, 58],
-    [2, 396, 350, 78],
-    [1, 500, 300, 88],
-    [0, 566, 384, 50],
-  ],
-};
-/* C: one long chain that runs around him, each arrow pointing at the next node. A node:
-   its shape, which way it points, and its middle. */
-const CHAIN: Record<
-  Where,
-  { across: number; nodes: [node: string, x: number, y: number][] }
-> = {
-  card: {
-    across: 100,
-    nodes: [
-      ["Y3", 496, 1060],
-      ["R3", 356, 1060],
-      ["B3", 216, 1060],
-      ["Y0", 76, 1060],
-      ["B1", 76, 480],
-      ["Y1", 542, 480],
-      ["R2", 926, 480],
-      ["B2", 926, 616],
-    ],
-  },
-  link: {
-    across: 104,
-    nodes: [
-      ["Y1", 102, 330],
-      ["B1", 240, 330],
-      ["R1", 378, 330],
-      ["Y1", 516, 330],
-    ],
-  },
-};
-const SHAPES = "RBY";
-function puzzle(
-  where: Where,
-  which: Letter,
-  tone: (part: number) => string,
-  field: string,
-  uid: string,
-) {
-  if (which === "A") {
-    const [across, seals] = SEALS[where];
-    return `<defs><g id="seal${uid}" transform="scale(${+(across / 48).toFixed(3)})">${seal(tone(0.085), field)}</g></defs>${seals.map(([x, y]) => `<use href="#seal${uid}" x="${n(x - across / 2)}" y="${n(y - across / 2)}"/>`).join("")}`;
-  }
-  if (which === "B")
-    return LOOSE[where]
-      .map(([kind, x, y, across]) => shape(kind, x, y, across, tone(0.085)))
-      .join("");
-  const { across, nodes } = CHAIN[where];
-  return nodes
-    .map(([[kind, turns], x, y]) =>
-      at(
-        x - across / 2,
-        y - across / 2,
-        across / 100,
-        node(SHAPES.indexOf(kind), +turns, tone(0.085), field),
-      ),
-    )
-    .join("");
-}
-
 /** What is behind John, for the cards that have something. */
 export function motif(
   id: ShareId,
@@ -522,12 +357,12 @@ export function motif(
         if (y - 6 < from) continue;
         for (let x = 20; x < 1000; x += 60) dots += dot(x, y, r, tone(0.16));
       }
-      return dots;
+      return dots + canvas(where, look.designer, tone, field);
     }
     case "puzzle":
-      return puzzle(where, look.puzzle, tone, field, uid);
+      return cardBack(where, look.puzzle, tone);
     case "resume":
-      return pattern(where, tone(0.12));
+      return pattern(where, look.resume, tone(0.12), uid);
     default:
       return "";
   }

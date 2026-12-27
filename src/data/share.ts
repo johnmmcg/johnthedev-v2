@@ -25,14 +25,28 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
    handed another to try it (see pages/share/mock).
    dev, leadBack, product, ai: the words on that card's back, and for dev and leadBack the
      picture with them (`said`, below, and components/share/back.ts).
-   lead, puzzle: what is behind John on that front (components/share/front.ts).
+   lead: what is behind him on that front (components/share/front.ts).
    devFront: what is behind him on the dev card (dev.ts has D1 to D3). lead's F1 to F3 and
      leadBack's A1 to B3, with the words of A and of B, are in lead.ts.
+   resume, puzzle, designer: what is behind him on theirs, and resumeBack, puzzleBack, aiBack, and
+     designerBack are the pictures on those backs (resume.ts, unfurl.ts, designer.ts, and
+     score.ts, beside front.ts).
    phone: what is on his phone's screen (components/share/unfurl.ts).
    coffee: the names on the coffees, real ones (A) or squiggles (B). */
 export type Letter = "A" | "B" | "C";
 export type Picks = Record<
-  "dev" | "product" | "ai" | "puzzle" | "phone" | "coffee",
+  | "dev"
+  | "product"
+  | "ai"
+  | "aiBack"
+  | "puzzle"
+  | "puzzleBack"
+  | "resume"
+  | "resumeBack"
+  | "designer"
+  | "designerBack"
+  | "phone"
+  | "coffee",
   Letter
 > & {
   devFront: "A" | "D1" | "D2" | "D3";
@@ -46,7 +60,13 @@ export const picks: Picks = {
   leadBack: "B1",
   product: "A",
   ai: "C",
-  puzzle: "C",
+  aiBack: "A",
+  puzzle: "A",
+  puzzleBack: "A",
+  resume: "A",
+  resumeBack: "A",
+  designer: "B",
+  designerBack: "A",
   phone: "B",
   coffee: "A",
 };

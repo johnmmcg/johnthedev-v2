@@ -17,7 +17,7 @@ import "../../../styles/share-color.css";
 
 /* The share cards laid out to choose from. Like the link pictures' page, this is only
    there while `astro dev` runs, so the built site has none of it.
-     /share/mock/dev, lead, product, ai, puzzle, resume, coffee
+     /share/mock/dev, lead, product, designer, ai, puzzle, resume, coffee
                         one card, with everything still being chosen on it side by side
      /share/mock/lead-front, lead-back-a, lead-back-b, dev-front
                         four of one thing, today's first
@@ -26,7 +26,7 @@ import "../../../styles/share-color.css";
 export const getStaticPaths = () =>
   import.meta.env.DEV
     ? [
-        ...shareIds.filter((id) => id !== "designer"),
+        ...shareIds,
         "cards",
         "links",
         "lead-front",
@@ -60,12 +60,11 @@ const each = (
     look: { [key]: LETTERS[i] },
     ...more,
   }));
-const pair = (phone: Letter, puzzle: Letter, label: string): Shown => ({
-  label,
-  side: "front",
-  id: "puzzle",
-  look: { phone, puzzle },
-});
+const BACKS = ["The game's card back", "Stronger, with its seal"];
+const GRIDS = ["One grid", "The same grid, mirrored"];
+const RESUME_BACKS = ["A quilt of skills", "Nine rings", "The page"];
+const CANVAS = ["The pen", "Selected", "A flow"];
+const FORMS = ["From an email", "Desktop and phone", "Already known"];
 /* Four of one thing, two by two, today's first. A front has its link picture under it. */
 const four = (
   id: ShareId,
@@ -173,56 +172,42 @@ const sheets: Record<string, [title: string, row: Shown[]][]> = {
         "I author",
       ]),
     ],
+    [
+      "The music, two ways",
+      each("ai", "aiBack", "back", ["Refract, all of it", "Depths, up close"]),
+    ],
   ],
   puzzle: [
+    ["The front, two ways", each("puzzle", "puzzle", "front", BACKS)],
+    ["The same two as link pictures", each("puzzle", "puzzle", "link", BACKS)],
     [
-      "Three pairs I'd pick from",
-      [
-        pair("B", "C", "Phone B on background C (my pick)"),
-        pair("A", "B", "Phone A on background B"),
-        pair("C", "A", "Phone C on background A"),
-      ],
+      "The back, two ways",
+      each("puzzle", "puzzleBack", "back", ["In the middle", "Side by side"]),
     ],
     [
       "The phone",
-      each(
-        "puzzle",
-        "phone",
-        "front",
-        ["A fresh board", "One tap in", "Solved"],
-        { small: true },
-      ),
-    ],
-    [
-      "The background",
-      each(
-        "puzzle",
-        "puzzle",
-        "front",
-        ["Seals", "Loose shapes", "A long chain"],
-        {
-          small: true,
-        },
-      ),
-    ],
-    [
-      "The background as a link picture",
-      each("puzzle", "puzzle", "link", [
-        "Seals",
-        "Loose shapes",
-        "A long chain",
+      each("puzzle", "phone", "front", [
+        "A fresh board",
+        "One tap in",
+        "Solved",
       ]),
     ],
   ],
   resume: [
+    ["The front, two ways", each("resume", "resume", "front", GRIDS)],
+    ["The same two as link pictures", each("resume", "resume", "link", GRIDS)],
     [
-      "The front, the back, and the link picture",
-      [
-        { label: "The skills, as a pattern", side: "front", id: "resume" },
-        { label: "The back", side: "back", id: "resume" },
-      ],
+      "The back, three ways",
+      each("resume", "resumeBack", "back", RESUME_BACKS),
     ],
-    ["", [{ label: "Link picture", side: "link", id: "resume" }]],
+  ],
+  designer: [
+    ["The front, three ways", each("designer", "designer", "front", CANVAS)],
+    [
+      "The same three as link pictures",
+      each("designer", "designer", "link", CANVAS),
+    ],
+    ["The back, three ways", each("designer", "designerBack", "back", FORMS)],
   ],
   coffee: [
     [
@@ -382,7 +367,9 @@ const picture = ({ id, look = {} }: Shown) => {
   }
   [data-sheet="lead"] .frame,
   [data-sheet$="-front"] .frame,
-  [data-sheet="puzzle"] .frame {
+  [data-sheet="puzzle"] .frame,
+  [data-sheet="resume"] .frame,
+  [data-sheet="designer"] .frame {
     --k: 0.3167;
   }
   [data-sheet$="-front"] section:nth-child(even) {

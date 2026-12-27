@@ -1,14 +1,16 @@
 /* The picture on the back of each share card. It fills a band 840 by 386 across the top,
    edge to edge, on a shade of the card's color, and the words start under it. */
 import type { Picks, ShareId } from "../../data/share";
-import { at, flatLine, INK, mix, n, PAPER } from "./art";
+import { at, INK, mix, n, PAPER } from "./art";
+import { designerBack } from "./designer";
 import { leadBand } from "./lead";
 import type { Hand } from "./pictures";
-import { board } from "./unfurl";
+import { resumeBack } from "./resume";
+import { sheetMusic } from "./score";
+import { lockup } from "./unfurl";
 
 type Hands = readonly [down: Hand, up: Hand];
 
-const SANS = "Hanken Grotesk,system-ui,sans-serif";
 /* The site's colors, for flat shapes in John's ink line. */
 const BLUE = "#a9c6ee";
 const NAVY = "#30527d";
@@ -227,80 +229,6 @@ function vote(field: string, [down, up]: Hands) {
   );
 }
 
-// ---------- UX designer ----------
-/** The designer scene's form, 150 by 196, already filled in. */
-function form() {
-  const field = (y: number, w: number) =>
-    `<path stroke="${INK}" stroke-width="3" stroke-opacity=".55" stroke-linecap="round" d="M15 ${y}h${w * 0.5}"/><rect x="14" y="${y + 7}" width="122" height="23" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/><path stroke="${INK}" stroke-width="3" stroke-linecap="round" d="M22 ${y + 18.5}h${w}"/><path transform="translate(124 ${y + 18.5})" fill="none" stroke="#0c4532" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M-4.600 .4L-1.400 3.600 4.800 -3.400"/>`;
-  const steps = [0, 1, 2, 3, 4]
-    .map(
-      (i) =>
-        `<rect x="${n(14 + i * 25.4)}" y="14" width="20.400" height="3.500" rx="1.750" fill="${INK}"${i ? ' fill-opacity=".28"' : ""}/>`,
-    )
-    .join("");
-  return `<rect x=".750" y=".750" width="148.500" height="194.500" rx="12" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>${steps}${field(32, 50)}${field(73, 62)}${field(114, 44)}<rect x="14" y="160" width="122" height="24" rx="8" fill="${INK}"/>`;
-}
-
-// ---------- résumé ----------
-/** The line, 2013 to now. The first and last stops end at `left` and `right`, where the
-    words start and the code ends, and so do the years over them. */
-function stopsLine(left: number, right: number) {
-  const size = 52;
-  const text = `font-family="${SANS}" font-weight="650" font-size="56" fill="${INK}"`;
-  return `${flatLine(left + size / 2, right - (size * 1.32) / 2, 112, size, 4)}<text x="${left}" y="42" ${text}>2013</text><text x="${right}" y="42" text-anchor="end" ${text}>Now</text>`;
-}
-
-// ---------- AI dev ----------
-/** A sheet of music: two staves from x0 to x1, and a short tune in quiet ink. */
-function sheetMusic(x0 = 40, x1 = 800) {
-  const gap = 19;
-  const staves = [62, 208];
-  // Step 0 is the bottom line of a staff.
-  const lineY = (s: number, step: number) =>
-    staves[s] + 4 * gap - (step * gap) / 2;
-  let lines = "";
-  for (const top of staves) {
-    for (let i = 0; i < 5; i++) lines += `M${x0} ${top + i * gap}H${x1}`;
-    lines += `M${x0} ${top}V${top + 4 * gap}M${x1} ${top}V${top + 4 * gap}M450 ${top}V${top + 4 * gap}`;
-  }
-  /* Which staff, where along it, how high, and how long: a quarter, an eighth, or a half. */
-  const tune: [number, number, number, "q" | "e" | "h"][] = [
-    [0, 96, 2, "q"],
-    [0, 172, 4, "q"],
-    [0, 248, 5, "e"],
-    [0, 302, 4, "e"],
-    [0, 378, 2, "h"],
-    [0, 500, 3, "q"],
-    [0, 576, 5, "e"],
-    [0, 630, 6, "e"],
-    [0, 706, 4, "h"],
-    [1, 96, 4, "e"],
-    [1, 150, 5, "e"],
-    [1, 226, 6, "q"],
-    [1, 302, 4, "q"],
-    [1, 378, 2, "h"],
-    [1, 500, 1, "e"],
-    [1, 554, 2, "e"],
-    [1, 630, 4, "q"],
-    [1, 706, 2, "h"],
-  ];
-  let notes = "";
-  let beam: [number, number] | null = null;
-  for (const [s, x, step, kind] of tune) {
-    const y = lineY(s, step);
-    const top = y - 62;
-    const head =
-      kind === "h" ? ` fill="none" stroke-width="4"` : ` stroke="none"`;
-    notes += `<ellipse cx="${x}" cy="${y}" rx="11" ry="8" transform="rotate(-22 ${x} ${y})"${head}/><path d="M${x + 10} ${y - 3}V${top}" stroke-width="4" fill="none"/>`;
-    if (kind !== "e") continue;
-    if (beam) {
-      notes += `<path stroke="none" d="M${beam[0] + 8} ${beam[1] - 2}L${x + 12} ${top - 2}v10L${beam[0] + 8} ${beam[1] + 8}z"/>`;
-      beam = null;
-    } else beam = [x, top];
-  }
-  return `<path d="${lines}" fill="none" stroke="${INK}" stroke-opacity=".3" stroke-width="3"/><g fill="${INK}" stroke="${INK}" opacity=".62" stroke-linecap="round">${notes}</g>`;
-}
-
 /** The picture on a card's back, for the words picked (data/share.ts). */
 export function backBand(
   id: ShareId,
@@ -308,6 +236,7 @@ export function backBand(
   look: Picks,
   hands: Hands,
 ) {
+  const ground = mix(field, INK, 0.1);
   const picture = () => {
     switch (id) {
       case "dev":
@@ -328,16 +257,16 @@ export function backBand(
       case "product":
         return vote(field, hands);
       case "designer":
-        return at(202, 44, 2.9, form());
+        return designerBack(look.designerBack);
       case "puzzle":
-        return board(95, -132, 650);
+        return lockup(look.puzzleBack, ground);
       case "resume":
-        return at(0, 118, 1, stopsLine(67.2, 772.8));
+        return resumeBack(look.resumeBack);
       case "ai":
-        return at(0, 37, 1, sheetMusic(0, 840));
+        return sheetMusic(look.aiBack);
       default:
         return "";
     }
   };
-  return `<rect width="840" height="386" fill="${mix(field, INK, 0.1)}"/>${picture()}`;
+  return `<rect width="840" height="386" fill="${ground}"/>${picture()}`;
 }
