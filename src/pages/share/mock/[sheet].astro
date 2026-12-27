@@ -19,13 +19,21 @@ import "../../../styles/share-color.css";
    there while `astro dev` runs, so the built site has none of it.
      /share/mock/dev, lead, product, ai, puzzle, resume, coffee
                         one card, with everything still being chosen on it side by side
+     /share/mock/lead-front, lead-back-a, lead-back-b, dev-front
+                        four of one thing, today's first
      /share/mock/cards  every card, front and back, as data/share.ts picks
      /share/mock/links  every link picture */
 export const getStaticPaths = () =>
   import.meta.env.DEV
-    ? [...shareIds.filter((id) => id !== "designer"), "cards", "links"].map(
-        (sheet) => ({ params: { sheet } }),
-      )
+    ? [
+        ...shareIds.filter((id) => id !== "designer"),
+        "cards",
+        "links",
+        "lead-front",
+        "lead-back-a",
+        "lead-back-b",
+        "dev-front",
+      ].map((sheet) => ({ params: { sheet } }))
     : [];
 
 const { sheet } = Astro.params;
@@ -58,7 +66,56 @@ const pair = (phone: Letter, puzzle: Letter, label: string): Shown => ({
   id: "puzzle",
   look: { phone, puzzle },
 });
+/* Four of one thing, two by two, today's first. A front has its link picture under it. */
+const four = (
+  id: ShareId,
+  key: "lead" | "leadBack" | "devFront",
+  labels: Record<string, string>,
+): [title: string, row: Shown[]][] => {
+  const shown = (side: Shown["side"]) =>
+    Object.entries(labels).map(([letter, label]) => ({
+      label:
+        side === "link"
+          ? ""
+          : `${letter}. ${label}${picks[key] === letter ? " (my pick)" : ""}`,
+      side,
+      id,
+      look: { [key]: letter },
+    }));
+  const sides: Shown["side"][] =
+    key === "leadBack" ? ["back"] : ["front", "link"];
+  return [0, 2].flatMap((from) =>
+    sides.map((side): [string, Shown[]] => [
+      "",
+      shown(side).slice(from, from + 2),
+    ]),
+  );
+};
 const sheets: Record<string, [title: string, row: Shown[]][]> = {
+  "lead-front": four("lead", "lead", {
+    A: "Today",
+    F1: "A route to the flag",
+    F2: "The flag they agreed on",
+    F3: "The flag on a hill",
+  }),
+  "dev-front": four("dev", "devFront", {
+    A: "Today",
+    D1: "One pair of braces",
+    D2: "Two big shapes",
+    D3: "Four on a line",
+  }),
+  "lead-back-a": four("lead", "leadBack", {
+    A: "Today",
+    A1: "Tidied steps",
+    A2: "The road (best of these)",
+    A3: "Edge to edge",
+  }),
+  "lead-back-b": four("lead", "leadBack", {
+    B: "Today",
+    B1: "Stripes",
+    B2: "Braid",
+    B3: "Darts",
+  }),
   dev: [
     [
       "The back, three ways",
@@ -178,8 +235,11 @@ const sheets: Record<string, [title: string, row: Shown[]][]> = {
     ],
   ],
 };
-const picture = ({ id, look = {} }: Shown) =>
-  `/share/picture/${[
+const picture = ({ id, look = {} }: Shown) => {
+  const [key, letter] = Object.entries(look)[0] ?? [];
+  if (key === "lead" || key === "devFront")
+    return `/share/mock/link/${id}-${key}-${letter}`;
+  return `/share/picture/${[
     id,
     ...Object.entries({
       ...(id === "puzzle" && { phone: picks.phone }),
@@ -188,6 +248,7 @@ const picture = ({ id, look = {} }: Shown) =>
       .sort(([a]) => (a === "puzzle" ? -1 : 1))
       .map(([key, letter]) => key + letter),
   ].join("-")}`;
+};
 ---
 
 <!doctype html>
@@ -207,10 +268,13 @@ const picture = ({ id, look = {} }: Shown) =>
             <div class="line">
               {row.map((shown) => (
                 <figure class:list={[shown.side, { small: shown.small }]}>
-                  <figcaption>{shown.label}</figcaption>
+                  {shown.label && <figcaption>{shown.label}</figcaption>}
                   {shown.side === "link" || shown.side === "shelf" ? (
                     <div class="frame">
-                      <iframe src={picture(shown)} title={shown.label} />
+                      <iframe
+                        src={picture(shown)}
+                        title={shown.label || "Link picture"}
+                      />
                     </div>
                   ) : (
                     <Card id={shown.id} look={shown.look} />
@@ -317,8 +381,12 @@ const picture = ({ id, look = {} }: Shown) =>
     transform-origin: 0 0;
   }
   [data-sheet="lead"] .frame,
+  [data-sheet$="-front"] .frame,
   [data-sheet="puzzle"] .frame {
     --k: 0.3167;
+  }
+  [data-sheet$="-front"] section:nth-child(even) {
+    margin-top: -20px;
   }
   [data-sheet="links"] .frame,
   [data-sheet="coffee"] .link .frame {

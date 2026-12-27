@@ -26,24 +26,24 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
    dev, leadBack, product, ai: the words on that card's back, and for dev and leadBack the
      picture with them (`said`, below, and components/share/back.ts).
    lead, puzzle: what is behind John on that front (components/share/front.ts).
+   devFront: what is behind him on the dev card (dev.ts has D1 to D3). lead's F1 to F3 and
+     leadBack's A1 to B3, with the words of A and of B, are in lead.ts.
    phone: what is on his phone's screen (components/share/unfurl.ts).
    coffee: the names on the coffees, real ones (A) or squiggles (B). */
 export type Letter = "A" | "B" | "C";
 export type Picks = Record<
-  | "dev"
-  | "lead"
-  | "leadBack"
-  | "product"
-  | "ai"
-  | "puzzle"
-  | "phone"
-  | "coffee",
+  "dev" | "product" | "ai" | "puzzle" | "phone" | "coffee",
   Letter
->;
+> & {
+  devFront: "A" | "D1" | "D2" | "D3";
+  lead: Letter | "F1" | "F2" | "F3";
+  leadBack: Letter | "A1" | "A2" | "A3" | "B1" | "B2" | "B3";
+};
 export const picks: Picks = {
   dev: "C",
-  lead: "A",
-  leadBack: "B",
+  devFront: "D1",
+  lead: "F2",
+  leadBack: "B1",
   product: "A",
   ai: "C",
   puzzle: "C",
@@ -233,7 +233,7 @@ export const isShareId = (value: unknown): value is ShareId =>
 export function shareCard(id: ShareId, look: Picks = picks): ShareCard {
   const card = cards.find((card) => card.id === id)!;
   const options = said[id];
-  const [claim, proof] = options?.says[look[options.by]] ?? [
+  const [claim, proof] = options?.says[look[options.by][0] as Letter] ?? [
     card.claim!,
     card.proof!,
   ];

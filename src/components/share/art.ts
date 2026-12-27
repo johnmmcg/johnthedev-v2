@@ -166,3 +166,28 @@ export function flatLine(
 /* The Quatrefoil Studio mark, as on the lid of the laptop in the dev scene. */
 export const QUATREFOIL =
   "M33.742 14.258A10 10 0 1 1 33.742 33.742A10 10 0 1 1 14.258 33.742A10 10 0 1 1 14.258 14.258A10 10 0 1 1 33.742 14.258Z";
+
+// ---------- what is behind him ----------
+/** Where a drawing goes: on a card's front, 1000 by 1120, or in a link picture, 1000 by
+    431 with the title top left and John on the right. */
+export type Where = "card" | "link";
+/** One shade darker than the card for a shape, and the card's own color for what is cut
+    out of it. */
+export type Tone = { on: string; off: string };
+export type Spot = readonly [x: number, y: number, scale: number];
+
+export const ROUND =
+  'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+export const line = (d: string, color: string, width: number) =>
+  `<path d="${d}" ${ROUND} stroke="${color}" stroke-width="${width}"/>`;
+export const plate = (
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+  x = 0,
+  y = 0,
+) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
+export const dot = (x: number, y: number, r: number, fill: string) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;

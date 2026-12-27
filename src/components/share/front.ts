@@ -2,25 +2,23 @@
    in a shade of the card's own color, laid out for each shape. Each keeps clear of the
    title and of his face, and none of them moves. */
 import type { Letter, Picks, ShareId } from "../../data/share";
-import { at, INK, mix, n } from "./art";
+import {
+  at,
+  dot,
+  INK,
+  line,
+  mix,
+  n,
+  plate,
+  ROUND,
+  type Spot,
+  type Tone,
+  type Where,
+} from "./art";
+import { devFront } from "./dev";
+import { flag, leadFront } from "./lead";
 import { skills, type Skill } from "./symbols";
 import { node, seal, shape } from "./unfurl";
-
-/** Where a drawing goes: on a card's front, 1000 by 1120, or in a link picture, 1000 by
-    431 with the title top left and John on the right. */
-export type Where = "card" | "link";
-/** One shade darker than the card for a shape, and the card's own color for what is cut
-    out of it. */
-type Tone = { on: string; off: string };
-type Spot = readonly [x: number, y: number, scale: number];
-
-const ROUND = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
-const line = (d: string, color: string, width: number) =>
-  `<path d="${d}" ${ROUND} stroke="${color}" stroke-width="${width}"/>`;
-const plate = (w: number, h: number, r: number, fill: string, x = 0, y = 0) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
-const dot = (x: number, y: number, r: number, fill: string) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 
 // ---------- dev: the whole stack ----------
 /* Each piece is a flat shape with its detail cut out, drawn from its top left corner. */
@@ -104,39 +102,7 @@ const STACK: Record<Where, [keyof typeof stack, ...Spot][]> = {
 };
 
 // ---------- lead ----------
-/* A: a conversation. Bubbles of three sizes, his tail toward him. */
-const bubble = (w: number, h: number, tail: number, side: 1 | -1) => {
-  const r = Math.min(44, h / 2);
-  return `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${tail + 26}Q${tail + 12 * side} ${h + 18} ${tail + 34 * side} ${h + 40}Q${tail - 12} ${h + 30} ${tail - 26} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
-};
-const says = {
-  words: ({ on, off }: Tone) =>
-    `<path fill="${on}" d="${bubble(290, 150, 216, 1)}"/>` +
-    line("M50 52H240M50 98H168", off, 15),
-  typing: ({ on, off }: Tone) =>
-    `<path fill="${on}" d="${bubble(230, 126, 70, -1)}"/>` +
-    [68, 115, 162].map((x) => dot(x, 63, 13, off)).join(""),
-  yes: ({ on, off }: Tone) =>
-    `<path fill="${on}" d="${bubble(198, 124, 142, 1)}"/>` +
-    line("M66 64L90 88 134 38", off, 16),
-  question: ({ on, off }: Tone) =>
-    `<path fill="${on}" d="${bubble(166, 126, 56, -1)}"/>` +
-    line("M63 44C63 20 103 20 103 45C103 62 83 62 83 78", off, 13) +
-    dot(83, 99, 8, off),
-};
-const talk: Record<Where, [keyof typeof says, ...Spot][]> = {
-  card: [
-    ["words", 40, 440, 1],
-    ["typing", 668, 436, 1],
-    ["yes", 762, 626, 1],
-    ["question", 48, 668, 1],
-  ],
-  link: [
-    ["words", 50, 292, 0.6],
-    ["question", 254, 292, 0.68],
-    ["yes", 398, 292, 0.68],
-  ],
-};
+/* The conversation, and what else is in it, is in lead.ts. */
 /* B: a roadmap. Bars that start later the lower they are, some with a milestone at the
    end, over the lines of the months. */
 type Bar = readonly [row: number, from: number, to: number, milestone?: true];
@@ -288,14 +254,7 @@ function trail(where: Where, field: string) {
       )
       .join("") +
     `<path d="${route}" ${ROUND} stroke="${mark}" stroke-width="${n(13 * k)}" stroke-dasharray="${n(0.1)} ${n(30 * k)}"/>` +
-    at(
-      x,
-      y,
-      k,
-      dot(0, 0, 15, mark) +
-        line("M0 0V-128", mark, 11) +
-        `<path fill="${mark}" stroke="${mark}" stroke-width="9" stroke-linejoin="round" d="M4 -124C30 -140 52 -108 84 -122V-66C52 -52 30 -84 4 -68Z"/>`,
-    )
+    at(x, y, k, flag(mark))
   );
 }
 
@@ -535,6 +494,7 @@ export function motif(
   const place = (spot: Spot, inner: string) => at(...spot, inner);
   switch (id) {
     case "dev": {
+      if (look.devFront !== "A") return devFront(look.devFront, where, field);
       const both = { on: tone(0.115), off: field };
       return STACK[where]
         .map(([piece, ...spot]) => place(spot, stack[piece](both)))
@@ -543,10 +503,7 @@ export function motif(
     case "lead": {
       if (look.lead === "B") return plan(where, field);
       if (look.lead === "C") return trail(where, field);
-      const both = { on: tone(0.14), off: field };
-      return talk[where]
-        .map(([what, ...spot]) => place(spot, says[what](both)))
-        .join("");
+      return leadFront(look.lead, where, field);
     }
     case "product": {
       const k = (card ? 138 : 116) / 150;

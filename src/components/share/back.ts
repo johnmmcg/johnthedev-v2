@@ -2,6 +2,7 @@
    edge to edge, on a shade of the card's color, and the words start under it. */
 import type { Picks, ShareId } from "../../data/share";
 import { at, flatLine, INK, mix, n, PAPER } from "./art";
+import { leadBand } from "./lead";
 import type { Hand } from "./pictures";
 import { board } from "./unfurl";
 
@@ -314,7 +315,16 @@ export function backBand(
           look.dev
         ]();
       case "lead":
-        return { A: roadmap, B: together, C: building }[look.leadBack]();
+        switch (look.leadBack) {
+          case "A":
+            return roadmap();
+          case "B":
+            return together();
+          case "C":
+            return building();
+          default:
+            return leadBand(look.leadBack, field);
+        }
       case "product":
         return vote(field, hands);
       case "designer":

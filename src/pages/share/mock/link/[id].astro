@@ -1,0 +1,49 @@
+---
+import LinkPicture from "../../../../components/share/LinkPicture.astro";
+import type { ShareId } from "../../../../data/share";
+import "../../../../styles/fonts.css";
+import "../../../../styles/tokens.css";
+import "../../../../styles/base.css";
+import "../../../../styles/title.css";
+import "../../../../styles/share-card.css";
+import "../../../../styles/share-link.css";
+
+/* A link picture with other choices than data/share.ts makes, for the sheets:
+   /share/mock/link/lead-lead-F1, /share/mock/link/dev-devFront-D2. Only while `astro dev`
+   runs, like the rest of them. */
+export const getStaticPaths = () => {
+  const options = {
+    lead: ["A", "B", "C", "F1", "F2", "F3"],
+    devFront: ["A", "D1", "D2", "D3"],
+  };
+  return import.meta.env.DEV
+    ? Object.entries(options).flatMap(([key, letters]) =>
+        letters.map((letter) => ({
+          params: { id: `${key === "lead" ? "lead" : "dev"}-${key}-${letter}` },
+        })),
+      )
+    : [];
+};
+
+const [id, key, letter] = Astro.params.id!.split("-");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200" />
+    <meta name="robots" content="noindex" />
+    <title>Link picture</title>
+  </head>
+  <body>
+    <LinkPicture id={id as ShareId} look={{ [key]: letter }} />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    width: 1200px;
+    overflow: hidden;
+  }
+</style>
