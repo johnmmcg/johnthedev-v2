@@ -17,5 +17,7 @@ export default defineConfig({
       config: { avif: { quality: 55 }, webp: { quality: 75 } },
     },
   },
-  integrations: [sitemap()],
+  // A share card's short address (/the/lead) sends you on, and /share/lead is a piece of
+  // a page, so neither is one to find.
+  integrations: [sitemap({ filter: (page) => !/\/(the|share)\//.test(page) })],
 });

@@ -1,0 +1,79 @@
+---
+import type { ImageMetadata } from "astro";
+import joy from "../../assets/drawings/ai/joy.webp";
+import smell from "../../assets/drawings/coffee/smell.webp";
+import now from "../../assets/drawings/resume/now.webp";
+import designer from "../../assets/drawings/title/designer.webp";
+import dev from "../../assets/drawings/title/dev.webp";
+import lead from "../../assets/drawings/title/lead-john.webp";
+import product from "../../assets/drawings/title/product-a.webp";
+import puzzle from "../../assets/drawings/title/puzzle.webp";
+import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
+import { shareCard, type ShareId } from "../../data/share";
+import Drawing from "../ui/Drawing.astro";
+import { board, QUATREFOIL } from "./art";
+
+/* John on a share card or a link picture: the drawing its part of the site uses, with
+   the two things the site draws on top of one. The dev's laptop gets the mark on its lid,
+   and the phone in the puzzle drawing gets unfurl on its screen. */
+interface Props {
+  id: ShareId;
+  /** How wide it is drawn, as on an <img>. */
+  sizes: string;
+}
+const { id, sizes } = Astro.props;
+const drawings: Record<ShareId, ImageMetadata> = {
+  dev,
+  lead,
+  product,
+  designer,
+  puzzle,
+  coffee: smell,
+  resume: now,
+  ai: joy,
+};
+const src = drawings[id];
+
+/* The phone's screen, in the units of the drawing (title/scenes/Puzzle.astro has the
+   same box in percent): the wordmark, then the board. */
+const screen = {
+  x: 0.09438 * 1720,
+  y: 0.05565 * 1400,
+  w: 0.28882 * 1720,
+  h: 0.75478 * 1400,
+};
+const size = 0.84 * screen.w;
+const word = { w: 0.5 * screen.w, h: (0.5 * screen.w * 78) / 272.08 };
+const top = screen.y + (screen.h - (word.h + 64 + size)) / 2;
+---
+
+<span
+  class="sc-art"
+  style={`aspect-ratio: ${src.width} / ${src.height}`}
+  data-share-art
+>
+  <Drawing src={src} alt={shareCard(id).alt} sizes={sizes} priority />
+  {id === "dev" && (
+    <svg class="sc-lid" viewBox="2 2 44 44" aria-hidden="true">
+      <path d={QUATREFOIL} />
+    </svg>
+  )}
+  {id === "puzzle" && (
+    <svg class="sc-over" viewBox="0 0 1720 1400" aria-hidden="true">
+      <image
+        href={wordmark}
+        x={screen.x + (screen.w - word.w) / 2 + 0.045 * word.w}
+        y={top}
+        width={word.w}
+        height={word.h}
+      />
+      <Fragment
+        set:html={board(
+          screen.x + (screen.w - size) / 2,
+          top + word.h + 64,
+          size,
+        )}
+      />
+    </svg>
+  )}
+</span>

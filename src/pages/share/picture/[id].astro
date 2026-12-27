@@ -1,0 +1,38 @@
+---
+import LinkPicture from "../../../components/share/LinkPicture.astro";
+import { shareIds, type ShareId } from "../../../data/share";
+import "../../../styles/fonts.css";
+import "../../../styles/tokens.css";
+import "../../../styles/base.css";
+import "../../../styles/title.css";
+import "../../../styles/share-card.css";
+import "../../../styles/share-link.css";
+
+/* Where the link pictures are drawn. It is only there while `astro dev` runs, so the
+   built site has no such page: scripts/link-pictures.mjs opens each one, 1200 by 630, and
+   saves a picture of it as public/the/<id>.png. */
+export const getStaticPaths = () =>
+  import.meta.env.DEV ? shareIds.map((id) => ({ params: { id } })) : [];
+
+const id = Astro.params.id as ShareId;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200" />
+    <meta name="robots" content="noindex" />
+    <title>Link picture</title>
+  </head>
+  <body>
+    <LinkPicture id={id} />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    width: 1200px;
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import Card from "../../components/share/Card.astro";
+import BrushButton from "../../components/ui/BrushButton.astro";
+import {
+  shareCard,
+  shareIds,
+  sharePicture,
+  shareTitle,
+  shareUrl,
+  type ShareId,
+} from "../../data/share";
+
+/* The share dialog for one card. It is not a page: lib/share-dialog.ts fetches it the
+   first time someone presses Share, so none of it loads with the homepage. Its styles are
+   plain files that load with that script (a partial can't carry scoped styles), and the
+   buttons are styled by the page it lands in. */
+export const partial = true;
+export const getStaticPaths = () => shareIds.map((id) => ({ params: { id } }));
+
+const id = Astro.params.id as ShareId;
+const title = shareTitle(shareCard(id));
+---
+
+<dialog class="share-sheet" aria-label={`Share ${title}`} data-share-sheet={id}>
+  <div class="ss-panel">
+    <button class="ss-close" type="button" aria-label="Close" data-share-close>
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M3 3l12 12M15 3L3 15"></path>
+      </svg>
+    </button>
+    <div class="ss-hold">
+      <Card id={id} />
+    </div>
+    <button class="ss-turn" type="button" data-share-turn>
+      <span data-share-turn-words>Turn it over</span>
+    </button>
+    <div class="ss-acts">
+      <BrushButton class="ss-copy" data-share-copy={shareUrl(id)}>
+        <span class="ss-swap">
+          <span>Copy link</span>
+          <span aria-hidden="true">Copied</span>
+        </span>
+      </BrushButton>
+      <BrushButton
+        look="quiet"
+        data-share-send={shareUrl(id)}
+        data-share-title={title}
+        hidden
+      >
+        Share
+      </BrushButton>
+      <BrushButton
+        look="quiet"
+        href={sharePicture(id)}
+        download={`${title.toLowerCase().replaceAll(" ", "-")}.png`}
+      >
+        Save picture
+      </BrushButton>
+    </div>
+    <p class="sr-only" role="status" data-share-status></p>
+  </div>
+</dialog>

@@ -13,10 +13,12 @@ if (!existsSync(`${DIST}/index.html`)) {
 }
 
 /** Every page of the built site, so a new one is covered without a change here. An old
-    address that only sends you on isn't a page. */
+    address that only sends you on isn't a page. Neither are a share card's two: /share/
+    is the dialog's markup and /the/ sends you on (share.spec.ts has both). */
 export const pages = globSync("**/*.html", { cwd: DIST })
   .filter(
     (file) =>
+      !/^(share|the)\//.test(file) &&
       !readFileSync(`${DIST}/${file}`, "utf8").includes('http-equiv="refresh"'),
   )
   .map((file) => `/${file.replace(/(^index)?\.html$/, "")}`)

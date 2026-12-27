@@ -1,0 +1,85 @@
+/* How the share cards look: the Color set. The card's color fills it, John fills the
+   color, and his name sits on a dark band. The back is in the same color, with its
+   picture and its code on paper.
+
+   This file is the whole look. To try another set, write its rules in a file like this
+   one and change the one import in styles/share.css. The link pictures have their own
+   look (share-link.css) and don't load this. */
+.sc-face {
+  background: var(--sc-field);
+}
+.sc-scene {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 112cqw;
+}
+.sc-front .sc-by {
+  top: 112cqw;
+  bottom: 0;
+  align-content: center;
+  padding-bottom: 1cqw;
+  background: #1c1814;
+  color: var(--sc-cream);
+}
+.sc-front .sc-roles {
+  color: color-mix(in srgb, var(--sc-cream) 80%, #1c1814);
+}
+/* One hairline at the edge, so the dark band still has an edge on a dark page. */
+.sc-front .sc-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(246 241 231 / 0.12);
+  pointer-events: none;
+}
+.sc-picture rect:first-child {
+  fill: var(--sc-paper);
+}
+.sc-code {
+  background: var(--sc-paper);
+}
+
+/* Where John stands on each card: how tall, how far below the band's edge, and how far
+   off the middle. */
+.share-card {
+  --sc-art-height: 63%;
+}
+[data-share-card="dev"] {
+  --sc-art-height: 70%;
+  --sc-art-bottom: -6.6cqw;
+}
+[data-share-card="product"] {
+  --sc-art-height: 70%;
+}
+[data-share-card="designer"] {
+  --sc-art-height: 66%;
+  --sc-art-bottom: -7cqw;
+  --sc-art-over: -4cqw;
+}
+[data-share-card="puzzle"] {
+  --sc-art-height: 66%;
+  --sc-art-over: 4cqw;
+}
+[data-share-card="coffee"] {
+  --sc-art-height: 68%;
+}
+[data-share-card="resume"] {
+  --sc-art-height: 58%;
+  --sc-art-bottom: 0cqw;
+}
+[data-share-card="ai"] {
+  --sc-art-height: 66%;
+  --sc-art-bottom: -12.7cqw;
+}
+.sc-year {
+  top: 44.4cqw;
+}
+.sc-first {
+  left: 5cqw;
+}
+.sc-last {
+  right: 5cqw;
+}

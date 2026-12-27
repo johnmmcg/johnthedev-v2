@@ -1,6 +1,8 @@
 ---
 import Kicker from "../../components/ui/Kicker.astro";
 import Section from "../../components/ui/Section.astro";
+import ShareButton from "../../components/share/ShareButton.astro";
+import type { ShareId } from "../../data/share";
 import Fold from "./Fold.astro";
 
 /* One title on plan D: a claim, a picture and a proof, and the rest of it one press away
@@ -13,8 +15,10 @@ interface Props {
   /** The picture stands on the bar. */
   flush?: boolean;
   heading?: string;
+  /** The share card this band has, if it has one. */
+  share?: ShareId;
 }
-const { id, claim, proof, more, flush = false, heading } = Astro.props;
+const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
 ---
 
 <Section id={id} class="band">
@@ -30,6 +34,7 @@ const { id, claim, proof, more, flush = false, heading } = Astro.props;
         )}
         <p class="claim">{claim}</p>
         <p class="proof">{proof}</p>
+        {share && <ShareButton card={share} class="share" />}
       </div>
       <div class="side">
         <slot name="side" />
@@ -59,6 +64,9 @@ const { id, claim, proof, more, flush = false, heading } = Astro.props;
   }
   .words :global(.claim) {
     margin-top: 0;
+  }
+  .words :global(.share) {
+    margin-top: 1rem;
   }
   .flush {
     padding-bottom: 0;

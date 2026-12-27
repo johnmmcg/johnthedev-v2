@@ -91,6 +91,23 @@ import Base from "./Base.astro";
     }
   }
 
+  /* Share sits to the left of his name, where the name is on the right. */
+  @media (min-width: 76rem) {
+    [data-first-screen] .by .who {
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      justify-content: end;
+      column-gap: 0.875rem;
+    }
+    [data-first-screen] .by .who h1 {
+      grid-area: 1 / 2;
+    }
+    [data-first-screen] .by .who p {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* No word or two alone on the last line of the flow demo. */
   #dev [data-say] {
     text-wrap: balance;

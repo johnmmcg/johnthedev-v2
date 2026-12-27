@@ -1,0 +1,94 @@
+---
+import type { ShareId } from "../../data/share";
+import { shareCard, shareTitle } from "../../data/share";
+import BrushButton from "../ui/BrushButton.astro";
+
+/* The button that opens a share card. `card` is which one, and "title" is the first
+   screen's: it shares whichever John is picked. It needs script, so without script it
+   isn't there. */
+interface Props {
+  card: ShareId | "title";
+  class?: string;
+}
+const { card, class: className } = Astro.props;
+const title = shareTitle(shareCard(card === "title" ? "dev" : card));
+---
+
+<BrushButton
+  class:list={["share", className]}
+  look="quiet"
+  small
+  aria-label={`Share ${title}`}
+  aria-haspopup="dialog"
+  data-share={card}
+>
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M8 10V1.75M4.9 4.6 8 1.5l3.1 3.1M3 8.5v4.250c0 .7.550 1.250 1.250 1.250h7.500c.7 0 1.250-.550 1.250-1.250V8.500"></path>
+  </svg>
+  <span>Share</span>
+</BrushButton>
+
+<script>
+  import { startShare } from "../../lib/share";
+  startShare();
+</script>
+
+<style>
+  .share {
+    gap: 0.4375rem;
+    padding-inline: 0.875rem 1rem;
+  }
+  svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* On the first screen it sits on his name's row and takes no room of its own, so
+     nothing under it moves. Round on a phone, with its word from 640. */
+  .share-first {
+    position: absolute;
+    top: -0.5rem;
+    right: 0;
+  }
+  @media (max-width: 39.99rem) {
+    .share-first {
+      width: 2.75rem;
+      padding: 0;
+    }
+    .share-first span {
+      display: none;
+    }
+  }
+  /* As far right as the picker goes on the narrowest phones, to clear his name. */
+  @media (max-width: 22rem) {
+    .share-first {
+      right: -0.75rem;
+    }
+  }
+  @media (min-width: 40rem) {
+    .share-first {
+      top: 0;
+    }
+  }
+  @media (min-width: 60rem) {
+    .share-first {
+      top: -0.125rem;
+    }
+  }
+  /* Beside his name, where the name is on the right. */
+  @media (min-width: 76rem) {
+    .share-first {
+      position: static;
+      grid-area: 1 / 1;
+      margin-block: -0.25rem;
+    }
+  }
+  :global(html:not([data-js])) .share {
+    display: none;
+  }
+</style>

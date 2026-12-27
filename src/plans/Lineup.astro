@@ -1,6 +1,7 @@
 ---
 import { fieldStyle, portraitOf, stops } from "../data/resume";
 import { links } from "../data/site";
+import ShareButton from "../components/share/ShareButton.astro";
 import BrushButton from "../components/ui/BrushButton.astro";
 import Drawing from "../components/ui/Drawing.astro";
 import Kicker from "../components/ui/Kicker.astro";
@@ -25,9 +26,12 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     </Kicker>
     <p class="claim">From music tech to Tech Lead Manager.</p>
   </div>
-  <BrushButton class="all" href={links.resume} node>
-    See the full résumé
-  </BrushButton>
+  <div class="all">
+    <BrushButton class="full" href={links.resume} node>
+      See the full résumé
+    </BrushButton>
+    <ShareButton card="resume" />
+  </div>
 
   <plan-lineup class="row">
     <ol role="list">
@@ -114,9 +118,15 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
 
 <style>
   .all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 0.75rem;
     justify-self: start;
-    min-height: 3.25rem;
     margin-top: 1rem;
+  }
+  .full {
+    min-height: 3.25rem;
     padding: 0 0.75rem 0 1.5rem;
     font-size: 1.125rem;
   }

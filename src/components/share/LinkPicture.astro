@@ -1,0 +1,84 @@
+---
+import { shareCard, type ShareId } from "../../data/share";
+import Art from "./Art.astro";
+import Words from "./Words.astro";
+import {
+  agents,
+  flatLine,
+  INK,
+  mix,
+  shelf,
+  staff,
+  wallpaper,
+  type Standing,
+} from "./art";
+import { shelfPictures } from "./pictures";
+
+/* The picture a share card's link shows, 1200 by 630: the card's color with its title and
+   John, over a paper strip with his name. scripts/link-pictures.mjs takes a picture of
+   this and saves it as public/the/<id>.png. Its styles are styles/share-link.css. */
+interface Props {
+  id: ShareId;
+}
+const { id } = Astro.props;
+const card = shareCard(id);
+
+/* What is drawn with him, in a box 1000 wide: the color above the strip. */
+const BOX = { w: 1000, h: 431 };
+const ROW: Standing[] = [
+  ["clawd", 118, 380, 172],
+  ["openai", 292, 380, 156],
+  ["gemini", 466, 377, 156],
+];
+const behind =
+  id === "puzzle"
+    ? wallpaper(
+        id,
+        { ...BOX, top: 8 },
+        mix(card.field, INK, 0.085),
+        card.field,
+        id,
+      )
+    : id === "coffee"
+      ? shelf(
+          -40,
+          352,
+          800,
+          await shelfPictures(3),
+          0.816,
+          [8.4, 29.8, 53.1, 72.1],
+        )
+      : id === "resume"
+        ? flatLine(60, 606, 330)
+        : id === "ai"
+          ? staff(304, 19, -20, 1020)
+          : "";
+const over = id === "ai" ? agents(ROW, id) : "";
+const layer = {
+  viewBox: `0 0 ${BOX.w} ${BOX.h}`,
+  preserveAspectRatio: "xMidYMin slice",
+  "aria-hidden": "true" as const,
+};
+---
+
+<div
+  class="share-card sc-link"
+  data-share-card={id}
+  style={`--sc-field: ${card.field}`}
+>
+  <div class="sc-face">
+    <div class="sc-scene">
+      {behind && <svg class="sc-layer" {...layer} set:html={behind} />}
+      <Art id={id} sizes="600px" />
+      {id === "resume" && (
+        <>
+          <span class="sc-year sc-first">2013</span>
+          <span class="sc-year sc-last">Now</span>
+        </>
+      )}
+      {over && <svg class="sc-layer sc-top" {...layer} set:html={over} />}
+      <Words id={id} part="title" />
+    </div>
+    <Words id={id} part="by" />
+  </div>
+</div>

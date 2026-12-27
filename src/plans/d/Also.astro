@@ -4,6 +4,7 @@ import smell from "../../assets/drawings/coffee/smell.webp";
 import laptop from "../../assets/drawings/design/laptop.webp";
 import listening from "../../assets/drawings/product/listening.webp";
 import phone from "../../assets/drawings/puzzle/phone.webp";
+import ShareButton from "../../components/share/ShareButton.astro";
 import BrushButton from "../../components/ui/BrushButton.astro";
 import Drawing from "../../components/ui/Drawing.astro";
 import Node from "../../components/ui/Node.astro";
@@ -143,6 +144,7 @@ const nodes = [..."yyyrybyybybryryb"];
             <div class="inside">
               <More />
               <div class="end">
+                <ShareButton card={title} />
                 <BrushButton look="quiet" small data-leave>
                   Close
                 </BrushButton>
@@ -367,8 +369,9 @@ const nodes = [..."yyyrybyybybryryb"];
     padding: 0.75rem var(--card-in) 1.25rem;
   }
   .end {
-    display: grid;
-    justify-items: center;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
     margin-top: 1.5rem;
   }
   :global(html:not([data-js])) .end {

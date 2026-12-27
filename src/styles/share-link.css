@@ -1,0 +1,111 @@
+/* The picture a share card's link shows (components/share/LinkPicture.astro), 1200 by 630.
+   It starts from share-card.css and lays the same parts out wide: the title top left,
+   John on the right, his name and titles on a paper strip. Only the dev-only page that
+   scripts/link-pictures.mjs photographs loads this. */
+.sc-link {
+  --sc-john: 4cqw;
+  --sc-word: 8.4cqw;
+  --sc-word-top: 0.48em;
+  --sc-art-height: 40.5cqw;
+  --sc-art-right: 3cqw;
+  cursor: auto;
+}
+.sc-link .sc-face {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  aspect-ratio: 1200 / 630;
+  border-radius: 0;
+  background: var(--sc-paper);
+}
+.sc-link .sc-scene {
+  position: relative;
+  background: var(--sc-field);
+}
+.sc-link .sc-title {
+  top: 5cqw;
+  right: auto;
+  left: 5cqw;
+  z-index: 3;
+  justify-items: start;
+}
+.sc-link[data-share-card="dev"],
+.sc-link[data-share-card="lead"] {
+  --sc-word: 15.5cqw;
+  --sc-word-top: 0.26em;
+}
+.sc-link[data-share-card="resume"],
+.sc-link[data-share-card="ai"] {
+  --sc-word: 12cqw;
+  --sc-word-top: 0.32em;
+}
+.sc-link .sc-by {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 2.1cqw 5cqw 2.4cqw;
+  text-align: left;
+}
+.sc-link .sc-by b {
+  font-size: 4.2cqw;
+}
+.sc-link .sc-roles {
+  display: flex;
+  gap: 0.42em;
+  color: #5b5348;
+  font-size: 2.45cqw;
+  letter-spacing: -0.014em;
+}
+.sc-link .sc-roles span + span::before {
+  content: "\00b7";
+  margin-right: 0.42em;
+}
+
+/* Where John stands in each: how tall, how far below the strip's edge, and how far from
+   the right. */
+.sc-link .sc-art {
+  right: var(--sc-art-right);
+  left: auto;
+  translate: none;
+}
+.sc-link[data-share-card="dev"] {
+  --sc-art-height: 43cqw;
+  --sc-art-bottom: -4.5cqw;
+  --sc-art-right: 1cqw;
+}
+.sc-link[data-share-card="lead"],
+.sc-link[data-share-card="ai"] {
+  --sc-art-right: 1cqw;
+}
+.sc-link[data-share-card="product"] {
+  --sc-art-right: 6cqw;
+}
+.sc-link[data-share-card="designer"] {
+  --sc-art-height: 39.5cqw;
+  --sc-art-bottom: -5cqw;
+  --sc-art-right: -3cqw;
+}
+.sc-link[data-share-card="puzzle"] {
+  --sc-art-height: 38cqw;
+  --sc-art-right: -5.5cqw;
+}
+.sc-link[data-share-card="coffee"] {
+  --sc-art-height: 40cqw;
+  --sc-art-right: 1cqw;
+}
+.sc-link[data-share-card="resume"] {
+  --sc-art-height: 35cqw;
+  --sc-art-bottom: 0cqw;
+  --sc-art-right: 2cqw;
+}
+.sc-link .sc-year {
+  top: 26.6cqw;
+  font-size: 2.6cqw;
+}
+.sc-link .sc-first {
+  left: 4.9cqw;
+}
+.sc-link .sc-last {
+  left: 60.6cqw;
+  translate: -50% 0;
+}

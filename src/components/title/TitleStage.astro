@@ -1,6 +1,7 @@
 ---
 import "../../styles/title.css";
 import { titleIds } from "../../data/site";
+import ShareButton from "../share/ShareButton.astro";
 import TitlePicker from "./TitlePicker.astro";
 import Coffee from "./scenes/Coffee.astro";
 import Designer from "./scenes/Designer.astro";
@@ -41,6 +42,7 @@ import Puzzle from "./scenes/Puzzle.astro";
     <div class="who">
       <h1>John McGuinness</h1>
       <p>Tech Lead Manager, Greenlight Rent</p>
+      <ShareButton card="title" class="share-first" />
     </div>
     <p>Previously Spotify, Music Choice, and Comcast</p>
   </div>
@@ -87,6 +89,7 @@ import Puzzle from "./scenes/Puzzle.astro";
     line-height: 1.35;
   }
   .who {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
