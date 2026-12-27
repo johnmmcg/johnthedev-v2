@@ -1,85 +1,21 @@
 ---
 import base from "../../../assets/drawings/title/coffee.webp";
-import aeropress from "../../../assets/drawings/title/coffee-aeropress.webp";
-import aeropressFull from "../../../assets/drawings/title/coffee-aeropress-full.webp";
 import box from "../../../assets/drawings/title/coffee-box.webp";
 import grinder from "../../../assets/drawings/title/coffee-grinder.webp";
-import kalita from "../../../assets/drawings/title/coffee-kalita.webp";
 import mug from "../../../assets/drawings/title/coffee-mug.webp";
-import press from "../../../assets/drawings/title/coffee-press.webp";
-import pressFull from "../../../assets/drawings/title/coffee-press-full.webp";
 import scale from "../../../assets/drawings/title/coffee-scale.webp";
 import shelf from "../../../assets/drawings/title/coffee-shelf.webp";
 import v60 from "../../../assets/drawings/title/coffee-v60.webp";
+import { COFFEES } from "../../share/coffee";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import SceneLink from "../SceneLink.astro";
 import TitleScene from "../TitleScene.astro";
 
-/* Left to right on the shelf.
-     width    in centimeters. One is 1.1% of the drawing on the shelf and 1.25% on the
-              table, which is closer.
-     at       where it stands on the shelf, in percent
-     foot     the middle of its foot, as a part of its width, and `shadow` how wide the
-              shadow under it is
-     bottom   how high it stands on the table, in percent
-     water    where the pour lands, out of 1000 down the drawing
-     full     the same picture with coffee in it. It shows once the water is in. */
-const brewers = [
-  {
-    id: "press",
-    name: "French press",
-    src: press,
-    full: pressFull,
-    width: 12.6,
-    at: 9.5,
-    foot: 0.41,
-    shadow: 11,
-    middle: 0.4,
-    bottom: 6,
-    water: 809,
-  },
-  {
-    id: "v60",
-    name: "V60",
-    src: v60,
-    width: 14,
-    at: 28,
-    foot: 0.4,
-    shadow: 10,
-    middle: 0.418,
-    bottom: 16.5625,
-    water: 739,
-  },
-  {
-    id: "kalita",
-    name: "Kalita Wave",
-    src: kalita,
-    width: 14.4,
-    at: 80,
-    foot: 0.4,
-    shadow: 10,
-    middle: 0.418,
-    bottom: 16.5625,
-    water: 748,
-  },
-  {
-    id: "aeropress",
-    name: "AeroPress",
-    src: aeropress,
-    full: aeropressFull,
-    width: 9.6,
-    at: 98.5,
-    foot: 0.5,
-    shadow: 8.4,
-    middle: 0.5,
-    bottom: 16.25,
-    water: 727,
-  },
-];
-const first = "v60";
+/* Where the middle of each coffee stands along the shelf, in percent: two on each side of
+   his head. One unit of its drawing is 0.122% of the scene. */
+const places = [8.5, 25.5, 79, 96.5];
 
-/* The same on the shelf and on the table, so each brewer is one download. */
 const small = {
   alt: "",
   sizes: "(min-width: 56rem) 9vw, 15vw",
@@ -104,35 +40,21 @@ const small = {
     <div class="base">
       <Drawing
         src={base}
-        alt="A drawing of John, eyes on the pour, tilting a copper kettle over the brewer on his table. A wooden shelf of brewers is behind him. A box of coffee, a scale, and a hand grinder are on the table."
+        alt="A drawing of John, eyes on the pour, tilting a copper kettle over the V60 on his table. A wooden shelf with four coffees on it is behind him. A box of coffee, a scale, and a hand grinder are on the table."
         sizes="(min-width: 56rem) 48vw, 84vw"
       />
     </div>
-    <button class="swap" type="button" data-swap>
-      swap brewer
-    </button>
-    <fieldset>
-      <legend class="sr-only">Brewer</legend>
-      {brewers.map(({ id, name, src, width, at, foot, shadow }, i) => (
-        <label
-          class="slot"
-          style={`--at: ${at}; --w: ${width}; --foot: ${foot}; --shadow: ${shadow}; --i: ${i}`}
-        >
-          <input
-            type="radio"
-            name="brewer"
-            value={id}
-            checked={id === first}
-            aria-label={name}
-            autocomplete="off"
+    <div class="coffees" aria-hidden="true">
+      {COFFEES.map(({ w, h, draw, name }, i) => (
+        <span class="coffee" style={`--at: ${places[i]}; --w: ${w}; --i: ${i}`}>
+          <svg
+            viewBox={`0 0 ${w} ${h}`}
+            overflow="visible"
+            set:html={draw + (name?.A ?? "")}
           />
-          <span class="brewer" data-shelf={id}>
-            <Drawing src={src} {...small} />
-          </span>
-        </label>
+        </span>
       ))}
-    </fieldset>
-    <p class="sr-only" role="status" data-now></p>
+    </div>
     <div class="prop box">
       <Drawing src={box} {...small} sizes="(min-width: 56rem) 9vw, 16vw" />
     </div>
@@ -145,27 +67,18 @@ const small = {
     <div class="prop scale">
       <Drawing src={scale} {...small} />
     </div>
-    <div class="prop mug" data-mug>
+    <div class="prop mug">
       <Drawing src={mug} {...small} />
     </div>
-    {brewers.map(({ id, src, full, width, middle, bottom, water }) => (
-      <span
-        class:list={["on-table", id]}
-        style={`--w: ${width}; --middle: ${middle}; --bottom: ${bottom}`}
-        data-table={id}
-        data-water={water}
-        hidden={id !== first}
-      >
-        <Drawing src={src} {...small} />
-        {full && (
-          <span class="full">
-            <Drawing src={full} {...small} />
-          </span>
-        )}
-      </span>
-    ))}
+    <div class="prop v60">
+      <Drawing src={v60} {...small} />
+    </div>
     <svg class="pour" viewBox="0 0 1000 1000" aria-hidden="true">
-      <path class="water" pathLength="1" data-stream></path>
+      <path
+        class="water"
+        pathLength="1"
+        d="M464 647C473 652 480 664 481 690L481 739"
+      ></path>
       <g class="steam">
         <path d="M452 690c-9-16 9-27 0-44s9-28 0-46"></path>
         <path d="M478 682c-10-18 10-31 0-51s10-32 0-52"></path>
@@ -176,126 +89,30 @@ const small = {
 </TitleScene>
 
 <script>
-  import { reducedMotion } from "../../../lib/motion";
   import { registerScene } from "../../../lib/scenes";
 
-  const MOVE_MS = 520;
   const POUR_MS = 3000;
 
   registerScene("coffee", (scene) => {
-    const inputs = [
-      ...scene.querySelectorAll<HTMLInputElement>("input[name=brewer]"),
-    ];
-    const ids = inputs.map(({ value }) => value);
-    const first = ids[inputs.findIndex((input) => input.defaultChecked)];
-    const onShelf = (id: string) =>
-      scene.querySelector<HTMLElement>(`[data-shelf="${id}"]`)!;
-    const onTable = (id: string) =>
-      scene.querySelector<HTMLElement>(`[data-table="${id}"]`)!;
-    const swap = scene.querySelector<HTMLElement>("[data-swap]")!;
-    const now = scene.querySelector<HTMLElement>("[data-now]")!;
-    const stream = scene.querySelector<SVGPathElement>("[data-stream]")!;
-    let current = first;
-    let timers: number[] = [];
-    const moves = new Set<Animation>();
-
-    const wait = (run: () => void, ms: number) =>
-      timers.push(window.setTimeout(run, ms));
-
+    let timer = 0;
     function stop() {
-      timers.forEach(window.clearTimeout);
-      timers = [];
+      window.clearTimeout(timer);
       scene.removeAttribute("data-pouring");
-      scene.removeAttribute("data-invite");
+      scene.removeAttribute("data-hop");
     }
-
-    function pour() {
-      stop();
-      const table = onTable(current);
-      const end = Number(table.dataset.water);
-      stream.setAttribute(
-        "d",
-        `M464 647C473 652 480 664 481 ${Math.min(690, end - 20)}L481 ${end}`,
-      );
-      scene.offsetWidth; // so a pour can start again from the top
-      scene.setAttribute("data-pouring", "");
-      table.setAttribute("data-full", "");
-      wait(
-        () => scene.removeAttribute("data-pouring"),
-        reducedMotion() ? 1200 : POUR_MS,
-      );
-    }
-
-    /** Move `el` to its own place from where another one was. */
-    function moveFrom(from: DOMRect, el: HTMLElement) {
-      const to = el.getBoundingClientRect();
-      if (!to.width || !from.width) return;
-      const move = el.animate(
-        [
-          {
-            transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`,
-            zIndex: 3,
-          },
-          { transform: "none", zIndex: 3 },
-        ],
-        { duration: MOVE_MS, easing: "cubic-bezier(0.45, 0, 0.15, 1)" },
-      );
-      moves.add(move);
-      move.onfinish = () => moves.delete(move);
-    }
-
-    function place(id: string) {
-      current = id;
-      inputs[ids.indexOf(id)].checked = true;
-      for (const other of ids) {
-        const table = onTable(other);
-        table.hidden = other !== id;
-        table.removeAttribute("data-full");
-      }
-      // The press makes its own cup, so the mug steps aside.
-      scene.toggleAttribute("data-no-mug", id === "press");
-    }
-
-    function pick(id: string) {
-      stop();
-      const previous = current;
-      const shelfSpot = onShelf(id).getBoundingClientRect();
-      const tableSpot = onTable(previous).getBoundingClientRect();
-      place(id);
-      if (!reducedMotion()) {
-        moveFrom(shelfSpot, onTable(id));
-        moveFrom(tableSpot, onShelf(previous));
-      }
-      wait(pour, reducedMotion() ? 0 : MOVE_MS + 60);
-    }
-
-    for (const input of inputs) {
-      input.addEventListener("change", () => pick(input.value));
-      // The empty spot on the shelf pours again.
-      input.addEventListener("click", () => {
-        if (input.value === current) pour();
-      });
-    }
-    swap.addEventListener("click", () => {
-      const next = (ids.indexOf(current) + 1) % ids.length;
-      pick(ids[next]);
-      now.textContent = inputs[next].ariaLabel;
-    });
-
     return {
       enter({ reduced }) {
         if (reduced) return;
-        pour();
-        // After the first pour the shelf invites a tap, once.
-        wait(() => scene.setAttribute("data-invite", ""), POUR_MS + 100);
-      },
-      leave() {
         stop();
-        for (const move of moves) move.cancel();
-        moves.clear();
-        place(first);
-        now.textContent = "";
+        scene.offsetWidth; // so both can start again from the top
+        scene.setAttribute("data-pouring", "");
+        scene.setAttribute("data-hop", "");
+        timer = window.setTimeout(
+          () => scene.removeAttribute("data-pouring"),
+          POUR_MS,
+        );
       },
+      leave: stop,
     };
   });
 </script>
@@ -322,13 +139,12 @@ const small = {
     aspect-ratio: 1;
   }
   .base,
-  .prop,
-  .on-table {
+  .prop {
     pointer-events: none;
   }
 
   /* ---------- the shelf ----------
-     The brewers are drawn from a little above, so the shelf is too: its top runs back to
+     The table is drawn from a little above, so the shelf is too: its top runs back to
      the wall and they stand on it, with a thin front edge below. */
   .shelf {
     --edge-w: max(2px, 0.4cqw);
@@ -381,127 +197,62 @@ const small = {
     width: 69cqw;
   }
 
-  fieldset {
-    min-width: 0;
-  }
-  .slot {
+  .coffee {
     position: absolute;
     bottom: 74cqw;
     left: calc(var(--at) * 1%);
-    display: grid;
-    place-items: end center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    border-radius: 0.25rem;
+    width: calc(var(--w) * 0.122cqw);
     translate: -50% 0;
-    cursor: pointer;
   }
-  .slot:has(:focus-visible) {
-    outline: 3px solid var(--on-field);
-    outline-offset: 2px;
-  }
-  .slot input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .brewer {
+  .coffee svg {
     position: relative;
     display: block;
-    width: calc(var(--w) * 1.1cqw);
-    transform-origin: 0 0;
-    pointer-events: none;
-    transition: translate var(--t1) var(--ease);
+    width: 100%;
+    height: auto;
+    transform-origin: 50% 100%;
   }
-  .slot:has(:checked) .brewer {
-    visibility: hidden;
-  }
-  @media (hover: hover) {
-    .slot:hover .brewer {
-      translate: 0 -4px;
-    }
-  }
-  /* Its shadow waits until the brewer has landed. */
-  .slot::before {
+  .coffee::before {
     content: "";
     position: absolute;
-    bottom: -0.5cqw;
-    left: calc(var(--foot) * 100%);
-    width: calc(var(--shadow) * 1cqw);
-    height: calc(var(--shadow) * 0.2cqw);
+    right: -3%;
+    bottom: -0.7cqw;
+    left: -3%;
+    height: 1.9cqw;
     border-radius: 50%;
     background: rgb(74 42 14 / 0.42);
-    translate: -50% 0;
-    transition: opacity 140ms linear 520ms;
   }
-  .slot:has(:checked)::before {
-    opacity: 0;
-    transition: none;
+  /* Each hops once, one after the other, when the scene comes in. */
+  :global([data-hop]) .coffee svg {
+    animation: hop 760ms calc(260ms + var(--i) * 110ms) both;
   }
-  .slot:has([value="press"])::before {
-    bottom: -0.1cqw;
-  }
-
-  .swap {
-    position: absolute;
-    /* Over the head on a phone, but never up among the words. */
-    right: calc(47.4cqw - 50vw + 0.75rem);
-    bottom: min(100% + 0.375rem, 100cqh - 1.875rem);
-    min-height: 1.875rem;
-    padding: 0 0.8em 0.1em;
-    border-radius: 99px;
-    background: var(--on-field);
-    color: var(--on-field-paper);
-    font-size: 0.875rem;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    transition:
-      background-color var(--t1) var(--ease),
-      transform var(--t1) var(--ease);
-  }
-  .swap::before {
-    content: "";
-    position: absolute;
-    inset: -0.4375rem 0;
-  }
-  .swap:hover {
-    background: #3b352d;
-  }
-  .swap:active {
-    transform: scale(0.96);
-  }
-  :global(html:not([data-js])) :is(.swap, .slot input) {
-    display: none;
-  }
-  :global([data-invite]) .swap {
-    animation: ring 1.6s var(--ease) 0.5s 2;
-  }
-  :global([data-invite]) .slot:not(:has(:checked)) .brewer {
-    animation: lift 620ms ease-in-out calc(var(--i) * 130ms);
-  }
-  @keyframes ring {
-    from {
-      box-shadow: 0 0 0 0 rgb(28 24 20 / 0.38);
+  @keyframes hop {
+    0% {
+      transform: none;
+      animation-timing-function: ease-in-out;
     }
-    70%,
-    to {
-      box-shadow: 0 0 0 0.5rem rgb(28 24 20 / 0);
+    14% {
+      transform: scale(1.04, 0.95);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
     }
-  }
-  @keyframes lift {
-    45% {
-      transform: translateY(-1.3cqw);
+    40% {
+      transform: translateY(-3cqw) scale(0.985, 1.02);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+    }
+    64% {
+      transform: scale(1.03, 0.965);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    80% {
+      transform: translateY(-0.6cqw);
+      animation-timing-function: ease-in;
+    }
+    100% {
+      transform: none;
     }
   }
 
   /* ---------- the table ---------- */
-  .prop,
-  .on-table {
+  .prop {
     position: absolute;
   }
   .box {
@@ -524,35 +275,11 @@ const small = {
     bottom: 6cqw;
     left: calc(48.4% - 0.365 * 12.75cqw);
     width: 12.75cqw;
-    transition:
-      opacity var(--t1) linear,
-      transform var(--t2) var(--ease);
   }
-  :global([data-no-mug]) .mug {
-    opacity: 0;
-    transform: translateY(4%);
-  }
-  .on-table {
-    bottom: calc(var(--bottom) * 1cqw);
-    left: calc(48.4% - var(--w) * var(--middle) * 1.25cqw);
-    width: calc(var(--w) * 1.25cqw);
-    transform-origin: 0 0;
-  }
-  .on-table[hidden] {
-    display: none;
-  }
-  /* A black handle on a black shirt gets the light line his sleeves have. */
-  .press {
-    filter: drop-shadow(0.75px 0 0 #9d978e) drop-shadow(-0.75px 0 0 #9d978e);
-  }
-  .full {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-  }
-  [data-full] .full {
-    opacity: 1;
-    transition: opacity 1.4s var(--ease) 0.5s;
+  .v60 {
+    bottom: 16.5625cqw;
+    left: calc(48.4% - 0.418 * 17.5cqw);
+    width: 17.5cqw;
   }
 
   /* A paper label on top of the box. The box is part of what you can tap. */
@@ -650,7 +377,7 @@ const small = {
   .steam path:nth-child(3) {
     animation-delay: 1s;
   }
-  :global([data-paused]) :is(.steam path, .water, .swap, .brewer) {
+  :global([data-paused]) :is(.steam path, .water, .coffee svg) {
     animation-play-state: paused;
   }
   @keyframes steam {
@@ -681,14 +408,6 @@ const small = {
       left: calc(2.5% - 0.75rem);
     }
   }
-  @container stage (min-width: 40rem) {
-    .swap {
-      right: auto;
-      bottom: calc(74cqw + 14.7cqw + 0.625rem);
-      left: max(89.25cqw, 69cqw + 4.5rem);
-      translate: -50% 0;
-    }
-  }
   @container stage (min-width: 56rem) {
     .bar {
       --figure-width: min(88cqh * var(--ratio), 82cqw);
@@ -706,9 +425,6 @@ const small = {
     .wood {
       right: calc(var(--edge-w) * -1);
       left: calc(var(--edge-w) * -1);
-    }
-    .swap {
-      font-size: 0.9375rem;
     }
     .list :global(a) {
       min-height: 1.875rem;

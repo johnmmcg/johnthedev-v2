@@ -13,6 +13,7 @@ import Words from "./Words.astro";
 import { agents, arcLine, QUATREFOIL, staff, type Standing } from "./art";
 import { backBand } from "./back";
 import { motif } from "./front";
+import { hands } from "./pictures";
 
 /* A share card, 63 by 88, with a front and a back. The front is John on the card's color
    over a dark band with his name. The back is two lines the site says, one picture, and a
@@ -124,7 +125,7 @@ const eyes = [
                 viewBox="0 0 840 386"
                 preserveAspectRatio="xMidYMid slice"
                 aria-hidden="true"
-                set:html={backBand(id, card.field, look)}
+                set:html={backBand(id, card.field, look, await hands())}
               />
             </div>
             <button

@@ -41,7 +41,7 @@ export type Picks = Record<
   Letter
 >;
 export const picks: Picks = {
-  dev: "B",
+  dev: "C",
   lead: "A",
   leadBack: "B",
   product: "A",

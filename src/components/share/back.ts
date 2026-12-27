@@ -2,7 +2,10 @@
    edge to edge, on a shade of the card's color, and the words start under it. */
 import type { Picks, ShareId } from "../../data/share";
 import { at, flatLine, INK, mix, n, PAPER } from "./art";
+import type { Hand } from "./pictures";
 import { board } from "./unfurl";
+
+type Hands = readonly [down: Hand, up: Hand];
 
 const SANS = "Hanken Grotesk,system-ui,sans-serif";
 /* The site's colors, for flat shapes in John's ink line. */
@@ -185,34 +188,43 @@ function page(kind: "A" | "B") {
   return `<rect x=".750" y=".750" width="54.500" height="62.500" rx="9" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>${body}<text x="28" y="86.800" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="650" font-size="21" fill="${INK}">${kind}</text>`;
 }
 
-/** A thumb up, in the line of John's drawings, on an arm from the right. About 260 by
-    200. */
-const thumb = () =>
-  `<path fill="${PAPER}" d="M280 98C240 96 212 92 194 84C180 68 170 50 163 28C159 8 150 -3 137 -1C121 1 117 14 119 31C121 49 114 63 102 77L58 90V186L128 197C176 199 214 190 280 186"/>` +
-  `<path d="M126 24C131 14 143 13 150 21"/><path d="M136 50C143 54 151 53 157 49"/>` +
-  [
-    [38, 72, 92, 36],
-    [26, 105, 100, 35],
-    [31, 137, 92, 33],
-    [44, 167, 76, 30],
-  ]
-    .map(([x, y, w, h]) => box(x, y, w, h, h / 2, PAPER))
-    .join("") +
-  `<path d="M146 112C162 126 162 154 146 170M52 82C48 86 47 91 48 96M40 115C36 120 36 125 37 130"/>`;
-const asks = (x: number, y: number, size: number, turn: number) =>
-  `<text transform="translate(${x} ${y}) rotate(${turn})" text-anchor="middle" font-family="Young Serif,serif" font-size="${size}" fill="${INK}">?</text>`;
-const vote = () =>
-  at(246, 62, 2.9, page("A")) +
-  at(432, 62, 2.9, page("B")) +
-  inked(
-    at(628, 146, 0.84, thumb()) +
-      `<g transform="rotate(180 420 193)">${at(628, 146, 0.84, thumb())}</g>`,
-    4.5,
-  ) +
-  asks(756, 112, 92, 9) +
-  asks(662, 112, 68, -8) +
-  asks(84, 348, 92, -9) +
-  asks(178, 330, 68, 8);
+/* Behind the vote, tone on tone: question marks, and lines going up and down. Each is 48
+   across, from its middle. */
+const DOUBTS = [
+  "M-11 -10C-11 -26 13 -26 12 -9C11.500 2 0 1 0 12M0 23v.1",
+  "M-22 14L-7 0 3 7 21 -14M7 -15H22V0",
+  "M-11 -10C-11 -26 13 -26 12 -9C11.500 2 0 1 0 12M0 23v.1",
+  "M-22 -14L-7 0 3 -7 21 14M7 15H22V0",
+];
+function doubts(color: string) {
+  const [across, down] = [84, 77.2];
+  let marks = "";
+  for (let row = 0; row < 5; row++)
+    for (let i = 0; i < 11; i++) {
+      const x = i * across + (row % 2 ? across / 2 : 0);
+      // None behind the pages, where only a corner of one would show.
+      if (row % 4 && x > 220 && x < 620) continue;
+      marks += at(
+        x,
+        (row + 0.5) * down,
+        0.86,
+        `<path d="${DOUBTS[(i + row * 2 + (row >> 1)) % 4]}"/>`,
+      );
+    }
+  return `<g fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${marks}</g>`;
+}
+/** The two pages, with a thumb down for one and a thumb up for the other. */
+function vote(field: string, [down, up]: Hands) {
+  const hand = ({ src, tall }: Hands[number], x: number, y: number) =>
+    `<image href="${src}" x="${x}" y="${y}" width="272" height="${n(272 * tall)}"/>`;
+  return (
+    doubts(mix(field, INK, 0.17)) +
+    hand(down, -48, 58) +
+    hand(up, 616, 112) +
+    at(246, 62, 2.9, page("A")) +
+    at(432, 62, 2.9, page("B"))
+  );
+}
 
 // ---------- UX designer ----------
 /** The designer scene's form, 150 by 196, already filled in. */
@@ -289,7 +301,12 @@ function sheetMusic(x0 = 40, x1 = 800) {
 }
 
 /** The picture on a card's back, for the words picked (data/share.ts). */
-export function backBand(id: ShareId, field: string, look: Picks) {
+export function backBand(
+  id: ShareId,
+  field: string,
+  look: Picks,
+  hands: Hands,
+) {
   const picture = () => {
     switch (id) {
       case "dev":
@@ -299,7 +316,7 @@ export function backBand(id: ShareId, field: string, look: Picks) {
       case "lead":
         return { A: roadmap, B: together, C: building }[look.leadBack]();
       case "product":
-        return vote();
+        return vote(field, hands);
       case "designer":
         return at(202, 44, 2.9, form());
       case "puzzle":

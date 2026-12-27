@@ -336,21 +336,23 @@ const NOTES: Record<
   Where,
   [what: keyof typeof notes, x: number, y: number, turn: number][]
 > = {
+  /* The same four places on each side of him, turned the other way. */
   card: [
-    ["wireframe", 34, 432, -5],
-    ["question", 204, 512, 4],
-    ["checklist", 40, 614, 3],
-    ["overlap", 32, 796, -4],
-    ["chart", 656, 432, 4],
-    ["funnel", 826, 500, -5],
-    ["priorities", 806, 682, 3],
-    ["words", 828, 864, -3],
+    ["wireframe", 36, 440, -5],
+    ["question", 197, 541, 4],
+    ["checklist", 36, 642, 3],
+    ["overlap", 36, 844, -4],
+    ["chart", 826, 440, 5],
+    ["funnel", 665, 541, -4],
+    ["priorities", 826, 642, -3],
+    ["words", 826, 844, 4],
   ],
+  /* Halfway between the title and the strip with his name. */
   link: [
-    ["wireframe", 58, 258, -5],
-    ["question", 190, 290, 4],
-    ["chart", 322, 258, -3],
-    ["funnel", 454, 290, 5],
+    ["wireframe", 54, 243, -5],
+    ["question", 184, 263, 4],
+    ["chart", 314, 243, -3],
+    ["funnel", 444, 263, 5],
   ],
 };
 
