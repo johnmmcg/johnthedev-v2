@@ -210,14 +210,8 @@ const sheets: Record<string, [title: string, row: Shown[]][]> = {
     ["The back, three ways", each("designer", "designerBack", "back", FORMS)],
   ],
   coffee: [
-    [
-      "The names, two ways",
-      each("coffee", "coffee", "shelf", ["Their real names", "Squiggles"]),
-    ],
-    [
-      "The whole link picture",
-      each("coffee", "coffee", "link", ["Their real names", "Squiggles"]),
-    ],
+    ["The shelf", [{ label: "", side: "shelf", id: "coffee" }]],
+    ["The whole link picture", [{ label: "", side: "link", id: "coffee" }]],
   ],
 };
 const picture = ({ id, look = {} }: Shown) => {

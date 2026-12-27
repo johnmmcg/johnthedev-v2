@@ -4,18 +4,13 @@ import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
 
-/* Five steps that ask things twice. Simplify folds them into one: the answers arrive from
-   the property manager, one is corrected, and each gets a tick.
+/* Five steps, with the email asked for twice. Simplify folds them into one: the answers
+   arrive from the property manager, one is corrected, and each gets a tick.
 
    `asks` is the label in the long form. `wrong` is what arrived before the correction. */
 const fields = [
   { label: "Name", value: "Sam Rivera" },
-  {
-    asks: "Name again",
-    label: "Address",
-    value: "12 Elm St",
-    wrong: "21 Elm St",
-  },
+  { label: "Address", value: "12 Elm St", wrong: "21 Elm St" },
   { label: "Email", value: "sam@example.com" },
   { asks: "Email again", label: "Move-in", value: "March 15" },
 ];

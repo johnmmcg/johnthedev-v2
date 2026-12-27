@@ -31,8 +31,7 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
    resume, puzzle, designer: what is behind him on theirs, and resumeBack, puzzleBack, aiBack, and
      designerBack are the pictures on those backs (resume.ts, unfurl.ts, designer.ts, and
      score.ts, beside front.ts).
-   phone: what is on his phone's screen (components/share/unfurl.ts).
-   coffee: the names on the coffees, real ones (A) or squiggles (B). */
+   phone: what is on his phone's screen (components/share/unfurl.ts). */
 export type Letter = "A" | "B" | "C";
 export type Picks = Record<
   | "dev"
@@ -45,8 +44,7 @@ export type Picks = Record<
   | "resumeBack"
   | "designer"
   | "designerBack"
-  | "phone"
-  | "coffee",
+  | "phone",
   Letter
 > & {
   devFront: "A" | "D1" | "D2" | "D3";
@@ -68,7 +66,6 @@ export const picks: Picks = {
   designer: "B",
   designerBack: "A",
   phone: "B",
-  coffee: "A",
 };
 
 /** How a word of the title is marked. The six are the first screen's own marks. */
@@ -127,7 +124,7 @@ const said: Partial<
       ],
       B: [
         "I get everyone pointed the same way.",
-        "I plan and launch major products with design, legal, compliance, and underwriting.",
+        "I plan and launch major products with design, legal, and business leaders.",
       ],
       C: [
         "I set direction, coach, and build.",

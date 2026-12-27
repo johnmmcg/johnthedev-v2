@@ -1,20 +1,20 @@
 ---
 import base from "../../../assets/drawings/title/coffee.webp";
-import box from "../../../assets/drawings/title/coffee-box.webp";
 import grinder from "../../../assets/drawings/title/coffee-grinder.webp";
 import mug from "../../../assets/drawings/title/coffee-mug.webp";
 import scale from "../../../assets/drawings/title/coffee-scale.webp";
 import shelf from "../../../assets/drawings/title/coffee-shelf.webp";
 import v60 from "../../../assets/drawings/title/coffee-v60.webp";
-import { COFFEES } from "../../share/coffee";
+import { SHELF, TABLE } from "../../share/coffee";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import SceneLink from "../SceneLink.astro";
 import TitleScene from "../TitleScene.astro";
 
-/* Where the middle of each coffee stands along the shelf, in percent: two on each side of
-   his head. One unit of its drawing is 0.122% of the scene. */
-const places = [8.5, 25.5, 79, 96.5];
+/* Four on the shelf, two on each side of his head, and one on the table. Tapping one on
+   the shelf puts it on the table, and the one that was there takes its place. */
+const coffees = [...SHELF, TABLE];
+const places = ["0", "1", "2", "3", "table"];
 
 const small = {
   alt: "",
@@ -40,25 +40,32 @@ const small = {
     <div class="base">
       <Drawing
         src={base}
-        alt="A drawing of John, eyes on the pour, tilting a copper kettle over the V60 on his table. A wooden shelf with four coffees on it is behind him. A box of coffee, a scale, and a hand grinder are on the table."
+        alt="A drawing of John, eyes on the pour, tilting a copper kettle over the V60 on his table. A wooden shelf with four coffees on it is behind him. A fifth coffee, a scale, and a hand grinder are on the table."
         sizes="(min-width: 56rem) 48vw, 84vw"
       />
     </div>
-    <div class="coffees" aria-hidden="true">
-      {COFFEES.map(({ w, h, draw, name }, i) => (
-        <span class="coffee" style={`--at: ${places[i]}; --w: ${w}; --i: ${i}`}>
+    <div class="coffees" role="group" aria-label="The coffee on the table">
+      {coffees.map(({ id, name, w, h, draw }, i) => (
+        <button
+          type="button"
+          class="coffee"
+          data-coffee={id}
+          data-place={places[i]}
+          aria-pressed={places[i] === "table" ? "true" : "false"}
+          aria-label={name}
+          disabled
+          style={`--w: ${w}; --h: ${h}`}
+        >
           <svg
             viewBox={`0 0 ${w} ${h}`}
             overflow="visible"
-            set:html={draw + (name?.A ?? "")}
+            aria-hidden="true"
+            set:html={draw}
           />
-        </span>
+        </button>
       ))}
     </div>
-    <div class="prop box">
-      <Drawing src={box} {...small} sizes="(min-width: 56rem) 9vw, 16vw" />
-    </div>
-    <div class="list">
+    <div class="list" data-list style={`--w: ${TABLE.w}; --h: ${TABLE.h}`}>
       <SceneLink href="#coffee">the coffee list</SceneLink>
     </div>
     <div class="prop grinder">
@@ -92,11 +99,79 @@ const small = {
   import { registerScene } from "../../../lib/scenes";
 
   const POUR_MS = 3000;
+  const SWAP_MS = 820;
+  const STEPS = 24;
+
+  const ease = (t: number) =>
+    t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+
+  /* Moves a coffee from where it was on screen to where it stands now. The two go at once
+     on the same clock. The one for the table comes down in front of him, around the
+     outside. The one for the shelf lifts off the table, then goes up behind him. */
+  function fly(coffee: HTMLElement, was: DOMRect, toShelf: boolean) {
+    const now = coffee.getBoundingClientRect();
+    const [dx, dy] = [
+      was.left + was.width / 2 - now.left - now.width / 2,
+      was.bottom - now.bottom,
+    ];
+    const far = Math.hypot(dx, dy) || 1;
+    const wide = Math.max(was.width, now.width);
+    const [outX, outY] = toShelf
+      ? [0, -0.2 * wide]
+      : [(-dy / far) * 0.7 * wide, (dx / far) * 0.7 * wide];
+    const frames = Array.from({ length: STEPS + 1 }, (_, i) => {
+      const t = i / STEPS;
+      const there = ease(t);
+      const across = toShelf ? ease((t - 0.25) / 0.75) : there;
+      const out = Math.sin(Math.PI * there);
+      const size = 1 + (was.width / now.width - 1) * (1 - there);
+      return {
+        transform: `translate(${dx * (1 - across) + outX * out}px, ${dy * (1 - there) + outY * out}px) scale(${size})`,
+        zIndex: toShelf && t > 0.3 ? -1 : 3,
+      };
+    });
+    coffee.dataset.moving = "";
+    const flight = coffee.animate(frames, SWAP_MS);
+    flight.onfinish = () => delete coffee.dataset.moving;
+  }
 
   registerScene("coffee", (scene) => {
     let timer = 0;
+    const coffees = [
+      ...scene.querySelectorAll<HTMLButtonElement>("[data-coffee]"),
+    ];
+    const list = scene.querySelector<HTMLElement>("[data-list]");
+
+    function land() {
+      for (const coffee of coffees) {
+        for (const flight of coffee.getAnimations()) flight.cancel();
+        delete coffee.dataset.moving;
+      }
+    }
+    function swap(picked: HTMLButtonElement) {
+      const table = coffees.find(({ dataset }) => dataset.place === "table");
+      if (!table || table === picked) return;
+      const was = [picked, table].map((c) => c.getBoundingClientRect());
+      land();
+      scene.removeAttribute("data-hop");
+      table.dataset.place = picked.dataset.place;
+      table.setAttribute("aria-pressed", "false");
+      picked.dataset.place = "table";
+      picked.setAttribute("aria-pressed", "true");
+      list?.style.setProperty("--h", picked.style.getPropertyValue("--h"));
+      list?.style.setProperty("--w", picked.style.getPropertyValue("--w"));
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      fly(picked, was[0], false);
+      fly(table, was[1], true);
+    }
+    for (const coffee of coffees) {
+      coffee.disabled = false;
+      coffee.addEventListener("click", () => swap(coffee));
+    }
+
     function stop() {
       window.clearTimeout(timer);
+      land();
       scene.removeAttribute("data-pouring");
       scene.removeAttribute("data-hop");
     }
@@ -152,6 +227,7 @@ const small = {
     --slant: 0cqw;
     --end: 0px;
     position: absolute;
+    z-index: -2;
     top: 30.6cqw;
     right: -100vw;
     left: -100vw;
@@ -197,12 +273,50 @@ const small = {
     width: 69cqw;
   }
 
+  /* One unit of a coffee's drawing is `--unit` wide: smaller up on the shelf, which is
+     behind him, than on the table. */
+  .bar {
+    --near: 0.146cqw;
+    isolation: isolate;
+  }
   .coffee {
+    --unit: 0.119cqw;
     position: absolute;
     bottom: 74cqw;
     left: calc(var(--at) * 1%);
-    width: calc(var(--w) * 0.122cqw);
+    width: calc(var(--w) * var(--unit));
+    padding: 0;
+    border: 0;
+    background: none;
+    transform-origin: 50% 100%;
     translate: -50% 0;
+    cursor: pointer;
+  }
+  .coffee[data-place="0"] {
+    --at: 8.5;
+    --i: 0;
+  }
+  .coffee[data-place="1"] {
+    --at: 25.5;
+    --i: 1;
+  }
+  .coffee[data-place="2"] {
+    --at: 79.5;
+    --i: 2;
+  }
+  .coffee[data-place="3"] {
+    --at: 97;
+    --i: 3;
+  }
+  .coffee[data-place="table"] {
+    --unit: var(--near);
+    bottom: 3.2cqw;
+    left: 2.5%;
+    translate: none;
+    cursor: default;
+  }
+  .coffee:focus-visible {
+    outline-offset: 4px;
   }
   .coffee svg {
     position: relative;
@@ -210,19 +324,36 @@ const small = {
     width: 100%;
     height: auto;
     transform-origin: 50% 100%;
+    transition: translate var(--t2) var(--ease);
   }
+  @media (hover: hover) {
+    .coffee:enabled:not([data-place="table"], [data-moving]):hover svg {
+      translate: 0 -0.8cqw;
+    }
+  }
+  /* The shadow on the shelf, which it leaves behind when it goes. */
   .coffee::before {
     content: "";
     position: absolute;
-    right: -3%;
+    right: -1%;
     bottom: -0.7cqw;
     left: -3%;
     height: 1.9cqw;
     border-radius: 50%;
     background: rgb(74 42 14 / 0.42);
+    transition: opacity var(--t2) var(--ease);
+  }
+  .coffee:is([data-place="table"], [data-moving])::before {
+    opacity: 0;
+  }
+  /* A finger's worth of room, however small it is drawn. */
+  .coffee::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.125rem -0.5rem;
   }
   /* Each hops once, one after the other, when the scene comes in. */
-  :global([data-hop]) .coffee svg {
+  :global([data-hop]) .coffee:not([data-place="table"]) svg {
     animation: hop 760ms calc(260ms + var(--i) * 110ms) both;
   }
   @keyframes hop {
@@ -255,11 +386,6 @@ const small = {
   .prop {
     position: absolute;
   }
-  .box {
-    bottom: 3.2cqw;
-    left: 2.5%;
-    width: 18cqw;
-  }
   .grinder {
     bottom: 3.2cqw;
     left: 86.5%;
@@ -282,10 +408,12 @@ const small = {
     width: 17.5cqw;
   }
 
-  /* A paper label on top of the box. The box is part of what you can tap. */
+  /* A paper label on top of the coffee on the table, which is part of what you can tap. It
+     goes up and down with how tall that one is. */
   .list {
     position: absolute;
-    bottom: calc(21.2cqw + 0.25rem);
+    bottom: calc(3.2cqw + var(--h) * var(--near) + 0.25rem);
+    transition: bottom 820ms cubic-bezier(0.65, 0, 0.35, 1);
     left: 2.5%;
     z-index: 2;
   }
@@ -319,8 +447,8 @@ const small = {
     position: absolute;
     top: 100%;
     left: 0;
-    width: 18cqw;
-    height: calc(18cqw + 0.25rem);
+    width: calc(var(--w) * var(--near));
+    height: calc(var(--h) * var(--near) + 0.25rem);
   }
 
   /* ---------- water and steam ---------- */
@@ -394,6 +522,9 @@ const small = {
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .list {
+      transition: none;
+    }
     :global([data-pouring]) .water {
       stroke-dashoffset: 0;
       opacity: 1;

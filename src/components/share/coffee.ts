@@ -1,20 +1,47 @@
-/* The coffees on the coffee nerd's shelf: on his link picture, and in his scene on the home
-   page (title/scenes/Coffee.astro). */
-import type { Letter } from "../../data/share";
-import { at, INK, n, PAPER } from "./art";
+/* The coffees John drinks: on the shelf and the table of the coffee nerd's scene on the
+   home page (title/scenes/Coffee.astro), and on the shelf in his link picture. */
+import { at, INK, mix, n, PAPER } from "./art";
 
-/* Four coffees John drinks, drawn from their own packages in his line and flat color,
-   with the small print left off. Each is drawn from its top left corner.
+/* Five coffees, drawn from their own packages in his line and flat color, with the small
+   print left off. Each is seen from a little above and to the right, like the other things
+   on his table: its front, then its right side and its top going back to the same point.
    Ilse's box: a label with an arch cut out of it, and the name low on the left.
    Persimmon's bag, in its own colors: kraft paper, a white label, the fruit under its
    leaves, and the name in its own hand.
-   Sey's box: white, with a corner of its card showing behind the curve of the flap.
+   Queen City's bag: brown paper with the sprout, the name in its own wide letters, and a
+   label with the origin's lines but not its words.
    Tandem's bag: kraft paper, a label, and two riders on a tandem. Its front has no name.
-   The names are still being chosen (data/share.ts): each brand's own (A), or a squiggle
-   with the same weight, slant, and spacing that says nothing (B). */
+   Sey's box: white, with a corner of its card showing behind the curve of the flap. */
 const PACK = `stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"`;
 const THIN = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"`;
 const SANS = "Hanken Grotesk,system-ui,sans-serif";
+
+/** How far back a box goes: this much to the right, and as much up. */
+const DEEP = 12;
+/** A box: its front, `w` by `h`, with `print` on it, then its side and its top. */
+const box = (w: number, h: number, paper: string, print: string) =>
+  `<path d="M0 ${DEEP}L${DEEP} 0H${w + DEEP}L${w} ${DEEP}z" fill="${mix(paper, INK, 0.05)}" ${PACK}/>` +
+  `<path d="M${w} ${DEEP}L${w + DEEP} 0V${h}L${w} ${h + DEEP}z" fill="${mix(paper, INK, 0.13)}" ${PACK}/>` +
+  at(
+    0,
+    DEEP,
+    1,
+    `<rect width="${w}" height="${h}" fill="${paper}"/>${print}<rect width="${w}" height="${h}" fill="none" ${PACK}/>`,
+  );
+/** A bag: as deep as a box at its foot, pinched to a fold at the top, where it is `lean`
+    narrower on each side. The side has the crease it folds along. */
+const FOLD = 5;
+function bag(w: number, h: number, lean: number, paper: string, print: string) {
+  const [right, foot] = [w - lean, h + FOLD];
+  const front = `M${lean + 3} ${FOLD}H${right - 3}Q${right} ${FOLD} ${n(right + 0.1)} ${FOLD + 3}L${w} ${foot - 4}Q${w} ${foot} ${w - 4} ${foot}H4Q0 ${foot} 0 ${foot - 4}L${lean} ${FOLD + 3}Q${lean} ${FOLD} ${lean + 3} ${FOLD}z`;
+  return (
+    `<path d="M${lean + 1} ${FOLD + 1}L${lean + FOLD} 0H${right + FOLD}L${right} ${FOLD + 1}z" fill="${mix(paper, INK, 0.07)}" ${PACK}/>` +
+    `<path d="M${right - 1} ${FOLD + 1}L${right + FOLD} 0L${w + DEEP} ${foot - DEEP}L${w - 2} ${foot}z" fill="${mix(paper, INK, 0.2)}" ${PACK}/>` +
+    `<path d="M${right + FOLD * 0.5} ${FOLD * 0.7}L${w + DEEP * 0.4} ${n(foot - h * 0.3)}L${w + 1} ${foot - 3}M${w + DEEP * 0.4} ${n(foot - h * 0.3)}L${w + DEEP - 1} ${foot - DEEP}" fill="none" ${THIN}/>` +
+    `<path d="${front}" fill="${paper}"/>${at(0, FOLD, 1, print)}<path d="${front}" fill="none" ${PACK}/>`
+  );
+}
+
 /* Persimmon's own colors, taken from a photo of the bag in the sun: the paper under the
    label, the label, the fruit, the gray of its leaves, and the ink of its name. */
 const PERSIMMON = {
@@ -27,46 +54,178 @@ const PERSIMMON = {
 /* Its name as the bag writes it: one loose line, a little uphill, with a long tail. */
 const PERSIMMON_NAME =
   "M3 -8C2 -2 1 6 -1 12C-3 17 -7 14 -4 9C-1 4 2 -3 5 -7C7 -10 11 -9 10 -5C9 -1 5 1 4 -1C7 1 11 0 13 -3C15 -5 18 -8 16 -9.500C14 -11 12 -6 13 -3C14 0 18 0 21 -3L23 -9C24 -7 26 -8 28 -8C28 -5 27 -2 28 -1C29 0 31 -2 32 -4L35 -9.500C37 -6 39 -3 37 -1C35.500 0.500 33 0 32.500 -1.500M37 -1C39 0 41 -3 42 -5L44 -9C43 -5 43 -1 45 -0.500C46.500 0 48 -2 49 -4L51 -9C51 -6 50.500 -3 50.500 0C51 -5 54 -10 56 -9C58 -8 56 -3 56.500 0C57 -5 60 -10 62 -9C64 -8 62 -2 63 -0.500C64 0.500 66 -2 67 -4L69 -9C69 -6 68.500 -3 68.500 0C69 -5 72 -10 74 -9C76 -8 74 -3 74.500 0C75 -5 78 -10 80 -9C82 -8 80 -2 81 -0.500C82 0.500 84 -2 85 -4C86 -7 89 -10 91 -9C94 -8 93 -1 90 -0.500C87 0 86 -5 89 -8C91 -9.500 94 -8 96 -8C97 -8 97.500 -4 97.500 0C98 -5 101 -10 103 -9C105 -8 103 -2 104 -0.500C106 1 111 -3 117 -3C121 -3 123 -1 127 -2M45 -14.500v.5";
-type Names = Partial<Record<Letter, string>>;
-export const COFFEES: readonly {
+
+/* Queen City's, from the photo on its own shop: the paper, what is printed on it, the
+   label, and the label's ink. */
+const QUEEN_CITY = {
+  paper: "#66532f",
+  print: "#f7e6d0",
+  label: "#d5b57f",
+  ink: "#3b6072",
+};
+/* Its letters, each from its top left corner and 10 tall, with how wide it is. The ends
+   spread, as on the bag. */
+const WESTERN: Record<string, [wide: number, d: string]> = {
+  Q: [
+    7.6,
+    "M3.7 0Q7.400 0 7.400 5T3.700 10 0 5 3.700 0zM3.700 1.900Q2.500 1.900 2.500 5T3.700 8.100 4.900 5 3.700 1.900zM3.600 7.200L5 6.500Q6.400 8.700 8.800 8.800L8 10.800Q5 10.800 3.600 7.200z",
+  ],
+  U: [
+    7.8,
+    "M0 0H3.200Q2.600 3 2.600 6.200 2.600 8.200 3.900 8.200 5.200 8.200 5.200 6.200 5.200 3 4.600 0H7.800Q7.200 3 7.200 6.200 7.200 10 3.900 10 .6 10 .6 6.200 .6 3 0 0z",
+  ],
+  E: [
+    6.6,
+    "M0 0H6.600V3Q5.200 1.700 2.700 1.700V4.200H3.600Q4.600 4.200 5.200 3.300V6.700Q4.600 5.800 3.600 5.800H2.700V8.300Q5.200 8.300 6.600 7V10H0Q.6 5 0 0z",
+  ],
+  N: [
+    8,
+    "M0 0H2.900L5.600 5.600Q5.600 2.600 5 0H8Q7.400 5 7.600 10H5.200L2.400 4.200Q2.400 7.600 3 10H0Q.6 5 0 0z",
+  ],
+  C: [
+    7,
+    "M7 3.600V.2H5.900L5.300 .9Q4.600 0 3.600 0 0 0 0 5T3.600 10Q5.600 10 7 8.200L6.200 6.900Q5.200 8.200 4 8.200 2.500 8.200 2.500 5T4 1.800Q5.400 1.800 5.800 3.600z",
+  ],
+  I: [3.2, "M0 0H3.200Q2.400 5 3.200 10H0Q.8 5 0 0z"],
+  T: [
+    7,
+    "M0 0H7V3Q6 1.800 4.600 1.800 4.400 6 5.100 10H1.900Q2.600 6 2.400 1.800 1 1.800 0 3z",
+  ],
+  Y: [
+    7.6,
+    "M0 0H3L3.900 3.200 4.800 0H7.600Q5.600 3 5.100 6 5.100 8 5.500 10H2.200Q2.600 8 2.600 6 2 3 0 0z",
+  ],
+  O: [
+    7.4,
+    "M3.700 0Q7.400 0 7.400 5T3.700 10 0 5 3.700 0zM3.700 1.900Q2.500 1.900 2.500 5T3.700 8.100 4.900 5 3.700 1.900z",
+  ],
+  F: [
+    6.4,
+    "M0 0H6.600V3Q5.200 1.700 2.700 1.700V4.200H3.600Q4.600 4.200 5.200 3.300V6.700Q4.600 5.800 3.600 5.800H2.700Q2.700 8 3.600 10H-.3Q.6 5 0 0z",
+  ],
+  " ": [3.6, ""],
+};
+/** A line of them, `size` tall, its middle at x and the foot of its letters on y. `bend`
+    is how far around the circle it sits on is, or none for a straight line. */
+function western(
+  words: string,
+  x: number,
+  y: number,
+  size: number,
+  gap: number,
+  bend = 0,
+) {
+  const k = size / 10;
+  const letters = [...words].map((letter) => WESTERN[letter]);
+  const wide = letters.reduce((sum, [w]) => sum + w + gap, -gap);
+  let from = -wide / 2;
+  return letters
+    .map(([w, d]) => {
+      const middle = (from + w / 2) * k;
+      from += w + gap;
+      const turn = bend ? (middle / bend) * (180 / Math.PI) : 0;
+      return bend
+        ? `<path fill-rule="evenodd" transform="translate(${n(x)} ${n(y + bend)}) rotate(${n(turn)}) translate(${n((-w / 2) * k)} ${n(-bend - size)}) scale(${k})" d="${d}"/>`
+        : `<path fill-rule="evenodd" transform="translate(${n(x + middle - (w / 2) * k)} ${n(y - size)}) scale(${k})" d="${d}"/>`;
+    })
+    .join("");
+}
+/** Its sprout, 34 wide and 27 tall: two leaves out to the sides, a bud, and a root. */
+const SPROUT =
+  "M17.900 12.500C21 9.500 25 11.800 28 13.800 30 15.300 32 15.700 34 15.200 31 17.900 27 17.500 24 15.700 22 14.400 20 13 17.900 13zM16.100 12.500C13 9.500 9 11.800 6 13.800 4 15.300 2 15.700 0 15.200 3 17.900 7 17.500 10 15.700 12 14.400 14 13 16.100 13zM16.500 11C12.800 8 13.200 4.500 15 .5 16.600 3.500 17.300 7 16.900 11zM17.500 11C21.200 8 20.800 4.500 19 .5 17.400 3.500 16.700 7 17.100 11zM16.500 10H17.500L17.700 22.500A1.600 2.200 0 1 1 16.300 22.500z";
+const queenCity = (w: number) => {
+  const { print, label, ink } = QUEEN_CITY;
+  const middle = w / 2;
+  /* The label's lines, and a bar for each thing written between them. */
+  const bar = (x: number, y: number, wide: number, tall: number) =>
+    `<rect x="${n(x - wide / 2)}" y="${n(y)}" width="${wide}" height="${tall}"/>`;
+  return (
+    `<g fill="${print}">${at(middle - 17, 7.5, 1, `<path d="${SPROUT}"/>`)}${western("QUEEN CITY", middle, 50.5, 10.5, 1.1, 125)}${western("COFFEE", middle, 69, 10.5, 1.5)}</g>` +
+    `<rect x="14" y="78" width="${w - 28}" height="38" rx="2.500" fill="${label}"/>` +
+    `<rect x="16.200" y="80.200" width="${w - 32.4}" height="33.600" rx="1.500" fill="none" stroke="${ink}" stroke-width="1"/>` +
+    `<path d="M16.200 90H${w - 16.2}M16.200 98H${w - 16.2}M16.200 106H${w - 16.2}M${middle} 98V106" stroke="${ink}" stroke-width=".8"/>` +
+    `<g fill="${ink}">${bar(middle, 83, 42, 4)}${bar(middle, 92.2, 54, 3.6)}${bar(middle - 18, 100.8, 20, 2.4)}${bar(middle + 18, 100.8, 22, 2.4)}${bar(middle, 108.6, 60, 2.6)}</g>`
+  );
+};
+
+type Coffee = {
+  id: string;
+  /** Who roasts it. */
+  name: string;
+  /** How wide and tall the whole drawing is, and the drawing, from its top left corner. */
   w: number;
   h: number;
   draw: string;
-  name?: Names;
-}[] = [
+};
+const boxed = (w: number, h: number, paper: string, print: string) => ({
+  w: w + DEEP,
+  h: h + DEEP,
+  draw: box(w, h, paper, print),
+});
+const bagged = (
+  w: number,
+  h: number,
+  lean: number,
+  paper: string,
+  print: string,
+) => ({
+  w: w + DEEP,
+  h: h + FOLD,
+  draw: bag(w, h, lean, paper, print),
+});
+
+/** The four on the shelf, left to right. */
+export const SHELF: readonly Coffee[] = [
   {
-    w: 92,
-    h: 124,
-    draw: `<rect width="92" height="124" rx="3" fill="#f4cf5b" ${PACK}/><path d="M11 9H81V68.800A42 42 0 0 0 11 68.800Z" fill="${PAPER}" ${THIN}/>`,
-    name: {
-      A: `<text x="8" y="114" font-family="${SANS}" font-weight="800" font-size="37" letter-spacing="-1.500" fill="#30527d">ilse</text>`,
-      B: `<path d="M12 104C15 90 23 88 26 97S33 113 39 101 49 87 53 97 61 112 71 95" fill="none" stroke="#30527d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
-    },
+    id: "ilse",
+    name: "Ilse",
+    ...boxed(
+      92,
+      124,
+      "#f4cf5b",
+      `<path d="M11 9H81V68.800A42 42 0 0 0 11 68.800Z" fill="${PAPER}" ${THIN}/><text x="8" y="114" font-family="${SANS}" font-weight="800" font-size="37" letter-spacing="-1.500" fill="#30527d">ilse</text>`,
+    ),
   },
   {
-    w: 112,
-    h: 124,
-    draw: `<path d="M5 6h102l3 114a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="${PERSIMMON.kraft}" ${PACK}/><rect x="11" y="6" width="90" height="94" fill="${PERSIMMON.label}" ${THIN}/><ellipse cx="56" cy="43" rx="33" ry="28" fill="${PERSIMMON.fruit}"/><path d="M28 22C34 15.500 42 13.800 50 14.500C61 13.200 71 15 78 19.500C73 19.500 69 20.500 67 22.500C65.500 27 61 29.500 56 31.500C50 30 45 28 41.500 23.500C37 21.500 32 21.500 28 22ZM50 16.500V10.500" fill="none" stroke="${PERSIMMON.leaf}" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round"/>`,
-    name: {
-      A: `<path transform="translate(22 87) rotate(-4) scale(.520)" d="${PERSIMMON_NAME}" fill="none" stroke="${PERSIMMON.ink}" stroke-width="2.100" stroke-linejoin="round" stroke-linecap="round"/>`,
-      B: `<path transform="translate(22 87) rotate(-4) scale(.520)" d="M3 -8C-2 10 -8 16 -3 5C2 -6 9 -13 9 -5C9 1 3 1 8 0C16 -2 15 -11 20 -9S18 1 25 -1S30 -11 35 -9S34 1 41 -1S45 -11 50 -9S49 1 56 -1S61 -11 66 -9S65 1 72 -1S77 -11 82 -9S81 1 88 -1C100 -4 104 1 127 -2" fill="none" stroke="${PERSIMMON.ink}" stroke-width="2.100" stroke-linejoin="round" stroke-linecap="round"/>`,
-    },
+    id: "persimmon",
+    name: "Persimmon",
+    ...bagged(
+      112,
+      124,
+      4,
+      PERSIMMON.kraft,
+      `<path d="M12.500 1.300H99.500L101 98H11z" fill="${PERSIMMON.label}" ${THIN}/><ellipse cx="56" cy="43" rx="33" ry="28" fill="${PERSIMMON.fruit}"/><path d="M28 22C34 15.500 42 13.800 50 14.500C61 13.200 71 15 78 19.500C73 19.500 69 20.500 67 22.500C65.500 27 61 29.500 56 31.500C50 30 45 28 41.500 23.500C37 21.500 32 21.500 28 22ZM50 16.500V10.500" fill="none" stroke="${PERSIMMON.leaf}" stroke-width="1.100" stroke-linejoin="round" stroke-linecap="round"/><path transform="translate(22 87) rotate(-4) scale(.520)" d="${PERSIMMON_NAME}" fill="none" stroke="${PERSIMMON.ink}" stroke-width="2.100" stroke-linejoin="round" stroke-linecap="round"/>`,
+    ),
   },
   {
-    w: 104,
-    h: 104,
-    draw: `<rect width="104" height="104" rx="2" fill="#a9c6ee"/><path d="M0 104A104 104 0 0 1 104 0V104Z" fill="${PAPER}" ${THIN}/><rect width="104" height="104" rx="2" fill="none" ${PACK}/>`,
-    name: {
-      A: `<text x="100" y="95" text-anchor="end" font-family="${SANS}" font-weight="500" font-size="19" letter-spacing="4.400" fill="${INK}">SEY</text>`,
-      B: `<path d="M33 92C35 84 39 84 40 89S44 94 46 85M53 92C55 84 59 84 60 89S64 94 66 85M73 92C75 84 79 84 80 89S84 94 86 85" fill="none" stroke="${INK}" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>`,
-    },
+    id: "queen-city",
+    name: "Queen City",
+    ...bagged(104, 128, 3, QUEEN_CITY.paper, queenCity(104)),
   },
   {
-    w: 116,
-    h: 120,
-    draw: `<path d="M3 0h110l1.500 116a4 4 0 0 1-4 4H5.500a4 4 0 0 1-4-4z" fill="#d8c29d"/><rect x="33.700" width="49.400" height="32" fill="#62b88f" ${THIN}/><path d="M3 0h110l1.500 116a4 4 0 0 1-4 4H5.500a4 4 0 0 1-4-4z" fill="none" ${PACK}/><g fill="none" stroke="${PAPER}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><circle cx="28.600" cy="88.400" r="14.800"/><circle cx="89.200" cy="88.400" r="14.800"/><path d="M28.600 88.400L39.800 69.900H75.700L65.800 88.400H28.600M71.900 62L89.200 88.400M49 88.400V59.500M60.900 88.400V54.200"/><circle cx="45.900" cy="53.200" r="6.400"/><circle cx="62" cy="47.100" r="6.400"/></g>`,
+    id: "tandem",
+    name: "Tandem",
+    ...bagged(
+      116,
+      120,
+      3,
+      "#d8c29d",
+      `<path d="M33.500 1.300H83V32H33.500z" fill="#62b88f" ${THIN}/><g fill="none" stroke="${PAPER}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><circle cx="28.600" cy="88.400" r="14.800"/><circle cx="89.200" cy="88.400" r="14.800"/><path d="M28.600 88.400L39.800 69.900H75.700L65.800 88.400H28.600M71.900 62L89.200 88.400M49 88.400V59.500M60.900 88.400V54.200"/><circle cx="45.900" cy="53.200" r="6.400"/><circle cx="62" cy="47.100" r="6.400"/></g>`,
+    ),
   },
 ];
+/** The one already on the table. */
+export const TABLE: Coffee = {
+  id: "sey",
+  name: "Sey",
+  ...boxed(
+    104,
+    104,
+    PAPER,
+    `<path d="M0 0H57A57 59 0 0 1 0 59z" fill="#f4a6a0" ${PACK}/><path d="M9.500 13H39.500M9.500 19.800H22.500M26 19.800H31.500" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/><text x="100" y="95" text-anchor="end" font-family="${SANS}" font-weight="500" font-size="19" letter-spacing="4.400" fill="${INK}">SEY</text>`,
+  ),
+};
+
 /** A shelf `w` wide with the four coffees standing on it, from `from` to `to` along it,
     each `scale` times as big as it is drawn. `plank` is the address of the shelf's
     drawing. */
@@ -78,19 +237,13 @@ export function shelf(
   from: number,
   to: number,
   scale: number,
-  names: Letter = "A",
 ) {
   const tall = w / 13.2545;
   const gap =
-    (to - from - COFFEES.reduce((sum, { w }) => sum + w * scale, 0)) / 3;
+    (to - from - SHELF.reduce((sum, { w }) => sum + w * scale, 0)) / 3;
   let left = from;
-  const coffees = COFFEES.map(({ w: wide, h, draw, name }) => {
-    const here = at(
-      left,
-      y - h * scale + 1,
-      scale,
-      draw + (name?.[names] ?? ""),
-    );
+  const coffees = SHELF.map(({ w: wide, h, draw }) => {
+    const here = at(left, y - h * scale + 1, scale, draw);
     left += wide * scale + gap;
     return here;
   }).join("");

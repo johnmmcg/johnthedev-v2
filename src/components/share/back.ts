@@ -174,21 +174,25 @@ const building = () => {
 };
 
 // ---------- product mind ----------
-/** One page of the product scene's A and B, 56 by 64, with its letter under it. */
+/** One page of the product scene's A and B, 56 by 72, with its letter on a small label. */
 function page(kind: "A" | "B") {
   const lines = (y: number, count: number) =>
     Array.from(
       { length: count },
-      (_, i) =>
-        `<path d="M9 ${y + 1 + i * 5}h${i === count - 1 ? 22.8 : 38}"/>`,
+      (_, i) => `<path d="M8 ${y + i * 5}h${i === count - 1 ? 24 : 40}"/>`,
     ).join("");
   const picture = (y: number) =>
-    `<rect x="9" y="${y}" width="38" height="18" rx="2" fill="#f4cf5b" stroke="${INK}"/>`;
+    `<rect x="8" y="${y}" width="40" height="18" rx="2" fill="#f4cf5b" stroke="${INK}"/>`;
   const body =
     kind === "A"
-      ? `<g stroke="${INK}" stroke-width="2" fill="none">${lines(10, 4)}</g>${picture(34)}`
-      : `<path stroke="${INK}" stroke-width="2.400" d="M9 11h20"/>${picture(17)}<g stroke="${INK}" stroke-width="2" fill="none">${lines(41, 3)}</g>`;
-  return `<rect x=".750" y=".750" width="54.500" height="62.500" rx="9" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>${body}<text x="28" y="86.800" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="650" font-size="21" fill="${INK}">${kind}</text>`;
+      ? `${lines(25.5, 4)}${picture(47)}`
+      : `${picture(24.5)}${lines(49.5, 4)}`;
+  return (
+    `<rect x=".750" y=".750" width="54.500" height="70.500" rx="7" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>` +
+    `<rect x="8" y="7" width="13" height="13" rx="3.500" fill="${INK}"/>` +
+    `<text x="14.500" y="16.900" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="700" font-size="9.500" fill="${PAPER}">${kind}</text>` +
+    `<g stroke="${INK}" stroke-width="2" fill="none">${body}</g>`
+  );
 }
 
 /* Behind the vote, tone on tone: question marks, and lines going up and down. Each is 48
@@ -205,8 +209,8 @@ function doubts(color: string) {
   for (let row = 0; row < 5; row++)
     for (let i = 0; i < 11; i++) {
       const x = i * across + (row % 2 ? across / 2 : 0);
-      // None behind the pages, where only a corner of one would show.
-      if (row % 4 && x > 220 && x < 620) continue;
+      // None behind the hands and pages, where only a corner of one would show.
+      if (row % 4 && x > 105 && x < 735) continue;
       marks += at(
         x,
         (row + 0.5) * down,
@@ -222,10 +226,10 @@ function vote(field: string, [down, up]: Hands) {
     `<image href="${src}" x="${x}" y="${y}" width="272" height="${n(272 * tall)}"/>`;
   return (
     doubts(mix(field, INK, 0.17)) +
-    hand(down, -48, 58) +
-    hand(up, 616, 112) +
-    at(246, 62, 2.9, page("A")) +
-    at(432, 62, 2.9, page("B"))
+    hand(down, -92, 74) +
+    hand(up, 660, 114) +
+    at(204, 58, 3.75, page("A")) +
+    at(426, 58, 3.75, page("B"))
   );
 }
 

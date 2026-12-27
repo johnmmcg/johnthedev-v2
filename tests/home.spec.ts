@@ -44,6 +44,29 @@ test.describe("the title picker", () => {
   });
 });
 
+test("a coffee tapped on the shelf trades places with the one on the table", async ({
+  page,
+}) => {
+  await page.goto("/?t=coffee");
+  const table = page.getByRole("group", { name: "The coffee on the table" });
+  const coffee = (name: string) => table.getByRole("button", { name });
+  const left = async (name: string) =>
+    Math.round((await coffee(name).boundingBox())!.x);
+  await expect(coffee("Sey")).toHaveAttribute("aria-pressed", "true");
+  const [shelfSpot, tableSpot] = [await left("Queen City"), await left("Sey")];
+
+  await coffee("Queen City").click();
+  await expect(coffee("Queen City")).toHaveAttribute("aria-pressed", "true");
+  await expect(coffee("Sey")).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => left("Queen City")).toBe(tableSpot);
+  await expect.poll(() => left("Sey")).toBe(shelfSpot);
+
+  await coffee("Sey").focus();
+  await page.keyboard.press("Enter");
+  await expect(coffee("Sey")).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => left("Sey")).toBe(tableSpot);
+});
+
 test.describe("the folds", () => {
   test("a click opens each one, and Close closes it", async ({ page }) => {
     await page.goto("/");
@@ -216,6 +239,12 @@ test.describe("with reduced motion", () => {
 
     await radio(page, "puzzle").click();
     await expectTitle(page, "puzzle");
+    expect(await moving()).toBe(0);
+
+    await radio(page, "coffee").click();
+    const bag = page.getByRole("button", { name: "Queen City" });
+    await bag.click();
+    await expect(bag).toHaveAttribute("aria-pressed", "true");
     expect(await moving()).toBe(0);
 
     // A far jump is there at once: nothing scrolls on the frames after it.

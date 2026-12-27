@@ -29,7 +29,7 @@ const ROW: Standing[] = [
 const behind =
   motif(id, "link", card.field, look, id) +
   (id === "coffee"
-    ? shelf(-40, 374, 800, await shelfPicture(1680), 50, 616, 0.98, look.coffee)
+    ? shelf(-40, 374, 800, await shelfPicture(1680), 50, 616, 0.98)
     : id === "resume"
       ? flatLine(60, 606, 330, 34)
       : id === "ai"
