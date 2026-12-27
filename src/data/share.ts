@@ -45,7 +45,7 @@ export const picks: Picks = {
   lead: "A",
   leadBack: "B",
   product: "A",
-  ai: "B",
+  ai: "C",
   puzzle: "C",
   phone: "B",
   coffee: "A",
@@ -138,6 +138,10 @@ const said: Partial<
       B: [
         "I plan the work, then conduct the agents.",
         "I've written skills my agents run on and workflows people share. I\u00a0led and wrote my department's Human in the Loop standard.",
+      ],
+      C: [
+        "I plan the work, then conduct the agents.",
+        "I author skills and invent workflows for people and agents. I\u00a0led and wrote my department's Human in the Loop standard.",
       ],
     },
   },
