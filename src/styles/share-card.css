@@ -21,6 +21,8 @@
   /* The code is laid out grown, and a transform holds it small in its place. */
   --sc-code: 72cqw;
   --sc-code-rest: 0.3333;
+  /* Where it rests: in the bottom right corner, as far from the edges as the words. */
+  --sc-code-rest-at: 30cqw, 60.68cqw;
   --sc-grow-time: 440ms cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   container-type: inline-size;
@@ -121,9 +123,6 @@
 [data-share-card="designer"] {
   --sc-word: 13cqw;
 }
-[data-share-card="coffee"] {
-  --sc-word: 13.2cqw;
-}
 [data-share-card="dev"] .title-mark::after,
 [data-share-card="lead"] .title-mark::after {
   height: 0.1em;
@@ -132,7 +131,7 @@
   top: calc(100% + 0.08em);
 }
 
-/* What is drawn above his name: the color, John, and on four cards one more thing. */
+/* What is drawn above his name: the color, something quiet behind him, and John. */
 .sc-scene {
   position: absolute;
   z-index: 1;
@@ -209,19 +208,19 @@
 }
 
 /* ---------- the back ---------- */
-/* The same on all eight: the words from one height, one picture in one place, then the
-   code and the address. */
+/* The same on every card: the words from one height, one picture in one place, and the
+   address and the code along the bottom. Three layouts are still being chosen between
+   (data/share.ts): "open" and "band" set everything from the left edge and tuck the code
+   in the corner, and "framed" sets everything in the middle. */
 .sc-words {
   position: absolute;
-  top: 7.8cqw;
+  top: 8cqw;
   right: 8cqw;
   left: 8cqw;
   display: grid;
   align-content: start;
-  justify-items: center;
   gap: 2.4cqw;
-  height: 84.8cqw;
-  text-align: center;
+  height: 95.7cqw;
   transition: opacity var(--sc-grow-time);
 }
 .sc-claim {
@@ -231,28 +230,61 @@
 }
 .sc-proof {
   font: 400 var(--sc-small) / 1.32 var(--font-text);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .sc-picture {
   position: absolute;
   bottom: 0;
   left: 0;
   display: block;
-  width: 84cqw;
 }
 .sc-address {
   position: absolute;
-  right: 0;
-  bottom: 7.8cqw;
-  left: 0;
-  width: fit-content;
-  margin-inline: auto;
+  bottom: 8cqw;
+  left: 8cqw;
   font: 500 var(--sc-small) / 1.3 var(--font-text);
   letter-spacing: 0.005em;
   white-space: nowrap;
 }
 .sc-address b {
+  display: block;
   font-weight: 700;
+}
+/* The picture fills a band across the top, and the words start under it. */
+[data-back="band"] .sc-words {
+  padding-top: 43cqw;
+}
+[data-back="band"] .sc-picture {
+  top: -8cqw;
+  bottom: auto;
+  left: -8cqw;
+  width: 100cqw;
+  height: 46cqw;
+}
+[data-back="framed"] {
+  --sc-code-rest-at: 0, 50.6cqw;
+}
+[data-back="framed"] .sc-words {
+  justify-items: center;
+  height: 84.8cqw;
+  text-align: center;
+}
+[data-back="framed"] .sc-proof {
+  text-wrap: balance;
+}
+[data-back="framed"] .sc-picture {
+  left: 50%;
+  translate: -50% 0;
+}
+[data-back="framed"] .sc-address {
+  right: 0;
+  bottom: 7.8cqw;
+  left: 0;
+  width: fit-content;
+  margin-inline: auto;
+}
+[data-back="framed"] .sc-address b {
+  display: inline;
 }
 
 /* The code. A press lets its transform go while the words fade: one move, on one clock,
@@ -267,7 +299,7 @@
   border-radius: calc(var(--sc-code) * 0.06);
   cursor: zoom-in;
   touch-action: manipulation;
-  transform: translateY(50.6cqw) scale(var(--sc-code-rest));
+  transform: translate(var(--sc-code-rest-at)) scale(var(--sc-code-rest));
   transition: transform var(--sc-grow-time);
 }
 .sc-code svg {

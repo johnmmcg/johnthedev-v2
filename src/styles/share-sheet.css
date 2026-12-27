@@ -75,6 +75,16 @@
   background: #000;
   opacity: 0.5;
 }
+/* The coffee nerd has no card. His link picture stands where one would. */
+.ss-picture {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  margin: 0.125rem 0 0.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(28 24 20 / 0.22);
+}
 .ss-turn {
   min-height: 2.75rem;
   margin-top: 0.875rem;

@@ -1,6 +1,7 @@
-/* The share cards: one for each John, one for the résumé, and one for the AI section.
-   A card opens from a Share button, and each has its own short address, /the/<id>, with
-   its own link picture.
+/* The share cards: one for each John but the coffee nerd, one for the résumé, and one
+   for the AI section. A card opens from a Share button, and each has its own short
+   address, /the/<id>, with its own link picture. The coffee nerd has the address and the
+   picture without the card.
 
    Every line on a card is one the site already says. */
 
@@ -15,6 +16,30 @@ export const shareIds = [
   "ai",
 ] as const;
 export type ShareId = (typeof shareIds)[number];
+
+/** The ones with a card. The coffee nerd has no card: only a short address and a link
+    picture. */
+export const cardIds = shareIds.filter((id) => id !== "coffee");
+
+/* What is still being chosen. Each is one word here, and a card or a link picture can be
+   handed another to try it (see pages/share/mock).
+   agents: how the three agents are drawn (components/share/art.ts, AgentLook).
+   back: how a card's back is laid out. "open" has the words on the left and the picture
+     straight on the card's color, "band" has the picture filling a band across the top,
+     and "framed" has everything in the middle with paper that hugs the picture.
+   coffee: what Share does on the first screen while the coffee nerd is picked. "picture"
+     opens the dialog with his link picture where a card would be, and "none" takes the
+     button away. */
+export const picks = {
+  agents: "inked",
+  back: "band",
+  coffee: "picture",
+} as {
+  agents: "icons" | "inked" | "characters";
+  back: "open" | "band" | "framed";
+  coffee: "picture" | "none";
+};
+export type Picks = typeof picks;
 
 /** How a word of the title is marked. The six are the first screen's own marks. */
 export type Mark =
@@ -70,7 +95,7 @@ export const shareCards: readonly ShareCard[] = [
     field: "#f4cf5b",
     claim: "I ask why before anything gets built.",
     proof: "Before anything ships, I get agreement on what counts as a win.",
-    alt: "John with a hand on his chin, one eyebrow down.",
+    alt: "John with a hand on his chin, smiling.",
     to: "/?t=product",
   },
   {
@@ -80,7 +105,7 @@ export const shareCards: readonly ShareCard[] = [
     field: "#f4a6a0",
     claim: "The best form is already filled in.",
     proof: "With product and design, I cut steps from enrollment.",
-    alt: "John in profile at a standing desk, facing his monitor.",
+    alt: "John at a standing desk, a hand on the mouse, smiling.",
     to: "/?t=designer",
   },
   {
@@ -100,7 +125,7 @@ export const shareCards: readonly ShareCard[] = [
     field: "#cc8f58",
     claim: "I brew by hand, and I take notes.",
     proof: "One cup in 2014 and I was hooked.",
-    alt: "John in headphones, eyes closed, smelling a cup of coffee.",
+    alt: "John in headphones, eyes closed, smelling a cup of coffee, beside a shelf with four coffees on it.",
     to: "/?t=coffee",
   },
   {

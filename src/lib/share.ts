@@ -17,9 +17,12 @@ export function startShare() {
     import("./share-dialog").then(({ openShare }) => openShare(id, button));
   });
 
-  const following = document.querySelectorAll("[data-share=title]");
+  const following =
+    document.querySelectorAll<HTMLElement>("[data-share=title]");
   const name = () => {
     for (const button of following) {
+      // The one John it has nothing to share for, if there is one.
+      button.hidden = button.dataset.shareNot === currentTitle();
       button.setAttribute(
         "aria-label",
         `Share John the ${titleNames[currentTitle()]}`,

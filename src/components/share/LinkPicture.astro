@@ -1,5 +1,5 @@
 ---
-import { shareCard, type ShareId } from "../../data/share";
+import { picks, shareCard, type Picks, type ShareId } from "../../data/share";
 import Art from "./Art.astro";
 import Words from "./Words.astro";
 import {
@@ -7,53 +7,40 @@ import {
   flatLine,
   INK,
   mix,
+  motif,
   shelf,
   staff,
-  wallpaper,
   type Standing,
 } from "./art";
-import { shelfPictures } from "./pictures";
+import { shelfPicture } from "./pictures";
 
 /* The picture a share card's link shows, 1200 by 630: the card's color with its title and
    John, over a paper strip with his name. scripts/link-pictures.mjs takes a picture of
    this and saves it as public/the/<id>.png. Its styles are styles/share-link.css. */
 interface Props {
   id: ShareId;
+  /** How the agents are drawn, which is still being chosen (data/share.ts). */
+  look?: Picks["agents"];
 }
-const { id } = Astro.props;
+const { id, look = picks.agents } = Astro.props;
 const card = shareCard(id);
 
 /* What is drawn with him, in a box 1000 wide: the color above the strip. */
 const BOX = { w: 1000, h: 431 };
 const ROW: Standing[] = [
-  ["clawd", 118, 380, 172],
-  ["openai", 292, 380, 156],
-  ["gemini", 466, 377, 156],
+  ["claude", 118, 380, 160],
+  ["openai", 292, 380, 160],
+  ["gemini", 466, 380, 160],
 ];
 const behind =
-  id === "puzzle"
-    ? wallpaper(
-        id,
-        { ...BOX, top: 8 },
-        mix(card.field, INK, 0.085),
-        card.field,
-        id,
-      )
-    : id === "coffee"
-      ? shelf(
-          -40,
-          352,
-          800,
-          await shelfPictures(3),
-          0.816,
-          [8.4, 29.8, 53.1, 72.1],
-        )
-      : id === "resume"
-        ? flatLine(60, 606, 330)
-        : id === "ai"
-          ? staff(304, 19, -20, 1020)
-          : "";
-const over = id === "ai" ? agents(ROW, id) : "";
+  id === "coffee"
+    ? shelf(-40, 374, 800, await shelfPicture(1680), 50, 636, 1.14)
+    : id === "resume"
+      ? flatLine(60, 606, 330, 34, mix(card.field, INK, 0.2))
+      : id === "ai"
+        ? staff(304, 19, -20, 1020)
+        : motif(id, "link", card.field, id);
+const over = id === "ai" ? agents(ROW, look, id) : "";
 const layer = {
   viewBox: `0 0 ${BOX.w} ${BOX.h}`,
   preserveAspectRatio: "xMidYMin slice",

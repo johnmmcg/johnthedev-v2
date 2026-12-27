@@ -1,6 +1,6 @@
 ---
 import LinkPicture from "../../../components/share/LinkPicture.astro";
-import { shareIds, type ShareId } from "../../../data/share";
+import { shareIds, type Picks, type ShareId } from "../../../data/share";
 import "../../../styles/fonts.css";
 import "../../../styles/tokens.css";
 import "../../../styles/base.css";
@@ -11,10 +11,17 @@ import "../../../styles/share-link.css";
 /* Where the link pictures are drawn. It is only there while `astro dev` runs, so the
    built site has no such page: scripts/link-pictures.mjs opens each one, 1200 by 630, and
    saves a picture of it as public/the/<id>.png. */
+/* The things still being chosen have addresses too, to look at side by side:
+   /share/picture/ai-icons. */
 export const getStaticPaths = () =>
-  import.meta.env.DEV ? shareIds.map((id) => ({ params: { id } })) : [];
+  import.meta.env.DEV
+    ? [...shareIds, "ai-icons", "ai-inked", "ai-characters"].map((id) => ({
+        params: { id },
+      }))
+    : [];
 
-const id = Astro.params.id as ShareId;
+const [id, other] = Astro.params.id!.split("-") as [ShareId, string?];
+const look = other as Picks["agents"] | undefined;
 ---
 
 <!doctype html>
@@ -26,7 +33,7 @@ const id = Astro.params.id as ShareId;
     <title>Link picture</title>
   </head>
   <body>
-    <LinkPicture id={id} />
+    <LinkPicture id={id} look={look} />
   </body>
 </html>
 

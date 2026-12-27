@@ -78,10 +78,11 @@
   --sc-art-right: 1cqw;
 }
 .sc-link[data-share-card="product"] {
+  --sc-art-height: 39.8cqw;
   --sc-art-right: 6cqw;
 }
 .sc-link[data-share-card="designer"] {
-  --sc-art-height: 39.5cqw;
+  --sc-art-height: 38.1cqw;
   --sc-art-bottom: -5cqw;
   --sc-art-right: -3cqw;
 }

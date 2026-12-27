@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import {
+  picks,
   shareCard,
   shareIds,
   sharePicture,
@@ -61,7 +62,7 @@ test.describe("the dialog", () => {
       ["ai", () => page.locator("#ai [data-share]")],
       ["resume", () => page.locator("#resume [data-share]")],
     ];
-    for (const id of ["product", "designer", "puzzle", "coffee"] as const) {
+    for (const id of ["product", "designer", "puzzle"] as const) {
       places.push([
         id,
         async () => {
@@ -87,6 +88,31 @@ test.describe("the dialog", () => {
     await page.getByRole("radio", { name: titleNames.lead }).click();
     await expect(first).toHaveAccessibleName("Share John the lead");
     await open(page, first, "lead");
+  });
+
+  test("the coffee nerd has no card, only his picture", async ({ page }) => {
+    await expect(page.locator("[data-share=coffee]")).toHaveCount(0);
+    const first = page.locator("[data-first-screen] [data-share]");
+    await page.getByRole("radio", { name: titleNames.coffee }).click();
+    if (picks.coffee === "none") {
+      await expect(first).toBeHidden();
+      return;
+    }
+    await expect(first).toHaveAccessibleName("Share John the coffee nerd");
+    await open(page, first, "coffee");
+    await expect(sheet(page).locator("[data-share-card]")).toHaveCount(0);
+    await expect(sheet(page).locator("[data-share-turn]")).toHaveCount(0);
+    const picture = sheet(page).getByRole("img");
+    await expect(picture).toBeVisible();
+    await expect(picture).toHaveAttribute("src", sharePicture("coffee"));
+    await inSheet(page, "Copy link").click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-copied",
+      shareUrl("coffee"),
+    );
+    await audit(page, "coffee");
+    await page.keyboard.press("Escape");
+    await expectClosed(page, first);
   });
 
   test("the card turns over, and its code grows and shrinks", async ({
@@ -129,6 +155,10 @@ test.describe("the dialog", () => {
     await open(page, page.locator("#resume [data-share]"), "resume");
     await inSheet(page, "Copy link").click();
     await expect(sheet(page).getByRole("status")).toHaveText("Copied");
+    // The button keeps a name while it says so.
+    await expect(sheet(page).locator("[data-share-copy]")).toHaveAccessibleName(
+      "Copied",
+    );
     await expect(page.locator("html")).toHaveAttribute(
       "data-copied",
       shareUrl("resume"),

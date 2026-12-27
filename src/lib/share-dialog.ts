@@ -39,7 +39,9 @@ async function fetchSheet(id: string) {
   const sheet = holder.content.querySelector("dialog")!;
   document.body.append(sheet);
   wire(sheet);
-  const drawing = sheet.querySelector<HTMLImageElement>("[data-share-art] img");
+  const drawing = sheet.querySelector<HTMLImageElement>(
+    "[data-share-art] img, [data-share-picture]",
+  );
   await Promise.race([
     drawing?.decode().catch(() => {}),
     new Promise((done) => setTimeout(done, DRAWING_MS)),
@@ -65,17 +67,17 @@ export async function openShare(id: string, opener: HTMLElement) {
   sheet.showModal();
 }
 
-function wire(sheet: HTMLDialogElement) {
+/* The card: it leans, turns over, and its code grows. Gives back what puts it right for
+   the next time the dialog opens. */
+function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   const find = <T extends HTMLElement>(selector: string) =>
     sheet.querySelector<T>(selector)!;
-  const card = find("[data-share-card]");
   const flip = find("[data-share-flip]");
   const front = find('[data-share-side="front"]');
   const back = find('[data-share-side="back"]');
   const shade = find("[data-share-shade]");
   const code = find("[data-share-code]");
   const turnButton = find("[data-share-turn]");
-  const status = find("[data-share-status]");
   let turning = false;
 
   startLean(find("[data-share-lean]"), { may: () => !turning });
@@ -146,6 +148,25 @@ function wire(sheet: HTMLDialogElement) {
   });
   turnButton.addEventListener("click", turnOver);
 
+  // Next time it opens on the front again.
+  return () => {
+    for (const part of parts) {
+      part.getAnimations().forEach((move) => move.cancel());
+    }
+    turning = false;
+    grow(false);
+    show("front");
+  };
+}
+
+function wire(sheet: HTMLDialogElement) {
+  const find = <T extends HTMLElement>(selector: string) =>
+    sheet.querySelector<T>(selector)!;
+  const status = find("[data-share-status]");
+  /* The coffee nerd's dialog has a picture and no card. */
+  const card = sheet.querySelector<HTMLElement>("[data-share-card]");
+  const reset = card ? wireCard(sheet, card) : () => {};
+
   // ---------- copy, share ----------
   const copy = find("[data-share-copy]");
   const copyResult = find("[data-share-copy-result]");
@@ -188,14 +209,8 @@ function wire(sheet: HTMLDialogElement) {
   sheet.addEventListener("click", (event) => {
     if (outside && event.target === sheet) sheet.close();
   });
-  // Next time it opens on the front again.
   sheet.addEventListener("close", () => {
-    for (const part of parts) {
-      part.getAnimations().forEach((move) => move.cancel());
-    }
-    turning = false;
-    grow(false);
-    show("front");
+    reset();
     window.clearTimeout(copied);
     copy.removeAttribute("data-share-copied");
     status.textContent = "";

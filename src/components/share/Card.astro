@@ -1,8 +1,10 @@
 ---
 import {
+  picks,
   shareAddress,
   shareCard,
   shareUrl,
+  type Picks,
   type ShareId,
 } from "../../data/share";
 import { qr } from "../../lib/qr";
@@ -11,15 +13,16 @@ import Words from "./Words.astro";
 import {
   agents,
   arcLine,
+  backBand,
   backPicture,
   INK,
   mix,
+  motif,
+  PAPER,
   QUATREFOIL,
   staff,
-  wallpaper,
   type Standing,
 } from "./art";
-import { shelfPictures } from "./pictures";
 
 /* A share card, 63 by 88, with a front and a back. The front is John on the card's color
    over a dark band with his name. The back is two lines the site says, one picture, and a
@@ -30,31 +33,43 @@ import { shelfPictures } from "./pictures";
    This is a page partial's markup, so nothing here can be a scoped style. */
 interface Props {
   id: ShareId;
+  /** The two things still being chosen (data/share.ts), to try another. */
+  look?: Picks["agents"];
+  back?: Picks["back"];
 }
-const { id } = Astro.props;
+const { id, look = picks.agents, back = picks.back } = Astro.props;
 const card = shareCard(id);
 
 /* What is drawn with him, in a box 1000 by 1120: the part of the card above his name. */
 const BOX = { w: 1000, h: 1120 };
 /* The agents on the AI card: three in a row on one staff, over his head. */
 const ROW: Standing[] = [
-  ["clawd", 195, 580, 270],
+  ["claude", 195, 580, 262],
   ["openai", 500, 580, 262],
-  ["gemini", 805, 576, 250],
+  ["gemini", 805, 580, 262],
 ];
-/* A pattern is the card's color, a shade darker. */
-const TONE = { coffee: 0.13, puzzle: 0.085 };
 const behind =
-  id === "coffee" || id === "puzzle"
-    ? wallpaper(id, BOX, mix(card.field, INK, TONE[id]), card.field, id)
-    : id === "resume"
-      ? arcLine(500, 1130, 700, 235, 305, 1.45)
-      : id === "ai"
-        ? staff(476, 26, 0, 1000)
-        : "";
-const over = id === "ai" ? agents(ROW, id) : "";
-/* Only the coffee card's back has drawings in it: the brewers. */
-const pictures = id === "coffee" ? await shelfPictures(2) : undefined;
+  id === "resume"
+    ? arcLine(500, 1130, 700, 235, 305, 50, mix(card.field, INK, 0.2))
+    : id === "ai"
+      ? staff(476, 26, 0, 1000)
+      : motif(id, "card", card.field, id);
+const over = id === "ai" ? agents(ROW, look, id) : "";
+
+/* The picture on the back. Each layout sizes it from the picture's own size, in the
+   card's units (a hundredth of its width), so nothing around it is wider than it. */
+const picture = backPicture(id);
+const fit = (wide: number, tall: number) =>
+  Math.min(wide / picture.w, tall / picture.h);
+const cqw = (value: number) => `${+value.toFixed(2)}cqw`;
+/* Paper around the picture, when it isn't a sheet of paper itself. */
+const edge = picture.sheet ? 0 : 3;
+const k = back === "framed" ? fit(84 - 2 * edge, 36 - 2 * edge) : fit(84, 40);
+const pad = back === "framed" ? edge / k : 0;
+const drawn = {
+  viewBox: `${-pad} ${-pad} ${picture.w + 2 * pad} ${picture.h + 2 * pad}`,
+  style: `width: ${cqw(picture.w * k + 2 * pad * k)}; height: ${cqw(picture.h * k + 2 * pad * k)}`,
+};
 
 /* The code: round dots, soft-cornered eyes, and the Quatrefoil mark in the middle, where
    error correction covers for it. */
@@ -83,6 +98,7 @@ const eyes = [
 <div
   class="share-card"
   data-share-card={id}
+  data-back={back}
   style={`--sc-field: ${card.field}`}
 >
   <i class="sc-shade" aria-hidden="true" data-share-shade></i>
@@ -128,10 +144,29 @@ const eyes = [
             <div class="sc-words">
               <p class="sc-claim">{card.claim}</p>
               <p class="sc-proof">{card.proof}</p>
-              <svg class="sc-picture" viewBox="0 0 840 340" aria-hidden="true">
-                <rect width="840" height="340" rx="18" />
-                <Fragment set:html={backPicture(id, pictures)} />
-              </svg>
+              {back === "band" ? (
+                <svg
+                  class="sc-picture"
+                  viewBox="0 0 840 386"
+                  preserveAspectRatio="xMidYMid slice"
+                  aria-hidden="true"
+                  set:html={backBand(id, card.field)}
+                />
+              ) : (
+                <svg class="sc-picture" aria-hidden="true" {...drawn}>
+                  {pad > 0 && (
+                    <rect
+                      x={-pad}
+                      y={-pad}
+                      width={picture.w + 2 * pad}
+                      height={picture.h + 2 * pad}
+                      rx={2.2 / k}
+                      fill={PAPER}
+                    />
+                  )}
+                  <Fragment set:html={picture.inner} />
+                </svg>
+              )}
             </div>
             <button
               class="sc-code"
@@ -162,7 +197,7 @@ const eyes = [
                 ></path>
               </svg>
             </button>
-            {/* One word, so nothing may come between its two parts. */}
+            {/* One address. Two layouts set it on two lines, the site over the card. */}
             <p
               class="sc-address"
               set:html={shareAddress(id).replace(/^[^/]+/, "<b>$&</b>")}

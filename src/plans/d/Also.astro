@@ -144,7 +144,7 @@ const nodes = [..."yyyrybyybybryryb"];
             <div class="inside">
               <More />
               <div class="end">
-                <ShareButton card={title} />
+                {title !== "coffee" && <ShareButton card={title} />}
                 <BrushButton look="quiet" small data-leave>
                   Close
                 </BrushButton>

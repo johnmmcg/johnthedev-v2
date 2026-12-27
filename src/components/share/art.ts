@@ -27,60 +27,107 @@ export function mix(from: string, to: string, part: number) {
 }
 
 // ---------- the agents ----------
-/* Three, for the three John works with. One ink for all: a 2.5 line with round joins,
-   flat fills, and eyes as short upright strokes. Each is drawn here by hand from the
-   public character or mark. None is a copied file. */
+/* Three, for the three John works with: Claude, OpenAI, and Gemini. Each is its company's
+   own mark, in a box 24 across. The outlines are the ones Simple Icons traces from the
+   official marks (simpleicons.org: Claude, OpenAI, Google Gemini). */
+const CLAUDE =
+  "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z";
+const OPENAI =
+  "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z";
+/* The outside edge of OpenAI's mark alone, to put paper behind it. */
+const OPENAI_EDGE =
+  "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729z";
+const GEMINI =
+  "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81";
+/* Claude's orange is Anthropic's. Gemini's four are Google's blue, red, yellow, and
+   green, placed as its mark places them: red above, blue to the right, green below,
+   yellow to the left. */
+const CLAUDE_ORANGE = "#d97757";
+const GOOGLE = ["#4285f4", "#ea4335", "#fbbc04", "#34a853"];
+/* A mark `size` across, its middle at x, its foot on `foot`. */
+const mark = (x: number, foot: number, size: number, inner: string) =>
+  at(x - size / 2, foot - size, size / 24, inner);
+/* Gemini's colors, flat: a dot of each at its point, on the blue. */
+const geminiFlat = (uid: string) =>
+  `<clipPath id="spark${uid}"><path d="${GEMINI}"/></clipPath><path fill="${GOOGLE[0]}" stroke="none" d="${GEMINI}"/><g clip-path="url(#spark${uid})" stroke="none"><circle cx="12" r="6.800" fill="${GOOGLE[1]}"/><circle cy="12" r="6.800" fill="${GOOGLE[2]}"/><circle cx="12" cy="24" r="6.800" fill="${GOOGLE[3]}"/></g>`;
 
-/* Clawd, Claude Code's creature: a block of a body, taller than its legs, an arm each
-   side, and four legs. The color and the line are the ones of the Claude block in the
-   site's orchestra (sections/ai/Agent.astro). */
-const CLAWD =
-  "M13 8h40v12h7v9h-7v24h-5v-9h-4v9h-5v-9H27v9h-5v-9h-4v9h-5V29H6v-9h7z";
-const clawd = () =>
-  `<path fill="#d98a68" d="${CLAWD}"/><path stroke-width="3.200" d="M26 17.500v7M40 17.500v7"/>`;
+/** How the agents are drawn. "icons" is each company's mark as it draws it. "inked" is
+    the same marks in John's line: an ink edge and flat color. "characters" is three small
+    figures in his line, each with its mark on its shirt. */
+export type AgentLook = "icons" | "inked" | "characters";
+type AgentKey = "claude" | "openai" | "gemini";
 
-/* OpenAI has no character, so its agent's head is the knot, built the way the mark is:
-   six strands, each a round lobe that runs into a straight outer line, turns a corner,
-   and runs along one side of the six-sided hole in the middle. Its eyes are in the hole. */
-function knot(cx: number, cy: number, k: number) {
-  const [lobeX, lobeY, r] = [1.26, 5.93, 5.27];
-  const six = [0, 1, 2, 3, 4, 5];
-  const point = (x: number, y: number, i: number) => {
-    const a = (i * Math.PI) / 3;
-    const [c, s] = [Math.cos(a), Math.sin(a)];
-    return [cx + k * (x * c - y * s), cy + k * (x * s + y * c)].map(n);
-  };
-  const turn = (141 * Math.PI) / 180;
-  const end = [lobeX + r * Math.cos(turn), lobeY + r * Math.sin(turn)];
-  const strand = (i: number) =>
-    `M${point(end[0], end[1], i).join(" ")}A${n(r * k)} ${n(r * k)} 0 0 0 ${point(6.53, 5.93, i).join(" ")}L${point(6.53, 0.41, i).join(" ")}L${point(0, -3.37, i).join(" ")}`;
-  const lobes = six
-    .map((i) => {
-      const [x, y] = point(lobeX, lobeY, i);
-      return `<circle cx="${x}" cy="${y}" r="${n(r * k)}"/>`;
-    })
-    .join("");
-  return `<g stroke="none" fill="${PAPER}">${lobes}<circle cx="${cx}" cy="${cy}" r="${n(7 * k)}"/></g><path stroke-width="${n(1.55 * k)}" d="${six.map(strand).join("")}"/>`;
-}
-const openai = () =>
-  `<path fill="${PAPER}" d="M23.500 42H30v12h-6.500zM36 42h6.500v12H36z"/>${knot(33, 25, 1.9)}<path stroke-width="1.800" d="M31.100 23.200v3.600M34.900 23.200v3.600"/>`;
+/* Each mark as its company draws it, standing on the line. */
+const icons: Record<AgentKey, (uid: string) => string> = {
+  claude: () =>
+    mark(
+      33,
+      55,
+      50,
+      `<path fill="${CLAUDE_ORANGE}" stroke="none" d="${CLAUDE}"/>`,
+    ),
+  openai: () =>
+    mark(33, 55, 50, `<path fill="${INK}" stroke="none" d="${OPENAI}"/>`),
+  /* The real mark blends its colors, so this one does too. */
+  gemini: (uid) => {
+    const glow = (i: number, cx: number, cy: number) =>
+      `<radialGradient id="glow${i}${uid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="11"><stop offset=".15" stop-color="${GOOGLE[i]}"/><stop offset="1" stop-color="${GOOGLE[i]}" stop-opacity="0"/></radialGradient>`;
+    return mark(
+      33,
+      56,
+      54,
+      `<defs>${glow(1, 12, 0)}${glow(2, 0, 12)}${glow(3, 12, 24)}</defs><g stroke="none"><path fill="${GOOGLE[0]}" d="${GEMINI}"/>${[1, 2, 3].map((i) => `<path fill="url(#glow${i}${uid})" d="${GEMINI}"/>`).join("")}</g>`,
+    );
+  },
+};
 
-/* Gemini has no character either. Its agent's body is the four-point spark, in the four
-   colors its mark carries: red above, blue to the right, green below, yellow to the left.
-   It has no feet: it floats. */
-const SPARK =
-  "M33 6C34.500 20 41 27.500 57 30C41 32.500 34.500 40 33 54C31.500 40 25 32.500 9 30C25 27.500 31.500 20 33 6Z";
-const gemini = (uid: string) =>
-  `<clipPath id="spark${uid}"><path d="${SPARK}"/></clipPath><path fill="#4285f4" d="${SPARK}"/><g clip-path="url(#spark${uid})" stroke="none"><circle cx="33" cy="6" r="16" fill="#ea4335"/><circle cx="9" cy="30" r="15" fill="#fbbc04"/><circle cx="33" cy="54" r="15" fill="#34a853"/></g><path d="${SPARK}"/><path stroke="${PAPER}" stroke-width="2.600" d="M29.800 26.500v6M36.200 26.500v6"/>`;
+/* The same marks in John's line. The ink goes around the outside of each, so the mark
+   keeps its own shape and color inside it. */
+const INKED = 'stroke-linejoin="round" paint-order="stroke"';
+const inked: Record<AgentKey, (uid: string) => string> = {
+  claude: () =>
+    mark(
+      33,
+      54,
+      47,
+      `<path fill="${CLAUDE_ORANGE}" stroke-width="1.650" ${INKED} d="${CLAUDE}"/>`,
+    ),
+  openai: () =>
+    mark(
+      33,
+      55,
+      49,
+      `<path fill="${PAPER}" stroke="none" d="${OPENAI_EDGE}"/><path fill="${INK}" stroke="none" d="${OPENAI}"/>`,
+    ),
+  gemini: (uid) =>
+    mark(
+      33,
+      55,
+      51,
+      `<path stroke-width="2.300" ${INKED} d="${GEMINI}"/>${geminiFlat(uid)}`,
+    ),
+};
 
-/* Each one's drawing, and how far down its 66 by 64 box its feet are, so all three stand
-   on one line. */
-const AGENTS = {
-  clawd: { draw: clawd, foot: 0.828 },
-  openai: { draw: openai, foot: 0.863 },
-  gemini: { draw: gemini, foot: 0.863 },
-} as const;
-type AgentKey = keyof typeof AGENTS;
+/* Three small figures in his line: a round head with the eyes his drawings give small
+   things, and a shirt cut off at the line the way the card cuts him off. Each wears its
+   company's mark. */
+const figure = (shirt: string, worn: string) =>
+  `<path fill="${shirt}" d="M23.500 25.500c3.500 3.400 15.500 3.400 19 0l12.500 5.500-4 10-6.500-3v17.200h-23V38l-6.500 3-4-10z"/><circle cx="33" cy="14" r="10" fill="${PAPER}"/><path stroke-width="2.200" d="M29.600 12v4.200M36.400 12v4.200"/>${worn}`;
+const characters: Record<AgentKey, (uid: string) => string> = {
+  claude: () =>
+    figure(
+      CLAUDE_ORANGE,
+      mark(33, 52, 17, `<path fill="${PAPER}" stroke="none" d="${CLAUDE}"/>`),
+    ),
+  openai: () =>
+    figure(
+      INK,
+      mark(33, 52, 17, `<path fill="${PAPER}" stroke="none" d="${OPENAI}"/>`),
+    ),
+  gemini: (uid) => figure(PAPER, mark(33, 52.5, 18, geminiFlat(uid))),
+};
+const LOOKS = { icons, inked, characters };
+
 /** Where one stands: its middle, the line its feet are on, and how wide it is. */
 export type Standing = readonly [
   key: AgentKey,
@@ -89,12 +136,13 @@ export type Standing = readonly [
   w: number,
 ];
 
-/** The agents in a row, in the units of the drawing they are in. */
-export const agents = (row: readonly Standing[], uid = "") =>
+/** The agents in a row, in the units of the drawing they are in. Each is drawn in a box
+    66 by 64 with its feet 55 down. */
+export const agents = (row: readonly Standing[], look: AgentLook, uid = "") =>
   row
     .map(([key, x, y, w]) => {
       const h = (w * 64) / 66;
-      return `<svg x="${n(x - w / 2)}" y="${n(y - h * AGENTS[key].foot)}" width="${w}" height="${n(h)}" viewBox="0 0 66 64" overflow="visible" fill="none" stroke="${INK}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">${AGENTS[key].draw(uid)}</svg>`;
+      return `<svg x="${n(x - w / 2)}" y="${n(y - h * (55 / 64))}" width="${w}" height="${n(h)}" viewBox="0 0 66 64" overflow="visible" fill="none" stroke="${INK}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">${LOOKS[look][key](uid + key)}</svg>`;
     })
     .join("");
 
@@ -140,58 +188,144 @@ const seal = (color: string, gap: string) =>
       `<g transform="translate(${x} ${y}) rotate(${i * 90})"><circle r="10" fill="${color}"/><path d="M-5 0H5M1.200 -4L5 0 1.200 4" fill="none" stroke="${gap}" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></g>`,
   ).join("");
 
-// ---------- wallpaper ----------
-const BEAN = (gap: string) =>
-  `<ellipse rx="21" ry="13.500"/><path d="M-20 1.500C-9 -5.500 -3 5.500 0 0S9 -5.500 20 -1.500" fill="none" stroke="${gap}" stroke-width="3.400" stroke-linecap="round"/>`;
-/** The same numbers every build, so the beans never move. */
-function sequence(seed: number) {
-  let s = seed;
-  return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+// ---------- behind him ----------
+/* One quiet thing behind John on each card and link picture, in the card's own color a
+   shade darker. Each keeps clear of the title and of his face, and none of them moves. */
+type Keep = readonly [x0: number, y0: number, x1: number, y1: number];
+const outside = (keep: Keep, x: number, y: number, r: number) =>
+  x + r < keep[0] || x - r > keep[2] || y + r < keep[1] || y - r > keep[3];
+/* Spots across a box, a step apart. Every other row can sit half a step over. */
+function spots(
+  w: number,
+  h: number,
+  stepX: number,
+  stepY: number,
+  top: number,
+  halfStep: boolean,
+) {
+  const all: [number, number][] = [];
+  const each = Math.ceil(w / stepX / 2) + 1;
+  for (let row = 0, y = top; y < h + stepY; row++, y += stepY) {
+    const over = halfStep && row % 2 ? stepX / 2 : 0;
+    for (let k = -each; k <= each; k++) all.push([w / 2 + k * stepX + over, y]);
+  }
+  return all;
 }
 
-/** Wallpaper for the coffee and puzzle cards: one piece repeated across a box `w` by `h`,
-    every other row half a step over, in one flat `color` with `gap` showing through its
-    creases. It runs off the edges and is the same strength everywhere. Coffee is beans,
-    each at its own angle. Puzzle is unfurl's four-arrow seal. */
-export function wallpaper(
-  id: "coffee" | "puzzle",
-  box: { w: number; h: number; top?: number },
-  color: string,
-  gap: string,
-  uid: string,
-) {
-  const { w, h } = box;
-  const grid = (stepX: number, stepY: number, top: number) => {
-    const spots: [number, number][] = [];
-    const each = Math.ceil(w / stepX / 2) + 1;
-    for (let row = 0, y = top; y < h + stepY; row++, y += stepY) {
-      const over = row % 2 ? stepX / 2 : 0;
-      for (let k = -each; k <= each; k++) {
-        spots.push([w / 2 + k * stepX + over, y]);
-      }
+/** Where a drawing goes: on a card's front, 1000 by 1120, or in a link picture, 1000 by
+    431 with the title top left and John on the right. */
+export type Where = "card" | "link";
+
+/** What is behind John, for the cards that have something:
+    dev, lines of code as an editor's small map shows them;
+    lead, a route with its stops and where it ends;
+    product mind, sticky notes;
+    UX designer, the dots of a design canvas;
+    puzzle maker, unfurl's four-arrow seal. */
+export function motif(id: ShareId, where: Where, field: string, uid = "") {
+  const card = where === "card";
+  const [w, h] = card ? [1000, 1120] : [1000, 431];
+  const tone = (part: number) => mix(field, INK, part);
+  switch (id) {
+    case "dev": {
+      const tall = card ? 24 : 18;
+      const lines: [number, number, number][] = card
+        ? [
+            [60, 470, 170],
+            [110, 526, 230],
+            [110, 582, 150],
+            [160, 638, 190],
+            [110, 694, 110],
+            [60, 750, 80],
+            [740, 470, 200],
+            [780, 526, 130],
+            [780, 582, 180],
+            [740, 638, 90],
+            [740, 694, 170],
+            [780, 750, 120],
+          ]
+        : [
+            [50, 296, 130],
+            [196, 296, 70],
+            [90, 336, 200],
+            [306, 336, 90],
+            [90, 376, 110],
+            [216, 376, 160],
+          ];
+      return `<g fill="${tone(0.1)}">${lines.map(([x, y, wide]) => `<rect x="${x}" y="${y}" width="${wide}" height="${tall}" rx="${tall / 2}"/>`).join("")}</g>`;
     }
-    return spots;
-  };
-  if (id === "coffee") {
-    const next = sequence(11);
-    const beans = grid(116, 100, 22)
-      .map(
-        ([x, y]) =>
-          `<use href="#bean${uid}" transform="translate(${n(x + (next() - 0.5) * 18)} ${n(y + (next() - 0.5) * 18)}) rotate(${Math.round(next() * 180)})"/>`,
-      )
-      .join("");
-    return `<defs><g id="bean${uid}" transform="scale(1.450)">${BEAN(gap)}</g></defs><g fill="${color}">${beans}</g>`;
+    case "lead": {
+      /* On a card it goes behind his shoulders, never behind his head. */
+      const [route, stops, end, k] = card
+        ? [
+            "M-20 660C120 660 150 760 250 790S400 850 470 880M700 900C760 860 800 760 820 680S880 520 925 472",
+            [
+              [250, 790],
+              [820, 680],
+            ],
+            [925, 472],
+            1,
+          ]
+        : [
+            "M-20 396C90 396 130 318 240 318S400 392 530 322",
+            [[240, 318]],
+            [530, 322],
+            0.8,
+          ];
+      const color = tone(0.14);
+      return `<path d="${route}" fill="none" stroke="${color}" stroke-width="${n(9 * k)}" stroke-linecap="round" stroke-dasharray="${n(26 * k)} ${n(24 * k)}"/><g fill="${color}">${stops.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n(18 * k)}"/>`).join("")}</g><circle cx="${end[0]}" cy="${end[1]}" r="${n(30 * k)}" fill="${field}" stroke="${color}" stroke-width="${n(9 * k)}"/><circle cx="${end[0]}" cy="${end[1]}" r="${n(11 * k)}" fill="${color}"/>`;
+    }
+    case "product": {
+      const side = card ? 118 : 86;
+      const notes: [number, number, number][] = card
+        ? [
+            [60, 455, -6],
+            [205, 540, 5],
+            [70, 650, 3],
+            [690, 455, 5],
+            [845, 520, -6],
+            [700, 625, -3],
+          ]
+        : [
+            [70, 262, -5],
+            [190, 306, 4],
+            [330, 266, -3],
+            [455, 310, 6],
+          ];
+      const k = side / 118;
+      return notes
+        .map(
+          ([x, y, turn]) =>
+            `<g transform="translate(${x} ${y}) rotate(${turn} ${side / 2} ${side / 2}) scale(${+k.toFixed(3)})"><rect width="118" height="118" rx="9" fill="${tone(0.1)}"/><path d="M22 42h74M22 68h46" fill="none" stroke="${field}" stroke-width="9" stroke-linecap="round"/></g>`,
+        )
+        .join("");
+    }
+    case "designer": {
+      const keep: Keep = card ? [-9, -9, 1009, 410] : [-9, -9, 500, 228];
+      return `<g fill="${tone(0.16)}">${spots(w, h, 60, 60, 20, false)
+        .filter(([x, y]) => outside(keep, x, y, 6))
+        .map(([x, y]) => `<circle cx="${n(x)}" cy="${n(y)}" r="5.500"/>`)
+        .join("")}</g>`;
+    }
+    case "puzzle": {
+      const keep: Keep = card ? [-9, -9, 1009, 385] : [-9, -9, 585, 232];
+      const seals = spots(w, h, 164, 142, card ? 40 : 8, true)
+        .filter(([x, y]) => outside(keep, x, y, 36))
+        .map(
+          ([x, y]) =>
+            `<use href="#seal${uid}" x="${n(x - 36)}" y="${n(y - 36)}"/>`,
+        )
+        .join("");
+      return `<defs><g id="seal${uid}" transform="scale(1.500)">${seal(tone(0.085), field)}</g></defs>${seals}`;
+    }
+    default:
+      return "";
   }
-  const seals = grid(164, 142, box.top ?? 40)
-    .map(
-      ([x, y]) => `<use href="#seal${uid}" x="${n(x - 36)}" y="${n(y - 36)}"/>`,
-    )
-    .join("");
-  return `<defs><g id="seal${uid}" transform="scale(1.500)">${seal(color, gap)}</g></defs>${seals}`;
 }
 
 // ---------- the résumé's line ----------
-/* Nine stops, oldest first, in the color the résumé gives each (data/resume.ts). */
+/* Nine stops, oldest first, in the color the résumé gives each (data/resume.ts), and each
+   one of unfurl's three shapes in turn: the circle, the diamond, the octagon. */
 const STOPS = [
   "#9e1b34",
   "#62b88f",
@@ -203,90 +337,157 @@ const STOPS = [
   "#a9c6ee",
   "#62b88f",
 ];
-const quietStop = (x: number, y: number, last: boolean, k = 1) =>
-  last
-    ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(13 * k)}" fill="${INK}"/>`
-    : `<circle cx="${n(x)}" cy="${n(y)}" r="${n(9 * k)}" fill="${PAPER}" stroke="${INK}" stroke-width="3.500"/>`;
-/** The line over his head, as part of a circle: small paper stops, and the last one ink. */
+/* One stop, `size` across. The last one, now, is larger and has a dot of ink in it. */
+function stop(i: number, x: number, y: number, size: number, line: number) {
+  const last = i === STOPS.length - 1;
+  const across = last ? size * 1.32 : size;
+  const k = across / 100;
+  return `<path transform="translate(${n(x - across / 2)} ${n(y - across / 2)}) scale(${+k.toFixed(3)})" d="${outlines[i % 3]}" fill="${STOPS[i]}" stroke="${INK}" stroke-width="${n(line / k)}" stroke-linejoin="round"/>${last ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(across * 0.15)}" fill="${INK}"/>` : ""}`;
+}
+/** The line over his head, as part of a circle, with small marks between the stops in a
+    shade of the card's color, as on a ruler. */
 export function arcLine(
   cx: number,
   cy: number,
   r: number,
   from: number,
   to: number,
-  k = 1,
+  size: number,
+  tone: string,
 ) {
-  const point = (degrees: number) => [
-    cx + r * Math.cos((degrees * Math.PI) / 180),
-    cy + r * Math.sin((degrees * Math.PI) / 180),
+  const point = (degrees: number, radius = r) => [
+    cx + radius * Math.cos((degrees * Math.PI) / 180),
+    cy + radius * Math.sin((degrees * Math.PI) / 180),
   ];
   const [x0, y0] = point(from);
   const [x1, y1] = point(to);
+  let marks = "";
+  for (let i = 1; i < 32; i++) {
+    if (i % 4 === 0) continue;
+    const degrees = from + ((to - from) * i) / 32;
+    const [ax, ay] = point(degrees, r - 16);
+    const [bx, by] = point(degrees, r - (i % 2 ? 34 : 46));
+    marks += `M${n(ax)} ${n(ay)}L${n(bx)} ${n(by)}`;
+  }
   const stops = STOPS.map((_, i) => {
     const [x, y] = point(from + ((to - from) * i) / 8);
-    return quietStop(x, y, i === 8, k);
+    return stop(i, x, y, size, 3.5);
   }).join("");
-  return `<path d="M${n(x0)} ${n(y0)}A${r} ${r} 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${INK}" stroke-width="3.500"/>${stops}`;
+  return `<path d="${marks}" fill="none" stroke="${tone}" stroke-width="5" stroke-linecap="round"/><path d="M${n(x0)} ${n(y0)}A${r} ${r} 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${INK}" stroke-width="3.500"/>${stops}`;
 }
 /** The same line laid flat, for the link picture. */
-export const flatLine = (x0: number, x1: number, y: number) =>
-  `<path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="3.500"/>${STOPS.map((_, i) => quietStop(x0 + ((x1 - x0) * i) / 8, y, i === 8)).join("")}`;
+export function flatLine(
+  x0: number,
+  x1: number,
+  y: number,
+  size: number,
+  tone: string,
+) {
+  let marks = "";
+  for (let i = 1; i < 32; i++) {
+    if (i % 4 === 0) continue;
+    const x = n(x0 + ((x1 - x0) * i) / 32);
+    marks += `M${x} ${y + 12}V${y + (i % 2 ? 25 : 34)}`;
+  }
+  return `<path d="${marks}" fill="none" stroke="${tone}" stroke-width="4" stroke-linecap="round"/><path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="3"/>${STOPS.map((_, i) => stop(i, x0 + ((x1 - x0) * i) / 8, y, size, 3)).join("")}`;
+}
 
 // ---------- coffee: the shelf ----------
-/* The four brewers, left to right, as the first screen's coffee scene stands them: how
-   wide each drawing is for its height, and its width in centimeters. */
-export const BREWERS = [
-  ["press", 0.8438, 12.6],
-  ["v60", 1.1518, 14],
-  ["kalita", 1.2663, 14.4],
-  ["aeropress", 0.7198, 9.6],
-] as const;
-export type BrewerKey = (typeof BREWERS)[number][0];
-/** The addresses of the drawings a shelf needs. */
-export type ShelfPictures = Record<BrewerKey | "shelf", string>;
-
-/** A shelf `w` wide with the brewers on it. `where` is where each one stands, in percent
-    of the room it has. */
+/* Four coffees John drinks, drawn from their own packages in his line and flat color,
+   with the small print left off. Each is drawn from its top left corner.
+   Ilse's box: a label with an arch cut out of it, and the name low on the left.
+   Persimmon's bag, in its own colors: kraft paper, a white label, the fruit, and the name
+   in script.
+   Sey's box: white, with a corner of its card showing behind the curve of the flap.
+   Tandem's bag: kraft paper, a label, and two riders on a tandem. Its front has no name. */
+const PACK = `stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"`;
+const THIN = `stroke="${INK}" stroke-width="1.500" stroke-linejoin="round"`;
+const SANS = "Hanken Grotesk,system-ui,sans-serif";
+const PERSIMMON = {
+  kraft: "#b1845b",
+  label: "#ebe7dd",
+  fruit: "#df8d70",
+  ink: "#2e2723",
+};
+const COFFEES: readonly { w: number; h: number; draw: string }[] = [
+  {
+    w: 92,
+    h: 124,
+    draw: `<rect width="92" height="124" rx="3" fill="#f4cf5b" ${PACK}/><path d="M11 9H81V86A35 35 0 0 0 11 86Z" fill="${PAPER}" ${THIN}/><text x="8" y="114" font-family="${SANS}" font-weight="800" font-size="37" letter-spacing="-1.500" fill="#30527d">ilse</text>`,
+  },
+  {
+    w: 96,
+    h: 126,
+    draw: `<path d="M5 8h86l3 114a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="${PERSIMMON.kraft}" ${PACK}/><path d="M4.500 20H91.500" fill="none" ${THIN} stroke-opacity=".45"/><rect x="12" y="8" width="72" height="98" fill="${PERSIMMON.label}" ${THIN}/><circle cx="48" cy="50" r="24" fill="${PERSIMMON.fruit}"/><path d="M30 34C35 27 42 25 48 25S61 27 66 34C62 34 59 36 57 39 54 40 50 43 48 47 46 43 42 40 39 39 37 36 34 34 30 34ZM48 25v-5" fill="none" stroke="${PERSIMMON.ink}" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round"/><text x="48" y="94" text-anchor="middle" font-family="'Snell Roundhand','Apple Chancery',cursive" font-weight="700" font-size="15" fill="${PERSIMMON.ink}">persimmon</text>`,
+  },
+  {
+    w: 104,
+    h: 104,
+    draw: `<rect width="104" height="104" rx="2" fill="#a9c6ee"/><path d="M0 104A104 104 0 0 1 104 0V104Z" fill="${PAPER}" ${THIN}/><rect width="104" height="104" rx="2" fill="none" ${PACK}/><text x="97" y="95" text-anchor="end" font-family="${SANS}" font-weight="500" font-size="15" letter-spacing="3.500" fill="${INK}">SEY</text>`,
+  },
+  {
+    w: 100,
+    h: 130,
+    draw: `<path d="M4 0h92l2 126a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#c5ad86"/><rect x="29" width="42" height="40" fill="#62b88f"/><path d="M4 0h92l2 126a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="none" ${PACK}/><g fill="none" stroke="${PAPER}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="101" r="15"/><circle cx="74" cy="101" r="15"/><path d="M26 101L37 82H65L74 101M26 101H55L65 82M37 82L46 101M46 101L55 82M40 82V68M55 82V60M65 82L62 73"/><circle cx="40" cy="61" r="7"/><circle cx="55" cy="53" r="7"/></g>`,
+  },
+];
+/** A shelf `w` wide with the four coffees standing on it, from `from` to `to` along it,
+    each `scale` times as big as it is drawn. `plank` is the address of the shelf's
+    drawing. */
 export function shelf(
   x: number,
   y: number,
   w: number,
-  pictures: ShelfPictures,
+  plank: string,
+  from: number,
+  to: number,
   scale: number,
-  where: readonly number[],
 ) {
-  const plank = w / 13.2545;
-  const cm = (w / 100) * 1.375 * scale;
-  const brewers = BREWERS.map(([key, ratio, width], i) => {
-    const bw = width * cm;
-    const bh = bw / ratio;
-    const left = x + (where[i] / 100) * (w - bw);
-    return `<image href="${pictures[key]}" x="${n(left)}" y="${n(y - bh + plank * 0.12)}" width="${n(bw)}" height="${n(bh)}"/>`;
+  const tall = w / 13.2545;
+  const gap =
+    (to - from - COFFEES.reduce((sum, { w }) => sum + w * scale, 0)) / 3;
+  let left = from;
+  const coffees = COFFEES.map(({ w: wide, h, draw }) => {
+    const here = at(left, y - h * scale + 1, scale, draw);
+    left += wide * scale + gap;
+    return here;
   }).join("");
-  return `${brewers}<image href="${pictures.shelf}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(plank)}" preserveAspectRatio="none"/><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(plank)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  return `${coffees}<image href="${plank}" x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(tall)}" preserveAspectRatio="none"/><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(tall)}" fill="none" stroke="${INK}" stroke-width="3"/>`;
 }
 
 // ---------- the picture on a back ----------
-/* Every back has one picture, the same size, in the same place: a panel 840 by 340. */
+/* Every back has one picture. Each is drawn from its own top left corner and says how big
+   it is, so a layout can place it without a frame wider than it. */
+export type BackPicture = {
+  w: number;
+  h: number;
+  inner: string;
+  /** It is a sheet of paper already, so it needs no paper behind it. */
+  sheet?: boolean;
+};
 
 /* The first screen's commit graph (title/scenes/Dev.astro): one digit a square, for how
    dark it is. */
 const COMMITS =
   "322301223322222232324233223443344412212110111112213412344323443221111012231113412";
-/** His commits: fifteen weeks of squares, five shades. */
-function commitGrid() {
+/** His commits: weeks of squares, five shades. On `paper` each square has a square of
+    paper under it, so the light ones show on any color. */
+function commitGrid(weeks = 15, days = 5, paper = true): BackPicture {
   const [cell, side] = [51, 39];
   const shades: string[][] = [[], [], [], [], []];
-  const x0 = (840 - 14 * cell - side) / 2;
-  const y0 = (340 - 4 * cell - side) / 2;
-  for (let week = 0; week < 15; week++) {
-    for (let day = 0; day < 5; day++) {
+  for (let week = 0; week < weeks; week++) {
+    for (let day = 0; day < days; day++) {
       shades[+COMMITS[(week * 9 + day) % 81]].push(
-        `M${n(x0 + week * cell + 8)} ${n(y0 + day * cell + 8)}h${side - 16}v${side - 16}h-${side - 16}z`,
+        `M${week * cell + 8} ${day * cell + 8}h${side - 16}v${side - 16}h-${side - 16}z`,
       );
     }
   }
-  return `<g fill="#1d3a63" stroke="#1d3a63" stroke-width="16" stroke-linejoin="round">${shades.map((squares, i) => `<path opacity="${[0.14, 0.3, 0.48, 0.7, 0.94][i]}" d="${squares.join("")}"/>`).join("")}</g>`;
+  const round = 'stroke-width="16" stroke-linejoin="round"';
+  return {
+    w: (weeks - 1) * cell + side,
+    h: (days - 1) * cell + side,
+    inner: `${paper ? `<path fill="${PAPER}" stroke="${PAPER}" ${round} d="${shades.flat().join("")}"/>` : ""}<g fill="#1d3a63" stroke="#1d3a63" ${round}>${shades.map((squares, i) => `<path opacity="${[0.14, 0.3, 0.48, 0.7, 0.94][i]}" d="${squares.join("")}"/>`).join("")}</g>`,
+  };
 }
 
 /* The four people he leads, as the lead scene draws them (title/scenes/TeamAvatar.astro
@@ -317,16 +518,16 @@ const TEAM = [
     hair: `<path fill="#1c1814" d="M15.300 23C13.500 13 18 9.500 24 9.500S34.500 13 32.700 23c-.5-4-2.500-7-8.700-8.500-6.200 1.500-8.200 4.500-8.700 8.500z"/>`,
   },
 ];
-/** The team on a call: four tiles, each the color the site gives that teammate. */
-function teamCall() {
-  const [w, h, gap] = [196, 140, 16];
-  const x0 = (840 - 2 * w - gap) / 2;
-  return TEAM.map((mate, i) => {
-    const x = x0 + (i % 2) * (w + gap);
-    const y = 22 + Math.floor(i / 2) * (h + gap);
+/** The team on a call: four tiles, two by two, each the color the site gives that
+    teammate. */
+function teamCall(w = 196, h = 140, gap = 16, rx = 14): BackPicture {
+  const inner = TEAM.map((mate, i) => {
+    const x = (i % 2) * (w + gap);
+    const y = Math.floor(i / 2) * (h + gap);
     const tile = `x="${x}" y="${y}" width="${w}" height="${h}"`;
-    return `<rect ${tile} rx="14" fill="${mate.field}"/><svg ${tile} viewBox="-8.200 2 64.400 46" stroke="${INK}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" fill="none">${mate.back}<path fill="${mate.shirt}" d="M6 50c0-9 6-13.500 13-14.500h10c7 1 13 5.500 13 14.500z"/><path fill="${PAPER}" d="M20 29v7c1 3 7 3 8 0v-7"/><ellipse cx="24" cy="22" rx="8.500" ry="10" fill="${PAPER}"/>${mate.hair}</svg><rect ${tile} rx="14" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    return `<rect ${tile} rx="${rx}" fill="${mate.field}"/><svg ${tile} viewBox="-8.200 2 64.400 46" stroke="${INK}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" fill="none">${mate.back}<path fill="${mate.shirt}" d="M6 50c0-9 6-13.500 13-14.500h10c7 1 13 5.500 13 14.500z"/><path fill="${PAPER}" d="M20 29v7c1 3 7 3 8 0v-7"/><ellipse cx="24" cy="22" rx="8.500" ry="10" fill="${PAPER}"/>${mate.hair}</svg><rect ${tile} rx="${rx}" fill="none" stroke="${INK}" stroke-width="3"/>`;
   }).join("");
+  return { w: 2 * w + gap, h: 2 * h + gap, inner };
 }
 
 /** One page of the product scene's A and B, 56 by 64, with its letter under it. */
@@ -359,36 +560,22 @@ function form() {
   return `<rect x=".750" y=".750" width="148.500" height="194.500" rx="12" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>${steps}${field(32, 50)}${field(73, 62)}${field(114, 44)}<rect x="14" y="160" width="122" height="24" rx="8" fill="${INK}"/>`;
 }
 
-/** The résumé's line with its stops in color, 2013 to now. */
-function stopsLine() {
-  const [y, x0, x1] = [214, 78, 762];
-  const text = `font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="650" font-size="56" fill="${INK}"`;
-  const stops = STOPS.map((color, i) => {
-    const x = n(x0 + ((x1 - x0) * i) / 8);
-    return i === 8
-      ? `<circle cx="${x}" cy="${y}" r="25.600" fill="${color}" stroke="${INK}" stroke-width="5"/><circle cx="${x}" cy="${y}" r="8" fill="${INK}"/>`
-      : `<circle cx="${x}" cy="${y}" r="19" fill="${color}" stroke="${INK}" stroke-width="4"/>`;
-  }).join("");
-  return `<path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="4"/>${stops}<text x="${x0 - 22}" y="146" ${text}>2013</text><text x="${x1 + 28}" y="146" text-anchor="end" ${text}>Now</text>`;
+/** The résumé's line, 2013 to now. */
+function stopsLine(): BackPicture {
+  const [y, x0, x1] = [112, 30, 724];
+  const text = `font-family="${SANS}" font-weight="650" font-size="56" fill="${INK}"`;
+  const stops = STOPS.map((_, i) =>
+    stop(i, x0 + ((x1 - x0) * i) / 8, y, 52, 4),
+  ).join("");
+  return {
+    w: 760,
+    h: 150,
+    inner: `<path d="M${x0} ${y}H${x1}" fill="none" stroke="${INK}" stroke-width="4"/>${stops}<text x="2" y="42" ${text}>2013</text><text x="758" y="42" text-anchor="end" ${text}>Now</text>`,
+  };
 }
 
-/** The four brewers on their shelf, the same space between each. */
-function brewShelf(pictures: ShelfPictures) {
-  const [x, w, y, scale, pad] = [30, 780, 262, 1.231, 34];
-  const cm = (w / 100) * 1.375 * scale;
-  const widths = BREWERS.map(([, , width]) => width * cm);
-  const gap = (w - 2 * pad - widths.reduce((a, v) => a + v, 0)) / 3;
-  let left = pad;
-  const where = widths.map((width) => {
-    const here = (left / (w - width)) * 100;
-    left += width + gap;
-    return here;
-  });
-  return shelf(x, y, w, pictures, scale, where);
-}
-
-/** A sheet of music: two staves and a short tune in quiet ink. */
-function sheetMusic() {
+/** A sheet of music: two staves from x0 to x1, and a short tune in quiet ink. */
+function sheetMusic(x0 = 40, x1 = 800) {
   const gap = 19;
   const staves = [62, 208];
   // Step 0 is the bottom line of a staff.
@@ -396,8 +583,8 @@ function sheetMusic() {
     staves[s] + 4 * gap - (step * gap) / 2;
   let lines = "";
   for (const top of staves) {
-    for (let i = 0; i < 5; i++) lines += `M40 ${top + i * gap}H800`;
-    lines += `M40 ${top}V${top + 4 * gap}M800 ${top}V${top + 4 * gap}M450 ${top}V${top + 4 * gap}`;
+    for (let i = 0; i < 5; i++) lines += `M${x0} ${top + i * gap}H${x1}`;
+    lines += `M${x0} ${top}V${top + 4 * gap}M${x1} ${top}V${top + 4 * gap}M450 ${top}V${top + 4 * gap}`;
   }
   /* Which staff, where along it, how high, and how long: a quarter, an eighth, or a half. */
   const tune: [number, number, number, "q" | "e" | "h"][] = [
@@ -437,25 +624,59 @@ function sheetMusic() {
   return `<path d="${lines}" fill="none" stroke="${INK}" stroke-opacity=".3" stroke-width="3"/><g fill="${INK}" stroke="${INK}" opacity=".62" stroke-linecap="round">${notes}</g>`;
 }
 
-/** The inside of the picture on a card's back, in a box 840 by 340. */
-export function backPicture(id: ShareId, pictures?: ShelfPictures) {
+/** The picture on a card's back, at its own size. */
+export function backPicture(id: ShareId): BackPicture {
   switch (id) {
     case "dev":
       return commitGrid();
     case "lead":
       return teamCall();
     case "product":
-      return at(215, 17, 3.4, page("A")) + at(435, 17, 3.4, page("B"));
+      return {
+        w: 411,
+        h: 302,
+        inner: at(0, 0, 3.4, page("A")) + at(220.6, 0, 3.4, page("B")),
+        sheet: true,
+      };
     case "designer":
-      return at(302, 14, 1.59, form());
+      return { w: 238.5, h: 311.6, inner: at(0, 0, 1.59, form()), sheet: true };
     case "puzzle":
-      return board(272, 22, 296);
-    case "coffee":
-      return pictures ? brewShelf(pictures) : "";
+      return { w: 296, h: 296, inner: board(0, 0, 296) };
     case "resume":
       return stopsLine();
     case "ai":
-      return sheetMusic();
+      return {
+        w: 760,
+        h: 288,
+        inner: `<g transform="translate(-40 -12)">${sheetMusic()}</g>`,
+      };
+    default:
+      return { w: 1, h: 1, inner: "" };
+  }
+}
+
+/** The same picture made to fill a band 840 by 386 from edge to edge, on a shade of the
+    card's color. What doesn't fit is cut off by the band's edge. */
+export function backBand(id: ShareId, field: string) {
+  const fill = (inner: string) =>
+    `<rect width="840" height="386" fill="${mix(field, INK, 0.1)}"/>${inner}`;
+  switch (id) {
+    case "dev":
+      return fill(at(-7.5, -5, 1, commitGrid(17, 8, false).inner));
+    case "lead":
+      return teamCall(420, 193, 0, 0).inner;
+    case "product":
+      return fill(at(193, 26, 3.7, page("A")) + at(440, 26, 3.7, page("B")));
+    case "designer":
+      return fill(at(202, 44, 2.9, form()));
+    case "puzzle":
+      return fill(board(95, -132, 650));
+    case "resume":
+      return fill(at(40, 118, 1, stopsLine().inner));
+    case "ai":
+      return fill(at(0, 37, 1, sheetMusic(0, 840)));
+    default:
+      return "";
   }
 }
 

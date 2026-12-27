@@ -2,23 +2,29 @@
 import Card from "../../components/share/Card.astro";
 import BrushButton from "../../components/ui/BrushButton.astro";
 import {
+  cardIds,
+  picks,
   shareCard,
-  shareIds,
   sharePicture,
   shareTitle,
   shareUrl,
   type ShareId,
 } from "../../data/share";
 
-/* The share dialog for one card. It is not a page: lib/share-dialog.ts fetches it the
+/* The share dialog for one card, or for the coffee nerd, who has no card: his link picture
+   stands where one would, with the same buttons under it. It is not a page: lib/share-dialog.ts fetches it the
    first time someone presses Share, so none of it loads with the homepage. Its styles are
    plain files that load with that script (a partial can't carry scoped styles), and the
    buttons are styled by the page it lands in. */
 export const partial = true;
-export const getStaticPaths = () => shareIds.map((id) => ({ params: { id } }));
+export const getStaticPaths = () =>
+  [...cardIds, ...(picks.coffee === "picture" ? ["coffee"] : [])].map((id) => ({
+    params: { id },
+  }));
 
 const id = Astro.params.id as ShareId;
 const title = shareTitle(shareCard(id));
+const hasCard = id !== "coffee";
 ---
 
 <dialog class="share-sheet" aria-label={`Share ${title}`} data-share-sheet={id}>
@@ -28,19 +34,30 @@ const title = shareTitle(shareCard(id));
         <path d="M3 3l12 12M15 3L3 15"></path>
       </svg>
     </button>
-    <div class="ss-hold">
-      <Card id={id} />
-    </div>
-    <button class="ss-turn" type="button" data-share-turn>
-      <span data-share-turn-words>Turn it over</span>
-    </button>
+    {hasCard ? (
+      <>
+        <div class="ss-hold">
+          <Card id={id} />
+        </div>
+        <button class="ss-turn" type="button" data-share-turn>
+          <span data-share-turn-words>Turn it over</span>
+        </button>
+      </>
+    ) : (
+      <img
+        class="ss-picture"
+        src={sharePicture(id)}
+        width="1200"
+        height="630"
+        alt={`${title}. ${shareCard(id).alt}`}
+        data-share-picture
+      />
+    )}
     <div class="ss-acts">
       <BrushButton class="ss-copy" data-share-copy={shareUrl(id)}>
         <span class="ss-swap">
           <span>Copy link</span>
-          <span aria-hidden="true" data-share-copy-result>
-            Copied
-          </span>
+          <span data-share-copy-result>Copied</span>
         </span>
       </BrushButton>
       <BrushButton

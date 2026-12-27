@@ -1,0 +1,183 @@
+---
+import Card from "../../../components/share/Card.astro";
+import { agents, type Standing } from "../../../components/share/art";
+import { cardIds, shareIds, type Picks } from "../../../data/share";
+import "../../../styles/fonts.css";
+import "../../../styles/tokens.css";
+import "../../../styles/base.css";
+import "../../../styles/title.css";
+import "../../../styles/share-card.css";
+import "../../../styles/share-color.css";
+
+/* The share cards laid out to choose from. Like the link pictures' page, this is only
+   there while `astro dev` runs, so the built site has none of it.
+     /share/mock/bots   the agents, three ways
+     /share/mock/backs  the back, three ways
+     /share/mock/cards  every card, front and back, as data/share.ts picks
+     /share/mock/links  every link picture */
+export const getStaticPaths = () =>
+  import.meta.env.DEV
+    ? ["bots", "backs", "cards", "links"].map((sheet) => ({
+        params: { sheet },
+      }))
+    : [];
+
+const { sheet } = Astro.params;
+const looks: [Picks["agents"], string][] = [
+  ["icons", "A. The real icons, flat"],
+  ["inked", "B. The same icons, inked like John"],
+  ["characters", "C. Small characters wearing the icons"],
+];
+const backs: [Picks["back"], string][] = [
+  ["open", "1. Left, picture straight on the color"],
+  ["band", "2. Left, picture fills a band"],
+  ["framed", "3. Centered, paper hugs the picture"],
+];
+const ROW: Standing[] = [
+  ["claude", 70, 110, 120],
+  ["openai", 210, 110, 120],
+  ["gemini", 350, 110, 120],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Share cards to choose from</title>
+  </head>
+  <body data-sheet={sheet}>
+    {sheet === "bots" && (
+      <main class="columns">
+        {looks.map(([look, label]) => (
+          <section>
+            <h2>{label}</h2>
+            <svg
+              class="row"
+              viewBox="0 0 420 130"
+              set:html={agents(ROW, look, `m${look}`)}
+            />
+            <div class="card">
+              <Card id="ai" look={look} />
+            </div>
+            <iframe
+              class="link"
+              src={`/share/picture/ai-${look}`}
+              title={label}
+            />
+          </section>
+        ))}
+      </main>
+    )}
+    {sheet === "backs" && (
+      <main class="rows">
+        {backs.map(([back, label]) => (
+          <section>
+            <h2>{label}</h2>
+            <div class="line">
+              {(["lead", "designer", "puzzle", "ai"] as const).map((id) => (
+                <div class="card back">
+                  <Card id={id} back={back} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </main>
+    )}
+    {sheet === "cards" && (
+      <main class="rows">
+        {["front", "back"].map((side) => (
+          <div class="line">
+            {cardIds.map((id) => (
+              <div class={`card small ${side}`}>
+                <Card id={id} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </main>
+    )}
+    {sheet === "links" && (
+      <main class="pairs">
+        {shareIds.map((id) => (
+          <iframe class="link wide" src={`/share/picture/${id}`} title={id} />
+        ))}
+      </main>
+    )}
+  </body>
+</html>
+
+<style is:global>
+  body {
+    width: max-content;
+    padding: 40px;
+    background: #f7f4ed;
+    color: #1c1814;
+  }
+  h2 {
+    margin: 0 0 20px;
+    font: 500 22px/1.2 var(--font-text);
+  }
+  .columns,
+  .line,
+  .pairs {
+    display: flex;
+    gap: 40px;
+  }
+  .rows {
+    display: grid;
+    gap: 48px;
+  }
+  .columns section {
+    display: grid;
+    gap: 28px;
+    width: 420px;
+  }
+  .row {
+    width: 420px;
+    padding: 20px 0;
+    border-radius: 12px;
+    background: #f1e7d0;
+  }
+  .card {
+    width: 360px;
+  }
+  .columns .card {
+    margin-inline: auto;
+  }
+  .card.small {
+    width: 300px;
+  }
+  .sc-shade,
+  .sc-glare {
+    display: none;
+  }
+  .back .sc-front {
+    display: none;
+  }
+  .back .sc-back {
+    position: static;
+    visibility: visible;
+    transform: none;
+  }
+  /* A link picture is 1200 by 630, shown smaller. */
+  .link {
+    width: 1200px;
+    height: 630px;
+    margin: 0 -780px -409.5px 0;
+    border: 0;
+    transform: scale(0.35);
+    transform-origin: 0 0;
+  }
+  .link.wide {
+    margin: 0 -600px -315px 0;
+    transform: scale(0.5);
+  }
+  .pairs {
+    flex-wrap: wrap;
+    width: 1240px;
+  }
+</style>
