@@ -38,7 +38,9 @@ const title = shareTitle(shareCard(id));
       <BrushButton class="ss-copy" data-share-copy={shareUrl(id)}>
         <span class="ss-swap">
           <span>Copy link</span>
-          <span aria-hidden="true">Copied</span>
+          <span aria-hidden="true" data-share-copy-result>
+            Copied
+          </span>
         </span>
       </BrushButton>
       <BrushButton

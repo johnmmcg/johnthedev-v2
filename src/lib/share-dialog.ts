@@ -148,16 +148,18 @@ function wire(sheet: HTMLDialogElement) {
 
   // ---------- copy, share ----------
   const copy = find("[data-share-copy]");
+  const copyResult = find("[data-share-copy-result]");
   let copied = 0;
   copy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(copy.dataset.shareCopy!);
+      copyResult.textContent = "Copied";
+      status.textContent = "Copied";
     } catch {
+      copyResult.textContent = "Couldn't copy";
       status.textContent = `Couldn't copy. The address is ${copy.dataset.shareCopy}`;
-      return;
     }
     copy.toggleAttribute("data-share-copied", true);
-    status.textContent = "Copied";
     window.clearTimeout(copied);
     copied = window.setTimeout(() => {
       copy.removeAttribute("data-share-copied");

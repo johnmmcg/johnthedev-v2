@@ -139,6 +139,20 @@ test.describe("the dialog", () => {
     ).toHaveAttribute("href", sharePicture("resume"));
   });
 
+  test("a copy that fails says so on the button", async ({ page }) => {
+    await open(page, page.locator("#resume [data-share]"), "resume");
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error("no"));
+    });
+    await inSheet(page, "Copy link").click();
+    await expect(sheet(page).getByRole("status")).toContainText(
+      shareUrl("resume"),
+    );
+    const words = sheet(page).locator("[data-share-copy-result]");
+    await expect(words).toHaveText("Couldn't copy");
+    await expect(words).toBeVisible();
+  });
+
   test("it closes by its button, Escape, and a press outside, and focus goes back", async ({
     page,
   }) => {

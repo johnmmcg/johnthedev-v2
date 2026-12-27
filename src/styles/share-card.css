@@ -213,14 +213,14 @@
    code and the address. */
 .sc-words {
   position: absolute;
-  top: 10.4cqw;
+  top: 7.8cqw;
   right: 8cqw;
   left: 8cqw;
   display: grid;
   align-content: start;
   justify-items: center;
   gap: 2.4cqw;
-  height: 85.2cqw;
+  height: 84.8cqw;
   text-align: center;
   transition: opacity var(--sc-grow-time);
 }
