@@ -52,9 +52,8 @@
   --sc-art-height: 68.75%;
 }
 [data-share-card="designer"] {
-  --sc-art-height: 63.7%;
-  --sc-art-bottom: -7cqw;
-  --sc-art-over: -1.5cqw;
+  --sc-art-height: 72%;
+  --sc-art-bottom: -6.6cqw;
 }
 [data-share-card="puzzle"] {
   --sc-art-height: 66%;

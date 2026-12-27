@@ -82,9 +82,9 @@
   --sc-art-right: 6cqw;
 }
 .sc-link[data-share-card="designer"] {
-  --sc-art-height: 38.1cqw;
-  --sc-art-bottom: -5cqw;
-  --sc-art-right: -3cqw;
+  --sc-art-height: 42cqw;
+  --sc-art-bottom: -3.4cqw;
+  --sc-art-right: 2cqw;
 }
 .sc-link[data-share-card="puzzle"] {
   --sc-art-height: 38cqw;
