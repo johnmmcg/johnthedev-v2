@@ -171,9 +171,10 @@ import "../../../../styles/lean.css";
     justify-self: stretch;
     width: auto;
   }
+  /* The card gives up some width first, so the buttons beside it always fit. */
   @container (min-width: 38rem) {
     .panel {
-      grid-template-columns: 22rem minmax(0, 1fr);
+      grid-template-columns: minmax(18rem, 22rem) minmax(17.25rem, 1fr);
       gap: 1.25rem;
       padding: 0.75rem;
     }
