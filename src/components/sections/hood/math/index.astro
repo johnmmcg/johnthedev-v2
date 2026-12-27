@@ -50,9 +50,14 @@ import "../../../../styles/lean.css";
           <Controls id={id} current={i === 0} />
         ))}
       </div>
-      <TextLink href={`${links.unfurl}/mathematics/`} arrow="right">
-        More math on unfurl
-      </TextLink>
+      <p class="links">
+        <TextLink href={`${links.unfurl}/mathematics/`} arrow="right">
+          More math on unfurl
+        </TextLink>
+        <TextLink href={`${links.github}/unfurl-math`} arrow="right">
+          Check the proofs yourself
+        </TextLink>
+      </p>
     </div>
     <p class="sr-only" role="status" data-status></p>
   </div>
@@ -150,8 +155,10 @@ import "../../../../styles/lean.css";
     grid-template-columns: minmax(0, 1fr);
     container-type: inline-size;
   }
-  .beside > :global(.link) {
-    justify-self: start;
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
     margin-inline: 0.375rem;
   }
   :global(html:not([data-js])) :is(.nav, .toys) {
@@ -170,7 +177,7 @@ import "../../../../styles/lean.css";
       gap: 1.25rem;
       padding: 0.75rem;
     }
-    /* The link lines up with the arrows under the card. */
+    /* The links line up with the arrows under the card. */
     .beside {
       grid-template-rows: minmax(0, 1fr) auto;
       gap: 0.25rem;
