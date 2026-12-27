@@ -24,7 +24,7 @@ const loads = [
 
 <Page
   title="The slow first request | John the Dev"
-  description="How the slowest requests in unfurl, my daily puzzle game, went from 5 to 6 seconds to 2.04 at worst."
+  description="How the slowest requests in unfurl, my daily puzzle game, went from 5 to 6 seconds to 2.04 at worst, and what else got faster along the way."
   back={{ href: "/#model-unfurl", label: "Under the hood" }}
 >
   <h1>The slow first request</h1>
@@ -171,6 +171,38 @@ const loads = [
     seconds. It was automated, and the server turned it away.
   </p>
 
+  <h2>What else came out of it</h2>
+  <p>
+    One late score turned out to be a good thread to pull. Following it made
+    other parts of the game faster too.
+  </p>
+  <ul>
+    <li>
+      <b>Scores come sooner.</b> The board used to ask for the puzzle, wait for
+      it, and only then ask for your scores. Now it asks for both at once. On my
+      Mac, with a phone’s delay added, a signed-in board went from 885
+      milliseconds to 244.
+    </li>
+    <li>
+      <b>New players skip a step.</b> If you’ve never played, there are no
+      scores to look up, so the board doesn’t ask anymore.
+    </li>
+    <li>
+      <b>A first visit is quicker.</b> With the server sorted, I had the agents
+      time what a new player waits for. The board needed 124 downloads before it
+      could show. Five fixes later, it needed 33. On a slow phone connection,
+      that took the wait from 4.3 seconds to 2.3.
+    </li>
+    <li>
+      <b>A missing credit turned up.</b> The updated license check found an open
+      source package I was using and hadn’t listed. It’s listed now.
+    </li>
+  </ul>
+  <p>
+    The first visit times are the middle of seven runs each, on test copies of
+    the site, in a browser set up to act like a phone.
+  </p>
+
   <h2>What’s left</h2>
   <p>
     A fresh start still takes 1.4 to 2 seconds. Most of that is probably Netlify
@@ -179,9 +211,9 @@ const loads = [
     which one deserves more of the credit.
   </p>
   <p>
-    We stopped here because it landed in the 1 to 2 seconds we expected. Next up
-    were the files a first visit downloads, because every single new player
-    waits for those.
+    We stopped here because it landed in the 1 to 2 seconds we expected, and
+    those first-visit downloads were next in line. Every single new player waits
+    for those.
   </p>
   <p>
     You can’t check this one from the outside. A response doesn’t say whether it

@@ -1,42 +1,56 @@
 ---
 import { borrowed, tools } from "../../../data/ai";
+import Node from "../../ui/Node.astro";
 
-/* Skills that started with someone else, who gets the credit, and what John changed. */
+/* Skills that started with someone else, who gets the credit, and what John changed. On
+   a phone the list waits behind a button. Anywhere wider, and without script, it is
+   simply there. */
 const list = new Intl.ListFormat("en");
 ---
 
-<div>
+<borrowed-skills>
   <h3 id="ai-borrowed">Other people's skills I use and extend</h3>
   <p class="intro">
     I didn't start from zero. These people share their work, and it made mine
     better.
   </p>
-  <ul role="list" aria-labelledby="ai-borrowed">
-    {borrowed.map(({ name, from, does, mine }) => (
-      <li>
-        <div>
-          <h4>{name}</h4>
-          <p class="from">
-            from{" "}
-            {list
-              .formatToParts(from.map(({ by }) => by))
-              .map(({ type, value }) =>
-                type === "element" ? (
-                  <a
-                    href={from.find(({ by }) => by === value)!.href}
-                    set:text={value}
-                  />
-                ) : (
-                  value
-                ),
-              )}
-          </p>
-        </div>
-        <p>{does}</p>
-        <p>{mine}</p>
-      </li>
-    ))}
-  </ul>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls="ai-borrowed-list"
+    data-more
+  >
+    The skills, and who made them
+    <Node />
+  </button>
+  <div class="room" id="ai-borrowed-list" data-room>
+    <ul role="list" aria-labelledby="ai-borrowed">
+      {borrowed.map(({ name, from, does, mine }) => (
+        <li>
+          <div>
+            <h4>{name}</h4>
+            <p class="from">
+              from{" "}
+              {list
+                .formatToParts(from.map(({ by }) => by))
+                .map(({ type, value }) =>
+                  type === "element" ? (
+                    <a
+                      href={from.find(({ by }) => by === value)!.href}
+                      set:text={value}
+                    />
+                  ) : (
+                    value
+                  ),
+                )}
+            </p>
+          </div>
+          <p>{does}</p>
+          <p>{mine}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
   <p class="tools">
     {list
       .formatToParts(tools.map(({ name }) => name))
@@ -49,9 +63,72 @@ const list = new Intl.ListFormat("en");
       )}{" "}
     are where I run them.
   </p>
-</div>
+</borrowed-skills>
+
+<script>
+  import { Fold } from "../../../plans/d/fold";
+
+  class BorrowedSkills extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector<HTMLElement>("[data-more]")!;
+      const fold = new Fold(
+        button,
+        this.querySelector<HTMLElement>("[data-room]")!,
+      );
+      button.addEventListener("click", () => fold.set(!fold.isOpen));
+    }
+  }
+  customElements.define("borrowed-skills", BorrowedSkills);
+</script>
 
 <style>
+  borrowed-skills {
+    display: block;
+  }
+  button {
+    display: none;
+  }
+  .room {
+    margin-top: 1rem;
+  }
+  @media (max-width: 39.99rem) {
+    :global(html[data-js]) button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: 100%;
+      min-height: 3.5rem;
+      margin-top: 1rem;
+      border-top: 1px solid var(--c-rule);
+      border-bottom: 1px solid var(--c-rule);
+      font-weight: 650;
+      text-align: left;
+    }
+    button :global([data-node]) {
+      --node-turn: 90deg;
+    }
+    button[aria-expanded="true"] :global([data-node]) {
+      --node-turn: 270deg;
+    }
+    :global(html[data-js]) .room {
+      display: grid;
+      grid-template-rows: 0fr;
+      margin-top: 0;
+      transition: grid-template-rows var(--t3) var(--ease);
+    }
+    :global(html[data-js]) .room[data-open] {
+      grid-template-rows: 1fr;
+    }
+    :global(html[data-js]) .room:not([data-on]) {
+      display: none;
+    }
+    :global(html[data-js]) .room ul {
+      min-height: 0;
+      overflow: clip;
+      border-top: 0;
+    }
+  }
   h3 {
     font-family: var(--font-display);
     font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
@@ -68,7 +145,6 @@ const list = new Intl.ListFormat("en");
     text-wrap: pretty;
   }
   ul {
-    margin-top: 1rem;
     border-top: 1px solid var(--c-rule);
   }
   li {

@@ -105,7 +105,7 @@ export const stops: Stop[] = [
     ],
     personal: [
       `Designed and launched <a href="${links.unfurl}">unfurl</a> on my own in November 2026, directing the AI agents that wrote most of the code. It's a free daily logic puzzle, and an exact solver searches every daily board ahead of time.`,
-      `Directed the agents that cut <a href="/unfurl/cold-start">unfurl's slowest requests</a> from 5 to 6 seconds to 2.04.`,
+      `Noticed my own score load late, then directed the agents that cut <a href="/unfurl/cold-start">unfurl's slowest requests</a> from 5 to 6 seconds to 2.04 and sped up a new player's first visit.`,
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },
