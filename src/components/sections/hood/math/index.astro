@@ -336,6 +336,8 @@ const title = "The math, on seven cards";
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
+    /* It can scroll, so it has to say so itself that a finger drags the sheet. */
+    touch-action: pinch-zoom;
   }
   .sheet .cards > :global(li) {
     zoom: var(--fit, 1);
