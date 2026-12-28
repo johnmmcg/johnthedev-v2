@@ -123,6 +123,8 @@ const models: Record<PartId, typeof Checkout> = {
   }
   .tabs > :global(*) {
     flex: none;
+    /* These are the bar: focus on one moves nothing. */
+    scroll-margin-top: 0;
   }
   :global(html:not([data-js])) .strip {
     display: none;

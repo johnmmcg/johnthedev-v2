@@ -98,3 +98,21 @@ test("on a phone, playing a board brings it clear of the tabs and the controls",
     }).toPass();
   }
 });
+
+test("on a laptop, the controls never slide over the links under them", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await openCard(page, "how");
+  const links = deck(page).locator(".links");
+  for (let i = 0; i < 12; i++) {
+    const [dock, under] = await Promise.all([
+      controls(page).boundingBox(),
+      links.boundingBox(),
+    ]);
+    expect(dock!.y + dock!.height).toBeLessThanOrEqual(under!.y + 1);
+    await page.evaluate(() =>
+      window.scrollBy({ top: 80, behavior: "instant" }),
+    );
+  }
+});

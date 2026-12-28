@@ -62,6 +62,7 @@ export const stops: Stop[] = [
     note: "Tech Lead Manager since July 2026. Squad lead before that.",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
+      when: "Since July 2026. Squad lead from December 2025.",
       line: "Greenlight Rent helps renters move into the home they want. I've led projects at every company since 2018, and now I run a team of three engineers and a designer on enrollment, underwriting, and claims.",
     },
     unlocked: [

@@ -221,6 +221,58 @@ test("under the hood, the tabs stay in view, and a pick starts at its top", asyn
   expect(gap).toBeLessThan(40);
 });
 
+test("on a laptop, all nine faces stand in their own columns", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await arriveAt(page, "/#resume");
+  const stops = page.locator("#resume li.stop");
+  await expect(stops).toHaveCount(9);
+  for (const stop of await stops.all()) {
+    const [column, him] = await Promise.all([
+      stop.boundingBox(),
+      stop.locator("picture").boundingBox(),
+    ]);
+    const middle = (box: typeof column) => box!.x + box!.width / 2;
+    expect(Math.abs(middle(him) - middle(column))).toBeLessThan(2);
+  }
+});
+
+test("going back up with the keyboard, nothing in focus is under the bars", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "Safari's Tab key skips links");
+  for (const [width, height, from] of [
+    [1440, 900, "ai-more"],
+    [390, 664, "ai-more"],
+    [390, 664, "model-unfurl"],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await arriveAt(page, `/#${from}`);
+    await page
+      .locator(`#${from}`)
+      .locator("a:visible, button:visible")
+      .last()
+      .focus();
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press("Shift+Tab");
+      const hidden = await page.evaluate(() => {
+        const el = document.activeElement!;
+        if (!el.closest("main") || el.closest("[data-strip]")) return "";
+        const { top, bottom, height } = el.getBoundingClientRect();
+        const strip = el.closest("dev-models")?.querySelector("[data-strip]");
+        const bar = document.querySelector("[data-bar]")!;
+        const foot = (strip ?? bar).getBoundingClientRect().bottom;
+        // A panel can be taller than the screen.
+        if (height > window.innerHeight - foot - 16) return "";
+        return top < foot && bottom > 0 ? el.textContent!.trim() : "";
+      });
+      expect(hidden, `at ${width}, from ${from}`).toBe("");
+    }
+  }
+});
+
 /** One tab is chosen and has the keyboard, and its panel is the only one showing. */
 async function expectTab(tabs: Locator, at: number) {
   await expect(tabs.nth(at)).toBeFocused();

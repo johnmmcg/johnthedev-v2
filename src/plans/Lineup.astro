@@ -389,11 +389,10 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       right: auto;
       left: 50%;
       width: min(19vw, 18rem);
-      translate: -50% 0;
-      transform: none;
+      transform: translateX(-50%);
     }
     .stop[data-open] :global(picture) {
-      transform: scale(1.18);
+      transform: translateX(-50%) scale(1.18);
     }
     .talk.phone {
       display: none;

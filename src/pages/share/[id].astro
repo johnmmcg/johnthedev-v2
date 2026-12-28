@@ -24,7 +24,7 @@ const hasCard = id !== "coffee";
 ---
 
 <dialog class="share-sheet" aria-label={`Share ${title}`} data-share-sheet={id}>
-  <div class="ss-panel" data-share-panel>
+  <div class="ss-panel" tabindex="-1" autofocus data-share-panel>
     <span class="ss-grab" aria-hidden="true"></span>
     <button class="ss-close" type="button" aria-label="Close" data-share-close>
       <svg viewBox="0 0 18 18" aria-hidden="true">

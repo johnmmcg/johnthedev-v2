@@ -26,6 +26,10 @@
   display: flex;
   flex-direction: column;
 }
+/* It opens with the focus on the panel, so no button starts out ringed. */
+.ss-panel:focus {
+  outline: none;
+}
 .share-sheet::backdrop {
   background: rgb(28 24 20 / 0.5);
   opacity: var(--veil, 1);

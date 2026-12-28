@@ -47,10 +47,12 @@ import "../../../../styles/lean.css";
       </div>
     </div>
     <div class="beside">
-      <div class="toys">
-        {cardIds.map((id, i) => (
-          <Controls id={id} current={i === 0} />
-        ))}
+      <div class="track">
+        <div class="toys">
+          {cardIds.map((id, i) => (
+            <Controls id={id} current={i === 0} />
+          ))}
+        </div>
       </div>
       <p class="links">
         <TextLink href={`${links.unfurl}/mathematics/`} arrow="right">
@@ -180,7 +182,7 @@ import "../../../../styles/lean.css";
       flex-direction: column;
       gap: 0.5rem;
     }
-    :global(html[data-js]) :is(.stage, .beside) {
+    :global(html[data-js]) :is(.stage, .beside, .track) {
       display: contents;
     }
     :is(.cards, .nav) {
@@ -222,7 +224,11 @@ import "../../../../styles/lean.css";
       gap: 0.25rem;
       padding-block: 0;
     }
-    /* On a screen shorter than the card, they stay beside the part you can see. */
+    /* On a screen shorter than the card, they stay beside the part you can see. The track
+       ends above the links, so they never slide over them. */
+    .track {
+      display: grid;
+    }
     .toys {
       position: sticky;
       top: calc(var(--bar-h) + var(--strip-h, 0px) + 1rem);

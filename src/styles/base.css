@@ -70,6 +70,11 @@ body {
   outline: 3px solid var(--c-ink);
   outline-offset: 3px;
 }
+/* Going back up with the keyboard, what takes focus stops below the bar, and below the
+   tabs that stick under it. */
+:where(main :focus-visible) {
+  scroll-margin-top: calc(var(--bar-h) + var(--strip-h, 0px) + 1rem);
+}
 [role="tabpanel"]:focus-visible {
   border-radius: 0.75rem;
   outline-width: 2px;

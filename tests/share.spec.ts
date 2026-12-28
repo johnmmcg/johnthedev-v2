@@ -246,7 +246,7 @@ test.describe("the dialog", () => {
     ];
     for (const leave of ways) {
       await open(page, opener, "lead");
-      await expect(inSheet(page, "Close")).toBeFocused();
+      await expect(sheet(page).locator("[data-share-panel]")).toBeFocused();
       await leave();
       await expectClosed(page, opener);
     }
