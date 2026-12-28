@@ -1,0 +1,55 @@
+---
+import { agentHead, type AgentKey } from "../../share/art";
+
+/* What John uses each one for, with the marks that are the notes over his head. */
+const uses: { by: AgentKey; name: string; what: string }[] = [
+  { by: "claude", name: "Claude", what: "everyday planning and dev work" },
+  { by: "openai", name: "OpenAI", what: "code review and second opinions" },
+  { by: "gemini", name: "Gemini", what: "image generation and refinement" },
+];
+---
+
+<ul role="list">
+  {uses.map(({ by, name, what }) => (
+    <li>
+      <svg
+        viewBox="0 0 48 48"
+        aria-hidden="true"
+        set:html={agentHead(by, 24, 24, 44, "uses")}
+      />
+      <span>
+        <b>{name}</b> for {what}
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 1.625rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.625rem;
+    font-size: var(--text-0);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  @media (min-width: 60rem) {
+    li {
+      font-size: inherit;
+    }
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  b {
+    font-weight: 700;
+  }
+</style>

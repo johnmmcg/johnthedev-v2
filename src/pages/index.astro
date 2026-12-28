@@ -4,6 +4,7 @@ import Borrowed from "../components/sections/ai/Borrowed.astro";
 import Conducting from "../components/sections/ai/Conducting.astro";
 import Conductor from "../components/sections/ai/Conductor.astro";
 import Skills from "../components/sections/ai/Skills.astro";
+import Uses from "../components/sections/ai/Uses.astro";
 import FlowDemo from "../components/sections/dev/FlowDemo.astro";
 import TeamCall from "../components/sections/lead/TeamCall.astro";
 import Principles from "../components/sections/principles/index.astro";
@@ -97,6 +98,7 @@ import Standard from "../plans/Standard.astro";
     more="Conduct a real run yourself"
     flush
   >
+    <Uses slot="words" />
     <Conducting slot="side" />
     <div>
       <h3 class="sr-only">Conducting the agents</h3>

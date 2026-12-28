@@ -6,7 +6,8 @@ import type { ShareId } from "../../data/share";
 import Fold from "./Fold.astro";
 
 /* One title on plan D: a claim, a picture and a proof, and the rest of it one press away
-   in the same panel. The picture goes in the "side" slot. */
+   in the same panel. The picture goes in the "side" slot,
+   and anything more under the proof in "words". */
 interface Props {
   id: string;
   claim: string;
@@ -34,6 +35,7 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
         )}
         <p class="claim">{claim}</p>
         <p class="proof">{proof}</p>
+        <slot name="words" />
       </div>
       <div class="side">
         <slot name="side" />
