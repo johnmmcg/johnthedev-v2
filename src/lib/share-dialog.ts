@@ -8,9 +8,10 @@
    The card in it leans (lib/lean.ts), turns over on a press or on "Turn it over", and on
    its back the code grows when pressed, so a phone across a table can read it. */
 import styles from "../styles/share.css?url";
+import { startInk } from "./ink";
 import { startLean } from "./lean";
 import { reducedMotion } from "./motion";
-import { startSheetDrag } from "./sheet-drag";
+import { keepScroll, startSheetDrag } from "./sheet-drag";
 import { TURN, turnSides } from "./turn";
 
 const COPIED_MS = 1600;
@@ -41,6 +42,7 @@ async function fetchSheet(id: string) {
   const sheet = holder.content.querySelector("dialog")!;
   document.body.append(sheet);
   wire(sheet);
+  startInk(sheet);
   const drawing = sheet.querySelector<HTMLImageElement>(
     "[data-share-art] img, [data-share-picture]",
   );
@@ -203,17 +205,5 @@ function wire(sheet: HTMLDialogElement) {
     copy.removeAttribute("data-share-copied");
     status.textContent = "";
   });
-  // A scroll in here is not a scroll of the page (lib/jump.ts and lib/settle.ts).
-  for (const type of [
-    "wheel",
-    "touchstart",
-    "touchmove",
-    "touchend",
-    "touchcancel",
-    "keydown",
-  ]) {
-    sheet.addEventListener(type, (event) => event.stopPropagation(), {
-      passive: true,
-    });
-  }
+  keepScroll(sheet);
 }

@@ -1,10 +1,21 @@
 /* unfurl's own pieces on the puzzle maker's card: the board on his phone, the back of the
    game's cards behind him, and its name and tagline on the back of this one. The shapes,
    colors, arrow, and rings are the game's. */
-import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
+import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?raw";
 import { readBoard, readMoves, tap } from "../sections/hood/math/board";
 import { outlines } from "../sections/hood/math/shapes";
 import { at, n, rim, type Where } from "./art";
+
+/** The game's name, `w` wide with its top left corner at x and y. */
+export const nameMark = (x: number, y: number, w: number, color = "#1f1a17") =>
+  at(
+    x,
+    y,
+    w / 272.08,
+    `<g transform="translate(0 75)">${wordmark
+      .replace(/^[^>]*>|<\/svg>\s*$/g, "")
+      .replace(/fill="[^"]*"/g, `fill="${color}"`)}</g>`,
+  );
 
 /* The circle, the diamond, and the octagon, each with its color and its arrow's. */
 const COLORS = [
@@ -53,11 +64,13 @@ const SEAL = [
   [33, 37],
   [11, 33],
 ];
-const seal = (color: string, gap: string) =>
-  SEAL.map(
+const seal = (color: string) => {
+  const discs = SEAL.map(
     ([x, y], i) =>
-      `<g transform="translate(${x} ${y}) rotate(${i * 90})"><circle r="10" fill="${color}"/><path d="M-5 0H5M1.200 -4L5 0 1.200 4" fill="none" stroke="${gap}" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+      `<g transform="translate(${x} ${y}) rotate(${i * 90})"><circle r="10" fill="#fff"/><path d="M-5 0H5M1.200 -4L5 0 1.200 4" fill="none" stroke="#000" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></g>`,
   ).join("");
+  return `<mask id="unfurl-seal" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">${discs}</mask><path fill="${color}" mask="url(#unfurl-seal)" d="M0 0H48V48H0z"/>`;
+};
 
 // ---------- the back of the game's cards ----------
 /* unfurl's looks, sounds, and melodies are cards, and this is their back: rows of its
@@ -88,7 +101,6 @@ function backRows(
   x0: number,
   y0: number,
   clear: (x: number, y: number) => boolean,
-  drawn = (_which: number, _row: number, _i: number) => true,
 ) {
   let d = "";
   for (let row = 0; row * 9 * k < h + 9 * k; row++) {
@@ -97,7 +109,6 @@ function backRows(
       const x = x0 + (7 + (row % 2) * 5 + i * 10) * k;
       const which = (((i + (row % 2 ? 2 : 0)) % 3) + 3) % 3;
       if (x < x0 || x > x0 + w || y > h + 4 * k || !clear(x, y)) continue;
-      if (!drawn(which, row, i)) continue;
       d += small(which, x, y, k);
     }
   }
@@ -117,49 +128,55 @@ const LETTERS = [3, 4, 5];
 /** How wide a word and its shape are, in ems. */
 const wordWide = (i: number) => LETTERS[i] * 0.68 + 0.48;
 /** One word of the tagline and its shape, its baseline starting at x and y. */
-const tagWord = (i: number, x: number, y: number, size: number) =>
+const tagWord = (
+  i: number,
+  x: number,
+  y: number,
+  size: number,
+  foil: boolean,
+) =>
   at(
     x,
     y,
     size / 100,
-    `<path fill="#1f1a17" d="${WORDS[i]}"/><path transform="translate(${n(LETTERS[i] * 68 + 8)} -40) scale(.4)" fill="${PERIODS[i]}" d="${outlines[i]}"/>`,
+    `<path fill="${foil ? "#fff" : "#1f1a17"}" d="${WORDS[i]}"/><path transform="translate(${n(LETTERS[i] * 68 + 8)} -40) scale(.4)" fill="${foil ? "#fff" : PERIODS[i]}" d="${outlines[i]}"/>`,
   );
 /** How wide the whole tagline is, in ems, with `gap` between its words. */
 export const tagWide = (gap: number) =>
   2 * gap + wordWide(0) + wordWide(1) + wordWide(2);
 /** The tagline on one line, its baseline starting at x and y. */
-export function tagline(x: number, y: number, size: number, gap: number) {
+export function tagline(
+  x: number,
+  y: number,
+  size: number,
+  gap: number,
+  foil = false,
+) {
   let row = "";
   for (const i of [0, 1, 2]) {
-    row += tagWord(i, x, y, size);
+    row += tagWord(i, x, y, size, foil);
     x += (wordWide(i) + gap) * size;
   }
   return row;
 }
-/** The seal in the game's ink, `size` across, on `ground`. */
-const inkSeal = (
-  x: number,
-  y: number,
-  size: number,
-  ground: string,
-  ink = "#1f1a17",
-) => at(x, y, size / 48, seal(ink, ground));
-
-/** The back of the card: the seal and the name in one row, and the tagline under them. */
-const [mark, tall, apart] = [128, 118, 30];
-const wide = (tall * 272.08) / 78;
+// ---------- the back of the card ----------
+/* The seal and the name in one row, and the tagline under them, on paper, in the same edge
+   the front has. */
+const [mark, wide, apart] = [128, 411.6, 30];
 const left = 420 - (mark + apart + wide) / 2;
-/** Its foil: the seal, around its arrows. */
-export const lockupFoil = () => inkSeal(left, 84, mark, "#000", "#fff");
-export function lockup(ground: string) {
-  const size = 58;
-  const gap = 0.7;
-  return (
-    inkSeal(left, 84, mark, ground) +
-    `<image href="${wordmark}" x="${n(left + mark + apart)}" y="${n(148 - tall / 2)}" width="${n(wide)}" height="${tall}"/>` +
-    tagline(420 - (tagWide(gap) * size) / 2, 302, size, gap)
-  );
-}
+const [size, gap] = [58, 0.7];
+const name = (foil: boolean) =>
+  at(left, 84, mark / 48, seal(foil ? "#fff" : "#1f1a17")) +
+  nameMark(left + mark + apart, 89, wide, foil ? "#fff" : undefined) +
+  tagline(420 - (tagWide(gap) * size) / 2, 302, size, gap, foil);
+const EDGE = 25;
+const frame = (color: string) =>
+  `<path fill="${color}" fill-rule="evenodd" d="M0 0H840V386H0zM${1.5 * EDGE} ${EDGE}q${-EDGE / 2} 0 ${-EDGE / 2} ${EDGE / 2}V${386 - 1.5 * EDGE}q0 ${EDGE / 2} ${EDGE / 2} ${EDGE / 2}H${840 - 1.5 * EDGE}q${EDGE / 2} 0 ${EDGE / 2} ${-EDGE / 2}V${1.5 * EDGE}q0 ${-EDGE / 2} ${-EDGE / 2} ${-EDGE / 2}z"/>`;
+export const lockup = (edge: string) =>
+  `<rect width="840" height="386" fill="#fffdf8"/>${frame(edge)}${name(false)}`;
+/** Its foil: the edge, and everything in it. */
+export const frameFoil = () => frame("#fff");
+export const lockupFoil = () => name(true);
 
 /* A row of its nodes under the title, one of each shape and every arrow the same way: the
    first one's middle, how far apart, and how big. */
@@ -192,15 +209,5 @@ export function cardBack(where: Where, tone: (part: number) => string) {
       .join("")
   );
 }
-/** The foil on its front: every other diamond. */
-export const cardFoil = () =>
-  backRows(
-    940,
-    1397,
-    10,
-    "#fff",
-    30,
-    30,
-    () => true,
-    (which, row, i) => which === 1 && (Math.floor(i / 3) + row) % 2 === 0,
-  );
+/** The foil on its front: the edge. */
+export const edgeFoil = () => rim(1000, 1397, 30, "#fff");

@@ -9,6 +9,7 @@ import Button from "../../components/ui/Button.astro";
 import Drawing from "../../components/ui/Drawing.astro";
 import Node from "../../components/ui/Node.astro";
 import Section from "../../components/ui/Section.astro";
+import Steam from "../../components/ui/Steam.astro";
 import { titleNames, type TitleId } from "../../data/site";
 import CoffeeMore from "./CoffeeMore.astro";
 import DesignMore from "./DesignMore.astro";
@@ -86,6 +87,17 @@ const nodes = [..."yyyrybyybybryryb"];
                 sizes="(min-width: 60rem) 380px, 200px"
                 widths={[200, 420, 600, 900]}
               />
+              {id === "coffee" && (
+                <Steam
+                  viewBox="0 0 1153 1400"
+                  from={[
+                    [856, 612],
+                    [908, 604],
+                    [960, 612],
+                  ]}
+                  size={2.4}
+                />
+              )}
               {id === "puzzle" && (
                 <svg class="nodes" viewBox="0 0 88 88" aria-hidden="true">
                   {nodes.map((color, i) => (
@@ -158,7 +170,11 @@ const nodes = [..."yyyrybyybybryryb"];
 </Section>
 
 <script>
+  import { whileInView } from "../../lib/in-view";
   import { Fold, openFor } from "./fold";
+
+  // Steam.
+  whileInView(document.querySelector<HTMLElement>("#coffee")!);
 
   class AlsoCards extends HTMLElement {
     connectedCallback() {

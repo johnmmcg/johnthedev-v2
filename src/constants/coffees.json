@@ -4,11 +4,7 @@
     "country": "Burundi",
     "flag_emoji": "🇧🇮",
     "name": "Heza",
-    "notes": [
-      "Raspberry",
-      "Apricot",
-      "Black Tea"
-    ],
+    "notes": ["Raspberry", "Apricot", "Black Tea"],
     "process": "Wet",
     "producer": "Long Miles Coffee Project",
     "farm": "Heza",
@@ -27,12 +23,7 @@
     "flag_emoji": "🇪🇹",
     "elevation": "2,000 - 2,200",
     "name": "Alaka Okologisk",
-    "notes": [
-      "Peach",
-      "Orange",
-      "Bergamot",
-      "Creamy"
-    ],
+    "notes": ["Peach", "Orange", "Bergamot", "Creamy"],
     "process": "Washed",
     "producer": "Metad Agricultural Development",
     "farm": "Alaka",
@@ -51,11 +42,7 @@
     "flag_emoji": "🇲🇽",
     "elevation": "1,200",
     "name": "Paredón Natural",
-    "notes": [
-      "Red Fruits",
-      "Currant",
-      "Muscat Grape"
-    ],
+    "notes": ["Red Fruits", "Currant", "Muscat Grape"],
     "process": "Natural and Honey",
     "producer": "Celia Sosa and Carlos García",
     "farm": "Finca el Paredón",
@@ -74,11 +61,7 @@
     "flag_emoji": "🇨🇴",
     "elevation": "1,950",
     "name": "Sakai Geisha",
-    "notes": [
-      "Rose",
-      "Black Cherry",
-      "Musk"
-    ],
+    "notes": ["Rose", "Black Cherry", "Musk"],
     "process": "Natural",
     "producer": "Rodrigo Alberto Pelaez",
     "farm": "Laderas del Tapias",
@@ -97,11 +80,7 @@
     "flag_emoji": "🇨🇴",
     "elevation": "1,960",
     "name": "Letty Bermudez",
-    "notes": [
-      "Haribo Peach",
-      "Milky Oolong",
-      "Mango"
-    ],
+    "notes": ["Haribo Peach", "Milky Oolong", "Mango"],
     "process": "Double Fermentation Thermal Shock",
     "producer": "Diego Samuel Bermudez",
     "farm": "Finca el Paraiso",
@@ -120,12 +99,7 @@
     "flag_emoji": "🇹🇭",
     "elevation": "1,200 - 1,400",
     "name": "Chiang Rai Natural",
-    "notes": [
-      "Raspberry",
-      "Pineapple",
-      "Red Grape",
-      "Violet"
-    ],
+    "notes": ["Raspberry", "Pineapple", "Red Grape", "Violet"],
     "process": "Ma Family Special Natural",
     "producer": "Ken and Wale",
     "farm": "The Ma Family Estate",
@@ -144,11 +118,7 @@
     "flag_emoji": "🇵🇬",
     "elevation": "1,750 - 1,900",
     "name": "Kivirinka Arusha",
-    "notes": [
-      "Toasted Praline",
-      "Golden Raisin",
-      "Molasses"
-    ],
+    "notes": ["Toasted Praline", "Golden Raisin", "Molasses"],
     "process": "Washed",
     "producer": "Kivirinka Village Farmers",
     "region": "Eastern Highlands",
@@ -166,11 +136,7 @@
     "flag_emoji": "🇵🇦",
     "elevation": "1,600 - 1,750",
     "name": "El Burro Natural ASD",
-    "notes": [
-      "Lavender",
-      "Jackfruit",
-      "Maple Syrup"
-    ],
+    "notes": ["Lavender", "Jackfruit", "Maple Syrup"],
     "process": "Anaerobic Slow Dry",
     "producer": "Lamastus Family Estates",
     "farm": "El Burro Estate",
@@ -189,11 +155,7 @@
     "flag_emoji": "🇪🇹",
     "elevation": "2,200",
     "name": "Danche",
-    "notes": [
-      "Watermelon",
-      "Peach",
-      "Floral"
-    ],
+    "notes": ["Watermelon", "Peach", "Floral"],
     "process": "Washed",
     "producer": "Neguesse Debela",
     "farm": "Danche",
@@ -211,12 +173,7 @@
     "country": "Guatemala",
     "flag_emoji": "🇬🇹",
     "name": "San Antonio de Esquipulas",
-    "notes": [
-      "Dark Caramel",
-      "Black Tea",
-      "Lemon",
-      "Cherry"
-    ],
+    "notes": ["Dark Caramel", "Black Tea", "Lemon", "Cherry"],
     "process": "Washed",
     "producer": "Jorge Ovalle Mendez",
     "farm": "San Antonio de Esquipulas",
@@ -235,11 +192,7 @@
     "flag_emoji": "🇲🇲",
     "elevation": "1,000",
     "name": "Delicate SL34",
-    "notes": [
-      "Chrysanthemum",
-      "Ripe Red Apples",
-      "Persimmon"
-    ],
+    "notes": ["Chrysanthemum", "Ripe Red Apples", "Persimmon"],
     "process": "Natural",
     "producer": "U Kway Sein",
     "farm": "Ngu Shwe Li Estate",

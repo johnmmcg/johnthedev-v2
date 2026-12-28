@@ -14,6 +14,22 @@ const SLIDE_MS = 240;
 
 const phone = window.matchMedia("(max-width: 39.99rem)");
 
+/** A scroll in the sheet is not a scroll of the page (jump.ts and settle.ts). */
+export function keepScroll(sheet: HTMLDialogElement) {
+  for (const type of [
+    "wheel",
+    "touchstart",
+    "touchmove",
+    "touchend",
+    "touchcancel",
+    "keydown",
+  ]) {
+    sheet.addEventListener(type, (event) => event.stopPropagation(), {
+      passive: true,
+    });
+  }
+}
+
 /** Gives back `leave`, which closes the sheet: down off the screen on a phone. */
 export function startSheetDrag(sheet: HTMLDialogElement, panel: HTMLElement) {
   let down: PointerEvent | null = null;

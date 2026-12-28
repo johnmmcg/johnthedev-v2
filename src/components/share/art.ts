@@ -161,14 +161,16 @@ export function stop(
   y: number,
   size: number,
   line: number,
+  foil = false,
 ) {
   const last = i === STOPS.length - 1;
   const across = last ? size * 1.32 : size;
   const k = across / 100;
-  return `<path transform="translate(${n(x - across / 2)} ${n(y - across / 2)}) scale(${+k.toFixed(3)})" d="${outlines[i % 3]}" fill="${STOPS[i]}" stroke="${INK}" stroke-width="${n(line / k)}" stroke-linejoin="round"/>${last ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(across * 0.15)}" fill="${INK}"/>` : ""}`;
+  return `<path transform="translate(${n(x - across / 2)} ${n(y - across / 2)}) scale(${+k.toFixed(3)})" d="${outlines[i % 3]}" fill="${foil ? "#fff" : STOPS[i]}" stroke="${foil ? "#000" : INK}" stroke-width="${n(line / k)}" stroke-linejoin="round"/>${last ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(across * 0.15)}" fill="${foil ? "#000" : INK}"/>` : ""}`;
 }
-/** The line over his head on the résumé card. */
-export const overHead = () => arcLine(500, 1130, 700, 235, 305, 50);
+/** The line over his head on the résumé card, or the foil on its stops. */
+export const overHead = (foil = false) =>
+  arcLine(500, 1130, 700, 235, 305, 50, foil);
 /** A line of stops along part of a circle. */
 function arcLine(
   cx: number,
@@ -177,6 +179,7 @@ function arcLine(
   from: number,
   to: number,
   size: number,
+  foil: boolean,
 ) {
   const point = (degrees: number) => [
     cx + r * Math.cos((degrees * Math.PI) / 180),
@@ -186,8 +189,9 @@ function arcLine(
   const [x1, y1] = point(to);
   const stops = STOPS.map((_, i) => {
     const [x, y] = point(from + ((to - from) * i) / 8);
-    return stop(i, x, y, size, 3.5);
+    return stop(i, x, y, size, 3.5, foil);
   }).join("");
+  if (foil) return stops;
   return `<path d="M${n(x0)} ${n(y0)}A${r} ${r} 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${INK}" stroke-width="3.500"/>${stops}`;
 }
 /** The same line laid flat, with a line `line` thick. */

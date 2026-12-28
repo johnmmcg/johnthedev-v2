@@ -5,8 +5,18 @@ const NODE = 8;
 const GAP = 2.5;
 const BOARD = 50;
 
+/** Draws once the canvas has a size, which on a phone is when the deck opens. */
 export function drawField(canvas: HTMLCanvasElement) {
-  const { width, height } = canvas.getBoundingClientRect();
+  const sized = new ResizeObserver(() => {
+    if (!canvas.offsetWidth) return;
+    sized.disconnect();
+    draw(canvas);
+  });
+  sized.observe(canvas);
+}
+
+function draw(canvas: HTMLCanvasElement) {
+  const { offsetWidth: width, offsetHeight: height } = canvas;
   const scale = Math.max(2, devicePixelRatio);
   canvas.width = width * scale;
   canvas.height = height * scale;

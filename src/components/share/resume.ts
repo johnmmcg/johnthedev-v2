@@ -133,7 +133,7 @@ const SQUARES: Skill[][] = [
 /* The bot keeps its own color. */
 const BOT = "#d98a68";
 const PALE = "#f1e7d0";
-/** The quilt, or its foil: only what is on the pale squares, in white on black. */
+/** The quilt, or its foil: the squares, around what is on them. */
 function quilt(foil: boolean) {
   const colors = [
     "#a9c6ee",
@@ -154,24 +154,22 @@ function quilt(foil: boolean) {
     const over = (i % 2) / 2;
     for (let k = 0; k < 7; k++) {
       const x = (k - over) * w;
-      tiles += `<path fill="${on(i, k)}" d="M${n(x)} ${n(i * h)}h${w}v${n(h)}h${-w}z"/>`;
+      tiles += `<path fill="${foil ? "#aaa" : on(i, k)}" d="M${n(x)} ${n(i * h)}h${w}v${n(h)}h${-w}z"/>`;
       /* Between the squares only, so no line runs along the card's edge. */
       if (x > 0 && x < 840) seams += `M${n(x)} ${n(i * h)}v${n(h)}`;
     }
     row.forEach((skill, k) => {
-      if (foil && ![PALE, PAPER].includes(on(i, k + (i % 2)))) return;
       marks += symbol(
         skill,
         (k + 0.5 + over) * w,
         (i + 0.5) * h,
         82,
-        skill === "claude" ? (foil ? "#fff" : BOT) : undefined,
+        skill === "claude" ? (foil ? "#000" : BOT) : undefined,
       );
     });
   });
-  if (foil)
-    return `<g ${ROUND} stroke="#fff" color="#fff" stroke-width="1.460">${marks}</g>`;
-  return `${tiles}<g ${ROUND} stroke="${INK}" color="${INK}"><path stroke-width="5" d="${seams}"/><g stroke-width="1.460">${marks}</g></g>`;
+  const ink = foil ? "#000" : INK;
+  return `${tiles}<g ${ROUND} stroke="${ink}" color="${ink}"><path stroke-width="5" d="${seams}"/><g stroke-width="1.460">${marks}</g></g>`;
 }
 export const resumeBack = () => quilt(false);
 export const resumeFoil = () => quilt(true);

@@ -10,6 +10,17 @@ const controls = (page: Page) => deck(page).locator("[data-for][data-current]");
 const button = (page: Page, name: string) =>
   deck(page).getByRole("button", { name });
 
+const cover = (page: Page) =>
+  page.getByRole("button", { name: "Play with the cards" });
+
+/** On a phone the deck is under a cover, and opens over the whole screen. */
+async function openDeck(page: Page) {
+  await expect(async () => {
+    await cover(page).click();
+    await expect(deck(page).getByRole("dialog")).toBeVisible({ timeout: 500 });
+  }).toPass();
+}
+
 /** The deck starts once its script has loaded, so the first press is tried again. */
 async function openCard(page: Page, id: (typeof cardIds)[number]) {
   const dot = button(page, `Card ${cardIds.indexOf(id) + 1} of`);
@@ -53,50 +64,71 @@ test("anyone who knows the game can go straight to the facts", async ({
   );
 });
 
-test("the math is on the back of each fact, and no card moves the page", async ({
+for (const [width, height] of [
+  [1280, 800],
+  [390, 664],
+] as const) {
+  test(`the math is on the back of each fact, and no card changes the deck's size, ${width} wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    if (width < 600) await openDeck(page);
+    const tall = () =>
+      deck(page)
+        .locator("[data-deck]")
+        .evaluate((el: HTMLElement) => el.offsetHeight);
+    await openCard(page, "how");
+    const before = await tall();
+    await expect(controls(page).locator("[data-turn]")).toHaveCount(0);
+    for (const id of cardIds.slice(1)) {
+      await openCard(page, id);
+      await expect(front(page).locator("math:visible")).toHaveCount(0);
+      await controls(page)
+        .getByRole("button", { name: "Why it's true" })
+        .click();
+      await expect(front(page).locator("math").first()).toBeVisible();
+      expect(await tall()).toBe(before);
+    }
+  });
+}
+
+test("on a phone, each card and its controls fit on the screen together", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const height = () =>
-    deck(page).evaluate((el: HTMLElement) => el.offsetHeight);
-  await openCard(page, "how");
-  const before = await height();
-  await expect(controls(page).locator("[data-turn]")).toHaveCount(0);
-  for (const id of cardIds.slice(1)) {
-    await openCard(page, id);
-    await expect(front(page).locator("math:visible")).toHaveCount(0);
-    await controls(page).getByRole("button", { name: "Why it's true" }).click();
-    await expect(front(page).locator("math").first()).toBeVisible();
-    expect(await height()).toBe(before);
+  for (const [width, height] of [
+    [390, 664],
+    [375, 667],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await arriveAt(page, "/#model-unfurl");
+    await openDeck(page);
+    for (const id of cardIds) {
+      await openCard(page, id);
+      await expect(async () => {
+        const [card, dock] = await Promise.all([
+          front(page).boundingBox(),
+          controls(page).boundingBox(),
+        ]);
+        expect(card!.y).toBeGreaterThanOrEqual(0);
+        expect(card!.y + card!.height).toBeLessThanOrEqual(dock!.y + 1);
+        expect(dock!.y + dock!.height).toBeLessThanOrEqual(height);
+      }).toPass();
+    }
   }
 });
 
-test("on a phone, playing a board brings it clear of the tabs and the controls", async ({
+test("on a phone, closing the deck puts you back where you were", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 664 });
-  for (const [id, name] of [
-    ["chain", "Play the chain"],
-    ["hardest", "Show the 6"],
-  ] as const) {
-    await openCard(page, id);
-    // The top of the card is under the site's bars, and the rest runs off the screen.
-    await front(page).evaluate((card) => {
-      const { top } = card.getBoundingClientRect();
-      window.scrollBy({ top: top - 130, behavior: "instant" });
-    });
-    await controls(page).getByRole("button", { name }).click();
-    await expect(async () => {
-      const [strip, board, dock] = await Promise.all([
-        page.locator("[data-strip]").boundingBox(),
-        front(page).locator("[data-board]").boundingBox(),
-        controls(page).boundingBox(),
-      ]);
-      expect(board!.y).toBeGreaterThanOrEqual(strip!.y + strip!.height);
-      expect(board!.y + board!.height).toBeLessThanOrEqual(dock!.y);
-      expect(dock!.y + dock!.height).toBeLessThanOrEqual(665);
-    }).toPass();
-  }
+  await cover(page).scrollIntoViewIfNeeded();
+  await openDeck(page);
+  const before = await page.evaluate(() => window.scrollY);
+  await openCard(page, "chain");
+  await deck(page).locator("[data-sheet] [data-close]").click();
+  await expect(deck(page).locator("[data-sheet]")).toBeHidden();
+  await expect(cover(page)).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
 test("on a laptop, the controls never slide over the links under them", async ({
@@ -104,7 +136,7 @@ test("on a laptop, the controls never slide over the links under them", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 700 });
   await openCard(page, "how");
-  const links = deck(page).locator(".links");
+  const links = deck(page).locator(".panel .links");
   for (let i = 0; i < 12; i++) {
     const [dock, under] = await Promise.all([
       controls(page).boundingBox(),

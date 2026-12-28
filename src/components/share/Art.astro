@@ -8,11 +8,12 @@ import product from "../../assets/drawings/share/product.webp";
 import dev from "../../assets/drawings/title/dev.webp";
 import lead from "../../assets/drawings/title/lead-john.webp";
 import puzzle from "../../assets/drawings/title/puzzle.webp";
-import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
 import { shareCard, type ShareId } from "../../data/share";
 import Drawing from "../ui/Drawing.astro";
 import { QUATREFOIL } from "./art";
-import { board } from "./unfurl";
+import { lidFoil, phoneFoil } from "./foil";
+import Foil from "./Foil.astro";
+import { board, nameMark } from "./unfurl";
 
 /* John on a share card or a link picture: the drawing its part of the site uses, with
    the two things the site draws on top of one. The product mind and the UX designer have
@@ -22,8 +23,10 @@ interface Props {
   id: ShareId;
   /** How wide it is drawn, as on an <img>. */
   sizes: string;
+  /** With foil on what he is holding, for a card that leans. */
+  foil?: boolean;
 }
-const { id, sizes } = Astro.props;
+const { id, sizes, foil } = Astro.props;
 const drawings: Record<ShareId, ImageMetadata> = {
   dev,
   lead,
@@ -45,8 +48,14 @@ const screen = {
   h: 0.75478 * 1400,
 };
 const size = 0.84 * screen.w;
-const word = { w: 0.5 * screen.w, h: (0.5 * screen.w * 78) / 272.08 };
-const top = screen.y + (screen.h - (word.h + 64 + size)) / 2;
+const word = { w: 0.76 * screen.w, h: (0.76 * screen.w * 78) / 272.08 };
+const top = screen.y + (screen.h - (word.h + 56 + size)) / 2;
+/* The ™ hangs past the end, so the letters sit in the middle and not the whole mark. */
+const name = [
+  screen.x + (screen.w - word.w) / 2 + 0.045 * word.w,
+  top,
+  word.w,
+] as const;
 ---
 
 <span
@@ -62,20 +71,16 @@ const top = screen.y + (screen.h - (word.h + 64 + size)) / 2;
   )}
   {id === "puzzle" && (
     <svg class="sc-over" viewBox="0 0 1720 1400" aria-hidden="true">
-      <image
-        href={wordmark}
-        x={screen.x + (screen.w - word.w) / 2 + 0.045 * word.w}
-        y={top}
-        width={word.w}
-        height={word.h}
-      />
       <Fragment
-        set:html={board(
-          screen.x + (screen.w - size) / 2,
-          top + word.h + 64,
-          size,
-        )}
+        set:html={
+          nameMark(...name) +
+          board(screen.x + (screen.w - size) / 2, top + word.h + 56, size)
+        }
       />
     </svg>
   )}
+  {foil && id === "dev" && (
+    <Foil {...lidFoil(src.width, src.height, 0.082 * src.width)} />
+  )}
+  {foil && id === "puzzle" && <Foil {...phoneFoil(1720, 1400, ...name)} />}
 </span>

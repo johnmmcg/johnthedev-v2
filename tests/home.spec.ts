@@ -260,6 +260,8 @@ test("going back up with the keyboard, nothing in focus is under the bars", asyn
       const hidden = await page.evaluate(() => {
         const el = document.activeElement!;
         if (!el.closest("main") || el.closest("[data-strip]")) return "";
+        // The bar goes away at the top of the page.
+        if (el.closest("[data-first-screen]")) return "";
         const { top, bottom, height } = el.getBoundingClientRect();
         const strip = el.closest("dev-models")?.querySelector("[data-strip]");
         const bar = document.querySelector("[data-bar]")!;

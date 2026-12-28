@@ -172,7 +172,8 @@ test.describe("the dialog", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await open(page, page.locator("[data-first-screen] [data-share]"), "dev");
-    const foil = side(page, "front").locator(".sc-foil");
+    // The mark on the laptop, which is over the drawing and not behind it.
+    const foil = side(page, "front").locator(".sc-foil").last();
     await page.mouse.move(2, 2);
     await expect(foil).toHaveCSS("opacity", "0");
     const box = (await side(page, "front").boundingBox())!;

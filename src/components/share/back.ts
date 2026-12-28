@@ -106,11 +106,19 @@ function vote(field: string, [down, up]: Drawn["hands"]) {
   );
 }
 
-/* The foil on these two: his busiest days, and the label on each page. */
+/* The foil on these two: his busiest days, and each page's label and picture. */
 export const devFoil = () => squares("#fff", `<path d="${commits()[4]}"/>`);
 export const productFoil = () =>
-  [204, 426]
-    .map((x, i) => at(x, 58, 3.75, label("AB"[i], "#fff", "#000")))
+  [47, 24.5]
+    .map((y, i) =>
+      at(
+        [204, 426][i],
+        58,
+        3.75,
+        label("AB"[i], "#fff", "#000") +
+          `<rect x="9" y="${y + 1}" width="38" height="16" rx="1" fill="#ccc"/>`,
+      ),
+    )
     .join("");
 
 /** The picture on a card's back. */
@@ -127,7 +135,7 @@ export function backBand(id: ShareId, field: string, drawn: Drawn) {
       case "designer":
         return designerBack();
       case "puzzle":
-        return lockup(ground);
+        return lockup(mix(field, INK, 0.17));
       case "resume":
         return resumeBack();
       case "ai":

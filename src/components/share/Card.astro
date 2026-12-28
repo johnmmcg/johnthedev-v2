@@ -7,6 +7,7 @@ import {
 } from "../../data/share";
 import { qr } from "../../lib/qr";
 import Art from "./Art.astro";
+import Foil from "./Foil.astro";
 import Words from "./Words.astro";
 import { agents, overHead, QUATREFOIL, staff, type Standing } from "./art";
 import { backBand } from "./back";
@@ -38,6 +39,7 @@ const ROW: Standing[] = [
 const behind =
   motif(id, "card", card.field) +
   (id === "resume" ? overHead() : id === "ai" ? staff(476, 26, 0, 1000) : "");
+const shine = frontFoil(id);
 const pictures = await drawn();
 const over = id === "ai" ? agents(ROW, id) : "";
 
@@ -86,12 +88,8 @@ const eyes = [
                   set:html={behind}
                 />
               )}
-              <i
-                class="sc-foil"
-                style={`--sc-foil: ${frontFoil(id)}`}
-                aria-hidden="true"
-              />
-              <Art id={id} sizes="16rem" />
+              {shine && <Foil {...shine} />}
+              <Art id={id} sizes="16rem" foil />
               {id === "resume" && (
                 <>
                   <span class="sc-year sc-first">2013</span>
@@ -125,11 +123,9 @@ const eyes = [
                 aria-hidden="true"
                 set:html={backBand(id, card.field, pictures)}
               />
-              <i
-                class="sc-foil"
-                style={`--sc-foil: ${backFoil(id, pictures)}`}
-                aria-hidden="true"
-              />
+              {backFoil(id, pictures).map((layer) => (
+                <Foil {...layer} />
+              ))}
             </div>
             <button
               class="sc-code"

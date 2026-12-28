@@ -1,49 +1,78 @@
-/* The foil on a share card: a few small things on each side that shine like a holographic
-   sticker while the card leans, and are as they were drawn when it rests. What shines is
-   white here and the rest is black, and styles/share-card.css lays the foil through it as a
-   mask. Only small things: a plate, a note, or a whole pattern in foil is too much.
+/* The foil on a share card: a few things on each side that shine like a holographic sticker
+   while the card leans, and are as they were drawn when it rests. What shines is white here
+   and the rest is black, with a gray for a larger thing that keeps some of its own color,
+   and styles/share-card.css lays the foil through it as a mask.
 
-   In front it is part of what is behind him, and the title, which needs no mask. On the
-   back it is part of the picture. */
+   The title shines too, and needs no mask. */
 import type { ShareId } from "../../data/share";
-import { blacked, overHead, staff } from "./art";
+import { overHead, QUATREFOIL, staff } from "./art";
 import { devFoil, productFoil } from "./back";
-import { designerFoil } from "./designer";
+import { designerChecks, designerTiles } from "./designer";
 import { motif } from "./front";
 import type { Drawn } from "./pictures";
 import { resumeFoil } from "./resume";
 import { sheetMusic } from "./score";
-import { cardFoil, lockupFoil } from "./unfurl";
+import { edgeFoil, frameFoil, lockupFoil, nameMark } from "./unfurl";
 
-const url = (w: number, h: number, inner: string) =>
-  `url("data:image/svg+xml,${encodeURIComponent(
+/** One layer. `deep` is for what is drawn in ink, so it still reads. */
+export type Foil = { mask: string; deep?: boolean };
+
+const foil = (w: number, h: number, inner: string, deep = false): Foil => ({
+  mask: `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${inner}</svg>`,
-  )}")`;
+  )}")`,
+  deep,
+});
+const front = (inner: string, deep = false) => foil(1000, 1120, inner, deep);
+const back = (inner: string, deep = false) => foil(840, 386, inner, deep);
 
 /** What is cut out of the bubbles, windows, and notes, and not what it is cut from. */
-const cutOut = (id: ShareId) => motif(id, "card", "#fff", () => "#000");
-/** All of what is behind him, for the two where that is already small. */
-const drawnThin = (id: ShareId) => motif(id, "card", "#000", () => "#fff");
-const FRONTS: Partial<Record<ShareId, () => string>> = {
+const cutOut = (id: ShareId) => front(motif(id, "card", "#fff", () => "#000"));
+
+const FRONTS: Partial<Record<ShareId, () => Foil>> = {
   lead: () => cutOut("lead"),
   dev: () => cutOut("dev"),
   product: () => cutOut("product"),
-  designer: () => drawnThin("designer"),
-  resume: () => drawnThin("resume") + blacked(overHead()),
-  puzzle: cardFoil,
-  ai: () => staff(476, 26, 0, 1000, "#fff", 4),
+  designer: () => front(motif("designer", "card", "#000", () => "#fff")),
+  resume: () => front(overHead(true)),
+  puzzle: () => front(edgeFoil()),
+  ai: () => front(staff(476, 26, 0, 1000, "#fff", 4), true),
 };
-/** The front's, over what is behind him. */
-export const frontFoil = (id: ShareId) => url(1000, 1120, FRONTS[id]?.() ?? "");
+/** Behind him. */
+export const frontFoil = (id: ShareId) => FRONTS[id]?.();
 
-const BACKS: Partial<Record<ShareId, () => string>> = {
-  dev: devFoil,
-  product: productFoil,
-  designer: designerFoil,
-  puzzle: lockupFoil,
-  resume: resumeFoil,
-  ai: () => sheetMusic(true),
-};
-/** The back's, over its picture. */
-export const backFoil = (id: ShareId, { stripes }: Drawn) =>
-  id === "lead" ? `url("${stripes}")` : url(840, 386, BACKS[id]?.() ?? "");
+/** On what he is holding: the mark on the dev's laptop, and unfurl's name on the phone, both
+    where Art.astro draws them, in a box as big as the drawing. */
+export const lidFoil = (w: number, h: number, across: number) =>
+  foil(
+    w,
+    h,
+    `<svg x="${0.4989 * w - across / 2}" y="${0.8129 * h - across / 2}" width="${across}" height="${across}" viewBox="2 2 44 44"><path fill="#fff" d="${QUATREFOIL}"/></svg>`,
+  );
+export const phoneFoil = (
+  w: number,
+  h: number,
+  ...at: [x: number, y: number, w: number]
+) => foil(w, h, nameMark(...at, "#fff"), true);
+
+/** Over the picture on the back. */
+export function backFoil(id: ShareId, { stripes }: Drawn): Foil[] {
+  switch (id) {
+    case "lead":
+      return [{ mask: `url("${stripes}")` }];
+    case "dev":
+      return [back(devFoil())];
+    case "product":
+      return [back(productFoil())];
+    case "designer":
+      return [back(designerTiles()), back(designerChecks(), true)];
+    case "resume":
+      return [back(resumeFoil())];
+    case "puzzle":
+      return [back(frameFoil()), back(lockupFoil(), true)];
+    case "ai":
+      return [back(sheetMusic(true), true)];
+    default:
+      return [];
+  }
+}

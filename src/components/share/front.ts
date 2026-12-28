@@ -91,12 +91,15 @@ export function motif(
         .join("");
     }
     case "designer": {
-      /* The dots of a design canvas: one even field under the title, edge to edge. */
-      const [h, from, r] = card ? [1120, 410, 5.5] : [431, 228, 3.3];
+      /* The dots of a design canvas: one even field, edge to edge. */
+      const [h, r] = card ? [1120, 5.5] : [431, 3.3];
       let dots = "";
       for (let y = 20; y < h; y += 60) {
-        if (y - 6 < from) continue;
-        for (let x = 20; x < 1000; x += 60) dots += dot(x, y, r, tone(0.16));
+        for (let x = 20; x < 1000; x += 60) {
+          /* A link picture's screens have the canvas to themselves. */
+          if (!card && y > 250 && x > 50 && x < 490) continue;
+          dots += dot(x, y, r, tone(0.16));
+        }
       }
       return dots + canvas(where, tone, field);
     }

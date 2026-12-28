@@ -9,6 +9,7 @@ import TeamCall from "../components/sections/lead/TeamCall.astro";
 import Principles from "../components/sections/principles/index.astro";
 import Quotes from "../components/sections/quotes/index.astro";
 import Drawing from "../components/ui/Drawing.astro";
+import Steam from "../components/ui/Steam.astro";
 import { skillPage } from "../data/ai";
 import Models from "../plans/b/Models.astro";
 import Also from "../plans/d/Also.astro";
@@ -45,12 +46,21 @@ import Standard from "../plans/Standard.astro";
     more="What I build, with demos"
     flush
   >
-    <div class="picture" slot="side">
+    <div class="picture" slot="side" data-desk>
       <Drawing
         src={desk}
         alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code. A mug of coffee sits on his right."
         sizes="(min-width: 60rem) 620px, 100vw"
         widths={[400, 620, 780, 1170, 1400]}
+      />
+      <Steam
+        viewBox="0 0 1570 965"
+        from={[
+          [1408, 566],
+          [1434, 560],
+          [1460, 566],
+        ]}
+        size={1.35}
       />
     </div>
     <div class="flow">
@@ -106,7 +116,17 @@ import Standard from "../plans/Standard.astro";
   <Also />
 </Home>
 
+<script>
+  import { whileInView } from "../lib/in-view";
+
+  // Steam.
+  whileInView(document.querySelector<HTMLElement>("[data-desk]")!);
+</script>
+
 <style>
+  .picture {
+    position: relative;
+  }
   .picture :global(img) {
     width: 100%;
   }

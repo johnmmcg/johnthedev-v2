@@ -139,6 +139,7 @@
 /* A pattern runs on behind these titles, so their letters have a soft edge of the card's
    color. */
 [data-share-card="puzzle"] .sc-title,
+[data-share-card="designer"] .sc-title,
 [data-share-card="coffee"] .sc-title {
   text-shadow:
     0 0 0.05em var(--sc-field),
@@ -373,6 +374,10 @@
   transition: opacity var(--light-time);
   pointer-events: none;
 }
+/* Safari lets a sliver of it past the edge of its mask. */
+.sc-art .sc-foil {
+  clip-path: inset(4px);
+}
 .sc-words .sc-foil {
   top: -8cqw;
   left: -8cqw;
@@ -401,14 +406,7 @@
   translate: calc(var(--lean-x) * -32cqw + var(--lean-y) * 12cqw) 0;
 }
 
-[data-share-card="ai"] .sc-foil,
-:is(
-    [data-share-card="puzzle"],
-    [data-share-card="resume"],
-    [data-share-card="designer"]
-  )
-  .sc-words
-  .sc-foil {
+.sc-deep {
   --sc-foil-colors: var(--sc-foil-deep);
   --sc-foil-glint: rgb(255 255 255 / 0.45);
 }
@@ -438,6 +436,32 @@
   pointer-events: none;
 }
 
+/* The selection line under "UX designer", and its two handles. */
+.sc-line {
+  display: none;
+}
+.sc-lean .sc-line {
+  --handle: max(5px, 0.13em);
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.3em);
+  right: 0;
+  left: 0;
+  display: block;
+  height: var(--handle);
+  background: repeating-linear-gradient(115deg, var(--sc-foil-pale))
+    calc(var(--lean-x) * 40cqw + var(--lean-y) * 16cqw) 0 / 300cqw 100%;
+  mask:
+    linear-gradient(#000 0 0) 0 50% / var(--handle) 100% no-repeat,
+    linear-gradient(#000 0 0) 100% 50% / var(--handle) 100% no-repeat,
+    linear-gradient(#000 0 0) 0 50% / 100% max(1.5px, 0.04em) no-repeat;
+  opacity: calc(min(1, var(--light) * 1.7) * var(--sc-foil-most));
+  transition:
+    opacity var(--light-time),
+    background-position var(--lean-time);
+  pointer-events: none;
+}
+
 /* ---------- still ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sc-lean {
@@ -445,6 +469,7 @@
   }
   .sc-glare,
   .sc-foil,
+  .sc-lean .sc-line,
   .sc-lean .sc-word [data-word]::before {
     display: none;
   }
@@ -452,6 +477,7 @@
 @media (prefers-contrast: more), (forced-colors: active) {
   .sc-glare,
   .sc-foil,
+  .sc-lean .sc-line,
   .sc-lean .sc-word [data-word]::before {
     display: none;
   }

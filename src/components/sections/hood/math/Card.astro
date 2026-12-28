@@ -450,6 +450,15 @@ const marks = {
       text-align: center;
     }
 
+    /* Over the whole screen of a phone (index.astro), a card gives up some of its air. */
+    @container deck (max-width: 37.99rem) {
+      .inside {
+        gap: 0.5rem;
+      }
+      .foot {
+        padding-block: 0.5rem;
+      }
+    }
     @media (max-width: 22.49rem) {
       .inside {
         padding: 0.5rem;

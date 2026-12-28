@@ -8,10 +8,10 @@ const GREEN = "#62b88f";
 // ---------- behind him ----------
 type Tone = (part: number) => string;
 /** On the card, he is what's selected: a frame around him with a square on each corner. */
-function selected(tone: Tone, field: string) {
+function selected(tone: Tone) {
   const deep = tone(0.27);
   const square = (x: number, y: number) =>
-    `<rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="5" fill="${field}" stroke="${deep}" stroke-width="9"/>`;
+    `<rect x="${x - 19}" y="${y - 19}" width="38" height="38" rx="5" fill="${deep}" stroke="${deep}" stroke-width="9"/>`;
   return (
     `<path d="M80 1160V440H920V1160" ${ROUND} stroke="${deep}" stroke-width="9"/>` +
     square(80, 440) +
@@ -58,7 +58,7 @@ function flow(tone: Tone, field: string) {
 }
 /** What goes over the canvas's dots. */
 export const canvas = (where: Where, tone: Tone, field: string) =>
-  (where === "card" ? selected : flow)(tone, field);
+  where === "card" ? selected(tone) : flow(tone, field);
 
 // ---------- the back ----------
 const inked = (inner: string, width = 5) =>
@@ -115,6 +115,13 @@ export function designerBack() {
         .join(""),
   );
 }
-/** Its foil: the checks. */
-export const designerFoil = () =>
+/** Its foil: the tiles around their icons, and the checks. */
+export const designerTiles = () =>
+  rows
+    .map(
+      (y, i) =>
+        `<g stroke="#000" stroke-width="5">${box(left[i], y - size / 2, size, size, 26, "#ccc")}<g ${ROUND} transform="translate(${left[i] + size / 2} ${y}) scale(1.2)" stroke-width="4.200"><g fill="#000">${icons[i]}</g></g></g>`,
+    )
+    .join("");
+export const designerChecks = () =>
   `<g ${ROUND}>${rows.map((y) => check(y, "#fff")).join("")}</g>`;

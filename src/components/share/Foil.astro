@@ -1,0 +1,13 @@
+---
+import type { Foil } from "./foil";
+
+/* One layer of foil over what it is laid on. styles/share-card.css has the shine. */
+type Props = Foil;
+const { mask, deep } = Astro.props;
+---
+
+<i
+  class:list={["sc-foil", deep && "sc-deep"]}
+  style={`--sc-foil: ${mask}`}
+  aria-hidden="true"
+></i>

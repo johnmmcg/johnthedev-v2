@@ -23,6 +23,7 @@ const card = shareCard(id);
         ) : (
           <span class="title-mark" data-mark={mark} data-word={word}>
             {word}
+            {mark === "designer" && <i class="sc-line" aria-hidden="true" />}
           </span>
         ),
       )}

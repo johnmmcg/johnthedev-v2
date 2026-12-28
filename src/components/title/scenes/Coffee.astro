@@ -6,6 +6,7 @@ import scale from "../../../assets/drawings/title/coffee-scale.webp";
 import v60 from "../../../assets/drawings/title/coffee-v60.webp";
 import { plank, SHELF, TABLE } from "../../share/coffee";
 import Drawing from "../../ui/Drawing.astro";
+import Steam from "../../ui/Steam.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
 
@@ -160,12 +161,20 @@ const small = {
         pathLength="1"
         d="M464 647C473 652 480 664 481 690L481 739"
       ></path>
-      <g class="steam">
-        <path d="M452 690c-9-16 9-27 0-44s9-28 0-46"></path>
-        <path d="M478 682c-10-18 10-31 0-51s10-32 0-52"></path>
-        <path d="M504 690c-9-16 9-27 0-44s9-28 0-46"></path>
-      </g>
     </svg>
+    {/* The carafe is always half full, so it always steams, up through the V60. */}
+    <div class="steam">
+      <Steam
+        viewBox="0 0 1000 1000"
+        from={[
+          [452, 690],
+          [478, 682],
+          [504, 690],
+        ]}
+        size={1.15}
+        takes={4.6}
+      />
+    </div>
   </SceneFigure>
 </TitleScene>
 
@@ -333,13 +342,15 @@ const small = {
     user-select: none;
   }
   .base,
-  .pour {
+  .pour,
+  .steam {
     position: absolute;
     inset: 0 0 auto;
     width: 100%;
     aspect-ratio: 1;
   }
   .base,
+  .steam,
   .prop {
     pointer-events: none;
   }
@@ -692,7 +703,7 @@ const small = {
     width: 17.5cqw;
   }
 
-  /* ---------- water and steam ---------- */
+  /* ---------- water ---------- */
   .pour {
     overflow: visible;
     fill: none;
@@ -724,52 +735,13 @@ const small = {
       opacity: 1;
     }
   }
-  .steam {
-    opacity: 0;
-    stroke: var(--unfurl-cream);
-    stroke-width: 5;
-    transition: opacity 1.2s var(--ease);
-  }
-  :global([data-pouring]) .steam {
-    opacity: 1;
-    transition-delay: 0.6s;
-  }
-  .steam path {
-    opacity: 0;
-  }
-  :global([data-pouring]) .steam path {
-    animation: steam 2.6s var(--ease) infinite;
-  }
-  .steam path:nth-child(2) {
-    animation-delay: 0.5s;
-  }
-  .steam path:nth-child(3) {
-    animation-delay: 1s;
-  }
-  :global([data-paused])
-    :is(.steam path, .water, .stream, .drop, .ripple, .coffee svg) {
+  :global([data-paused]) :is(.water, .stream, .drop, .ripple, .coffee svg) {
     animation-play-state: paused;
-  }
-  @keyframes steam {
-    from {
-      transform: translateY(14px);
-      opacity: 0;
-    }
-    35% {
-      opacity: 0.6;
-    }
-    to {
-      transform: translateY(-34px);
-      opacity: 0;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     :global([data-pouring]) .water {
       stroke-dashoffset: 0;
       opacity: 1;
-    }
-    :global([data-pouring]) .steam path {
-      opacity: 0.45;
     }
   }
 
