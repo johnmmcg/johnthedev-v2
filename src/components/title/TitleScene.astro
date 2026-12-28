@@ -163,14 +163,14 @@ const alone = !titleNames[title].includes(" ");
   }
 
   /* dev is typed at a prompt: the cursor blinks twice on its own, holds still for the
-     three keys, then keeps blinking. The header's copy does neither. */
+     three keys, then blinks five more times and rests. The header's copy does neither. */
   [data-scene="dev"] :global(.title-mark) {
     animation: type 1910ms step-end backwards;
   }
   [data-scene="dev"] :global(.title-mark::after) {
     animation:
       blink 700ms step-end 2,
-      blink 1.1s step-end 2.45s infinite;
+      blink 1.1s step-end 2.45s 5;
   }
   /* The keys land at 1600, 1730 and 1910ms. */
   @keyframes type {

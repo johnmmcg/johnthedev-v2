@@ -34,6 +34,16 @@ const shades =
         <path d="M33.742 14.258A10 10 0 1 1 33.742 33.742A10 10 0 1 1 14.258 33.742A10 10 0 1 1 14.258 14.258A10 10 0 1 1 33.742 14.258Z"></path>
       </svg>
     ))}
+    <script is:inline>
+      /* The mark would float on its own while the drawing is on its way. */
+      (() => {
+        const figure = document.currentScript.parentElement;
+        const drawing = figure.querySelector("img");
+        if (drawing.complete) return;
+        figure.dataset.late = "";
+        drawing.addEventListener("load", () => delete figure.dataset.late);
+      })();
+    </script>
   </SceneFigure>
 </TitleScene>
 
@@ -198,6 +208,9 @@ const shades =
     translate: -50% -50%;
     overflow: visible;
     fill: var(--unfurl-cream);
+  }
+  :global([data-late]) > .lid {
+    visibility: hidden;
   }
   /* The blur is on the whole picture because Safari skips it on a part of one. */
   .glow {
