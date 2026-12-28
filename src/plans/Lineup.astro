@@ -94,7 +94,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
 
 <script>
   /* One stop is open at a time: press it, or on a wide screen move the mouse onto it. */
-  const HOVER_MS = 70;
+  const HOVER_MS = 25;
 
   class PlanLineup extends HTMLElement {
     connectedCallback() {
@@ -178,7 +178,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
      edge cuts it at the collar. As the row opens he grows to his full size with it. */
   .stop {
     --him: 9rem;
-    --grow: 620ms cubic-bezier(0.4, 0, 0.15, 1);
+    --grow: 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .stop :global(picture) {
     position: absolute;
@@ -212,8 +212,8 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     opacity: 1;
     translate: 0 0;
     transition:
-      opacity var(--t2) var(--ease) 380ms,
-      translate var(--t2) var(--ease) 380ms;
+      opacity var(--t2) var(--ease) 160ms,
+      translate var(--t2) var(--ease) 160ms;
   }
   .talk.phone {
     right: calc(var(--side) - 0.5rem);
@@ -235,7 +235,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     visibility: hidden;
     transition:
       grid-template-rows var(--grow),
-      visibility 0s linear 620ms;
+      visibility 0s linear 360ms;
   }
   [data-open] .fold,
   :global(html:not([data-js])) .fold {
@@ -374,7 +374,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       opacity: 1;
       visibility: visible;
       transition:
-        opacity var(--t2) var(--ease) 180ms,
+        opacity var(--t1) var(--ease) 90ms,
         visibility 0s;
     }
     .org {

@@ -445,3 +445,18 @@ const unreadable = (parts: Locator) =>
       })
       .map((el) => el.id || el.textContent!.trim().slice(0, 60)),
   );
+
+test("the header lights no section until the page is in one", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 860 });
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, 60));
+  const lit = page.locator("[data-section-nav] [aria-current]");
+  await expect(page.locator("[data-bar]")).not.toHaveAttribute("inert");
+  await expect(lit).toHaveCount(0);
+  await page.locator("[data-section-nav] a[data-to=principles]").click();
+  await expect(lit).toHaveText("principles");
+  await page.getByRole("link", { name: "Back to top", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});

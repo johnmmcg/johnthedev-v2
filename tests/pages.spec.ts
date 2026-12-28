@@ -70,7 +70,8 @@ test("every link inside the site leads somewhere", async ({
     if (!ids.has(path)) {
       const response = await request.get(path);
       expect.soft(response.status(), `${link}, linked from ${from}`).toBe(200);
-    } else if (hash) {
+    } else if (hash && hash !== "top") {
+      // "#top" is the top of any page, with or without that id.
       const known = ids.get(path)!.has(decodeURIComponent(hash));
       expect.soft(known, `${link}, linked from ${from}`).toBe(true);
     }

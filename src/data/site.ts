@@ -42,8 +42,6 @@ export type SectionInfo = {
   name: string;
   title?: TitleId;
   under?: string;
-  /** The header names it, and the row of links has no room for it. */
-  unlisted?: boolean;
 };
 
 export const sections: readonly SectionInfo[] = [
@@ -53,7 +51,7 @@ export const sections: readonly SectionInfo[] = [
   { id: "hood", name: "under the hood", under: "dev" },
   { id: "ai", name: "AI" },
   { id: "references", name: "references" },
-  { id: "principles", name: "principles", unlisted: true },
+  { id: "principles", name: "principles" },
   { id: "also", name: "also John" },
   { id: "hi", name: "say hi" },
 ];

@@ -5,15 +5,24 @@ import SectionNav from "./SectionNav.astro";
 /* The homepage's header. It isn't there on the first screen: as soon as the page scrolls,
    "John the ___" leaves the first screen and becomes it (lib/title-flight.ts).
 
-   On wide screens the title goes back to the top and the sections sit in a row. Below
+   On wide screens the title goes back to the top, and says so when you reach for it. The
+   sections sit in a row next to it. Below
    73rem the title is a button that opens them. The round menu next to it is SiteMenu.
    Without script there is no header, and the page reads fine without one. */
 ---
 
 <header class="bar" data-bar inert>
   <a class="home" href="#top">
-    <HeaderTitle />
-    <span class="sr-only">, back to the top</span>
+    <span class="here">
+      <HeaderTitle />
+    </span>
+    <span class="sr-only">, back to top</span>
+    <span class="back" aria-hidden="true">
+      <svg viewBox="0 0 12 12">
+        <path d="M6 11V1.500M1.500 6L6 1.500 10.500 6"></path>
+      </svg>
+      Back to top
+    </span>
   </a>
   <button
     class="open"
@@ -120,6 +129,44 @@ import SectionNav from "./SectionNav.astro";
     }
     .open {
       display: none;
+    }
+    /* One slides up and out as the other follows it, as between two names (header.ts). */
+    .here,
+    .back {
+      transition:
+        opacity var(--t2) var(--ease),
+        transform var(--t2) var(--ease);
+    }
+    .back {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      line-height: 1.4;
+      letter-spacing: -0.012em;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(0.8em);
+    }
+    .home:is(:hover, :focus-visible) .here {
+      opacity: 0;
+      transform: translateY(-0.8em);
+    }
+    .home:is(:hover, :focus-visible) .back {
+      opacity: 1;
+      transform: none;
+    }
+    /* The flight measures the name where it rests. */
+    :global(html[data-flying]) .home :is(.here, .back) {
+      transition: none;
+    }
+    :global(html[data-flying]) .home .here {
+      transform: none;
+    }
+    :global(html[data-flying]) .home .back {
+      opacity: 0;
     }
   }
 </style>

@@ -77,22 +77,22 @@ export function startHeader(bar: HTMLElement) {
   dismissable(bar, { isOpen, close: () => setOpen(false), opener });
 
   // ---------- where you are ----------
-  /** On the first screen that is the section of the title you picked. */
+  /** On the first screen the bar carries the title you picked, and no section is lit. */
   const picked = () =>
     [...sections, ...cards].find((s) => s.title === currentTitle())!.id;
 
   function show() {
     const { section, menu } = currentSection();
-    const id = menu ?? picked();
     // A section the menu does not list still has a name of its own.
     const own = sections.some((s) => s.id === section && s.under);
-    for (const names of titles) swap(names, own ? section! : id);
-    if (!links.some((link) => link.dataset.to === id)) {
+    for (const names of titles)
+      swap(names, own ? section! : (menu ?? picked()));
+    if (!links.some((link) => link.dataset.to === menu)) {
       nav.style.setProperty("--mark-width", "0px");
       opener.style.removeProperty("--dot");
     }
     for (const link of links) {
-      if (link.dataset.to !== id) {
+      if (link.dataset.to !== menu) {
         link.removeAttribute("aria-current");
         continue;
       }
