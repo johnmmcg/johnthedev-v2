@@ -2,13 +2,15 @@
 
    It is a real <dialog>, so Escape closes it and the page behind it is out of reach. A
    press outside the panel and the close button close it too, and focus goes back to the
-   button that opened it.
+   button that opened it. On a phone it can be dragged down to close too
+   (lib/sheet-drag.ts).
 
    The card in it leans (lib/lean.ts), turns over on a press or on "Turn it over", and on
    its back the code grows when pressed, so a phone across a table can read it. */
 import styles from "../styles/share.css?url";
 import { startLean } from "./lean";
 import { reducedMotion } from "./motion";
+import { startSheetDrag } from "./sheet-drag";
 
 const TURN = { duration: 640, easing: "cubic-bezier(0.45, 0, 0.25, 1)" };
 const COPIED_MS = 1600;
@@ -199,7 +201,8 @@ function wire(sheet: HTMLDialogElement) {
   }
 
   // ---------- ways out ----------
-  find("[data-share-close]").addEventListener("click", () => sheet.close());
+  const leave = startSheetDrag(sheet, find("[data-share-panel]"));
+  find("[data-share-close]").addEventListener("click", leave);
   /* A press outside the panel lands on the dialog itself. A drag that starts on the card
      and ends out there isn't one. */
   let outside = false;
@@ -207,7 +210,7 @@ function wire(sheet: HTMLDialogElement) {
     outside = event.target === sheet;
   });
   sheet.addEventListener("click", (event) => {
-    if (outside && event.target === sheet) sheet.close();
+    if (outside && event.target === sheet) void leave();
   });
   sheet.addEventListener("close", () => {
     reset();

@@ -260,7 +260,6 @@ import Skills from "./Skills.astro";
     border-radius: 0.875rem;
     box-shadow: inset 0 0 0 1.5px var(--ink);
     line-height: 1.4;
-    text-wrap: pretty;
   }
   .ai b {
     display: inline-block;
@@ -292,7 +291,13 @@ import Skills from "./Skills.astro";
   @media screen {
     :global(html[data-js]) .timeline {
       --band: 11.5rem;
-      --bust: clamp(8.5rem, 41vw, 12rem);
+      /* timeline.ts sets --small, from 0 at the top of the list to 1 once this much of
+         it has gone under. The band gets shorter as the page moves, so there is more room
+         to read. */
+      --less: calc(var(--small, 0) * 4.5rem);
+      --tall: calc(var(--band) - var(--less));
+      --bust: calc(clamp(8.5rem, 41vw, 12rem) - var(--less) * 0.8);
+      --edge: 0 1.5px 0 var(--ink);
       grid-column: full;
       display: grid;
       grid-template-rows: var(--band) repeat(27, auto);
@@ -311,8 +316,9 @@ import Skills from "./Skills.astro";
       align-self: start;
       display: grid;
       grid-template-columns: var(--bust) minmax(0, 1fr);
-      height: var(--band);
+      height: var(--tall);
       overflow: hidden;
+      box-shadow: var(--edge);
       background: var(--stop);
       color: var(--on-stop);
       transition: opacity var(--t1) var(--ease);
@@ -335,14 +341,15 @@ import Skills from "./Skills.astro";
       position: absolute;
       right: 0;
       bottom: 0;
-      width: 12rem;
+      width: calc(12rem - var(--less));
       max-width: none;
     }
     :global(html[data-js]) figcaption {
       display: grid;
       align-content: center;
-      gap: 0.3125rem;
-      padding: 0.5rem calc(var(--pad) + 3.25rem) 0.5rem 0.25rem;
+      gap: calc(0.3125rem - var(--small, 0) * 0.1875rem);
+      padding: 0 calc(var(--pad) + 3.25rem) 0 0.25rem;
+      font-size: calc(1em - var(--small, 0) * 0.0625rem);
       line-height: 1.25;
     }
     .band {
@@ -360,7 +367,12 @@ import Skills from "./Skills.astro";
       font-weight: 600;
       text-wrap: pretty;
     }
+    /* The first line to go when the band gets shorter. */
     .band-scope {
+      max-height: calc((1 - var(--small, 0)) * 3.5rem);
+      margin-top: calc(var(--small, 0) * -0.125rem);
+      overflow: hidden;
+      opacity: calc(1 - var(--small, 0) * 2);
       font-size: var(--text-0);
       text-wrap: balance;
     }
@@ -378,10 +390,13 @@ import Skills from "./Skills.astro";
       padding-top: 1.375rem;
       border-top: 1px solid var(--rule);
       /* A step stops with the job's name behind the band, which says it too. */
-      scroll-margin-top: calc(var(--bar-h) + var(--band) - var(--named, 0px));
+      scroll-margin-top: calc(
+        var(--bar-h) + var(--band) - 4.5rem - var(--named, 0px)
+      );
     }
     :global(html[data-js]) .stop:first-child header {
       border-top: 0;
+      scroll-margin-top: calc(var(--bar-h) + var(--band));
     }
     :global(html[data-js]) .skills {
       grid-row: calc(var(--i) * 3 + 3);
@@ -393,7 +408,7 @@ import Skills from "./Skills.astro";
     }
 
     :global(html[data-js]) .rail {
-      --inset: calc((var(--band) - 6rem) / 2);
+      --inset: calc((var(--tall) - 6rem) / 2);
       --control: var(--on-field);
       position: sticky;
       top: calc(var(--bar-h) + var(--inset));
@@ -513,6 +528,7 @@ import Skills from "./Skills.astro";
       margin: calc(var(--face-top) - 1rem) 0 calc(var(--skills, 24rem) + 1rem);
       overflow: visible;
       background: none;
+      box-shadow: none;
       color: inherit;
     }
     :global(html[data-js]) .frame {
@@ -572,6 +588,7 @@ import Skills from "./Skills.astro";
     }
     :global(html[data-js]) .stop:first-child header {
       padding-top: 0.5rem;
+      scroll-margin-top: calc(var(--bar-h) + 1.5rem);
     }
     :global(html[data-js]) .did {
       min-height: calc(

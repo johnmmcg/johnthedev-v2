@@ -28,3 +28,7 @@ bun run build && bun run test
 ## Font credits
 
 [Young Serif](https://github.com/google/fonts/tree/main/ofl/youngserif) and [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk), both under the SIL Open Font License. The license texts sit next to the files in `src/assets/fonts/`.
+
+## Sound credits
+
+The rubber duck's quacks are from [Mallard Duck Quack Flying Away](https://freesound.org/s/456770/) by WavJunction.com, released under CC0.

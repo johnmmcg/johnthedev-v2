@@ -60,8 +60,7 @@ export function startLean(
       if (event.pointerId === finger) settle();
     });
   }
-  still.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse") settle();
-  });
+  // A finger leaves when something around the card takes over its drag.
+  still.addEventListener("pointerleave", settle);
   motionQuery.addEventListener("change", settle);
 }

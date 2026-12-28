@@ -4,7 +4,7 @@
 import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
 import { readBoard, readMoves, tap } from "../sections/hood/math/board";
 import { outlines } from "../sections/hood/math/shapes";
-import { at, n, type Where } from "./art";
+import { at, n, rim, type Where } from "./art";
 
 /* The circle, the diamond, and the octagon, each with its color and its arrow's. */
 const COLORS = [
@@ -101,17 +101,6 @@ function backRows(
   }
   return `<path fill="${fill}" d="${d}"/>`;
 }
-/** The disc in its middle: the fill, a ring around it, and the seal. */
-const backMedal = (
-  x: number,
-  y: number,
-  k: number,
-  fill: string,
-  ring: string,
-  mark: string,
-) =>
-  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(28 * k)}" fill="${fill}"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(23.6 * k)}" fill="none" stroke="${ring}" stroke-width="${n(1.2 * k)}"/>${at(x - 17 * k, y - 17 * k, (34 * k) / 48, seal(mark, fill))}`;
-
 // ---------- the game's name and tagline ----------
 /* "tap", "turn", and "solve" in the game's type, IBM Plex Mono SemiBold (OFL), as
    outlines 100 to the em. A shape in each color stands for each period. */
@@ -158,23 +147,34 @@ export function lockup(ground: string) {
   );
 }
 
+/* A row of its nodes under the title, one of each shape and every arrow the same way: the
+   first one's middle, how far apart, and how big. */
+const ROW = { x: 118, y: 323, apart: 170, size: 128 };
+
 /** The back of its cards, behind John, in shades of the card's color: the edge, and the rows
-    of shapes, which run on behind the title. A link picture has room for the seal on its
-    disc too. On the card he would cover all but a corner of it. */
+    of shapes, which run on behind the title. A link picture has room for a few nodes too. */
 export function cardBack(where: Where, tone: (part: number) => string) {
   const card = where === "card";
   const [w, h, k, edge] = card ? [1000, 1397, 10, 30] : [1000, 431, 6, 18];
-  /* The disc: its middle, and how big. */
-  const [mx, my, mk] = [296, 318, 3.7];
+  const { x: x0, y: y0, apart, size } = ROW;
+  const middles = card ? [] : [0, 1, 2].map((i) => x0 + i * apart);
+  /* The rows stop for them, so there is nothing small between them. */
   const clear = (x: number, y: number) =>
-    card || Math.hypot(x - mx, y - my) > 28 * mk + 2 * k;
-  const [fill, shapes, ring, mark, rim] = [0.015, 0.095, 0.12, 0.14, 0.17].map(
-    tone,
-  );
+    card || x > x0 + 2.65 * apart || Math.abs(y - y0) > size / 2 + 2 * k;
+  const [fill, shapes, nodes, edging] = [0.015, 0.095, 0.17, 0.17].map(tone);
   return (
     `<rect width="${w}" height="${h}" fill="${fill}"/>` +
     backRows(w - 2 * edge, h, k, shapes, edge, edge, clear) +
-    `<path fill="${rim}" d="M0 0V${h}H${edge}V${edge * 1.5}q0 ${-edge / 2} ${edge / 2} ${-edge / 2}H${w - 1.5 * edge}q${edge / 2} 0 ${edge / 2} ${edge / 2}V${h}H${w}V0z"/>` +
-    (card ? "" : backMedal(mx, my, mk, fill, ring, mark))
+    rim(w, h, edge, edging) +
+    middles
+      .map((middle, i) =>
+        at(
+          middle - size / 2,
+          y0 - size / 2,
+          size / 100,
+          node(i, 1, nodes, fill),
+        ),
+      )
+      .join("")
   );
 }

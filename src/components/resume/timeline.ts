@@ -1,5 +1,8 @@
 import { reducedMotion } from "../../lib/motion";
 
+/* How much shorter the phone's band gets, as in Timeline.astro. */
+const SHORTER_REM = 4.5;
+
 /* The portrait beside the text follows the stop you are reading, and so does the address.
    The buttons and the left and right arrow keys go from stop to stop. */
 export function startTimeline(timeline: HTMLElement) {
@@ -12,7 +15,9 @@ export function startTimeline(timeline: HTMLElement) {
     timeline.querySelectorAll<HTMLButtonElement>("[data-step]");
   const status = timeline.querySelector<HTMLElement>("[data-status]")!;
   const last = stops.length - 1;
+  const bar = document.querySelector<HTMLElement>("body > header")!;
 
+  let shrunk = 0;
   let current = 0;
   let moved = false;
   let frame = 0;
@@ -34,9 +39,21 @@ export function startTimeline(timeline: HTMLElement) {
     }
   }
 
+  /** On a phone the band gets shorter as the list goes under it. */
+  function shrink() {
+    const { top } = timeline.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const under = bar.offsetHeight - top;
+    const small = Math.min(1, Math.max(0, under / (SHORTER_REM * rem)));
+    if (small === shrunk) return;
+    shrunk = small;
+    timeline.style.setProperty("--small", small.toFixed(3));
+  }
+
   /** The stop whose name has passed the upper third of the screen. */
   function read() {
     frame = 0;
+    shrink();
     const now = performance.now();
     if (now < glideUntil) {
       glideUntil = now + 160;
@@ -45,7 +62,7 @@ export function startTimeline(timeline: HTMLElement) {
     }
     if (heldAt !== null && Math.abs(window.scrollY - heldAt) < 24) return;
     heldAt = null;
-    const line = parseFloat(getComputedStyle(heads[0]).scrollMarginTop);
+    const line = parseFloat(getComputedStyle(heads[1]).scrollMarginTop);
     const reach = line + 2 + (window.innerHeight - line) * 0.3;
     const passed = heads.findLastIndex(
       (head) => head.getBoundingClientRect().top <= reach,

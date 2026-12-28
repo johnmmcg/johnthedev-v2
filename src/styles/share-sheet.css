@@ -28,6 +28,7 @@
 }
 .share-sheet::backdrop {
   background: rgb(28 24 20 / 0.5);
+  opacity: var(--veil, 1);
 }
 /* The page under it holds still, where a wheel could scroll it. On a phone a page that
    can't scroll makes Safari's toolbar solid, as the principles close-up found. */
@@ -49,7 +50,19 @@
   border-radius: 1.375rem 1.375rem 0 0;
   background: var(--ss-paper);
 }
+/* The handle, on a phone: the panel can be dragged down to close it. It shares a row with
+   the close button. */
+.ss-grab {
+  grid-area: 1 / 1;
+  align-self: start;
+  width: 2.5rem;
+  height: 0.3125rem;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
 .ss-close {
+  grid-area: 1 / 1;
   display: grid;
   place-items: center;
   justify-self: end;
@@ -144,7 +157,19 @@
     min-height: 2.75rem;
   }
 }
+@media (max-width: 39.99rem) {
+  /* A finger moving down drags the panel. One taller than the screen scrolls, and then only
+     its top row drags (lib/sheet-drag.ts). */
+  .ss-grab,
+  .share-sheet:not([data-tall]) .ss-panel,
+  .share-sheet:not([data-tall]) .ss-panel .share-card {
+    touch-action: pinch-zoom;
+  }
+}
 @media (min-width: 40rem) {
+  .ss-grab {
+    display: none;
+  }
   .ss-panel {
     width: 27.5rem;
     margin: auto;

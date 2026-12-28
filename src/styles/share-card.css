@@ -141,9 +141,10 @@
   top: calc(100% + 0.08em);
 }
 
-/* The game's shapes run on behind the title, so its letters have a soft edge of the card's
+/* A pattern runs on behind these titles, so their letters have a soft edge of the card's
    color. */
-[data-share-card="puzzle"] .sc-title {
+[data-share-card="puzzle"] .sc-title,
+[data-share-card="coffee"] .sc-title {
   text-shadow:
     0 0 0.05em var(--sc-field),
     0 0 0.12em var(--sc-field),

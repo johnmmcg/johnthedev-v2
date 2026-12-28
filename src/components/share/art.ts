@@ -194,6 +194,11 @@ export const QUATREFOIL =
   "M33.742 14.258A10 10 0 1 1 33.742 33.742A10 10 0 1 1 14.258 33.742A10 10 0 1 1 14.258 14.258A10 10 0 1 1 33.742 14.258Z";
 
 // ---------- what is behind him ----------
+/** The edge of a card's back: up the left side, across the top, and down the right, with
+    round corners inside. */
+export const rim = (w: number, h: number, edge: number, color: string) =>
+  `<path fill="${color}" d="M0 0V${h}H${edge}V${edge * 1.5}q0 ${-edge / 2} ${edge / 2} ${-edge / 2}H${w - 1.5 * edge}q${edge / 2} 0 ${edge / 2} ${edge / 2}V${h}H${w}V0z"/>`;
+
 /** Where a drawing goes: on a card's front, 1000 by 1120, or in a link picture, 1000 by
     431 with the title top left and John on the right. */
 export type Where = "card" | "link";

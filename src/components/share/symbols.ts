@@ -1,7 +1,5 @@
 /* What is in the résumé's pattern: skills, tools, and a few places he has worked, each a
    small drawing in a box 24 across. `skills` is the lines, and `solid` is what is filled. */
-import { CLAUDE } from "./art";
-
 const box =
   "M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z";
 export const skills = {
@@ -23,14 +21,17 @@ export const skills = {
     "M9 2.500h6v5.500H9zM2.500 16h6v5.500h-6zM15.500 16h6v5.500h-6zM12 8v4M5.500 16v-4h13v4",
   analytics:
     "M3 3v18h18M7 16l4.200-5 3.300 2.500L20.500 6.500M16 6.200h4.700v4.700",
-  /** A chip. */
-  ai: "M7.500 5h9a2.500 2.500 0 0 1 2.500 2.500v9a2.500 2.500 0 0 1-2.500 2.500h-9A2.500 2.500 0 0 1 5 16.500v-9A2.500 2.500 0 0 1 7.500 5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M8.200 15l2.400-6 2.400 6M9 13.200h3.200M15.700 9v6",
-  claude: "",
+  /** A chip with a spark in it. */
+  ai: "M7.500 5h9a2.500 2.500 0 0 1 2.500 2.500v9a2.500 2.500 0 0 1-2.500 2.500h-9A2.500 2.500 0 0 1 5 16.500v-9A2.500 2.500 0 0 1 7.500 5zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3",
+  /** The little Claude bot, as it plays in the AI section (sections/ai/Agent.astro). */
+  claude:
+    "M4.500 4h15v4.900h2.600v3.700h-2.600v7.200h-1.100v2.700h-2.700v-2.700H8.300v2.700H5.600v-2.700H4.500v-7.200H1.900V8.900h2.600zM9.700 7.900v2.700M14.300 7.900v2.700",
+  /** Two people at one table. */
   oneToOne:
-    "M3.800 8.300L7 6v12M4 18h6M12 10v.1M12 15v.1M14.800 8.300L18 6v12M15 18h6",
-  /** Two versions of a page. */
+    "M5.500 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM18.500 4.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5zM2 20v-4.500a3.500 3.500 0 0 1 7 0M22 20v-4.500a3.500 3.500 0 0 0-7 0M7.500 15.500h9M12 15.500V20M9.700 20h4.600",
+  /** Two versions of a page, and the one that was picked. */
   abTest:
-    "M4 4h5a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 9 20H4a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 4 4zM15 4h5a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 20 20h-5a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 15 4zM4.700 15l1.800-6 1.800 6M5.300 13.200h2.400M16 9v6h1.700a1.550 1.550 0 0 0 0-3.100H16h1.500a1.450 1.450 0 0 0 0-2.900z",
+    "M4 2.500h5A1.500 1.500 0 0 1 10.500 4v10A1.500 1.500 0 0 1 9 15.500H4A1.500 1.500 0 0 1 2.500 14V4A1.500 1.500 0 0 1 4 2.500zM15 2.500h5A1.500 1.500 0 0 1 21.500 4v10a1.500 1.500 0 0 1-1.500 1.500h-5a1.500 1.500 0 0 1-1.500-1.500V4A1.500 1.500 0 0 1 15 2.500zM5 12.300h3M16 5.800h3M6.500 18.200a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM17.500 18.200a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400z",
   /** Spotify and Music Choice: two eighth notes under one beam. */
   music: "M8.900 17.800V5.600L20.300 3.400V15.600M8.900 9.200L20.300 7",
   /** Comcast's web chat. */
@@ -70,7 +71,9 @@ export const skills = {
 } as const;
 export type Skill = keyof typeof skills;
 export const solid: Partial<Record<Skill, string>> = {
-  claude: CLAUDE,
+  ai: "M12 7.600Q12.700 11.300 16.400 12 12.700 12.700 12 16.400 11.300 12.700 7.600 12 11.300 11.300 12 7.600z",
+  abTest:
+    "M5 5.300h3v3.700H5zM16 9h3v3.700h-3zM17.500 18.200a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400z",
   music:
     "M8.900 17.800c0 1.500-1.500 2.700-3.200 2.700S2.900 19.600 2.900 18.200s1.500-2.700 3.200-2.700 2.800.9 2.800 2.300zM20.300 15.600c0 1.500-1.500 2.700-3.200 2.700s-2.800-.9-2.800-2.300 1.500-2.700 3.200-2.700 2.800.9 2.800 2.300z",
   headset:
@@ -80,6 +83,12 @@ export const solid: Partial<Record<Skill, string>> = {
   react: "M12 10.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z",
 };
 /** One of them, `size` across, its middle at x and y. The group it is in sets the color, as
-    `color`, and the line. */
-export const symbol = (skill: Skill, x: number, y: number, size: number) =>
-  `<g transform="translate(${+(x - size / 2).toFixed(1)} ${+(y - size / 2).toFixed(1)}) scale(${+(size / 24).toFixed(3)})"><path d="${skills[skill]}"/>${solid[skill] ? `<path fill="currentColor" stroke="none" d="${solid[skill]}"/>` : ""}</g>`;
+    `color`, and the line. `inside` fills its lines. */
+export const symbol = (
+  skill: Skill,
+  x: number,
+  y: number,
+  size: number,
+  inside?: string,
+) =>
+  `<g transform="translate(${+(x - size / 2).toFixed(1)} ${+(y - size / 2).toFixed(1)}) scale(${+(size / 24).toFixed(3)})"><path${inside ? ` fill="${inside}"` : ""} d="${skills[skill]}"/>${solid[skill] ? `<path fill="currentColor" stroke="none" d="${solid[skill]}"/>` : ""}</g>`;

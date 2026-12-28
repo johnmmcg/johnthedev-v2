@@ -3,6 +3,7 @@
    title and of his face, and none of them moves. */
 import type { ShareId } from "../../data/share";
 import { dot, INK, line, mix, plate, type Where } from "./art";
+import { beans } from "./coffee";
 import { canvas } from "./designer";
 import { devFront } from "./dev";
 import { leadFront } from "./lead";
@@ -96,6 +97,8 @@ export function motif(id: ShareId, where: Where, field: string) {
     }
     case "puzzle":
       return cardBack(where, tone);
+    case "coffee":
+      return card ? "" : beans(1000, 431, tone);
     case "resume":
       return pattern(where, tone(0.12));
     default:

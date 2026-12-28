@@ -130,6 +130,8 @@ const SQUARES: Skill[][] = [
   ["music", "javascript", "systems", "oneToOne", "claude"],
   ["collaborating", "headset", "rails", "abTest", "speaking", "css"],
 ];
+/* The bot keeps its own color. */
+const BOT = "#d98a68";
 export function resumeBack() {
   const colors = [
     "#a9c6ee",
@@ -154,7 +156,13 @@ export function resumeBack() {
       if (x > 0 && x < 840) seams += `M${n(x)} ${n(i * h)}v${n(h)}`;
     }
     row.forEach((skill, k) => {
-      marks += symbol(skill, (k + 0.5 + over) * w, (i + 0.5) * h, 82);
+      marks += symbol(
+        skill,
+        (k + 0.5 + over) * w,
+        (i + 0.5) * h,
+        82,
+        skill === "claude" ? BOT : undefined,
+      );
     });
   });
   return `${tiles}<g ${ROUND} stroke="${INK}" color="${INK}"><path stroke-width="5" d="${seams}"/><g stroke-width="1.460">${marks}</g></g>`;

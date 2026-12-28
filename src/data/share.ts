@@ -24,7 +24,7 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
 /* What is still being chosen: the picture on the lead's back (components/share/lead.ts). A
    card can be handed another to try it (see pages/share/mock). */
 export type Picks = { leadBack: "A" | "B" | "C" | "D" };
-export const picks: Picks = { leadBack: "A" };
+export const picks: Picks = { leadBack: "C" };
 
 /** How a word of the title is marked. The six are the first screen's own marks. */
 export type Mark =
@@ -57,9 +57,9 @@ const cards: readonly ShareCard[] = [
     lead: "John the",
     words: [["dev", "dev"]],
     field: "#a9c6ee",
-    claim: "Big systems, small details.",
+    claim: "Full stack, shipped daily.",
     proof:
-      "I helped build a design system, designed a shared set of funnel events, and made a daily game with its own solver.",
+      "I design the system, build it front to back, and ship a little more of it every day.",
     alt: "John at a desk, smiling, typing on a blue laptop.",
     to: "/",
   },

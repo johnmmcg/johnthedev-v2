@@ -23,7 +23,7 @@ export const parts: {
     name: "unfurl",
     claim: "My own game, live for anyone to play.",
     facts: [
-      "An exact solver searches every daily board ahead of time, so the fewest moves are always known.",
+      "A small puzzle for every morning. Tap a node, watch the chain unfurl, and turn the whole board one color.",
       "The board is plain TypeScript with no UI framework, and the service worker never touches the API.",
       "Scripts load only from the game's own domain, and each inline one is allowed by its hash.",
       "I designed it, and directed the AI agents that wrote most of the code. Tests check every release.",

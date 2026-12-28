@@ -1,6 +1,6 @@
 /* The coffees John drinks: on the shelf and the table of the coffee nerd's scene on the
    home page (title/scenes/Coffee.astro), and on the shelf in his link picture. */
-import { at, INK, mix, n, PAPER } from "./art";
+import { at, INK, mix, n, PAPER, rim, type Tone } from "./art";
 
 /* Five coffees, drawn from their own packages in his line and flat color, with a line
    for each thing in the small print. Each is seen from a little above and to the right, like the other things
@@ -398,4 +398,23 @@ export function shelf(
     at(0, y, 1, plank(x, w, 40, 34, `stroke="${INK}" stroke-width="3"`)) +
     coffees
   );
+}
+
+// ---------- the wall behind the shelf ----------
+/** One bean, 40 long, its crease cut out of it. */
+const bean = (x: number, y: number, turn: number, { on, off }: Tone) =>
+  `<g transform="translate(${n(x)} ${n(y)}) rotate(${turn})"><ellipse rx="20" ry="13.500" fill="${on}"/><path d="M-19 1.500C-11 -7 -5 -4 0 0S11 7 19 -1.500" fill="none" stroke="${off}" stroke-width="3.600"/></g>`;
+/** Beans in even rows, like wrapping paper, with the edge a card's back has. The picture
+    is `w` by `h`. */
+export function beans(w: number, h: number, tone: (part: number) => string) {
+  const [across, down, edge] = [74, 46, 18];
+  const colors = { on: tone(0.1), off: tone(0.015) };
+  let all = "";
+  for (let row = 0; row * down < h + down; row++) {
+    for (let i = 0; i * across < w + across; i++) {
+      const x = 12 + (i + (row % 2) / 2) * across;
+      all += bean(x, 44 + (row - 0.5) * down, (i + row) % 2 ? 38 : -38, colors);
+    }
+  }
+  return `<rect width="${w}" height="${h}" fill="${colors.off}"/>${all}${rim(w, h, edge, tone(0.17))}`;
 }

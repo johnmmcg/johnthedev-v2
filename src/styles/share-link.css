@@ -99,6 +99,10 @@
   --sc-art-bottom: 0cqw;
   --sc-art-right: 2cqw;
 }
+/* These two look the other way in their drawings. Here they face what's beside them. */
+.sc-link:is([data-share-card="designer"], [data-share-card="coffee"]) .sc-art {
+  scale: -1 1;
+}
 .sc-link .sc-year {
   top: 26.6cqw;
   font-size: 2.6cqw;

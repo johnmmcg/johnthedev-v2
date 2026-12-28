@@ -52,6 +52,31 @@ test.describe("the dialog", () => {
     await page.goto("/");
   });
 
+  test("on a phone, a long drag down closes it and a short one doesn't", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.goto("/");
+    const button = page.locator("[data-first-screen] [data-share]");
+    await open(page, button, "dev");
+    const panel = sheet(page).locator("[data-share-panel]");
+    const drag = async (down: number) => {
+      const { x, y, width } = (await panel.boundingBox())!;
+      await page.mouse.move(x + width / 2, y + 60);
+      await page.mouse.down();
+      for (let step = 1; step <= 10; step++) {
+        await page.mouse.move(x + width / 2, y + 60 + (down * step) / 10);
+        await page.waitForTimeout(30);
+      }
+      await page.mouse.up();
+    };
+    await drag(60);
+    await expect(panel).toHaveCSS("translate", "none");
+    await expect(side(page, "back")).toHaveJSProperty("inert", true);
+    await drag(320);
+    await expectClosed(page, button);
+  });
+
   test("Share opens the card of the place it is in", async ({ page }) => {
     const first = page.locator("[data-first-screen] [data-share]");
     const places: [ShareId, () => Promise<Locator> | Locator][] = [

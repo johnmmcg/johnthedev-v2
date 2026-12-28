@@ -104,8 +104,9 @@ export const stops: Stop[] = [
       "Serve on call. I set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors. When emails fail, I resend them with scripts that start with a dry run.",
     ],
     personal: [
-      `Designed and launched <a href="${links.unfurl}">unfurl</a> on my own in November 2026, directing the AI agents that wrote most of the code. It's a free daily logic puzzle, and an exact solver searches every daily board ahead of time.`,
-      `Noticed my own score load late, then directed the agents that cut <a href="/unfurl/cold-start">unfurl's slowest requests</a> from 5 to 6 seconds to 2.04 and sped up a new player's first visit.`,
+      `Made <a href="${links.unfurl}">unfurl</a>, a small puzzle for every morning. Tap a node, watch the chain unfurl, and turn the whole board one color.`,
+      "Launched it in November 2026. I design it, and direct the AI agents that write most of the code.",
+      `Saw my own score show up late one day, so I went and <a href="/unfurl/cold-start">made it faster</a>.`,
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },

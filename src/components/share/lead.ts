@@ -1,5 +1,5 @@
 /* The lead card. In front, a launch in speech bubbles behind him: a list with every box
-   checked, a flag, and a rocket, with the talk still going on. The picture on its back is
+   checked, a rocket, and some code, with the talk still going on. The picture on its back is
    still being chosen. */
 import type { Picks } from "../../data/share";
 import {
@@ -46,15 +46,24 @@ const rocket: Piece = ({ on, off }) =>
   `<path d="M-10 48H10C11 64 6 78 0 90C-6 78 -11 64 -10 48Z"/></g>` +
   dot(0, -40, 10, on) +
   "</g>";
-/** A flag with a notch in its end. */
-const flag: Piece = ({ off }) =>
-  line("M-34 40V-40", off, 11) +
-  `<path fill="${off}" stroke="${off}" stroke-width="8" stroke-linejoin="round" d="M-18 -38H40L28 -14 40 10H-18Z"/>`;
-const typing: Piece = ({ off }) =>
-  [-38, 0, 38].map((x) => dot(x, 0, 11, off)).join("");
+/** `{:}` */
+const code: Piece = ({ off }) =>
+  line(
+    "M-30 -34C-50 -34 -34 -7 -54 0C-34 7 -50 34 -30 34M30 -34C50 -34 34 -7 54 0C34 7 50 34 30 34",
+    off,
+    12,
+  ) +
+  dot(0, -15, 8.5, off) +
+  dot(0, 15, 8.5, off);
+/** Someone still typing. */
+const typing =
+  (scale: number): Piece =>
+  ({ off }) =>
+    [-38, 0, 38].map((x) => dot(x * scale, 0, 11 * scale, off)).join("");
 
-export function leadFront(where: Where, field: string) {
-  const tone = { on: mix(field, INK, 0.14), off: field };
+/** The bubbles: on both sides of him, in a row, or stacked for the narrow space over him in
+    the homepage's résumé. */
+export function leadTalk(as: "sides" | "row" | "stack", tone: Tone) {
   const say = (
     x: number,
     y: number,
@@ -71,16 +80,30 @@ export function leadFront(where: Where, field: string) {
       bubble(size, tail, side, tone.on) +
         at(size[0] / 2, size[1] / 2, 1, piece(tone)),
     );
-  return where === "card"
-    ? say(38, 440, 1, [272, 216], 186, 1, list) +
-        say(690, 440, 1, [272, 216], 86, -1, rocket) +
-        say(56, 716, 1, [172, 130], 74, -1, flag) +
-        say(772, 716, 1, [172, 104], 98, 1, typing)
-    : /* It starts as talk and ends as a launch. */
-      say(50, 330, 0.6, [172, 104], 74, -1, typing) +
-        say(176, 279, 0.6, [272, 216], 86, -1, list) +
-        say(362, 279, 0.6, [272, 216], 86, -1, rocket);
+  if (as === "sides")
+    return (
+      say(38, 440, 1, [272, 216], 186, 1, list) +
+      say(690, 440, 1, [272, 216], 86, -1, rocket) +
+      say(56, 716, 1, [172, 124], 74, -1, typing(1.1)) +
+      say(772, 716, 1, [172, 124], 98, 1, code)
+    );
+  if (as === "stack")
+    return (
+      say(20, 60, 1, [172, 124], 74, -1, typing(1.1)) +
+      say(228, 0, 1, [272, 216], 86, -1, rocket) +
+      say(20, 264, 1, [272, 216], 186, 1, list) +
+      say(330, 330, 1, [172, 124], 98, 1, code)
+    );
+  /* It starts as talk and ends as a launch. */
+  return [typing(1.5), list, rocket]
+    .map((piece, i) => say(50 + i * 171, 279, 0.56, [272, 216], 86, -1, piece))
+    .join("");
 }
+export const leadFront = (where: Where, field: string) =>
+  leadTalk(where === "card" ? "sides" : "row", {
+    on: mix(field, INK, 0.14),
+    off: field,
+  });
 
 // ---------- the back ----------
 /* The band is 840 by 386, edge to edge. */
@@ -170,12 +193,12 @@ const HAND =
 const FOLDS = "M132 44H102M134 73H104M128 99H102";
 const THUMB =
   "M46 30C70 24 86 34 108 34 132 34 136 58 112 60 90 62 74 62 62 74";
-/** C: three hands, three sleeves, one way. */
+/** C: three hands, three sleeves, one way, and no one in front. */
 function hands() {
   const rows = [
-    [360, 26, CORAL],
-    [490, 139, BUTTER],
-    [360, 252, MINT],
+    [548, 15, BLUE],
+    [548, 137, BUTTER],
+    [548, 259, MINT],
   ] as const;
   return (
     ground(GREEN) +
@@ -184,9 +207,9 @@ function hands() {
         at(
           x,
           y,
-          0.86,
+          0.92,
           inked(
-            `<path fill="${color}" d="M-600 4H-22V122H-600z"/><rect x="-34" y="-2" width="38" height="130" rx="10" fill="${color}"/>` +
+            `<path fill="${color}" d="M-620 6H-22V116H-620z"/><rect x="-34" y="0" width="38" height="122" rx="10" fill="${color}"/>` +
               `<path fill="${PAPER}" d="${HAND}"/><path d="${FOLDS}"/><path fill="${PAPER}" d="${THUMB}"/>`,
           ),
         ),

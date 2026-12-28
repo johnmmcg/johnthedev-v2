@@ -84,15 +84,29 @@ export function designerBack() {
     `<rect x="-17" y="-29" width="34" height="58" rx="8"/><path d="M-4 18H4"/>`,
   ];
   const wide = [150, 184, 118];
+  /* The middle one is a step to the right, so each has room to be large. */
+  const [size, left] = [104, [48, 196, 48]];
   return inked(
     box(402, 30, 371, 460, 46, PAPER) +
       bar(560, 58, 55, 8) +
-      rows.map((y) => `<path stroke-width="8" d="M150 ${y}H436"/>`).join("") +
       rows
         .map(
           (y, i) =>
-            box(67, y - 40, 80, 80, 20, [YELLOW, BLUE, GREEN][i]) +
-            `<g transform="translate(107 ${y}) scale(.93)" fill="${PAPER}">${icons[i]}</g>` +
+            `<path stroke-width="8" d="M${left[i] + size / 2} ${y}H436"/>`,
+        )
+        .join("") +
+      rows
+        .map(
+          (y, i) =>
+            box(
+              left[i],
+              y - size / 2,
+              size,
+              size,
+              26,
+              [YELLOW, BLUE, GREEN][i],
+            ) +
+            `<g transform="translate(${left[i] + size / 2} ${y}) scale(1.2)" stroke-width="4.200" fill="${PAPER}">${icons[i]}</g>` +
             box(436, y - 37, 303, 74, 14, PAPER) +
             bar(464, y, wide[i], 10) +
             `<path stroke="#0c4532" stroke-width="8" d="M690 ${y + 1}l10 10 18 -23"/>`,
