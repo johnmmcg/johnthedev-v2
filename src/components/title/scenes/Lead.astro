@@ -754,4 +754,13 @@ const mine = "Tech Lead Manager";
       --foot: 782;
     }
   }
+  /* In a short, wide window the words come down to where the lid would be, so the laptop
+     is smaller and stands nearer. */
+  @container stage (min-width: 56rem) and (min-aspect-ratio: 19 / 10) {
+    .laptop {
+      --x: 300;
+      --foot: 904;
+      --w: 400;
+    }
+  }
 </style>

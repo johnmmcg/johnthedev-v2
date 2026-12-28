@@ -170,7 +170,7 @@ export const borrowed = [
     name: "council",
     from: [{ by: "Theo Browne", href: `${tstack}/tree/main/skills/council` }],
     does: "Three models review a change in rounds until they all pass it.",
-    mine: "Mine runs on Claude alone, with a different job for each model.",
+    mine: "Mine gives each model its own job. It runs on Claude by default, and you can set it up with whatever agents you like.",
   },
   {
     name: "code-review",
