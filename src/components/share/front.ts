@@ -78,7 +78,7 @@ export function motif(
   const tone = (part: number) => mix(field, INK, part);
   switch (id) {
     case "dev":
-      return devFront(look.devFront, where, field);
+      return devFront(where, field);
     case "lead":
       return leadFront(look.lead, where, field);
     case "product": {

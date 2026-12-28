@@ -25,7 +25,6 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
    handed another to try it (see pages/share/mock).
    lead: what everyone agreed on, on that front. leadBack and leadColors: how the lines on
      its back run, and their colors. All three are in components/share/lead.ts.
-   devFront: what is behind him on the dev card (dev.ts).
    resume, puzzle, designer: what is behind him on theirs, and resumeBack, puzzleBack, aiBack, and
      designerBack are the pictures on those backs (resume.ts, unfurl.ts, designer.ts, and
      score.ts).
@@ -42,13 +41,11 @@ export type Picks = Record<
   | "phone",
   Letter
 > & {
-  devFront: "D1" | "D2" | "D3" | "E1" | "E2" | "E3";
   lead: "L1" | "L2" | "L3" | "L4" | "L5";
   leadBack: "S1" | "S2" | "S3" | "S4";
   leadColors: "C1" | "C2" | "C3" | "C4";
 };
 export const picks: Picks = {
-  devFront: "D1",
   lead: "L5",
   leadBack: "S2",
   leadColors: "C1",
