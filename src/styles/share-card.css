@@ -340,17 +340,79 @@
   opacity: 0;
 }
 
+/* ---------- the foil ---------- */
+/* One thing on each side is holographic foil (components/share/foil.ts). It comes up as the
+   card leans, and its colors run the way the card tips. At rest there is none. It is drawn
+   at twice its size and halved, because Safari draws a mask at one dot a pixel. */
+.sc-foil {
+  --sc-foil-colors:
+    #ffa8d4 0, #ffe08a 18cqw, #98f0be 36cqw, #8fd2ff 54cqw, #c6a8ff 72cqw,
+    #ffa8d4 90cqw;
+  --sc-foil-glint: rgb(255 255 255 / 0.85);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  overflow: hidden;
+  scale: 0.5;
+  transform-origin: 0 0;
+  opacity: calc(min(1, var(--light) * 1.7) * var(--sc-foil-most, 0.85));
+  mask: var(--sc-foil) 0 0 / 100% 100% no-repeat;
+  mask-mode: luminance;
+  transition: opacity var(--light-time);
+  pointer-events: none;
+}
+.sc-words .sc-foil {
+  top: -8cqw;
+  left: -8cqw;
+  width: 200cqw;
+  height: 92cqw;
+}
+.sc-foil::before,
+.sc-foil::after {
+  content: "";
+  position: absolute;
+  inset: -40cqw -60cqw;
+  transition: translate var(--lean-time);
+}
+/* The colors, and thin glints that cross them the other way. */
+.sc-foil::before {
+  background: repeating-linear-gradient(115deg, var(--sc-foil-colors));
+  translate: calc(var(--lean-x) * 40cqw + var(--lean-y) * 16cqw) 0;
+}
+.sc-foil::after {
+  background: repeating-linear-gradient(
+    68deg,
+    transparent 0 17cqw,
+    var(--sc-foil-glint) 20cqw,
+    transparent 23cqw 34cqw
+  );
+  translate: calc(var(--lean-x) * -32cqw + var(--lean-y) * 12cqw) 0;
+}
+
+/* What is drawn in ink shines in deeper colors, so it still reads. */
+[data-share-card="ai"] .sc-foil,
+[data-share-card="puzzle"] .sc-words .sc-foil {
+  --sc-foil-colors:
+    #c4247f 0, #c06a00 18cqw, #0b8a5c 36cqw, #1a6fd0 54cqw, #7a3fd6 72cqw,
+    #c4247f 90cqw;
+  --sc-foil-glint: rgb(255 255 255 / 0.45);
+}
+
 /* ---------- still ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sc-lean {
     transform: none;
   }
-  .sc-glare {
+  .sc-glare,
+  .sc-foil {
     display: none;
   }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
-  .sc-glare {
+  .sc-glare,
+  .sc-foil {
     display: none;
   }
 }

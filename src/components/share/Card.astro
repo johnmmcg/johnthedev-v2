@@ -8,8 +8,9 @@ import {
 import { qr } from "../../lib/qr";
 import Art from "./Art.astro";
 import Words from "./Words.astro";
-import { agents, arcLine, QUATREFOIL, staff, type Standing } from "./art";
+import { agents, overHead, QUATREFOIL, staff, type Standing } from "./art";
 import { backBand } from "./back";
+import { backFoil, frontFoil } from "./foil";
 import { motif } from "./front";
 import { drawn } from "./pictures";
 
@@ -36,11 +37,8 @@ const ROW: Standing[] = [
 ];
 const behind =
   motif(id, "card", card.field) +
-  (id === "resume"
-    ? arcLine(500, 1130, 700, 235, 305, 50)
-    : id === "ai"
-      ? staff(476, 26, 0, 1000)
-      : "");
+  (id === "resume" ? overHead() : id === "ai" ? staff(476, 26, 0, 1000) : "");
+const pictures = await drawn();
 const over = id === "ai" ? agents(ROW, id) : "";
 
 /* The code: round dots, soft-cornered eyes, and the Quatrefoil mark in the middle, where
@@ -88,6 +86,11 @@ const eyes = [
                   set:html={behind}
                 />
               )}
+              <i
+                class="sc-foil"
+                style={`--sc-foil: ${frontFoil(id)}`}
+                aria-hidden="true"
+              />
               <Art id={id} sizes="16rem" />
               {id === "resume" && (
                 <>
@@ -120,7 +123,12 @@ const eyes = [
                 viewBox="0 0 840 386"
                 preserveAspectRatio="xMidYMid slice"
                 aria-hidden="true"
-                set:html={backBand(id, card.field, await drawn())}
+                set:html={backBand(id, card.field, pictures)}
+              />
+              <i
+                class="sc-foil"
+                style={`--sc-foil: ${backFoil(id, pictures)}`}
+                aria-hidden="true"
               />
             </div>
             <button

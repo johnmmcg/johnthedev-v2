@@ -74,18 +74,26 @@ const box = (
   `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(r)}" fill="${fill}"/>`;
 const bar = (x: number, y: number, long: number, thick: number, faint = 1) =>
   `<path stroke-width="${n(thick)}"${faint < 1 ? ` stroke-opacity="${faint}"` : ""} d="M${n(x)} ${n(y)}h${n(long)}"/>`;
+const icons = [
+  `<circle cx="0" cy="-13" r="13"/><path d="M-25 25C-25 -1 25 -1 25 25z"/>`,
+  `<rect x="-28" y="-20" width="56" height="40" rx="6"/><path d="M-26 -15L0 6 26 -15"/>`,
+  `<rect x="-17" y="-29" width="34" height="58" rx="8"/><path d="M-4 18H4"/>`,
+];
+const rows = [122, 218, 314];
+/* The middle one is a step to the right, so each has room to be large. */
+const [size, left] = [104, [48, 196, 48]];
+/** The three tiles, with what is known on each. */
+const tiles = (fills: string[], paper: string) =>
+  rows.map(
+    (y, i) =>
+      box(left[i], y - size / 2, size, size, 26, fills[i]) +
+      `<g transform="translate(${left[i] + size / 2} ${y}) scale(1.2)" stroke-width="4.200" fill="${paper}">${icons[i]}</g>`,
+  );
 /** A form on a phone that is filled in already: each piece of what's known goes to its
     field. */
 export function designerBack() {
-  const rows = [122, 218, 314];
-  const icons = [
-    `<circle cx="0" cy="-13" r="13"/><path d="M-25 25C-25 -1 25 -1 25 25z"/>`,
-    `<rect x="-28" y="-20" width="56" height="40" rx="6"/><path d="M-26 -15L0 6 26 -15"/>`,
-    `<rect x="-17" y="-29" width="34" height="58" rx="8"/><path d="M-4 18H4"/>`,
-  ];
+  const known = tiles([YELLOW, BLUE, GREEN], PAPER);
   const wide = [150, 184, 118];
-  /* The middle one is a step to the right, so each has room to be large. */
-  const [size, left] = [104, [48, 196, 48]];
   return inked(
     box(402, 30, 371, 460, 46, PAPER) +
       bar(560, 58, 55, 8) +
@@ -98,15 +106,7 @@ export function designerBack() {
       rows
         .map(
           (y, i) =>
-            box(
-              left[i],
-              y - size / 2,
-              size,
-              size,
-              26,
-              [YELLOW, BLUE, GREEN][i],
-            ) +
-            `<g transform="translate(${left[i] + size / 2} ${y}) scale(1.2)" stroke-width="4.200" fill="${PAPER}">${icons[i]}</g>` +
+            known[i] +
             box(436, y - 37, 303, 74, 14, PAPER) +
             bar(464, y, wide[i], 10) +
             `<path stroke="#0c4532" stroke-width="8" d="M690 ${y + 1}l10 10 18 -23"/>`,
@@ -114,3 +114,6 @@ export function designerBack() {
         .join(""),
   );
 }
+/** Its foil: the three tiles, around their icons. */
+export const designerFoil = () =>
+  `<g ${ROUND} stroke="#000" stroke-width="5">${tiles(["#fff", "#fff", "#fff"], "#000").join("")}</g>`;

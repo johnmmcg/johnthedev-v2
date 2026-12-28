@@ -167,6 +167,21 @@ test.describe("the dialog", () => {
     }
   });
 
+  test("its foil shows while the card leans, and not at rest", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, page.locator("[data-first-screen] [data-share]"), "dev");
+    const foil = side(page, "front").locator(".sc-foil");
+    await page.mouse.move(2, 2);
+    await expect(foil).toHaveCSS("opacity", "0");
+    const box = (await side(page, "front").boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.2);
+    await expect(foil).toHaveCSS("opacity", "0.85");
+    await page.mouse.move(2, 2);
+    await expect(foil).toHaveCSS("opacity", "0");
+  });
+
   test("the card turns over, and its code grows and shrinks", async ({
     page,
   }) => {

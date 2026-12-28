@@ -1,17 +1,7 @@
 /* What is behind John on the dev card: a database and a page of code in one pair of
    braces. On its link picture there is room for a row, so the two are on one wire with the
    code between them. The back end is always on the left and the front end on the right. */
-import {
-  at,
-  dot,
-  INK,
-  line,
-  mix,
-  n,
-  plate,
-  type Tone,
-  type Where,
-} from "./art";
+import { at, dot, line, n, plate, type Tone, type Where } from "./art";
 
 /* Every piece is drawn around its own middle, 0 0, about 160 across. */
 type Piece = (tone: Tone) => string;
@@ -102,5 +92,4 @@ const DRAWN: Record<Where, (tone: Tone) => string> = {
     ]),
 };
 
-export const devFront = (where: Where, field: string) =>
-  DRAWN[where]({ on: mix(field, INK, 0.115), off: field });
+export const devFront = (where: Where, tone: Tone) => DRAWN[where](tone);

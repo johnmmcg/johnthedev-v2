@@ -67,15 +67,20 @@ const NOTES: Record<
   ],
 };
 
-/** What is behind John, for the cards that have something. */
-export function motif(id: ShareId, where: Where, field: string) {
+/** What is behind John, for the cards that have something. `tone` is a color for each part
+    of the way to ink, and foil.ts gives its own. */
+export function motif(
+  id: ShareId,
+  where: Where,
+  field: string,
+  tone = (part: number) => mix(field, INK, part),
+) {
   const card = where === "card";
-  const tone = (part: number) => mix(field, INK, part);
   switch (id) {
     case "dev":
-      return devFront(where, field);
+      return devFront(where, { on: tone(0.115), off: field });
     case "lead":
-      return leadFront(where, field);
+      return leadFront(where, { on: tone(0.14), off: field });
     case "product": {
       const k = (card ? 138 : 116) / 150;
       return NOTES[where]

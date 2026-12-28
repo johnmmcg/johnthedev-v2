@@ -1,7 +1,7 @@
 /* The lead card. In front, a launch in speech bubbles behind him: a list with every box
    checked, a rocket, and some code, with the talk still going on. On its back,
    three people pointing the same way. */
-import { at, dot, INK, line, mix, plate, type Tone, type Where } from "./art";
+import { at, dot, line, plate, type Tone, type Where } from "./art";
 
 // ---------- the front ----------
 type Side = 1 | -1;
@@ -86,11 +86,8 @@ export function leadTalk(as: "sides" | "row" | "stack", tone: Tone) {
     .map((piece, i) => say(50 + i * 171, 279, 0.56, [272, 216], 86, -1, piece))
     .join("");
 }
-export const leadFront = (where: Where, field: string) =>
-  leadTalk(where === "card" ? "sides" : "row", {
-    on: mix(field, INK, 0.14),
-    off: field,
-  });
+export const leadFront = (where: Where, tone: Tone) =>
+  leadTalk(where === "card" ? "sides" : "row", tone);
 
 // ---------- the back ----------
 /** Three people pointing the same way. The drawing fills the band, 840 by 386. */

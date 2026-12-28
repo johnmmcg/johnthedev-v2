@@ -132,7 +132,8 @@ const SQUARES: Skill[][] = [
 ];
 /* The bot keeps its own color. */
 const BOT = "#d98a68";
-export function resumeBack() {
+const quilt = { ink: INK, bot: BOT, square: (color: string) => color };
+export function resumeBack({ ink, bot, square } = quilt) {
   const colors = [
     "#a9c6ee",
     "#f4cf5b",
@@ -151,7 +152,7 @@ export function resumeBack() {
     const over = (i % 2) / 2;
     for (let k = 0; k < 7; k++) {
       const x = (k - over) * w;
-      tiles += `<path fill="${colors[(k + i * 3) % colors.length]}" d="M${n(x)} ${n(i * h)}h${w}v${n(h)}h${-w}z"/>`;
+      tiles += `<path fill="${square(colors[(k + i * 3) % colors.length])}" d="M${n(x)} ${n(i * h)}h${w}v${n(h)}h${-w}z"/>`;
       /* Between the squares only, so no line runs along the card's edge. */
       if (x > 0 && x < 840) seams += `M${n(x)} ${n(i * h)}v${n(h)}`;
     }
@@ -161,9 +162,16 @@ export function resumeBack() {
         (k + 0.5 + over) * w,
         (i + 0.5) * h,
         82,
-        skill === "claude" ? BOT : undefined,
+        skill === "claude" ? bot : undefined,
       );
     });
   });
-  return `${tiles}<g ${ROUND} stroke="${INK}" color="${INK}"><path stroke-width="5" d="${seams}"/><g stroke-width="1.460">${marks}</g></g>`;
+  return `${tiles}<g ${ROUND} stroke="${ink}" color="${ink}"><path stroke-width="5" d="${seams}"/><g stroke-width="1.460">${marks}</g></g>`;
 }
+/** Its foil: the pale squares, around what is on them. */
+export const resumeFoil = () =>
+  resumeBack({
+    ink: "#000",
+    bot: "#000",
+    square: (color) => (["#f1e7d0", PAPER].includes(color) ? "#fff" : "#000"),
+  });

@@ -135,14 +135,21 @@ export function tagline(x: number, y: number, size: number, gap: number) {
   return row;
 }
 /** The seal in the game's ink, `size` across, on `ground`. */
-const inkSeal = (x: number, y: number, size: number, ground: string) =>
-  at(x, y, size / 48, seal("#1f1a17", ground));
+const inkSeal = (
+  x: number,
+  y: number,
+  size: number,
+  ground: string,
+  ink = "#1f1a17",
+) => at(x, y, size / 48, seal(ink, ground));
 
 /** The back of the card: the seal and the name in one row, and the tagline under them. */
+const [mark, tall, apart] = [128, 118, 30];
+const wide = (tall * 272.08) / 78;
+const left = 420 - (mark + apart + wide) / 2;
+/** Its foil: the seal, around its arrows. */
+export const lockupFoil = () => inkSeal(left, 84, mark, "#000", "#fff");
 export function lockup(ground: string) {
-  const [mark, tall, apart] = [128, 118, 30];
-  const wide = (tall * 272.08) / 78;
-  const left = 420 - (mark + apart + wide) / 2;
   const size = 58;
   const gap = 0.7;
   return (

@@ -15,7 +15,7 @@ import { lockup } from "./unfurl";
 const COMMITS =
   "322301223322222232324233223443344412212110111112213412344323443221111012231113412";
 /** His commits: 17 weeks of squares in five shades, off the edges. */
-function commitGrid() {
+function commits() {
   const [cell, side] = [51, 39];
   const shades: string[][] = [[], [], [], [], []];
   for (let week = 0; week < 17; week++) {
@@ -25,8 +25,25 @@ function commitGrid() {
       );
     }
   }
-  return `<g fill="#1d3a63" stroke="#1d3a63" stroke-width="16" stroke-linejoin="round">${shades.map((squares, i) => `<path opacity="${[0.14, 0.3, 0.48, 0.7, 0.94][i]}" d="${squares.join("")}"/>`).join("")}</g>`;
+  return shades.map((squares) => squares.join(""));
 }
+const squares = (color: string, inner: string) =>
+  at(
+    -7.5,
+    -5,
+    1,
+    `<g fill="${color}" stroke="${color}" stroke-width="16" stroke-linejoin="round">${inner}</g>`,
+  );
+const commitGrid = () =>
+  squares(
+    "#1d3a63",
+    commits()
+      .map(
+        (d, i) =>
+          `<path opacity="${[0.14, 0.3, 0.48, 0.7, 0.94][i]}" d="${d}"/>`,
+      )
+      .join(""),
+  );
 // ---------- product mind ----------
 /** One page of the product scene's A and B, 56 by 72, with its letter on a small label. */
 function page(kind: "A" | "B") {
@@ -87,6 +104,23 @@ function vote(field: string, [down, up]: Drawn["hands"]) {
   );
 }
 
+/* The foil on these two: his busiest days, and the picture on each page. */
+export const devFoil = () => squares("#fff", `<path d="${commits()[4]}"/>`);
+export const productFoil = () =>
+  [
+    [204, 47],
+    [426, 24.5],
+  ]
+    .map(([x, y]) =>
+      at(
+        x,
+        58,
+        3.75,
+        `<rect x="8.500" y="${y + 0.5}" width="39" height="17" rx="1.500" fill="#fff"/>`,
+      ),
+    )
+    .join("");
+
 /** The picture on a card's back. */
 export function backBand(id: ShareId, field: string, drawn: Drawn) {
   /* The lead's has a ground of its own. */
@@ -95,7 +129,7 @@ export function backBand(id: ShareId, field: string, drawn: Drawn) {
   const picture = () => {
     switch (id) {
       case "dev":
-        return at(-7.5, -5, 1, commitGrid());
+        return commitGrid();
       case "product":
         return vote(field, drawn.hands);
       case "designer":

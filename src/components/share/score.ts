@@ -5,7 +5,7 @@
 
    The clef and the heads are outlines from Bravura, Steinberg's music font
    (OFL), 10 to a staff space. The rest follows its engraving defaults. */
-import { agentHead, INK, n, type AgentKey } from "./art";
+import { agentHead, blacked, INK, n, type AgentKey } from "./art";
 
 const GLYPHS = {
   clef: "M15.04 -16.6C14.96 -17.08 15.04 -17.12 15.28 -17.36C15.92 -17.96 16.76 -18.8 17.52 -19.64C20.88 -23.32 22.88 -28.08 22.88 -32.6C22.88 -36.08 21.92 -39.52 20.28 -41.92C19.68 -42.8 18.64 -43.92 18.2 -43.92C17.64 -43.92 16.4 -42.88 15.6 -42C12.64 -38.72 11.68 -33.72 11.68 -29.56C11.68 -27.24 11.96 -24.64 12.24 -23C12.32 -22.52 12.36 -22.44 11.88 -22.04C9.32 -19.92 6.56 -17.48 4.48 -14.92C1.72 -11.48 0 -7.76 0 -3.48C0 3.48 4.76 10.08 14.56 10.08C15.48 10.08 16.52 10 17.32 9.84C17.76 9.76 17.84 9.72 17.92 10.2C18.4 12.88 19 16.36 19 18.24C19 24.16 15 24.88 12.64 24.88C10.48 24.88 9.44 24.24 9.44 23.72C9.44 23.44 9.8 23.32 10.72 23.04C11.96 22.68 13.4 21.6 13.4 19.28C13.4 17.08 12 15.2 9.56 15.2C6.88 15.2 5.28 17.32 5.28 19.8C5.28 22.4 6.84 26.32 12.88 26.32C15.56 26.32 20.76 25.12 20.76 18.32C20.76 16.04 20.04 12.24 19.6 9.76C19.52 9.28 19.56 9.32 20.12 9.08C24.16 7.48 26.84 4.08 26.84 -0.44C26.84 -5.56 23.08 -10.08 17.2 -10.08C16.16 -10.08 16.16 -10.08 16.04 -10.8ZM18.8 -37.72C20.12 -37.72 21.2 -36.64 21.2 -34.44C21.2 -31.68 19.88 -29.12 16.76 -26C16.12 -25.36 15.16 -24.44 14.24 -23.64C13.96 -23.4 13.8 -23.44 13.72 -23.96C13.56 -25 13.48 -26.36 13.48 -27.64C13.48 -33.88 16.36 -37.72 18.8 -37.72ZM14.44 -10.48C14.56 -9.72 14.56 -9.76 13.84 -9.52C10.32 -8.32 8.04 -5.16 8.04 -1.76C8.04 1.84 9.92 4.4 12.64 5.32C12.96 5.44 13.44 5.56 13.72 5.56C14.04 5.56 14.2 5.36 14.2 5.12C14.2 4.84 13.88 4.72 13.6 4.6C11.92 3.88 10.72 2.16 10.72 0.32C10.72 -1.96 12.28 -3.68 14.72 -4.36C15.36 -4.52 15.44 -4.48 15.52 -4.04L17.52 7.88C17.6 8.32 17.56 8.32 16.96 8.44C16.32 8.56 15.52 8.64 14.72 8.64C7.72 8.64 3.2 4.76 3.2 -0.8C3.2 -3.16 3.6 -6.32 6.92 -10.08C9.32 -12.76 11.16 -14.24 13.04 -15.76C13.44 -16.08 13.52 -16.04 13.6 -15.6ZM17.2 -4.12C17.12 -4.6 17.16 -4.72 17.64 -4.68C20.88 -4.4 23.56 -1.68 23.56 1.84C23.56 4.36 22.04 6.4 19.8 7.52C19.32 7.76 19.24 7.76 19.16 7.28Z",
@@ -56,6 +56,8 @@ const SIDE: Record<AgentKey, number> = {
 };
 
 type Layout = {
+  /** The clef and the notes alone, in white, with the agents cut out of them. */
+  foil?: boolean;
   bars: Bar[];
   /** The staff's top line, and how far it runs. */
   top: number;
@@ -68,12 +70,14 @@ type Layout = {
   barRoom?: number;
 };
 
-function engrave({ bars, top, wide, clef, first, step, barRoom }: Layout) {
+function engrave(layout: Layout) {
+  const { bars, top, wide, clef, first, step, barRoom, foil } = layout;
+  const ink = foil ? "#fff" : INK;
   const y = (at: number) => top + (4 - at / 2) * GAP;
   const glyph = (name: Glyph, x: number, at: number) =>
     `<path transform="translate(${n(x)} ${n(y(at))}) scale(${GAP / 10})" d="${GLYPHS[name]}"/>`;
   const bold = (d: string, width: number) =>
-    `<path fill="none" stroke="${INK}" stroke-width="${n(width * GAP)}" d="${d}"/>`;
+    `<path fill="none" stroke="${ink}" stroke-width="${n(width * GAP)}" d="${d}"/>`;
   let out = glyph("clef", clef, 2);
   let marks = "";
   let count = 0;
@@ -128,6 +132,7 @@ function engrave({ bars, top, wide, clef, first, step, barRoom }: Layout) {
     middle += barRoom;
   }
 
+  if (foil) return `<g fill="${ink}">${out}</g>${blacked(marks)}`;
   const lines = [0, 1, 2, 3, 4]
     .map((i) => `M-10 ${top + i * GAP}H${wide + 10}`)
     .join("");
@@ -135,8 +140,9 @@ function engrave({ bars, top, wide, clef, first, step, barRoom }: Layout) {
 }
 
 /** The back of the AI card, 840 by 386. The staff crosses it from edge to edge. */
-export const sheetMusic = () =>
+export const sheetMusic = (foil = false) =>
   engrave({
+    foil,
     bars: CLOCKWISE,
     top: 140,
     wide: 840,

@@ -26,6 +26,10 @@ export function mix(from: string, to: string, part: number) {
     .join("")}`;
 }
 
+/** The same drawing all in black, to cut it out of a card's foil (foil.ts). */
+export const blacked = (inner: string) =>
+  `<filter id="black"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><g filter="url(#black)">${inner}</g>`;
+
 // ---------- the agents ----------
 /* Three, for the three John works with: Claude, OpenAI, and Gemini. Each is its company's
    own mark, in a box 24 across. The outlines are the ones Simple Icons traces from the
@@ -126,8 +130,15 @@ export function agentHead(
 }
 
 /** The staff they stand on: five lines from x0 to x1, the first at `top`. */
-export const staff = (top: number, gap: number, x0: number, x1: number) =>
-  `<path fill="none" stroke="${INK}" stroke-opacity=".28" stroke-width="3" d="${[0, 1, 2, 3, 4].map((i) => `M${x0} ${top + i * gap}H${x1}`).join("")}"/>`;
+export const staff = (
+  top: number,
+  gap: number,
+  x0: number,
+  x1: number,
+  color = `${INK}47`,
+  width = 3,
+) =>
+  `<path fill="none" stroke="${color}" stroke-width="${width}" d="${[0, 1, 2, 3, 4].map((i) => `M${x0} ${top + i * gap}H${x1}`).join("")}"/>`;
 
 // ---------- the résumé's line ----------
 /* Nine stops, oldest first, in the color the résumé gives each (data/resume.ts), and each
@@ -156,8 +167,10 @@ export function stop(
   const k = across / 100;
   return `<path transform="translate(${n(x - across / 2)} ${n(y - across / 2)}) scale(${+k.toFixed(3)})" d="${outlines[i % 3]}" fill="${STOPS[i]}" stroke="${INK}" stroke-width="${n(line / k)}" stroke-linejoin="round"/>${last ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(across * 0.15)}" fill="${INK}"/>` : ""}`;
 }
-/** The line over his head, as part of a circle. */
-export function arcLine(
+/** The line over his head on the résumé card. */
+export const overHead = () => arcLine(500, 1130, 700, 235, 305, 50);
+/** A line of stops along part of a circle. */
+function arcLine(
   cx: number,
   cy: number,
   r: number,
