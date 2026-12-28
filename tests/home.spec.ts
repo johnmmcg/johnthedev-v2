@@ -67,6 +67,66 @@ test("a coffee tapped on the shelf trades places with the one on the table", asy
   await expect.poll(() => left("Sey")).toBe(tableSpot);
 });
 
+test("swapping the coffee starts the pour again", async ({ page }) => {
+  await page.goto("/?t=coffee");
+  const scene = page.locator("[data-stage] [data-scene=coffee]").first();
+  await expect(scene).toHaveAttribute("data-pouring", "");
+  await expect(scene).not.toHaveAttribute("data-pouring", "");
+  await page.getByRole("button", { name: "Queen City" }).click();
+  await expect(scene).toHaveAttribute("data-fresh", "");
+  await expect(scene).toHaveAttribute("data-pouring", "");
+  await expect(scene).not.toHaveAttribute("data-fresh", "");
+});
+
+test("the commit graph lights up under the mouse and goes dark after", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const graph = page.locator("[data-graph]");
+  const lit = page.locator("[data-graph] i[style*='--near']");
+  const box = (await graph.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.3);
+  await expect(lit.first()).toBeAttached();
+  await page.mouse.move(box.x - 40, box.y + box.height * 0.3);
+  await expect(lit).toHaveCount(0);
+});
+
+test("the duck shakes when hovered and squeezes when pressed", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", ({ message }) => errors.push(message));
+  await page.goto("/?t=lead");
+  const duck = page.getByRole("button", { name: "Squeeze the rubber duck" });
+  await expect(duck).toBeEnabled();
+  await duck.evaluate((el) => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      if (el.dataset.play) seen.push(el.dataset.play);
+    }).observe(el, { attributeFilter: ["data-play"] });
+  });
+  await duck.click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { seen: string[] }).seen),
+    )
+    .toEqual(["shake", "squeeze"]);
+  await expect(duck).not.toHaveAttribute("data-play");
+  expect(errors).toEqual([]);
+});
+
+/* Or parts of the title on its way out show through the one coming in. */
+test("each title keeps its layers to itself", async ({ page }) => {
+  await page.goto("/");
+  const layers = await page
+    .locator("[data-scene]")
+    .evaluateAll((all) =>
+      all.map((scene) => getComputedStyle(scene).isolation),
+    );
+  expect(layers).toEqual(Array(6).fill("isolate"));
+});
+
 test.describe("the folds", () => {
   test("a click opens each one, and Close closes it", async ({ page }) => {
     await page.goto("/");

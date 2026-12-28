@@ -54,6 +54,8 @@ const alone = !titleNames[title].includes(" ");
     position: absolute;
     inset: 0;
     display: none;
+    /* Keeps its layers to itself, or the scene on its way out shows through the new one. */
+    isolation: isolate;
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
     overflow: hidden;

@@ -67,6 +67,15 @@ const small = {
         sizes="(min-width: 56rem) 48vw, 84vw"
       />
     </div>
+    {/* Where each one on the shelf throws its shadow. They stay put when a coffee goes. */}
+    {SHELF.map(({ w }, i) => (
+      <i
+        class="shade"
+        data-shade={places[i]}
+        style={`--w: ${w}`}
+        aria-hidden="true"
+      />
+    ))}
     <div class="coffees" role="group" aria-label="The coffee on the table">
       {coffees.map(({ id, name, w, h, draw }, i) => (
         <button
@@ -115,25 +124,27 @@ const small = {
         d="M12.500 59C11 76 16 91 21.500 97.500C30 106 100 106 108.500 97.500C114 91 119 76 117.500 59z"
       ></path>
       <ellipse class="top" cx="65" cy="59" rx="52.500" ry="6.500"></ellipse>
-      {[...rings, ...drops].map(({ from, takes = 2, times = 1 }) => (
-        <ellipse
-          class="ripple"
-          cx="65"
-          cy="59.500"
-          rx="15"
-          ry="2.400"
-          style={`animation-delay: ${from + (times > 1 ? 0 : takes * LANDS)}s; animation-iteration-count: ${times}`}
-        />
-      ))}
-      <path class="stream" pathLength="1" d="M65 -5V59"></path>
-      <path class="stream lit" d="M65 -5V59"></path>
-      {drops.map(({ from, takes }) => (
-        <path
-          class="drop"
-          d="M65 0C67 4 68.600 6 68.600 8.400A3.600 3.600 0 0 1 61.400 8.400C61.400 6 63 4 65 0z"
-          style={`animation-delay: ${from}s; animation-duration: ${takes}s`}
-        />
-      ))}
+      <g class="brew">
+        {[...rings, ...drops].map(({ from, takes = 2, times = 1 }) => (
+          <ellipse
+            class="ripple"
+            cx="65"
+            cy="59.500"
+            rx="15"
+            ry="2.400"
+            style={`animation-delay: ${from + (times > 1 ? 0 : takes * LANDS)}s; animation-iteration-count: ${times}`}
+          />
+        ))}
+        <path class="stream" pathLength="1" d="M65 -5V59"></path>
+        <path class="stream lit" d="M65 -5V59"></path>
+        {drops.map(({ from, takes }) => (
+          <path
+            class="drop"
+            d="M65 0C67 4 68.600 6 68.600 8.400A3.600 3.600 0 0 1 61.400 8.400C61.400 6 63 4 65 0z"
+            style={`animation-delay: ${from}s; animation-duration: ${takes}s`}
+          />
+        ))}
+      </g>
       <path class="glare" d="M23 47C19.500 56 19.500 72 23 82"></path>
       <path
         class="rim"
@@ -159,6 +170,7 @@ const small = {
 </TitleScene>
 
 <script>
+  import { reducedMotion } from "../../../lib/motion";
   import { registerScene } from "../../../lib/scenes";
 
   const POUR_MS = 3000;
@@ -198,6 +210,40 @@ const small = {
     flight.onfinish = () => delete coffee.dataset.moving;
   }
 
+  /* The shadow of a place on the shelf, while one coffee leaves it and another comes. It
+     slides back and fades as the first lifts off, then gathers under the second as that
+     one sets down, on the same clock as fly(). */
+  function shadow(shade: HTMLElement, width: string) {
+    const { opacity } = getComputedStyle(shade);
+    const was = Number(shade.style.getPropertyValue("--w"));
+    for (const move of shade.getAnimations()) move.cancel();
+    shade.style.setProperty("--w", width);
+    if (reducedMotion()) return;
+    const away = {
+      opacity: 0,
+      translate: "1.9cqw -1.2cqw",
+      filter: "blur(0.5cqw)",
+    };
+    shade.animate(
+      [
+        {
+          opacity,
+          scale: `${was / Number(width)} 1`,
+          easing: "cubic-bezier(0.5, 0, 0.7, 0.6)",
+        },
+        { ...away, scale: `${(was / Number(width)) * 0.86} 1`, offset: 0.4 },
+        {
+          ...away,
+          scale: "0.86 1",
+          offset: 0.56,
+          easing: "cubic-bezier(0.2, 0.6, 0.3, 1)",
+        },
+        {},
+      ],
+      SWAP_MS,
+    );
+  }
+
   registerScene("coffee", (scene) => {
     let timer = 0;
     const coffees = [
@@ -213,41 +259,59 @@ const small = {
     function swap(picked: HTMLButtonElement) {
       const table = coffees.find(({ dataset }) => dataset.place === "table");
       if (!table || table === picked) return;
+      const { place } = picked.dataset;
       const was = [picked, table].map((c) => c.getBoundingClientRect());
       land();
       scene.removeAttribute("data-hop");
-      table.dataset.place = picked.dataset.place;
+      table.dataset.place = place;
       table.setAttribute("aria-pressed", "false");
       picked.dataset.place = "table";
       picked.setAttribute("aria-pressed", "true");
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      shadow(
+        scene.querySelector<HTMLElement>(`[data-shade="${place}"]`)!,
+        table.style.getPropertyValue("--w"),
+      );
+      if (reducedMotion()) return;
       fly(picked, was[0], false);
       fly(table, was[1], true);
+      // A new coffee, a new cup: what is running fades, and he pours again once it lands.
+      window.clearTimeout(timer);
+      scene.setAttribute("data-fresh", "");
+      timer = window.setTimeout(pour, SWAP_MS);
     }
     for (const coffee of coffees) {
       coffee.disabled = false;
       coffee.addEventListener("click", () => swap(coffee));
     }
 
-    function stop() {
+    /** From the top, whatever was running. */
+    function pour() {
+      still();
+      scene.offsetWidth; // so it can start again
+      scene.setAttribute("data-pouring", "");
+      scene.setAttribute("data-brewing", "");
+      timer = window.setTimeout(
+        () => scene.removeAttribute("data-pouring"),
+        POUR_MS,
+      );
+    }
+    function still() {
       window.clearTimeout(timer);
+      for (const name of ["data-pouring", "data-brewing", "data-fresh"]) {
+        scene.removeAttribute(name);
+      }
+    }
+    function stop() {
+      still();
       land();
-      scene.removeAttribute("data-pouring");
-      scene.removeAttribute("data-brewing");
       scene.removeAttribute("data-hop");
     }
     return {
       enter({ reduced }) {
         if (reduced) return;
-        stop();
-        scene.offsetWidth; // so both can start again from the top
-        scene.setAttribute("data-pouring", "");
-        scene.setAttribute("data-brewing", "");
+        land();
+        pour();
         scene.setAttribute("data-hop", "");
-        timer = window.setTimeout(
-          () => scene.removeAttribute("data-pouring"),
-          POUR_MS,
-        );
       },
       leave: stop,
     };
@@ -319,19 +383,23 @@ const small = {
     translate: -50% 0;
     cursor: pointer;
   }
-  .coffee[data-place="0"] {
+  .coffee[data-place="0"],
+  [data-shade="0"] {
     --at: 8.5;
     --i: 0;
   }
-  .coffee[data-place="1"] {
+  .coffee[data-place="1"],
+  [data-shade="1"] {
     --at: 25.5;
     --i: 1;
   }
-  .coffee[data-place="2"] {
+  .coffee[data-place="2"],
+  [data-shade="2"] {
     --at: 79.5;
     --i: 2;
   }
-  .coffee[data-place="3"] {
+  .coffee[data-place="3"],
+  [data-shade="3"] {
     --at: 97;
     --i: 3;
   }
@@ -358,23 +426,37 @@ const small = {
       translate: 0 -0.8cqw;
     }
   }
-  /* The shadow on the shelf, which goes back the way the shelf does. It stays behind when
-     the coffee goes. */
-  .coffee::before {
-    content: "";
+  /* The shadow on the shelf, which goes back the way the shelf does. When its coffee
+     lifts, it slips further back and softens. */
+  .shade {
     position: absolute;
-    right: -8%;
-    bottom: 0;
-    left: 8%;
+    z-index: -1;
+    bottom: 74cqw;
+    left: calc(var(--at) * 1% + var(--w) * 0.119cqw * 0.08);
+    width: calc(var(--w) * 0.119cqw);
     height: 2.2cqw;
     border-radius: 0.2cqw;
     background: rgb(74 42 14 / 0.36);
-    transform: skewX(-45deg);
+    transform: translateX(-50%) skewX(-45deg);
     transform-origin: 50% 100%;
-    transition: opacity var(--t2) var(--ease);
+    pointer-events: none;
+    transition-property: translate, opacity, filter;
+    transition-duration: var(--t2);
+    transition-timing-function: var(--ease);
   }
-  .coffee:is([data-place="table"], [data-moving])::before {
-    opacity: 0;
+  @media (hover: hover) {
+    .bar:has([data-place="0"]:enabled:not([data-moving]):hover)
+      [data-shade="0"],
+    .bar:has([data-place="1"]:enabled:not([data-moving]):hover)
+      [data-shade="1"],
+    .bar:has([data-place="2"]:enabled:not([data-moving]):hover)
+      [data-shade="2"],
+    .bar:has([data-place="3"]:enabled:not([data-moving]):hover)
+      [data-shade="3"] {
+      translate: 1.3cqw -0.7cqw;
+      opacity: 0.72;
+      filter: blur(0.14cqw);
+    }
   }
   /* A finger's worth of room, however small it is drawn. */
   .coffee::after {
@@ -385,6 +467,25 @@ const small = {
   /* Each hops once, one after the other, when the scene comes in. */
   :global([data-hop]) .coffee:not([data-place="table"]) svg {
     animation: hop 760ms calc(260ms + var(--i) * 110ms) both;
+  }
+  :global([data-hop]) .shade {
+    animation: hop-shade 760ms calc(260ms + var(--i) * 110ms);
+  }
+  @keyframes hop-shade {
+    14% {
+      translate: none;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    40% {
+      translate: 1.5cqw -1cqw;
+      opacity: 0.45;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+    }
+    64% {
+      translate: none;
+      opacity: 1;
+    }
   }
   @keyframes hop {
     0% {
@@ -488,6 +589,11 @@ const small = {
   .drop,
   .ripple {
     opacity: 0;
+  }
+  /* A swap on the shelf ends the cup that is running. */
+  :global([data-fresh]) :is(.brew, .pour) {
+    opacity: 0;
+    transition: opacity 260ms ease-out;
   }
   .glare {
     stroke: #fff;

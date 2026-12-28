@@ -78,14 +78,22 @@ const mine = "Tech Lead Manager";
         widths={[260, 420, 640, 900]}
       />
     </div>
-    <div class="prop duck">
-      <Drawing
-        src={duck}
-        alt=""
-        sizes="(min-width: 40rem) 6vw, 11vw"
-        widths={[120, 180, 360]}
-      />
-    </div>
+    <button
+      class="prop duck"
+      type="button"
+      aria-label="Squeeze the rubber duck"
+      disabled
+      data-duck
+    >
+      <span class="body">
+        <Drawing
+          src={duck}
+          alt=""
+          sizes="(min-width: 40rem) 6vw, 11vw"
+          widths={[120, 180, 360]}
+        />
+      </span>
+    </button>
     <div class="prop mug">
       <Drawing
         src={mug}
@@ -209,6 +217,7 @@ const mine = "Tech Lead Manager";
 </TitleScene>
 
 <script>
+  import { quack } from "../../../lib/quack";
   import { registerScene } from "../../../lib/scenes";
 
   /** How long each person talks on arrival. */
@@ -220,6 +229,7 @@ const mine = "Tech Lead Manager";
     const pass = call.querySelector<HTMLElement>("[data-pass]")!;
     const who = call.querySelector<HTMLElement>("[data-who]")!;
     const me = tiles.at(-1)!;
+    const duck = scene.querySelector<HTMLButtonElement>("[data-duck]")!;
     let speaker = me;
     let timers: number[] = [];
 
@@ -253,6 +263,23 @@ const mine = "Tech Lead Manager";
       stopTour();
       talk(tiles[(tiles.indexOf(speaker) + 1) % tiles.length]);
     });
+
+    // The duck shakes when the pointer reaches it, and squeezes and quacks when pressed.
+    function play(name: "shake" | "squeeze") {
+      if (name === "shake" && duck.dataset.play === "squeeze") return;
+      delete duck.dataset.play;
+      duck.offsetWidth; // so the same one can start again
+      duck.dataset.play = name;
+    }
+    duck.disabled = false;
+    duck.addEventListener("pointerenter", ({ pointerType }) => {
+      if (pointerType === "mouse") play("shake");
+    });
+    duck.addEventListener("click", () => {
+      play("squeeze");
+      quack();
+    });
+    duck.addEventListener("animationend", () => delete duck.dataset.play);
 
     return {
       // The mic goes round the team once and back to John, then the button pulses.
@@ -349,6 +376,64 @@ const mine = "Tech Lead Manager";
     --x: 704;
     --foot: 751;
     --w: 112;
+  }
+  button.duck {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  /* A finger's worth of room, however small it is drawn. */
+  .duck::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 2.75rem) / 2);
+  }
+  .duck:focus-visible {
+    border-radius: 0.5rem;
+    outline-offset: 3px;
+  }
+  .body {
+    display: block;
+    transform-origin: 50% 96%;
+  }
+  .duck[data-play="shake"] .body {
+    animation: shake 460ms ease-in-out;
+  }
+  .duck[data-play="squeeze"] .body {
+    animation: squeeze 520ms;
+  }
+  @keyframes shake {
+    18% {
+      transform: rotate(-7deg);
+    }
+    40% {
+      transform: rotate(6deg);
+    }
+    62% {
+      transform: rotate(-4deg);
+    }
+    82% {
+      transform: rotate(2deg);
+    }
+  }
+  @keyframes squeeze {
+    from {
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    22% {
+      transform: scale(1.15, 0.74);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+    52% {
+      transform: scale(0.94, 1.09);
+      animation-timing-function: ease-in-out;
+    }
+    76% {
+      transform: scale(1.03, 0.97);
+      animation-timing-function: ease-in-out;
+    }
   }
   .mug {
     --x: 1349;
