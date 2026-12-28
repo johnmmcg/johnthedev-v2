@@ -99,6 +99,9 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
       See the full résumé
     </Button>
     <ShareButton card="resume" look="icon" class="share" />
+    <p class="credit">
+      I made these drawings with Gemini, starting from photos of me.
+    </p>
   </div>
 </Section>
 
@@ -139,6 +142,8 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
 <style>
   .next {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.875rem;
     margin-top: 1.5rem;
   }
@@ -148,6 +153,13 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
   }
   .full {
     padding: 0 0.75rem 0 1.5rem;
+  }
+  .credit {
+    flex: 1 1 20rem;
+    max-width: 26rem;
+    color: var(--c-mute);
+    line-height: 1.4;
+    text-wrap: balance;
   }
   .next :global(.share) {
     width: 3.25rem;

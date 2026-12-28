@@ -100,7 +100,7 @@ export const stops: Stop[] = [
       "Manage a staff engineer and two senior engineers, and lead a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
     ],
     more: [
-      "Wrote the system design for one shared set of funnel events. My team improved it, and built most of it.",
+      "Designed one shared set of funnel events that works across two enrollment systems, each on its own stack. My team improved it, and built most of it.",
       "One of four core members who built the design system Greenlight's apps share, including a Rails wrapper that gives every API response the same shape.",
       "Built a staging tool that lets teammates demo and test the core enrollment flow without affecting real renters.",
       "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts. I also walked a backend engineer through how my team works, and they built, measured, and shipped a change to an enrollment question.",
@@ -462,8 +462,8 @@ export const beyondCode: Thread[] = [
   {
     name: "Project lead",
     color: "var(--accent-product)",
-    used: ["agency", "comcast", "musicchoice", "spotify", "joined", "now"],
-    says: "At every company since MacGuyverTech. A whole team now.",
+    used: ["agency", "comcast", "musicchoice", "joined", "now"],
+    says: "Leading projects since 2018. A whole team now.",
   },
   {
     name: "Accessibility",

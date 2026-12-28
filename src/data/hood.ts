@@ -66,10 +66,11 @@ export const parts: {
     tab: "Analytics",
     tone: "designer",
     name: "Analytics",
-    claim: "One shared set of funnel events, and three ways to send them.",
+    claim: "One set of funnel events, for two systems on different stacks.",
     facts: [
       "A funnel event marks each step a renter takes, from the first page to the last.",
-      "I wrote the design. My team weighed the options with me, and picked one.",
+      "There were two enrollment systems, each on its own stack. I designed a layer of events that sits above both, so the same step counts the same way in either one.",
+      "My team weighed three ways to send them, and picked the job queue already in place.",
       "Teammates made the design better, and built most of it.",
     ],
     tools: "Ruby on Rails, PostgreSQL",
@@ -82,8 +83,8 @@ export const parts: {
     claim:
       "I led a project that made a checkout page load much faster on phones.",
     facts: [
-      "Most of it was doing less work before the page appears.",
-      "Traced every vendor call with named spans, and cut the repeats.",
+      "I looked at everything the page was asking for, and found it was making some requests twice. I cut the repeats.",
+      "Then I made sure it asks only for what it needs, when it needs it.",
       "Removed scripts that blocked the page.",
       "Cached and compressed assets, and added loading states that don’t jump.",
     ],

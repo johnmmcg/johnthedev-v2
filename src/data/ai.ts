@@ -145,7 +145,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       {
         name: "character-art",
         open: true,
-        does: "Turns a few photos into one hand-drawn character, then keeps the face the same in every pose. It drew every picture of me on this site. I use Google AI Studio, and any image API key works.",
+        does: "Turns a few photos into one hand-drawn character, then keeps the face the same in every pose. I made every picture of me on this site with Gemini, through Google AI Studio. Any image API key works.",
       },
     ],
   },
