@@ -65,17 +65,12 @@ const name = [
 >
   <Drawing src={src} alt={shareCard(id).alt} sizes={sizes} priority />
   {id === "dev" && (
-    <svg class="sc-lid" viewBox="2 2 44 44" aria-hidden="true" data-ink-after>
+    <svg class="sc-lid" viewBox="2 2 44 44" aria-hidden="true">
       <path d={QUATREFOIL} />
     </svg>
   )}
   {id === "puzzle" && (
-    <svg
-      class="sc-over"
-      viewBox="0 0 1720 1400"
-      aria-hidden="true"
-      data-ink-after
-    >
+    <svg class="sc-over" viewBox="0 0 1720 1400" aria-hidden="true">
       <Fragment
         set:html={
           nameMark(...name) +

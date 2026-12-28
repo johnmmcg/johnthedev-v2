@@ -18,13 +18,7 @@ const shades =
   link={{ href: "#dev", label: "The dev work" }}
 >
   <SceneFigure class="wide" ratio={1.0861} ledge={{ at: 0.1048, line: 0.0035 }}>
-    <div
-      class="graph"
-      slot="behind"
-      aria-hidden="true"
-      data-graph
-      data-ink-after="own"
-    >
+    <div class="graph" slot="behind" aria-hidden="true" data-graph>
       {[...shades].map((shade, at) => (
         <i data-shade={shade} style={`--at: ${at}`} />
       ))}
@@ -36,7 +30,7 @@ const shades =
       priority
     />
     {["lid glow", "lid"].map((which) => (
-      <svg class={which} viewBox="2 2 44 44" aria-hidden="true" data-ink-after>
+      <svg class={which} viewBox="2 2 44 44" aria-hidden="true">
         <path d="M33.742 14.258A10 10 0 1 1 33.742 33.742A10 10 0 1 1 14.258 33.742A10 10 0 1 1 14.258 14.258A10 10 0 1 1 33.742 14.258Z"></path>
       </svg>
     ))}

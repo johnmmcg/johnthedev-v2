@@ -8,8 +8,8 @@ import Drawing from "../../ui/Drawing.astro";
    it starts beside the words. A phone has room for the first two of its four bars. */
 ---
 
-<div class="scene" style={`--half: ${SCORE.wide / SCORE.half}`} data-ink-set>
-  <div class="score" data-ink-after>
+<div class="scene" style={`--half: ${SCORE.wide / SCORE.half}`}>
+  <div class="score">
     <svg
       viewBox={`0 0 ${SCORE.wide} ${SCORE.tall}`}
       aria-hidden="true"

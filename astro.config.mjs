@@ -10,12 +10,6 @@ export default defineConfig({
   // Keep the spaces between inline elements that Astro 7 drops by default.
   compressHTML: true,
   build: { format: "file" },
-  // Switches for looking at a change (lib/ink.ts), on every build but the live site's.
-  vite: {
-    define: {
-      "import.meta.env.REVIEW": process.env.CONTEXT !== "production",
-    },
-  },
   // The drawings are flat color with ink lines, so AVIF can go lower than WebP.
   image: {
     service: {

@@ -57,7 +57,6 @@ const small = {
         viewBox={`${from} ${-DEEP} ${w + DEEP} ${DEEP + TALL}`}
         overflow="visible"
         aria-hidden="true"
-        data-ink-after
         style={`--from: ${from}; --w: ${w + DEEP}`}
         set:html={plank(from, w, DEEP, TALL, 'class="outline"')}
       />
@@ -74,17 +73,11 @@ const small = {
       <i
         class="shade"
         data-shade={places[i]}
-        data-ink-after
         style={`--w: ${w}`}
         aria-hidden="true"
       />
     ))}
-    <div
-      class="coffees"
-      role="group"
-      aria-label="The coffee on the table"
-      data-ink-after="each"
-    >
+    <div class="coffees" role="group" aria-label="The coffee on the table">
       {coffees.map(({ id, name, w, h, draw }, i) => (
         <button
           type="button"
@@ -105,21 +98,16 @@ const small = {
         </button>
       ))}
     </div>
-    <div class="prop grinder" data-ink-after>
+    <div class="prop grinder">
       <Drawing src={grinder} {...small} />
     </div>
-    <div class="prop scale" data-ink-after>
+    <div class="prop scale">
       <Drawing src={scale} {...small} />
     </div>
-    <div class="prop mug" data-ink-after>
+    <div class="prop mug">
       <Drawing src={mug} {...small} />
     </div>
-    <svg
-      class="prop carafe"
-      viewBox="0 0 150 112"
-      aria-hidden="true"
-      data-ink-after
-    >
+    <svg class="prop carafe" viewBox="0 0 150 112" aria-hidden="true">
       <path
         class="handle"
         d="M112 30C137 22 141 40 137 58C134 72 128 80 116 80"
@@ -164,10 +152,10 @@ const small = {
         d="M24 -5C24 18 25 24 20 33C14 43 11 52 11 64C11 80 15 92 20 99C28 109 102 109 110 99C115 92 119 80 119 64C119 52 116 43 110 33C105 24 106 18 106 -5z"
       ></path>
     </svg>
-    <div class="prop v60" data-ink-after>
+    <div class="prop v60">
       <Drawing src={v60} {...small} />
     </div>
-    <svg class="pour" viewBox="0 0 1000 1000" aria-hidden="true" data-ink-after>
+    <svg class="pour" viewBox="0 0 1000 1000" aria-hidden="true">
       <path
         class="water"
         pathLength="1"

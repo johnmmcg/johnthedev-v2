@@ -8,7 +8,6 @@
    The card in it leans (lib/lean.ts), turns over on a press or on "Turn it over", and on
    its back the code grows when pressed, so a phone across a table can read it. */
 import styles from "../styles/share.css?url";
-import { startInk } from "./ink";
 import { startLean } from "./lean";
 import { reducedMotion } from "./motion";
 import { keepScroll, startSheetDrag } from "./sheet-drag";
@@ -42,7 +41,6 @@ async function fetchSheet(id: string) {
   const sheet = holder.content.querySelector("dialog")!;
   document.body.append(sheet);
   wire(sheet);
-  startInk(sheet);
   const drawing = sheet.querySelector<HTMLImageElement>(
     "[data-share-art] img, [data-share-picture]",
   );

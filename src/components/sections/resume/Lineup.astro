@@ -46,7 +46,6 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
           class="stop"
           style={fieldStyle(stop.field)}
           data-open={stop.key === "now" ? "" : undefined}
-          data-ink-set
         >
           <h3>
             <button type="button" aria-expanded={stop.key === "now"}>
@@ -73,14 +72,12 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
             <>
               <svg
                 class="talk phone"
-                data-ink-after
                 viewBox="0 0 540 520"
                 aria-hidden="true"
                 set:html={leadTalk("stack", TALK)}
               />
               <svg
                 class="talk laptop"
-                data-ink-after
                 viewBox="0 420 1000 440"
                 aria-hidden="true"
                 set:html={leadTalk("sides", TALK)}
