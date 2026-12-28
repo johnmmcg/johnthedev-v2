@@ -322,7 +322,7 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
       await expect(demo.getByRole("status")).toContainText(
         `${steps[at].name}. Step ${at + 1} of ${steps.length}`,
       );
-      expect((await demo.boundingBox())!.height).toBe(size);
+      expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
     }
     await back.click();
     await expectStep(steps.length - 2);

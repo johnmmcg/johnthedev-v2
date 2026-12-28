@@ -44,7 +44,7 @@ export type ShareCard = {
 export const name = "John McGuinness";
 /* The two titles under his name. Cards and link pictures only: this is the one place
    they are written. */
-export const roles = ["Tech Lead Manager", "Staff Product Engineer"] as const;
+export const roles = ["Technical Lead", "Product Engineer"] as const;
 
 const cards: readonly ShareCard[] = [
   {
@@ -115,7 +115,7 @@ const cards: readonly ShareCard[] = [
     lead: "The",
     words: [["résumé", "none"]],
     field: "#d9d2c4",
-    claim: "From music tech to Tech Lead Manager.",
+    claim: "From music tech to Technical Lead.",
     proof:
       "Now at Greenlight Rent. Before that, Spotify, Music Choice, and Comcast.",
     alt: "John today, smiling, under a line with nine stops from 2013 to now.",
