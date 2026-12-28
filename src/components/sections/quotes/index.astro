@@ -134,8 +134,11 @@ import Deck from "./Deck.astro";
     }
   }
 
+  /* The section stands in the window under the header, and the bottom edge cuts John where
+     it has to. Quotes that need more room, as when one is open, still get it. */
   @media (min-width: 60rem) {
     .inside {
+      min-height: min(100svh - var(--bar-h) - var(--section-y), 53rem);
       grid-template-rows: auto 1fr;
       grid-template-columns: 24rem minmax(0, 1fr);
       column-gap: 4rem;
@@ -145,8 +148,12 @@ import Deck from "./Deck.astro";
       font-size: clamp(3.5rem, 5vw, 4.25rem);
     }
     .john {
+      --tall: calc(24rem * 1400 / 997 + 2.4rem);
       grid-area: 2 / 1;
-      margin-top: 2rem;
+      contain: size;
+      height: calc(100% - 2rem);
+      max-height: var(--tall);
+      overflow: hidden;
     }
     .deck {
       grid-area: 1 / 2 / 3;

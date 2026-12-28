@@ -29,7 +29,6 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       The <b>résumé</b>
     </Kicker>
     <p class="claim">From music tech to Tech Lead Manager.</p>
-    <ShareButton card="resume" class="share" />
   </div>
 
   <plan-lineup class="row">
@@ -87,9 +86,12 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       ))}
     </ol>
   </plan-lineup>
-  <Button class="full" href={links.resume} node>
-    See the full résumé
-  </Button>
+  <div class="next">
+    <Button class="full" href={links.resume} node>
+      See the full résumé
+    </Button>
+    <ShareButton card="resume" class="share" />
+  </div>
 </Section>
 
 <script>
@@ -127,15 +129,42 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
 </script>
 
 <style>
-  .words :global(.share) {
-    margin-top: 1rem;
+  .next {
+    display: flex;
+    gap: 0.875rem;
+    margin-top: 1.5rem;
+  }
+  .next :global(.button) {
+    min-height: 3.25rem;
+    font-size: 1.125rem;
   }
   .full {
-    justify-self: start;
-    margin-top: 1.5rem;
-    min-height: 3.25rem;
     padding: 0 0.75rem 0 1.5rem;
-    font-size: 1.125rem;
+  }
+  .next :global(.share) {
+    padding-inline: 1.125rem 1.25rem;
+  }
+  /* No room for both words here, so sharing is its icon. */
+  @media (max-width: 26.24rem) {
+    .next :global(.share) {
+      width: 3.25rem;
+      padding: 0;
+    }
+    .next :global(.share span) {
+      display: none;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .next {
+      gap: 0.75rem;
+    }
+    .next :global(.button) {
+      font-size: 1rem;
+    }
+    .full {
+      gap: 0.5rem;
+      padding: 0 0.5rem 0 0.875rem;
+    }
   }
   .row {
     grid-column: full;
@@ -304,10 +333,25 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     }
   }
 
+  /* The whole section stands in the window under the header, from its title to its
+     buttons. The row is as tall as what they leave. In it, the longest words take
+     `--words`, and he and his bubbles share the `--room` under them. */
   @media (min-width: 60rem) {
+    .resume {
+      --words: 17rem;
+      --row: clamp(28rem, 100svh - 20rem, 35rem);
+      --room: calc(var(--row) - var(--words));
+      padding-top: 2.5rem;
+    }
+    .claim {
+      max-width: none;
+    }
+    .row {
+      margin-top: 1.5rem;
+    }
     ol {
       display: flex;
-      height: 38rem;
+      height: var(--row);
     }
     .stop {
       flex: 1 1 0;
@@ -315,7 +359,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       transition: flex-grow var(--grow);
     }
     .stop[data-open] {
-      flex-grow: 3.6;
+      flex-grow: 4.4;
     }
     h3 {
       padding: 1.25rem 0 0 0.875rem;
@@ -361,8 +405,8 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     }
     /* As wide as the open panel from the start, so the words never rewrap on the way. */
     .about {
-      width: 27vw;
-      max-width: 28rem;
+      width: 34vw;
+      max-width: 32rem;
       padding: 0.5rem 0.75rem 0 0.875rem;
       opacity: 0;
       visibility: hidden;
@@ -388,10 +432,14 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     .stop :global(picture) {
       right: auto;
       left: 50%;
-      width: min(19vw, 18rem);
+      width: min(19vw, var(--room) * 0.8);
       transform: translateX(-50%);
     }
     .stop[data-open] :global(picture) {
+      transform: translateX(-50%) scale(1.42);
+    }
+    /* Now has the most words, and the bubbles. */
+    .stop[data-open]:has(.talk) :global(picture) {
       transform: translateX(-50%) scale(1.18);
     }
     .talk.phone {
@@ -400,9 +448,24 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     .talk.laptop {
       display: block;
       inset-inline: 0;
-      bottom: 4.5rem;
-      width: min(100%, 29rem);
+      bottom: calc(var(--room) * 0.25);
+      width: min(100%, var(--room) * 1.55);
       margin-inline: auto;
+    }
+  }
+  /* A short window gets smaller words, and a narrow one more lines of them. */
+  @media (min-width: 60rem) and (max-height: 52rem) {
+    .resume {
+      --words: 15rem;
+    }
+    .about {
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 60rem) and (max-width: 79.99rem) {
+    .resume {
+      --words: 19rem;
+      --row: clamp(31rem, 100svh - 20rem, 36rem);
     }
   }
 </style>

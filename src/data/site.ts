@@ -45,13 +45,13 @@ export type SectionInfo = {
 };
 
 export const sections: readonly SectionInfo[] = [
-  { id: "resume", name: "résumé" },
+  { id: "resume", name: "the résumé" },
   { id: "lead", name: "lead", title: "lead" },
   { id: "dev", name: "dev", title: "dev" },
   { id: "hood", name: "under the hood", under: "dev" },
   { id: "ai", name: "AI" },
   { id: "references", name: "references" },
-  { id: "principles", name: "principles" },
+  { id: "principles", name: "the principles" },
   { id: "also", name: "also John" },
   { id: "hi", name: "say hi" },
 ];

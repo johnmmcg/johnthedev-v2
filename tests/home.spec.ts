@@ -456,7 +456,7 @@ test("the header lights no section until the page is in one", async ({
   await expect(page.locator("[data-bar]")).not.toHaveAttribute("inert");
   await expect(lit).toHaveCount(0);
   await page.locator("[data-section-nav] a[data-to=principles]").click();
-  await expect(lit).toHaveText("principles");
+  await expect(lit).toHaveText("the principles");
   await page.getByRole("link", { name: "Back to top", exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
