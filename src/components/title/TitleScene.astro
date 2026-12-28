@@ -143,6 +143,16 @@ const alone = !titleNames[title].includes(" ");
     [data-scene="product"] .say {
       margin-top: calc(var(--word) * 0.5);
     }
+    /* puzzle maker is on one line, so its words get more of the width. */
+    [data-scene="puzzle"] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 53cqw);
+    }
+    [data-scene="puzzle"] .name {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 0.24em;
+      font-size: calc(var(--word) * 0.92);
+    }
     .line {
       max-width: 24em;
       margin-inline: 0;

@@ -1,19 +1,22 @@
 ---
 import puzzle from "../../../assets/drawings/title/puzzle.webp";
 import wordmark from "../../../assets/drawings/title/unfurl-wordmark.svg?url";
+import { tagline, tagWide } from "../../share/unfurl";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
-import SceneLink from "../SceneLink.astro";
 import TitleScene from "../TitleScene.astro";
 
 /* Clockwise from the top left, the order puzzle-mark.ts counts on. They move round the
    ring as the mark turns, so their names are numbers and not places. */
 const nodes = [1, 2, 3, 4];
+/** Between the words of the tagline, in ems. */
+const GAP = 0.45;
 ---
 
 <TitleScene
   title="puzzle"
   line="I made unfurl. There's a new puzzle every day."
+  link={{ href: "#how-to-play", label: "How to play" }}
 >
   <SceneFigure class="phone" ratio={1.2284}>
     <Drawing
@@ -50,7 +53,13 @@ const nodes = [1, 2, 3, 4];
         loading="lazy"
         draggable="false"
       />
-      <SceneLink href="#how-to-play">how to play</SceneLink>
+      <svg
+        class="tagline"
+        viewBox={`3 -75 ${tagWide(GAP) * 100 - 6} 96`}
+        role="img"
+        aria-label="Tap, turn, solve."
+        set:html={tagline(0, 0, 100, GAP)}
+      />
     </div>
   </SceneFigure>
 </TitleScene>
@@ -84,7 +93,7 @@ const nodes = [1, 2, 3, 4];
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2.6cqw;
+    gap: 2.4cqw;
     width: 28.882%;
     height: 75.478%;
     padding-bottom: 1.5cqw;
@@ -96,7 +105,7 @@ const nodes = [1, 2, 3, 4];
   .mark {
     position: relative;
     flex: none;
-    width: 85%;
+    width: 72%;
     aspect-ratio: 1;
   }
   .node {
@@ -150,20 +159,18 @@ const nodes = [1, 2, 3, 4];
 
   /* The small TM is not part of the word, so the word is centered without it. */
   .wordmark {
-    width: 66%;
+    width: 82%;
     translate: 4.5% 0;
   }
-  .screen :global(p) {
-    margin-top: -1cqw;
-  }
-  .screen :global(a) {
-    font-size: max(0.875rem, 2.1cqw);
-    line-height: 1;
+  .tagline {
+    width: 88%;
+    margin-top: -0.4cqw;
+    overflow: visible;
   }
 
   @container stage (min-width: 56rem) {
     .phone {
-      --figure-width: min(90cqh * var(--ratio), 97cqw);
+      --figure-width: min(82cqh * var(--ratio), 97cqw);
       --figure-left: calc(100cqw - var(--figure-width) - 0.25 * var(--pad));
     }
   }

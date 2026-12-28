@@ -122,6 +122,18 @@ const tagWord = (i: number, x: number, y: number, size: number) =>
     size / 100,
     `<path fill="#1f1a17" d="${WORDS[i]}"/><path transform="translate(${n(LETTERS[i] * 68 + 8)} -40) scale(.4)" fill="${PERIODS[i]}" d="${outlines[i]}"/>`,
   );
+/** How wide the whole tagline is, in ems, with `gap` between its words. */
+export const tagWide = (gap: number) =>
+  2 * gap + wordWide(0) + wordWide(1) + wordWide(2);
+/** The tagline on one line, its baseline starting at x and y. */
+export function tagline(x: number, y: number, size: number, gap: number) {
+  let row = "";
+  for (const i of [0, 1, 2]) {
+    row += tagWord(i, x, y, size);
+    x += (wordWide(i) + gap) * size;
+  }
+  return row;
+}
 /** The seal in the game's ink, `size` across, on `ground`. */
 const inkSeal = (x: number, y: number, size: number, ground: string) =>
   at(x, y, size / 48, seal("#1f1a17", ground));
@@ -133,17 +145,10 @@ export function lockup(ground: string) {
   const left = 420 - (mark + apart + wide) / 2;
   const size = 58;
   const gap = 0.7;
-  let x =
-    420 - ((2 * gap + wordWide(0) + wordWide(1) + wordWide(2)) * size) / 2;
-  let tagline = "";
-  for (const i of [0, 1, 2]) {
-    tagline += tagWord(i, x, 302, size);
-    x += (wordWide(i) + gap) * size;
-  }
   return (
     inkSeal(left, 84, mark, ground) +
     `<image href="${wordmark}" x="${n(left + mark + apart)}" y="${n(148 - tall / 2)}" width="${n(wide)}" height="${tall}"/>` +
-    tagline
+    tagline(420 - (tagWide(gap) * size) / 2, 302, size, gap)
   );
 }
 
