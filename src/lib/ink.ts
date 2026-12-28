@@ -7,6 +7,7 @@
    What is drawn around him comes after him. In a [data-ink-set], whatever is marked
    [data-ink-after] is hidden while he is a sketch, and fades in from the middle out as his
    ink dries. ="each" does that to its children one by one.
+   ="own" has an entrance in its own CSS, which starts over then instead.
 
    To see it on a fast connection, open the page with ?ink, or ?ink=slow for slow motion.
    Every drawing then waits a moment as you reach it. The live site has no such switch. */
@@ -71,7 +72,19 @@ function follow(image: HTMLImageElement) {
   const waits = [...set.querySelectorAll('img[data-sketched=""]')];
   if (waits.some((other) => !other.closest("[data-ink-after]"))) return;
   const { left, top, width, height } = image.getBoundingClientRect();
-  const parts = [...set.querySelectorAll<HTMLElement>("[data-ink-after]")]
+  const after = [...set.querySelectorAll<HTMLElement>("[data-ink-after]")];
+  for (const part of after.filter((part) => part.dataset.inkAfter === "own")) {
+    const moves = part.getAnimations({ subtree: true });
+    const start = Math.min(
+      ...moves.map((move) => move.effect?.getTiming().delay ?? 0),
+    );
+    for (const move of moves) {
+      move.currentTime = start - DRY_MS;
+      move.playbackRate = rate;
+    }
+  }
+  const parts = after
+    .filter((part) => part.dataset.inkAfter !== "own")
     .flatMap((part) =>
       part.dataset.inkAfter === "each" ? [...part.children] : [part],
     )

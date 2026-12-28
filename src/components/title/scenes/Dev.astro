@@ -5,7 +5,8 @@ import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
 
 /* The wall behind him is a commit graph. It is a fixed sample, one digit per square for
-   how dark it is, top to bottom and then left to right. A pointer over it lights the
+   how dark it is, top to bottom and then left to right. It fills in that way each time
+   the scene comes on, after the drawing if that is late. A pointer over it lights the
    squares around itself, and the mark on the laptop glows along. */
 const shades =
   "322301223322222232324233223443344412212110111112213412344323443221111012231113412";
@@ -22,10 +23,10 @@ const shades =
       slot="behind"
       aria-hidden="true"
       data-graph
-      data-ink-after="each"
+      data-ink-after="own"
     >
-      {[...shades].map((shade) => (
-        <i data-shade={shade} />
+      {[...shades].map((shade, at) => (
+        <i data-shade={shade} style={`--at: ${at}`} />
       ))}
     </div>
     <Drawing
@@ -160,6 +161,18 @@ const shades =
     transition-property: background-color, box-shadow;
     transition-duration: max(80ms, 1200ms - var(--near, 0) * 1600ms);
     transition-timing-function: ease-out;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .graph i {
+      animation: commit 240ms var(--ease) calc(300ms + var(--at) * 16ms)
+        backwards;
+    }
+  }
+  @keyframes commit {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
   }
   .graph [data-shade="1"] {
     --shade: 7%;

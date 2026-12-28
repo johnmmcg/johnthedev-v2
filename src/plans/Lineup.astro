@@ -10,7 +10,8 @@ import Section from "../components/ui/Section.astro";
 
 /* The nine stops, oldest first, one open at a time. On a laptop they stand in a row, as
    they do today. Below that they are a list that fits a phone's screen: the year, the
-   place, the job and his face for all nine, and he grows with the one that opens. The last
+   place, the job and his face for all nine, and he grows with the one that opens. In the
+   row a closed stop has its place under the year. The last
    one has the lead card's speech bubbles over him. */
 const lineup = stops.toReversed();
 /* The bubbles' colors, from the styles below, so they follow the theme. */
@@ -20,7 +21,14 @@ const short: Record<string, string> = {
   comcast: "Software Engineer",
   temple: "Media and music tech",
 };
-const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
+/* MacGuyverTech is wider than its column, so it may break where its name does. */
+const places: Record<string, string> = {
+  gap: "Self study",
+  agency: "MacGuyver<wbr>Tech",
+  temple: "Temple",
+};
+const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
+  places[key] ?? lineup.org ?? org;
 ---
 
 <Section id="resume" class="resume">
@@ -45,7 +53,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
               <span class="year">{stop.year}</span>
               <span class="place">
                 <span class="sr-only">, </span>
-                <b>{places[stop.key] ?? stop.lineup.org ?? stop.org}</b>
+                <b set:html={placeOf(stop)} />
                 <span class="sr-only">, </span>
                 <span>{short[stop.key] ?? stop.lineup.role ?? stop.role}</span>
               </span>
@@ -392,12 +400,25 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     .year {
       font-size: clamp(1.5rem, 2.75vw, 3.25rem);
     }
+    /* As wide as a closed panel, so it never rewraps as its own opens. */
     .place {
+      position: absolute;
+      width: calc(100vw / 12.4 - 1.125rem);
+      margin-top: 0.5rem;
+      padding: 0;
+      font-size: clamp(0.6875rem, 0.25rem + 0.7vw, 1rem);
+      transition: opacity var(--t2) var(--ease) 120ms;
+    }
+    .place > span:last-of-type {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+    [data-open] .place {
+      opacity: 0;
+      transition: opacity 80ms;
     }
     .fold,
     .open {

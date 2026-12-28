@@ -75,6 +75,10 @@ const inline = priority ? sketchInline(src) : undefined;
       [data-ink-set]:has(img[data-sketched=""]:not([data-ink-after] img))
       [data-ink-after] {
       opacity: 0;
+      &,
+      & * {
+        animation-play-state: paused;
+      }
     }
   }
 </style>

@@ -6,17 +6,19 @@ import Button from "../ui/Button.astro";
 /* The button that opens a share card. `card` is which one, and "title" is the first
    screen's: it shares whichever John is picked. It needs script, so without script it
    isn't there. The coffee nerd has no card, so while he is picked it opens his link
-   picture. */
+   picture. `corner` puts it in the top right corner of the panel it is in, as the icon
+   alone. */
 interface Props {
   card: ShareId | "title";
+  corner?: boolean;
   class?: string;
 }
-const { card, class: className } = Astro.props;
+const { card, corner = false, class: className } = Astro.props;
 const title = shareTitle(shareCard(card === "title" ? "dev" : card));
 ---
 
 <Button
-  class:list={["share", className]}
+  class:list={["share", { corner }, className]}
   look="quiet"
   small
   aria-label={`Share ${title}`}
@@ -59,6 +61,31 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
     top: 0.75rem;
     right: var(--pad);
     z-index: 100;
+  }
+  /* The icon alone, still a finger wide. */
+  .corner.corner {
+    --face: transparent;
+    position: absolute;
+    top: 0.4375rem;
+    right: calc(var(--pad) - 0.75rem);
+    z-index: 1;
+    width: 2.75rem;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .corner :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .corner span {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .corner.corner {
+      top: 0.625rem;
+      right: 0.75rem;
+    }
   }
   @media (max-width: 39.99rem) {
     /* On a phone his title is as wide as the screen, so this is only the icon, in the

@@ -89,3 +89,20 @@ test("with reduced motion it is just there", async ({ page }) => {
   await expect(first(page)).not.toHaveAttribute("data-sketched");
   expect(await inking(page)).toBe(false);
 });
+
+test("the commit graph fills in from the top of the first column to the last square", async ({
+  page,
+}) => {
+  await page.goto("/?t=dev");
+  const starts = await page
+    .locator("[data-graph] i")
+    .evaluateAll((squares) =>
+      squares.map((square) =>
+        parseFloat(getComputedStyle(square).animationDelay),
+      ),
+    );
+  expect(starts).toHaveLength(81);
+  expect(starts).toEqual(starts.toSorted((a, b) => a - b));
+  expect(new Set(starts).size).toBe(81);
+  await expect(page.locator("[data-graph] i").last()).toHaveCSS("opacity", "1");
+});
