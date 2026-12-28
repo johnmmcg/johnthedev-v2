@@ -84,7 +84,7 @@ for (const [width, height] of [
       await openCard(page, id);
       await expect(front(page).locator("math:visible")).toHaveCount(0);
       await controls(page)
-        .getByRole("button", { name: "Why it's true" })
+        .getByRole("button", { name: "Why it’s true" })
         .click();
       await expect(front(page).locator("math").first()).toBeVisible();
       expect(await tall()).toBe(before);

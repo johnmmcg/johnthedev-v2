@@ -35,11 +35,11 @@ const split = (text: string, strong: string) => {
                   <p data-words>
                     {/* In a list, so that no space gets in between. */}
                     {[
-                      '"',
+                      "“",
                       before && <span class="rest">{before}</span>,
                       <b>{strong}</b>,
                       after && <span class="rest">{after}</span>,
-                      '"',
+                      "”",
                     ]}
                   </p>
                 </blockquote>

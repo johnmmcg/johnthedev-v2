@@ -1,13 +1,13 @@
 ---
-import Checkout from "../../components/sections/hood/Checkout.astro";
-import Combobox from "../../components/sections/hood/Combobox.astro";
-import Decision from "../../components/sections/hood/Decision.astro";
-import OnCall from "../../components/sections/hood/OnCall.astro";
-import MathDeck from "../../components/sections/hood/math/index.astro";
-import Staging from "../../components/sections/hood/Staging.astro";
-import { masks } from "../../components/sections/hood/math/shapes";
-import Tab from "../../components/ui/Tab.astro";
-import { parts, type PartId } from "../../data/hood";
+import Checkout from "./Checkout.astro";
+import Combobox from "./Combobox.astro";
+import Decision from "./Decision.astro";
+import OnCall from "./OnCall.astro";
+import MathDeck from "./math/index.astro";
+import Staging from "./Staging.astro";
+import { masks } from "./math/shapes";
+import Tab from "../../ui/Tab.astro";
+import { parts, type PartId } from "../../../data/hood";
 
 /* "Under the hood" for the closer look in dev: his own game, four models and one
    decision behind tabs, with a claim each. The tabs stay under the header while you read.
@@ -61,8 +61,8 @@ const models: Record<PartId, typeof Checkout> = {
 </dev-models>
 
 <script>
-  import { reducedMotion } from "../../lib/motion";
-  import { startTabs } from "../../lib/tabs";
+  import { reducedMotion } from "../../../lib/motion";
+  import { startTabs } from "../../../lib/tabs";
 
   class DevModels extends HTMLElement {
     connectedCallback() {

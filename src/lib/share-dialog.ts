@@ -166,8 +166,8 @@ function wire(sheet: HTMLDialogElement) {
       copyResult.textContent = "Copied";
       status.textContent = "Copied";
     } catch {
-      copyResult.textContent = "Couldn't copy";
-      status.textContent = `Couldn't copy. The address is ${copy.dataset.shareCopy}`;
+      copyResult.textContent = "Couldn’t copy";
+      status.textContent = `Couldn’t copy. The address is ${copy.dataset.shareCopy}`;
     }
     copy.toggleAttribute("data-share-copied", true);
     window.clearTimeout(copied);

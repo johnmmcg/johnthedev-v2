@@ -1,4 +1,4 @@
-import { week } from "../data/week";
+import { week } from "../../../data/week";
 
 /* The three parts of John's week that say the most about him, with the symbol and the
    color each has in data/week.ts. */

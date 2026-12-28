@@ -247,7 +247,7 @@ test.describe("the dialog", () => {
       shareUrl("resume"),
     );
     const words = sheet(page).locator("[data-share-copy-result]");
-    await expect(words).toHaveText("Couldn't copy");
+    await expect(words).toHaveText("Couldn’t copy");
     await expect(words).toBeVisible();
   });
 

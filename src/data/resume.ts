@@ -63,7 +63,7 @@ export const stops: Stop[] = [
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
       when: "Since July 2026. Squad lead from December 2025.",
-      line: "Greenlight Rent helps renters move into the home they want. I've led projects at every company since 2018, and now I run a team of three engineers and a designer on enrollment, underwriting, and claims.",
+      line: "Greenlight Rent helps renters move into the home they want. My team of three engineers and a designer works on enrollment, underwriting, and claims.",
     },
     unlocked: [
       "Leading a team",
@@ -107,7 +107,7 @@ export const stops: Stop[] = [
     personal: [
       `Made <a href="${links.unfurl}">unfurl</a>, a small puzzle for every morning. Tap a node, watch the chain unfurl, and turn the whole board one color.`,
       "Launched it in November 2026. I design it, and direct the AI agents that write most of the code.",
-      `Saw my own score show up late one day, so I went and <a href="/unfurl/cold-start">made it faster</a>.`,
+      `Noticed my own score showing up late, questioned the first fix, and approved <a href="/unfurl/cold-start">a faster one</a>.`,
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",
   },

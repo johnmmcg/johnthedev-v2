@@ -8,6 +8,8 @@ Needs Node 24 and [bun](https://bun.sh): `bun install`, then `bun run dev`. Ever
 
 - `src/data/site.ts` lists the six titles, the homepage sections in order, and the links. The header, menu and picker read it.
 - `src/components/sections/<id>/` is one section of the homepage. The rules for filling one are at the top of `src/components/ui/Section.astro`.
+- `src/components/ui/Band.astro` is a section that opens in place: a claim, a picture, and a fold. `src/pages/index.astro` fills them.
+- `src/middleware.ts` turns straight quotes curly at build time, so type them straight. Words a script writes later are typed curly.
 - `src/components/title/scenes/` holds the six first screens. Their rules are at the top of `src/components/title/TitleScene.astro`, and `src/lib/scenes.ts` runs the script of the one on screen.
 - `src/lib/title.ts` and `src/lib/sections.ts` own the two events pages can listen for, `title:change` and `section:change`.
 - `src/styles/tokens.css` has every color, size and speed, for light and dark. Drawings go in `src/assets/drawings/` and on the page through `src/components/ui/Drawing.astro`.

@@ -54,7 +54,7 @@ export const cards: { how: HowCard } & Record<
       "tap a node and it turns",
       "now it points at the next one",
       "that one turns too, and takes the same color",
-      "and so on. that's a chain",
+      "and so on. that’s a chain",
     ],
     board: "1203204x1bya3021",
   },
@@ -76,7 +76,7 @@ export const cards: { how: HowCard } & Record<
     board: "4c4x405xbzaxbyay",
   },
   spread: {
-    name: "you can't get stuck",
+    name: "you can’t get stuck",
     mark: "every",
     hero: "always",
     unit: "winnable",
@@ -150,7 +150,7 @@ export const cards: { how: HowCard } & Record<
     caption: "truly different boards",
     known: "counted · exact, not an estimate",
     title: "counted without a list",
-    why: "there are 48 ways to turn, flip, and swap the colors of a board. count the boards each one leaves unchanged, then average. that's burnside's lemma.",
+    why: "there are 48 ways to turn, flip, and swap the colors of a board. count the boards each one leaves unchanged, then average. that’s burnside’s lemma.",
     math: [
       "|X/G| = [1]/[|G|] ∑_[g ∈ G] |Fix(g)|",
       "|𝓑/H| = [1]/[48] (|𝓑| + 2·9,216",
@@ -185,7 +185,7 @@ export const says = {
   how: {
     start: "Tap the lit circle to see what one tap does.",
     running: "Watch where the arrows point.",
-    done: "All 16 match, in 1 tap. That's a win.",
+    done: "All 16 match, in 1 tap. That’s a win.",
   },
   chain: {
     start: "Tap the red circle. One tap sets off a chain of 54 turns.",

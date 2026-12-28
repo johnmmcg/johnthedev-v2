@@ -25,9 +25,9 @@ export const parts: {
     facts: [
       "A small puzzle for every morning. Tap a node, watch the chain unfurl, and turn the whole board one color.",
       "The board is plain TypeScript with no UI framework, and the service worker never touches the API.",
-      "Scripts load only from the game's own domain, and each inline one is allowed by its hash.",
+      "Scripts load only from the game’s own domain, and each inline one is allowed by its hash.",
       "I designed it, and directed the AI agents that wrote most of the code. Tests check every release.",
-      `One day my own score showed up late. Chasing it took the slowest requests from 5 to 6 seconds to 2.04 at worst in three days, and sped up a new player's first visit too. <a href="/unfurl/cold-start">What I noticed</a>`,
+      `One day my own score showed up late. Chasing it took the slowest requests from 5 to 6 seconds to 2.04 at worst in three days, and sped up a new player’s first visit too. <a href="/unfurl/cold-start">How it got faster</a>`,
     ],
     tools: "TypeScript, Astro, Drizzle, Turso, Better Auth",
   },
@@ -37,7 +37,7 @@ export const parts: {
     more: "system",
     tone: "lead",
     name: "Design system",
-    claim: "I'm one of four core members who built Greenlight's design system.",
+    claim: "I’m one of four core members who built Greenlight’s design system.",
     facts: [
       "I work on it with the Head of Design. This combobox is one piece of it, a text input that suggests answers as you type.",
       "Suggestions come from an API. Calls are debounced, and it works fully by keyboard and screen reader.",
@@ -53,7 +53,7 @@ export const parts: {
     name: "On call",
     claim: "When emails fail to send, I resend them safely.",
     facts: [
-      "Greenlight's emails go out through Iterable, the main tool I use for this.",
+      "Greenlight’s emails go out through Iterable, the main tool I use for this.",
       "I serve on call, and I lead the response when something breaks.",
       "Before a resend in production, I check that every email still applies.",
       "Every script starts with a dry run, before anything is sent.",
@@ -85,7 +85,7 @@ export const parts: {
       "Most of it was doing less work before the page appears.",
       "Traced every vendor call with named spans, and cut the repeats.",
       "Removed scripts that blocked the page.",
-      "Cached and compressed assets, and added loading states that don't jump.",
+      "Cached and compressed assets, and added loading states that don’t jump.",
     ],
     tools: "Datadog, Ruby on Rails, Hotwire",
   },
@@ -97,7 +97,7 @@ export const parts: {
     claim: "Teammates can demo enrollment with no real renters involved.",
     facts: [
       "I built an internal tool that runs the core enrollment flow with test renters.",
-      "It's for demos, training, and testing, with no code to write.",
+      "It’s for demos, training, and testing, with no code to write.",
       "It lives in staging, and guardrails keep it away from shared data.",
     ],
     tools: "Ruby on Rails, Hotwire",
@@ -108,7 +108,7 @@ export const parts: {
 
 export const testArrivals = {
   invited: { name: "Invited by hand", as: "invited by hand" },
-  synced: { name: "Synced", as: "synced from a property's system" },
+  synced: { name: "Synced", as: "synced from a property’s system" },
 };
 export type TestArrival = keyof typeof testArrivals;
 export const testSteps = { details: "Details", plan: "Plan", pay: "Pay" };

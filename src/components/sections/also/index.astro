@@ -1,20 +1,20 @@
 ---
 import type { ImageMetadata } from "astro";
-import smell from "../../assets/drawings/coffee/smell.webp";
-import laptop from "../../assets/drawings/design/laptop.webp";
-import listening from "../../assets/drawings/product/listening.webp";
-import phone from "../../assets/drawings/puzzle/phone.webp";
-import ShareButton from "../../components/share/ShareButton.astro";
-import Button from "../../components/ui/Button.astro";
-import Drawing from "../../components/ui/Drawing.astro";
-import Node from "../../components/ui/Node.astro";
-import Section from "../../components/ui/Section.astro";
-import Steam from "../../components/ui/Steam.astro";
-import { titleNames, type TitleId } from "../../data/site";
-import CoffeeMore from "./CoffeeMore.astro";
-import DesignMore from "./DesignMore.astro";
-import ProductMore from "./ProductMore.astro";
-import PuzzleMore from "./PuzzleMore.astro";
+import smell from "../../../assets/drawings/coffee/smell.webp";
+import laptop from "../../../assets/drawings/design/laptop.webp";
+import listening from "../../../assets/drawings/product/listening.webp";
+import phone from "../../../assets/drawings/puzzle/phone.webp";
+import ShareButton from "../../share/ShareButton.astro";
+import Button from "../../ui/Button.astro";
+import Drawing from "../../ui/Drawing.astro";
+import Node from "../../ui/Node.astro";
+import Section from "../../ui/Section.astro";
+import Steam from "../../ui/Steam.astro";
+import { titleNames, type TitleId } from "../../../data/site";
+import CoffeeMore from "../coffee/More.astro";
+import DesignMore from "../design/More.astro";
+import ProductMore from "../product/More.astro";
+import PuzzleMore from "../puzzle/More.astro";
 
 /* The other four titles, a card each. A card opens its story right under it on a phone,
    and across the page under the row on a laptop, one at a time. The ids are the addresses
@@ -180,8 +180,8 @@ const nodes = [..."yyyrybyybybryryb"];
 </Section>
 
 <script>
-  import { whileInView } from "../../lib/in-view";
-  import { Fold, openFor } from "./fold";
+  import { whileInView } from "../../../lib/in-view";
+  import { Fold, openFor } from "../../ui/fold";
 
   // Steam.
   whileInView(document.querySelector<HTMLElement>("#coffee")!);
