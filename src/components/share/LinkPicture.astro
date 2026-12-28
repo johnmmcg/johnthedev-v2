@@ -1,5 +1,5 @@
 ---
-import { picks, shareCard, type Picks, type ShareId } from "../../data/share";
+import { shareCard, type ShareId } from "../../data/share";
 import Art from "./Art.astro";
 import Words from "./Words.astro";
 import { agents, flatLine, staff, type Standing } from "./art";
@@ -11,11 +11,8 @@ import { motif } from "./front";
    this and saves it as public/the/<id>.png. Its styles are styles/share-link.css. */
 interface Props {
   id: ShareId;
-  /** Other choices than data/share.ts makes, to try them. */
-  look?: Partial<Picks>;
 }
-const { id, look: other } = Astro.props;
-const look = { ...picks, ...other };
+const { id } = Astro.props;
 const card = shareCard(id);
 
 /* What is drawn with him, in a box 1000 wide: the color above the strip. */
@@ -26,7 +23,7 @@ const ROW: Standing[] = [
   ["gemini", 466, 380, 160],
 ];
 const behind =
-  motif(id, "link", card.field, look, id) +
+  motif(id, "link", card.field) +
   (id === "coffee"
     ? shelf(-60, 374, 800, 50, 624, 0.82)
     : id === "resume"
@@ -50,7 +47,7 @@ const layer = {
   <div class="sc-face">
     <div class="sc-scene">
       {behind && <svg class="sc-layer" {...layer} set:html={behind} />}
-      <Art id={id} sizes="600px" phone={look.phone} />
+      <Art id={id} sizes="600px" />
       {id === "resume" && (
         <>
           <span class="sc-year sc-first">2013</span>

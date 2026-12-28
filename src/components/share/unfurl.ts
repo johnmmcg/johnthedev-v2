@@ -2,10 +2,9 @@
    game's cards behind him, and its name and tagline on the back of this one. The shapes,
    colors, arrow, and rings are the game's. */
 import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
-import type { Letter } from "../../data/share";
 import { readBoard, readMoves, tap } from "../sections/hood/math/board";
 import { outlines } from "../sections/hood/math/shapes";
-import { at, n } from "./art";
+import { at, n, type Where } from "./art";
 
 /* The circle, the diamond, and the octagon, each with its color and its arrow's. */
 const COLORS = [
@@ -23,23 +22,16 @@ const node = (shape: number, turns: number, fill: string, on: string) =>
 const ring = (shape: number, tapped: boolean) =>
   `<path transform="translate(50 50) scale(${tapped ? 1.2 : 1.17}) translate(-50 -50)" fill="none" stroke="${RING}" stroke-width="${tapped ? 9 : 5}" stroke-linejoin="round" d="${outlines[shape]}"/>`;
 
-/* What is on the phone, a character a node (hood/math/board.ts).
-   A: the board in the site's own drawing (drawings/puzzle/board.webp).
-   B: a board made up for the card, one tap in. D1 turns right, and its color runs along
-      the bottom, up, and out at the top right.
-   C: the same board three taps later, all one color. */
-const PHONES: Record<Letter, { start: string; taps?: string; chain?: true }> = {
-  A: { start: "cxy2cbczbx52z2z5" },
-  B: { start: "410425za02bycc4b", taps: "rD1", chain: true },
-  C: { start: "410425za02bycc4b", taps: "rD1 rA1 lB3 rA4" },
-};
+/* What is on the phone, a character a node (hood/math/board.ts): a board made up for the
+   card, one tap in. D1 turns right, and its color runs along the bottom, up, and out at the
+   top right. */
+const START = "410425za02bycc4b";
+const TAPS = "rD1";
 /** The board on the phone, `size` across. */
-export function board(x: number, y: number, size: number, which: Letter = "A") {
-  const { start, taps, chain } = PHONES[which];
-  const nodes = readBoard(start);
-  const moves = taps ? readMoves(taps) : [];
+export function board(x: number, y: number, size: number) {
+  const nodes = readBoard(START);
   let reached: number[] = [];
-  for (const move of moves) reached = [...tap(nodes, move)];
+  for (const move of readMoves(TAPS)) reached = [...tap(nodes, move)];
   const cell = size / (4 + 3 * 0.28);
   return nodes
     .map(({ shape, turns }, i) =>
@@ -47,7 +39,7 @@ export function board(x: number, y: number, size: number, which: Letter = "A") {
         x + (i % 4) * cell * 1.28,
         y + Math.floor(i / 4) * cell * 1.28,
         cell / 100,
-        (chain && reached.includes(i) ? ring(shape, i === reached[0]) : "") +
+        (reached.includes(i) ? ring(shape, i === reached[0]) : "") +
           node(shape, turns, COLORS[shape][0], COLORS[shape][1]),
       ),
     )
@@ -88,14 +80,14 @@ const small = (which: number, x: number, y: number, k: number) => {
       : octagon(x, y, r);
 };
 /** Its rows, in a box w by h, `k` times the game's size. */
-export function backRows(
+function backRows(
   w: number,
   h: number,
   k: number,
   fill: string,
-  x0 = 0,
-  y0 = 0,
-  clear: (x: number, y: number) => boolean = () => true,
+  x0: number,
+  y0: number,
+  clear: (x: number, y: number) => boolean,
 ) {
   let d = "";
   for (let row = 0; row * 9 * k < h + 9 * k; row++) {
@@ -132,9 +124,9 @@ const WORDS = [
 const PERIODS = ["#c82f41", "#30527d", "#c9a000"];
 const LETTERS = [3, 4, 5];
 /** How wide a word and its shape are, in ems. */
-export const wordWide = (i: number) => LETTERS[i] * 0.68 + 0.48;
+const wordWide = (i: number) => LETTERS[i] * 0.68 + 0.48;
 /** One word of the tagline and its shape, its baseline starting at x and y. */
-export const tagWord = (i: number, x: number, y: number, size: number) =>
+const tagWord = (i: number, x: number, y: number, size: number) =>
   at(
     x,
     y,
@@ -142,70 +134,47 @@ export const tagWord = (i: number, x: number, y: number, size: number) =>
     `<path fill="#1f1a17" d="${WORDS[i]}"/><path transform="translate(${n(LETTERS[i] * 68 + 8)} -40) scale(.4)" fill="${PERIODS[i]}" d="${outlines[i]}"/>`,
   );
 /** The seal in the game's ink, `size` across, on `ground`. */
-export const inkSeal = (x: number, y: number, size: number, ground: string) =>
+const inkSeal = (x: number, y: number, size: number, ground: string) =>
   at(x, y, size / 48, seal("#1f1a17", ground));
 
-/** The two of them together, for the back of the card. A: one under another, in the middle.
-    B: the seal and the name on the left, the tagline in three lines on the right. */
-export function lockup(which: Letter, ground: string) {
-  const name = (x: number, y: number, h: number) =>
-    `<image href="${wordmark}" x="${n(x)}" y="${n(y)}" width="${n((h * 272.08) / 78)}" height="${n(h)}"/>`;
-  if (which === "B")
-    return (
-      inkSeal(170, 62, 132, ground) +
-      name(80, 216, 92) +
-      [0, 1, 2].map((i) => tagWord(i, 492, 130 + i * 84, 68)).join("")
-    );
-  const size = 54;
+/** The back of the card: the seal and the name in one row, and the tagline under them. */
+export function lockup(ground: string) {
+  const [mark, tall, apart] = [128, 118, 30];
+  const wide = (tall * 272.08) / 78;
+  const left = 420 - (mark + apart + wide) / 2;
+  const size = 58;
   const gap = 0.7;
   let x =
     420 - ((2 * gap + wordWide(0) + wordWide(1) + wordWide(2)) * size) / 2;
   let tagline = "";
   for (const i of [0, 1, 2]) {
-    tagline += tagWord(i, x, 338, size);
+    tagline += tagWord(i, x, 302, size);
     x += (wordWide(i) + gap) * size;
   }
-  return inkSeal(362, 34, 116, ground) + name(269, 172, 90) + tagline;
+  return (
+    inkSeal(left, 84, mark, ground) +
+    `<image href="${wordmark}" x="${n(left + mark + apart)}" y="${n(148 - tall / 2)}" width="${n(wide)}" height="${tall}"/>` +
+    tagline
+  );
 }
 
-/** The back of its cards, behind John, in shades of the card's color: the edge, the rows of
-    shapes, and the seal on its disc. A shape that would touch a letter of the title or the
-    disc is left out. A is quiet, and on the card it has no seal, because he covers all but
-    a corner of it. B is stronger, with the seal where the game puts it. */
-export function cardBack(
-  where: "card" | "link",
-  which: Letter,
-  tone: (part: number) => string,
-) {
+/** The back of its cards, behind John, in shades of the card's color: the edge, and the rows
+    of shapes, which run on behind the title. A link picture has room for the seal on its
+    disc too. On the card he would cover all but a corner of it. */
+export function cardBack(where: Where, tone: (part: number) => string) {
   const card = where === "card";
-  const strong = which === "B";
   const [w, h, k, edge] = card ? [1000, 1397, 10, 30] : [1000, 431, 6, 18];
-  const letters = card
-    ? [
-        [386, 614, 96, 138],
-        [137, 863, 184, 294],
-      ]
-    : [
-        [50, 200, 50, 80],
-        [50, 542, 116, 194],
-      ];
   /* The disc: its middle, and how big. */
-  const [mx, my, mk] = card ? [500, 698.5, 10] : [296, 318, 3.7];
-  const medal = strong || !card;
-  const r = 3.4 * k;
+  const [mx, my, mk] = [296, 318, 3.7];
   const clear = (x: number, y: number) =>
-    letters.every(
-      ([x0, x1, y0, y1]) =>
-        x + r < x0 || x - r > x1 || y + r < y0 || y - r > y1,
-    ) &&
-    (!medal || Math.hypot(x - mx, y - my) > 28 * mk + 0.6 * r);
-  const [fill, shapes, ring, mark, rim] = (
-    strong ? [0.05, 0.15, 0.2, 0.22, 0.28] : [0.015, 0.095, 0.12, 0.14, 0.17]
-  ).map(tone);
+    card || Math.hypot(x - mx, y - my) > 28 * mk + 2 * k;
+  const [fill, shapes, ring, mark, rim] = [0.015, 0.095, 0.12, 0.14, 0.17].map(
+    tone,
+  );
   return (
     `<rect width="${w}" height="${h}" fill="${fill}"/>` +
     backRows(w - 2 * edge, h, k, shapes, edge, edge, clear) +
     `<path fill="${rim}" d="M0 0V${h}H${edge}V${edge * 1.5}q0 ${-edge / 2} ${edge / 2} ${-edge / 2}H${w - 1.5 * edge}q${edge / 2} 0 ${edge / 2} ${edge / 2}V${h}H${w}V0z"/>` +
-    (medal ? backMedal(mx, my, mk, fill, ring, mark) : "")
+    (card ? "" : backMedal(mx, my, mk, fill, ring, mark))
   );
 }

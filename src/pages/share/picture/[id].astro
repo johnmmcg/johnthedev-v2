@@ -1,6 +1,6 @@
 ---
 import LinkPicture from "../../../components/share/LinkPicture.astro";
-import { shareIds, type Picks, type ShareId } from "../../../data/share";
+import { shareIds, type ShareId } from "../../../data/share";
 import "../../../styles/fonts.css";
 import "../../../styles/tokens.css";
 import "../../../styles/base.css";
@@ -11,28 +11,10 @@ import "../../../styles/share-link.css";
 /* Where the link pictures are drawn. It is only there while `astro dev` runs, so the
    built site has no such page: scripts/link-pictures.mjs opens each one, 1200 by 630, and
    saves a picture of it as public/the/<id>.png. */
-/* The ones still being chosen have an address for each choice too, to look at side by side:
-   /share/picture/lead-leadA, /share/picture/puzzle-puzzleC-phoneB. */
-export const getStaticPaths = () => {
-  if (!import.meta.env.DEV) return [];
-  const letters = ["A", "B", "C"];
-  return [
-    ...shareIds,
-    ...letters.map((a) => `lead-lead${a}`),
-    ...letters.flatMap((a) =>
-      letters.map((b) => `puzzle-puzzle${a}-phone${b}`),
-    ),
-    ...["A", "B"].map((a) => `resume-resume${a}`),
-    ...letters.map((a) => `designer-designer${a}`),
-    "coffee-coffeeA",
-    "coffee-coffeeB",
-  ].map((id) => ({ params: { id } }));
-};
+export const getStaticPaths = () =>
+  import.meta.env.DEV ? shareIds.map((id) => ({ params: { id } })) : [];
 
-const [id, ...chosen] = Astro.params.id!.split("-") as [ShareId, ...string[]];
-const look: Partial<Picks> = Object.fromEntries(
-  chosen.map((choice) => [choice.slice(0, -1), choice.slice(-1)]),
-);
+const id = Astro.params.id as ShareId;
 ---
 
 <!doctype html>
@@ -44,7 +26,7 @@ const look: Partial<Picks> = Object.fromEntries(
     <title>Link picture</title>
   </head>
   <body>
-    <LinkPicture id={id} look={look} />
+    <LinkPicture id={id} />
   </body>
 </html>
 

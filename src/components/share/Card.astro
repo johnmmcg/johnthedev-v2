@@ -40,7 +40,7 @@ const ROW: Standing[] = [
   ["gemini", 805, 580, 262],
 ];
 const behind =
-  motif(id, "card", card.field, look, id) +
+  motif(id, "card", card.field) +
   (id === "resume"
     ? arcLine(500, 1130, 700, 235, 305, 50)
     : id === "ai"
@@ -93,7 +93,7 @@ const eyes = [
                   set:html={behind}
                 />
               )}
-              <Art id={id} sizes="16rem" phone={look.phone} />
+              <Art id={id} sizes="16rem" />
               {id === "resume" && (
                 <>
                   <span class="sc-year sc-first">2013</span>

@@ -1,13 +1,6 @@
 ---
 import Card from "../../../components/share/Card.astro";
-import {
-  cardIds,
-  picks,
-  shareIds,
-  type Letter,
-  type Picks,
-  type ShareId,
-} from "../../../data/share";
+import { cardIds, picks, shareIds, type Picks } from "../../../data/share";
 import "../../../styles/fonts.css";
 import "../../../styles/tokens.css";
 import "../../../styles/base.css";
@@ -15,155 +8,23 @@ import "../../../styles/title.css";
 import "../../../styles/share-card.css";
 import "../../../styles/share-color.css";
 
-/* The share cards laid out to choose from. Like the link pictures' page, this is only
-   there while `astro dev` runs, so the built site has none of it.
-     /share/mock/designer, ai, puzzle, resume, coffee
-                        one card, with everything still being chosen on it side by side
-     /share/mock/lead-front, lead-back, lead-colors
-                        every choice of one thing
-     /share/mock/cards  every card, front and back, as data/share.ts picks
-     /share/mock/links  every link picture */
+/* The share cards laid out to look at. Like the link pictures' page, this is only there
+   while `astro dev` runs, so the built site has none of it.
+     /share/mock/cards      every card, front and back, as data/share.ts picks
+     /share/mock/links      every link picture
+     /share/mock/lead-back  every choice for the lead's back */
 export const getStaticPaths = () =>
   import.meta.env.DEV
-    ? [
-        ...shareIds,
-        "cards",
-        "links",
-        "lead-front",
-        "lead-back",
-        "lead-colors",
-      ].map((sheet) => ({ params: { sheet } }))
+    ? ["cards", "links", "lead-back"].map((sheet) => ({ params: { sheet } }))
     : [];
 
 const { sheet } = Astro.params;
-type Shown = {
-  label: string;
-  side: "front" | "back" | "link" | "shelf";
-  id: ShareId;
-  look?: Partial<Picks>;
-  small?: boolean;
-};
-const LETTERS: Letter[] = ["A", "B", "C"];
-/* A row with each choice of one thing. */
-const each = (
-  id: ShareId,
-  key: keyof Picks,
-  side: Shown["side"],
-  labels: string[],
-  more: Partial<Shown> = {},
-): Shown[] =>
-  labels.map((label, i) => ({
-    label: `${LETTERS[i]}. ${label}${picks[key] === LETTERS[i] ? " (my pick)" : ""}`,
-    side,
-    id,
-    look: { [key]: LETTERS[i] },
-    ...more,
-  }));
-const BACKS = ["The game's card back", "Stronger, with its seal"];
-const GRIDS = ["One grid", "The same grid, mirrored"];
-const RESUME_BACKS = ["A quilt of skills", "Nine rings", "The page"];
-const CANVAS = ["The pen", "Selected", "A flow"];
-const FORMS = ["From an email", "Desktop and phone", "Already known"];
-/* Every choice of one thing, `across` in a row. A front has its link picture under it. */
-const all = (
-  id: ShareId,
-  key: "lead" | "leadBack" | "leadColors",
-  across: number,
-  labels: Record<string, string>,
-): [title: string, row: Shown[]][] => {
-  const shown = (side: Shown["side"]) =>
-    Object.entries(labels).map(([letter, label]) => ({
-      label:
-        side === "link"
-          ? ""
-          : `${letter}. ${label}${picks[key] === letter ? " (my pick)" : ""}`,
-      side,
-      id,
-      look: { [key]: letter },
-    }));
-  const sides: Shown["side"][] = key === "lead" ? ["front", "link"] : ["back"];
-  const count = Object.keys(labels).length;
-  return Array.from({ length: Math.ceil(count / across) }, (_, i) => i).flatMap(
-    (row) =>
-      sides.map((side): [string, Shown[]] => [
-        "",
-        shown(side).slice(row * across, (row + 1) * across),
-      ]),
-  );
-};
-const sheets: Record<string, [title: string, row: Shown[]][]> = {
-  "lead-front": all("lead", "lead", 3, {
-    M1: "With the talk going on",
-    M2: "With a second flag",
-    M3: "From a question",
-  }),
-  "lead-back": all("lead", "leadBack", 2, {
-    T1: "Curves that weave",
-    T2: "Right angles",
-    T3: "On the slant, in pairs",
-  }),
-  "lead-colors": all("lead", "leadColors", 2, {
-    P1: "Deep green",
-    P2: "Plum",
-    P3: "Navy",
-    P4: "Cream",
-  }),
-  ai: [
-    [
-      "The music, two ways",
-      each("ai", "aiBack", "back", ["Refract, all of it", "Depths, up close"]),
-    ],
-  ],
-  puzzle: [
-    ["The front, two ways", each("puzzle", "puzzle", "front", BACKS)],
-    ["The same two as link pictures", each("puzzle", "puzzle", "link", BACKS)],
-    [
-      "The back, two ways",
-      each("puzzle", "puzzleBack", "back", ["In the middle", "Side by side"]),
-    ],
-    [
-      "The phone",
-      each("puzzle", "phone", "front", [
-        "A fresh board",
-        "One tap in",
-        "Solved",
-      ]),
-    ],
-  ],
-  resume: [
-    ["The front, two ways", each("resume", "resume", "front", GRIDS)],
-    ["The same two as link pictures", each("resume", "resume", "link", GRIDS)],
-    [
-      "The back, three ways",
-      each("resume", "resumeBack", "back", RESUME_BACKS),
-    ],
-  ],
-  designer: [
-    ["The front, three ways", each("designer", "designer", "front", CANVAS)],
-    [
-      "The same three as link pictures",
-      each("designer", "designer", "link", CANVAS),
-    ],
-    ["The back, three ways", each("designer", "designerBack", "back", FORMS)],
-  ],
-  coffee: [
-    ["The shelf", [{ label: "", side: "shelf", id: "coffee" }]],
-    ["The whole link picture", [{ label: "", side: "link", id: "coffee" }]],
-  ],
-};
-const picture = ({ id, look = {} }: Shown) => {
-  const [key, letter] = Object.entries(look)[0] ?? [];
-  if (key === "lead") return `/share/mock/link/${id}-${key}-${letter}`;
-  return `/share/picture/${[
-    id,
-    ...Object.entries({
-      ...(id === "puzzle" && { phone: picks.phone }),
-      ...look,
-    })
-      .sort(([a]) => (a === "puzzle" ? -1 : 1))
-      .map(([key, letter]) => key + letter),
-  ].join("-")}`;
-};
+const BACKS: [Picks["leadBack"], string][] = [
+  ["A", "A trail sign"],
+  ["B", "Everyone's cursor"],
+  ["C", "Three hands"],
+  ["D", "A crew"],
+];
 ---
 
 <!doctype html>
@@ -175,29 +36,16 @@ const picture = ({ id, look = {} }: Shown) => {
     <title>Share cards to choose from</title>
   </head>
   <body data-sheet={sheet}>
-    {sheets[sheet!] && (
-      <main class="rows">
-        {sheets[sheet!].map(([title, row]) => (
-          <section>
-            {title && <h1>{title}</h1>}
-            <div class="line">
-              {row.map((shown) => (
-                <figure class:list={[shown.side, { small: shown.small }]}>
-                  {shown.label && <figcaption>{shown.label}</figcaption>}
-                  {shown.side === "link" || shown.side === "shelf" ? (
-                    <div class="frame">
-                      <iframe
-                        src={picture(shown)}
-                        title={shown.label || "Link picture"}
-                      />
-                    </div>
-                  ) : (
-                    <Card id={shown.id} look={shown.look} />
-                  )}
-                </figure>
-              ))}
-            </div>
-          </section>
+    {sheet === "lead-back" && (
+      <main class="line">
+        {BACKS.map(([letter, label]) => (
+          <figure class="back">
+            <figcaption>
+              {letter}. {label}
+              {picks.leadBack === letter && " (my pick)"}
+            </figcaption>
+            <Card id="lead" look={{ leadBack: letter }} />
+          </figure>
         ))}
       </main>
     )}
@@ -242,10 +90,6 @@ const picture = ({ id, look = {} }: Shown) => {
     background: #f7f4ed;
     color: #1c1814;
   }
-  h1 {
-    margin: 0 0 14px;
-    font: 400 30px/1.2 var(--font-display);
-  }
   figure {
     margin: 0;
   }
@@ -283,7 +127,7 @@ const picture = ({ id, look = {} }: Shown) => {
   }
   /* A link picture is 1200 by 630, shown smaller. */
   .frame {
-    --k: 0.65;
+    --k: 0.5;
     overflow: hidden;
     width: calc(1200px * var(--k));
     height: calc(630px * var(--k));
@@ -294,28 +138,6 @@ const picture = ({ id, look = {} }: Shown) => {
     border: 0;
     transform: scale(var(--k));
     transform-origin: 0 0;
-  }
-  [data-sheet$="-front"] .frame,
-  [data-sheet="puzzle"] .frame,
-  [data-sheet="resume"] .frame,
-  [data-sheet="designer"] .frame {
-    --k: 0.3167;
-  }
-  [data-sheet$="-front"] section:nth-child(even) {
-    margin-top: -20px;
-  }
-  [data-sheet="links"] .frame,
-  [data-sheet="coffee"] .link .frame {
-    --k: 0.5;
-  }
-  /* The shelf alone, a crop of the picture. */
-  .shelf .frame {
-    --k: 0.8;
-    width: 600px;
-    height: 205px;
-  }
-  .shelf iframe {
-    margin: -210px 0 0 -20px;
   }
   .pairs {
     flex-wrap: wrap;

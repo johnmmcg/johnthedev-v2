@@ -97,7 +97,7 @@ export function backBand(
   hands: Hands,
 ) {
   /* The lead's has a ground of its own. */
-  if (id === "lead") return leadBand(look.leadBack, look.leadColors);
+  if (id === "lead") return leadBand(look.leadBack);
   const ground = mix(field, INK, 0.1);
   const picture = () => {
     switch (id) {
@@ -106,13 +106,13 @@ export function backBand(
       case "product":
         return vote(field, hands);
       case "designer":
-        return designerBack(look.designerBack);
+        return designerBack();
       case "puzzle":
-        return lockup(look.puzzleBack, ground);
+        return lockup(ground);
       case "resume":
-        return resumeBack(look.resumeBack);
+        return resumeBack();
       case "ai":
-        return sheetMusic(look.aiBack);
+        return sheetMusic();
       default:
         return "";
     }

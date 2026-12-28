@@ -9,7 +9,7 @@ import dev from "../../assets/drawings/title/dev.webp";
 import lead from "../../assets/drawings/title/lead-john.webp";
 import puzzle from "../../assets/drawings/title/puzzle.webp";
 import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
-import { shareCard, type Letter, type ShareId } from "../../data/share";
+import { shareCard, type ShareId } from "../../data/share";
 import Drawing from "../ui/Drawing.astro";
 import { QUATREFOIL } from "./art";
 import { board } from "./unfurl";
@@ -22,10 +22,8 @@ interface Props {
   id: ShareId;
   /** How wide it is drawn, as on an <img>. */
   sizes: string;
-  /** What is on his phone's screen (unfurl.ts). */
-  phone: Letter;
 }
-const { id, sizes, phone } = Astro.props;
+const { id, sizes } = Astro.props;
 const drawings: Record<ShareId, ImageMetadata> = {
   dev,
   lead,
@@ -76,7 +74,6 @@ const top = screen.y + (screen.h - (word.h + 64 + size)) / 2;
           screen.x + (screen.w - size) / 2,
           top + word.h + 64,
           size,
-          phone,
         )}
       />
     </svg>

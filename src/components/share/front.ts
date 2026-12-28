@@ -1,7 +1,7 @@
 /* What is behind John on the front of a share card and on a link picture: one quiet thing
    in a shade of the card's own color, laid out for each shape. Each keeps clear of the
    title and of his face, and none of them moves. */
-import type { Picks, ShareId } from "../../data/share";
+import type { ShareId } from "../../data/share";
 import { dot, INK, line, mix, plate, type Where } from "./art";
 import { canvas } from "./designer";
 import { devFront } from "./dev";
@@ -67,20 +67,14 @@ const NOTES: Record<
 };
 
 /** What is behind John, for the cards that have something. */
-export function motif(
-  id: ShareId,
-  where: Where,
-  field: string,
-  look: Picks,
-  uid = "",
-) {
+export function motif(id: ShareId, where: Where, field: string) {
   const card = where === "card";
   const tone = (part: number) => mix(field, INK, part);
   switch (id) {
     case "dev":
       return devFront(where, field);
     case "lead":
-      return leadFront(look.lead, where, field);
+      return leadFront(where, field);
     case "product": {
       const k = (card ? 138 : 116) / 150;
       return NOTES[where]
@@ -98,12 +92,12 @@ export function motif(
         if (y - 6 < from) continue;
         for (let x = 20; x < 1000; x += 60) dots += dot(x, y, r, tone(0.16));
       }
-      return dots + canvas(where, look.designer, tone, field);
+      return dots + canvas(where, tone, field);
     }
     case "puzzle":
-      return cardBack(where, look.puzzle, tone);
+      return cardBack(where, tone);
     case "resume":
-      return pattern(where, look.resume, tone(0.12), uid);
+      return pattern(where, tone(0.12));
     default:
       return "";
   }

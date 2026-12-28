@@ -141,6 +141,15 @@
   top: calc(100% + 0.08em);
 }
 
+/* The game's shapes run on behind the title, so its letters have a soft edge of the card's
+   color. */
+[data-share-card="puzzle"] .sc-title {
+  text-shadow:
+    0 0 0.05em var(--sc-field),
+    0 0 0.12em var(--sc-field),
+    0 0 0.22em var(--sc-field);
+}
+
 /* What is drawn above his name: the color, something quiet behind him, and John. */
 .sc-scene {
   position: absolute;

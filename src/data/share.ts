@@ -21,43 +21,10 @@ export type ShareId = (typeof shareIds)[number];
     picture. */
 export const cardIds = shareIds.filter((id) => id !== "coffee");
 
-/* What is still being chosen. Each is one letter here, and a card or a link picture can be
-   handed another to try it (see pages/share/mock).
-   lead: what is with the list, the flag, and the rocket on that front. leadBack and leadColors: how the lines on
-     its back run, and their colors. All three are in components/share/lead.ts.
-   resume, puzzle, designer: what is behind him on theirs, and resumeBack, puzzleBack, aiBack, and
-     designerBack are the pictures on those backs (resume.ts, unfurl.ts, designer.ts, and
-     score.ts).
-   phone: what is on his phone's screen (unfurl.ts). */
-export type Letter = "A" | "B" | "C";
-export type Picks = Record<
-  | "aiBack"
-  | "puzzle"
-  | "puzzleBack"
-  | "resume"
-  | "resumeBack"
-  | "designer"
-  | "designerBack"
-  | "phone",
-  Letter
-> & {
-  lead: "M1" | "M2" | "M3";
-  leadBack: "T1" | "T2" | "T3";
-  leadColors: "P1" | "P2" | "P3" | "P4";
-};
-export const picks: Picks = {
-  lead: "M1",
-  leadBack: "T1",
-  leadColors: "P1",
-  aiBack: "A",
-  puzzle: "A",
-  puzzleBack: "A",
-  resume: "A",
-  resumeBack: "A",
-  designer: "B",
-  designerBack: "A",
-  phone: "B",
-};
+/* What is still being chosen: the picture on the lead's back (components/share/lead.ts). A
+   card can be handed another to try it (see pages/share/mock). */
+export type Picks = { leadBack: "A" | "B" | "C" | "D" };
+export const picks: Picks = { leadBack: "A" };
 
 /** How a word of the title is marked. The six are the first screen's own marks. */
 export type Mark =
