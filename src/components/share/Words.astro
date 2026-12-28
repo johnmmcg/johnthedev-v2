@@ -17,9 +17,11 @@ const card = shareCard(id);
     <span class="sc-word">
       {card.words.map(([word, mark]) =>
         mark === "none" ? (
-          <span class="sc-plain">{word}</span>
+          <span class="sc-plain" data-word={word}>
+            {word}
+          </span>
         ) : (
-          <span class="title-mark" data-mark={mark}>
+          <span class="title-mark" data-mark={mark} data-word={word}>
             {word}
           </span>
         ),

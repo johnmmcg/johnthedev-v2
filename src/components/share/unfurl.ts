@@ -88,6 +88,7 @@ function backRows(
   x0: number,
   y0: number,
   clear: (x: number, y: number) => boolean,
+  drawn = (_which: number, _row: number, _i: number) => true,
 ) {
   let d = "";
   for (let row = 0; row * 9 * k < h + 9 * k; row++) {
@@ -96,6 +97,7 @@ function backRows(
       const x = x0 + (7 + (row % 2) * 5 + i * 10) * k;
       const which = (((i + (row % 2 ? 2 : 0)) % 3) + 3) % 3;
       if (x < x0 || x > x0 + w || y > h + 4 * k || !clear(x, y)) continue;
+      if (!drawn(which, row, i)) continue;
       d += small(which, x, y, k);
     }
   }
@@ -190,3 +192,15 @@ export function cardBack(where: Where, tone: (part: number) => string) {
       .join("")
   );
 }
+/** The foil on its front: every other diamond. */
+export const cardFoil = () =>
+  backRows(
+    940,
+    1397,
+    10,
+    "#fff",
+    30,
+    30,
+    () => true,
+    (which, row, i) => which === 1 && (Math.floor(i / 3) + row) % 2 === 0,
+  );

@@ -45,7 +45,10 @@ const commitGrid = () =>
       .join(""),
   );
 // ---------- product mind ----------
-/** One page of the product scene's A and B, 56 by 72, with its letter on a small label. */
+/** A page's letter on its small label. */
+const label = (letter: string, fill: string, on: string) =>
+  `<rect x="8" y="7" width="13" height="13" rx="3.500" fill="${fill}"/><text x="14.500" y="16.900" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="700" font-size="9.500" fill="${on}">${letter}</text>`;
+/** One page of the product scene's A and B, 56 by 72. */
 function page(kind: "A" | "B") {
   const lines = (y: number, count: number) =>
     Array.from(
@@ -60,8 +63,7 @@ function page(kind: "A" | "B") {
       : `${picture(24.5)}${lines(49.5, 4)}`;
   return (
     `<rect x=".750" y=".750" width="54.500" height="70.500" rx="7" fill="${PAPER}" stroke="${INK}" stroke-width="1.500"/>` +
-    `<rect x="8" y="7" width="13" height="13" rx="3.500" fill="${INK}"/>` +
-    `<text x="14.500" y="16.900" text-anchor="middle" font-family="Hanken Grotesk,system-ui,sans-serif" font-weight="700" font-size="9.500" fill="${PAPER}">${kind}</text>` +
+    label(kind, INK, PAPER) +
     `<g stroke="${INK}" stroke-width="2" fill="none">${body}</g>`
   );
 }
@@ -104,21 +106,11 @@ function vote(field: string, [down, up]: Drawn["hands"]) {
   );
 }
 
-/* The foil on these two: his busiest days, and the picture on each page. */
+/* The foil on these two: his busiest days, and the label on each page. */
 export const devFoil = () => squares("#fff", `<path d="${commits()[4]}"/>`);
 export const productFoil = () =>
-  [
-    [204, 47],
-    [426, 24.5],
-  ]
-    .map(([x, y]) =>
-      at(
-        x,
-        58,
-        3.75,
-        `<rect x="8.500" y="${y + 0.5}" width="39" height="17" rx="1.500" fill="#fff"/>`,
-      ),
-    )
+  [204, 426]
+    .map((x, i) => at(x, 58, 3.75, label("AB"[i], "#fff", "#000")))
     .join("");
 
 /** The picture on a card's back. */

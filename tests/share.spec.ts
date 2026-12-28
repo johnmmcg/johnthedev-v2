@@ -177,7 +177,7 @@ test.describe("the dialog", () => {
     await expect(foil).toHaveCSS("opacity", "0");
     const box = (await side(page, "front").boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.2);
-    await expect(foil).toHaveCSS("opacity", "0.85");
+    await expect(foil).toHaveCSS("opacity", "0.8");
     await page.mouse.move(2, 2);
     await expect(foil).toHaveCSS("opacity", "0");
   });

@@ -1,8 +1,10 @@
-/* The foil on a share card: one thing on each side that shines like a holographic sticker
-   while the card leans, and is as it was drawn when it rests. What shines is white here and
-   the rest is black, and styles/share-card.css lays the foil through it as a mask.
+/* The foil on a share card: a few small things on each side that shine like a holographic
+   sticker while the card leans, and are as they were drawn when it rests. What shines is
+   white here and the rest is black, and styles/share-card.css lays the foil through it as a
+   mask. Only small things: a plate, a note, or a whole pattern in foil is too much.
 
-   In front it is what is behind him. On the back it is one part of the picture. */
+   In front it is part of what is behind him, and the title, which needs no mask. On the
+   back it is part of the picture. */
 import type { ShareId } from "../../data/share";
 import { blacked, overHead, staff } from "./art";
 import { devFoil, productFoil } from "./back";
@@ -11,23 +13,28 @@ import { motif } from "./front";
 import type { Drawn } from "./pictures";
 import { resumeFoil } from "./resume";
 import { sheetMusic } from "./score";
-import { lockupFoil } from "./unfurl";
+import { cardFoil, lockupFoil } from "./unfurl";
 
 const url = (w: number, h: number, inner: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${inner}</svg>`,
   )}")`;
 
-/** The front's, over what is behind him. Anything a shade darker than the card shines. */
-export const frontFoil = (id: ShareId) =>
-  url(
-    1000,
-    1120,
-    id === "ai"
-      ? staff(476, 26, 0, 1000, "#fff", 4)
-      : motif(id, "card", "#000", (part) => (part > 0.05 ? "#fff" : "#000")) +
-          (id === "resume" ? blacked(overHead()) : ""),
-  );
+/** What is cut out of the bubbles, windows, and notes, and not what it is cut from. */
+const cutOut = (id: ShareId) => motif(id, "card", "#fff", () => "#000");
+/** All of what is behind him, for the two where that is already small. */
+const drawnThin = (id: ShareId) => motif(id, "card", "#000", () => "#fff");
+const FRONTS: Partial<Record<ShareId, () => string>> = {
+  lead: () => cutOut("lead"),
+  dev: () => cutOut("dev"),
+  product: () => cutOut("product"),
+  designer: () => drawnThin("designer"),
+  resume: () => drawnThin("resume") + blacked(overHead()),
+  puzzle: cardFoil,
+  ai: () => staff(476, 26, 0, 1000, "#fff", 4),
+};
+/** The front's, over what is behind him. */
+export const frontFoil = (id: ShareId) => url(1000, 1120, FRONTS[id]?.() ?? "");
 
 const BACKS: Partial<Record<ShareId, () => string>> = {
   dev: devFoil,
