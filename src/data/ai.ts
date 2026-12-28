@@ -17,11 +17,22 @@ export const run = {
     { job: "Review", did: "Found 7 problems" },
     { job: "Title scenes", did: "Built all six" },
   ],
-  /** The line under "John the lead", before and after. */
-  words: {
-    old: "I lead a team of five, and I still build.",
-    new: "I run a team of three engineers and a designer, and I build and ship every day.",
-  },
+  /** Work John turned down: the first two on his puzzle game and this page, the third
+      his own idea. The facts are in /unfurl/cold-start and the commit that made the cut. */
+  turnedDown: [
+    {
+      what: "Waiting longer for late scores",
+      why: `On a cold start, scores in my puzzle game could take 5 to 6 seconds, so an agent had it wait up to 8. I asked why it should ever take that long, and the next agent fixed <a href="/unfurl/cold-start">the real cause</a>.`,
+    },
+    {
+      what: "A copy of my game",
+      why: `An agent built a copy of the board for this page. A copy goes out of date, so I asked for <a href="/#puzzle">the real game</a> in a frame.`,
+    },
+    {
+      what: "Drawings that load as a sketch",
+      why: `This one was my idea. I had the effect measured, and for someone reading along, it never played. <a href="${commit("ab4b242")}">I cut it</a>.`,
+    },
+  ],
   steps: {
     ask: {
       name: "The ask",
@@ -49,12 +60,11 @@ export const run = {
       name: "The scenes",
       line: "Then Agent 3 built a scene for each of the six titles.",
       link: { text: "See the scenes on GitHub", href: commit("a9f682e") },
-      next: "Check the words",
+      next: "See what I turned down",
     },
     call: {
       name: "My call",
-      line: "The words still waited for me. The same day, I changed one line.",
-      link: { text: "See the change on GitHub", href: commit("0a71fe6") },
+      line: "I don't ship everything agents build. Here are three I turned down.",
       next: "See the result",
     },
     result: {

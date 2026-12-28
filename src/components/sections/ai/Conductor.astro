@@ -138,18 +138,14 @@ const marks = {
                 </div>
               )}
               {id === "call" && (
-                <dl class="words">
-                  <div>
-                    <dt>Old line</dt>
-                    <dd>
-                      <del>{run.words.old}</del>
-                    </dd>
-                  </div>
-                  <div class="new">
-                    <dt>New line</dt>
-                    <dd>{run.words.new}</dd>
-                  </div>
-                </dl>
+                <ul class="turned" role="list">
+                  {run.turnedDown.map(({ what, why }) => (
+                    <li>
+                      <h5>{what}</h5>
+                      <p set:html={why} />
+                    </li>
+                  ))}
+                </ul>
               )}
               {(id === "ask" || id === "result") && (
                 <ul class="cast" role="list">
@@ -395,44 +391,84 @@ const marks = {
     object-position: var(--keep) 0;
   }
 
-  .words {
+  /* John stands behind the card, so the words get the whole width. */
+  .turned {
     align-self: center;
-    display: grid;
-    gap: 0.5rem;
-    font-size: var(--text-0);
-    line-height: 1.3;
-  }
-  .words > div {
-    padding: 0.5rem 0.75rem 0.625rem;
+    padding: 0.125rem 0.875rem;
+    font-size: 1rem;
     border-radius: 0.75rem;
-    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--on-field) 45%, transparent);
-  }
-  .words > .new {
     background: var(--on-field-paper);
     box-shadow: 0 0 0 1.5px var(--on-field);
+    line-height: 1.35;
+    text-wrap: pretty;
   }
-  dt {
+  .turned li {
+    padding-block: 0.625rem;
+  }
+  .turned li + li {
+    border-top: 1.5px solid color-mix(in srgb, var(--on-field) 18%, transparent);
+  }
+  h5 {
     font-weight: 700;
   }
-  dd {
-    text-wrap: balance;
+  .turned :global(a) {
+    white-space: nowrap;
+    font-weight: 650;
   }
-  del {
-    background: linear-gradient(currentColor 0 0) 0 58% / 100% 1.5px no-repeat;
-    text-decoration: none;
+  [data-step="call"] .stage {
+    grid-template: var(--peek) 1fr / minmax(0, 1fr) auto;
+    gap: 0;
+    --peek: 4.5rem;
   }
-  /* The old line is struck out, and then the new one comes in. */
-  @media (prefers-reduced-motion: no-preference) {
-    [data-now] del {
-      animation: strike 700ms var(--ease-wipe) 700ms backwards;
+  [data-step="call"] .me {
+    align-self: start;
+  }
+  [data-step="call"] .john {
+    grid-area: 1 / 2;
+    align-self: start;
+    width: calc(var(--peek) * 1.67);
+    margin: 0 0.5rem 0 0;
+  }
+  [data-step="call"] .show {
+    z-index: 1;
+    grid-area: 2 / 1 / auto / -1;
+  }
+  /* On a phone its words come first, and the panel takes the room they leave. */
+  @media (max-width: 47.99rem) {
+    .step[data-step="call"] {
+      grid-template-rows: auto auto 1fr;
     }
-    [data-now] .new {
-      animation: arrive var(--t3) ease-out 1400ms backwards;
+    [data-step="call"] .line {
+      grid-row: 2;
+      padding: 0 0.5rem 0.75rem;
+    }
+    [data-step="call"] .source {
+      display: none;
+    }
+    [data-step="call"] .stage {
+      grid-row: 3;
+      min-height: 0;
     }
   }
-  @keyframes strike {
-    from {
-      background-size: 0 1.5px;
+  /* A small phone keeps the words and lets the drawing go. */
+  @media (max-width: 22.49rem), (max-width: 47.99rem) and (max-height: 45rem) {
+    .step[data-step="call"] .stage {
+      grid-template: 1fr / minmax(0, 1fr);
+      padding: 0.375rem;
+    }
+    [data-step="call"] :is(.me, .john) {
+      display: none;
+    }
+    [data-step="call"] .show {
+      grid-area: 1 / 1;
+    }
+    .turned {
+      padding: 0 0.625rem;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+    .turned li {
+      padding-block: 0.3125rem;
     }
   }
 
@@ -501,9 +537,6 @@ const marks = {
       padding: 0.375rem 0.5rem;
       font-size: 0.875rem;
     }
-    .words > div {
-      padding: 0.375rem 0.625rem 0.5rem;
-    }
     .line {
       padding-top: 0.625rem;
       font-size: 1rem;
@@ -556,12 +589,19 @@ const marks = {
       padding: 0.75rem 1rem;
       font-size: var(--text-1);
     }
-    .words {
-      gap: 0.75rem;
-      font-size: 1.1875rem;
+    [data-step="call"] .stage {
+      --peek: 8rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 0;
     }
-    .words > div {
-      padding: 0.75rem 1rem 0.875rem;
+    .turned {
+      padding: 0.25rem 1.125rem;
+    }
+    .turned {
+      font-size: 1.125rem;
+    }
+    .turned li {
+      padding-block: 0.875rem;
     }
     .line {
       font-family: var(--font-display);

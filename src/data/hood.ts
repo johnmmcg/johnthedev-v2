@@ -27,7 +27,7 @@ export const parts: {
       "The board is plain TypeScript with no UI framework, and the service worker never touches the API.",
       "Scripts load only from the game’s own domain, and each inline one is allowed by its hash.",
       "I designed it, and directed the AI agents that wrote most of the code. Tests check every release.",
-      `One day my own score showed up late. Chasing it took the slowest requests from 5 to 6 seconds to 2.04 at worst in three days, and sped up a new player’s first visit too. <a href="/unfurl/cold-start">How it got faster</a>`,
+      `One day my own score showed up late. Chasing it took the slowest requests, the cold starts, from 5 to 6 seconds to 2.04 at worst in three days, and sped up a new player’s first visit too. <a href="/unfurl/cold-start">How it got faster</a>`,
     ],
     tools: "TypeScript, Astro, Drizzle, Turso, Better Auth",
   },
