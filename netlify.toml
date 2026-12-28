@@ -13,6 +13,16 @@
   to = "/resume"
   status = 302
 
+# The old blog and music posts are gone. Each rule covers the list and every post in it.
+[[redirects]]
+  from = "/blog/*"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/music/*"
+  to = "/"
+  status = 301
+
 # Built files have a hash of their contents in the name, so a changed file gets a new name
 # and browsers can keep the old one for good.
 [[headers]]
