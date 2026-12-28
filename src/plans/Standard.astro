@@ -1,20 +1,36 @@
 ---
-/* The Human in the Loop standard in four drawn steps, and how it works day to day
-   under them: what merges, and what goes live. */
+/* How the Human in the Loop standard came together, in four drawn steps, and under them
+   what it says in general terms: what stays with people, and what AI agents take on. The
+   document itself is internal, so nothing here goes past this. */
 interface Props {
-  heading?: string;
+  heading: string;
 }
-const { heading = "I led the Human in the Loop standard for AI." } =
-  Astro.props;
+const { heading } = Astro.props;
+const sides = [
+  {
+    name: "Where people stay involved",
+    points: [
+      "Bringing peers and designers in before the build",
+      "Settling the big requirements first",
+      "Trying every screen change the way a user would",
+      "Approving each other's high-risk changes",
+      "Owning what ships, even when AI wrote it",
+    ],
+  },
+  {
+    name: "Where AI agents take over",
+    points: [
+      "Looking up what already exists before a plan starts",
+      "Simplifying the code before anyone reviews it",
+      "Reviewing every pull request, and flagging only what's worth a fix",
+      "Explaining the code to the people who own it",
+    ],
+  },
+];
 ---
 
 <div class="standard on-field">
   <h3 id="ai-standard">{heading}</h3>
-  <p class="rule">
-    A person owns what ships. They settle requirements early, answer every AI
-    review comment, try every screen change as a user, and get someone else to
-    approve any high-risk change.
-  </p>
   <ol role="list" aria-labelledby="ai-standard">
     <li>
       <svg viewBox="0 0 120 88" aria-hidden="true">
@@ -92,12 +108,18 @@ const { heading = "I led the Human in the Loop standard for AI." } =
       </div>
     </li>
   </ol>
-  <ul role="list" aria-label="Where a person steps in">
-    <li>
-      <b>What goes live.</b> An agent may draft a change to live settings. A
-      person publishes it.
-    </li>
-  </ul>
+  <div class="sides">
+    {sides.map(({ name, points }) => (
+      <div>
+        <h4>{name}</h4>
+        <ul>
+          {points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
 </div>
 
 <style>
@@ -113,10 +135,6 @@ const { heading = "I led the Human in the Loop standard for AI." } =
     line-height: 1.12;
     letter-spacing: -0.02em;
     text-wrap: balance;
-  }
-  .rule {
-    max-width: 42rem;
-    margin-top: 0.75rem;
   }
   ol {
     display: grid;
@@ -156,16 +174,23 @@ const { heading = "I led the Human in the Loop standard for AI." } =
     line-height: 1.4;
     text-wrap: pretty;
   }
-  ul {
+  .sides {
     display: grid;
-    gap: 0.75rem;
+    gap: 1.25rem;
     margin-top: 1.25rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--c-rule);
   }
+  ul {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding-left: 1.125rem;
+    list-style: disc;
+  }
   @media (min-width: 40rem) {
     ol,
-    ul {
+    .sides {
       grid-template-columns: 1fr 1fr;
       gap: 1.5rem 2rem;
     }

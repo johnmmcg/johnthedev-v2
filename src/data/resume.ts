@@ -95,7 +95,7 @@ export const stops: Stop[] = [
       "The staff engineer oversees claims with my support, while I focus on underwriting and enrollment. The two senior engineers have taken on more features and projects, and the designer ships some changes on their own with AI agents.",
       "Led engineering for the new version of Greenlight Guarantee, an insurance product that stands in for a guarantor, so renters don't need a co-signer to move in. I designed its enrollment side, and built the part that matches each renter to underwriting rules the risk team sets.",
       "Unified how renters get their enrollment link, after pushing hard for it. Renters invited by hand and renters synced from a property's system became one kind of renter, with nearly the same screens. It made enrollment simpler to manage, and to teach.",
-      "Led and wrote my department's Human in the Loop standard for AI: a person owns what ships, and someone else approves any high-risk change. The CTO signed off.",
+      "Authored my department's Human in the Loop standard, to align everyone on where people should stay involved in the SDLC and where AI agents should take over. The CTO signed off.",
       "Plan and launch major new products with VPs and attorneys outside my department, across legal, compliance, and underwriting, from scoping to the staged rollout.",
       "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts. I also walked a backend engineer through how my team works, and they built, measured, and shipped a change to an enrollment question.",
       "Wrote the system design for one shared set of funnel events. My team improved it, and built most of it.",

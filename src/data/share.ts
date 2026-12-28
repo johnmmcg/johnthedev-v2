@@ -131,7 +131,7 @@ const cards: readonly ShareCard[] = [
     field: "#f1e7d0",
     claim: "I plan the work, then conduct the agents.",
     proof:
-      "I author skills and invent workflows for people and agents. I\u00a0led and wrote my department's Human in the Loop standard.",
+      "I author skills and invent workflows for people and agents. I\u00a0wrote my department's Human in the Loop standard.",
     alt: "John conducting with a baton, eyes closed and smiling, beside three small agents standing in a row on a music staff.",
     to: "/#ai",
   },

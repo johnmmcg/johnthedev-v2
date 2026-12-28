@@ -1,79 +1,61 @@
 ---
 import joy from "../../../assets/drawings/ai/joy.webp";
-import { agents, staff, type Standing } from "../../share/art";
+import { longScore, SCORE } from "../../share/score";
 import Drawing from "../../ui/Drawing.astro";
 
-/* John conducting, with the three agents he works with on a staff over his head, laid out
-   as on the front of the AI share card (share/Card.astro). On a phone the staff runs off
-   both sides of the band. On a laptop it starts beside the words. */
-const BOX = { w: 1000, h: 860 };
-const FOOT = 196;
-const ROW: Standing[] = [
-  ["claude", 195, FOOT, 262],
-  ["openai", 500, FOOT, 262],
-  ["gemini", 805, FOOT, 262],
-];
-const lines = staff(FOOT - 104, 26, -1000, 2000);
-const drawing = { w: 786, top: 121 };
-const percent = (part: number, of: number) => `${(100 * part) / of}%`;
+/* John conducting, under a line of music whose notes are, here and there, the agents he
+   works with (share/score.ts). The staff runs off both sides of the band, and on a laptop
+   it starts beside the words. A phone has room for the first two of its four bars. */
 ---
 
-<div class="scene" style={`aspect-ratio: ${BOX.w} / ${BOX.h}`}>
-  <svg
-    class="staff"
-    viewBox={`0 0 ${BOX.w} ${BOX.h}`}
-    aria-hidden="true"
-    set:html={lines}
-  />
-  <div
-    class="john"
-    style={{
-      top: percent(drawing.top, BOX.h),
-      left: percent((BOX.w - drawing.w) / 2, BOX.w),
-      width: percent(drawing.w, BOX.w),
-    }}
-  >
+<div class="scene" style={`--half: ${SCORE.wide / SCORE.half}`}>
+  <div class="score">
+    <svg
+      viewBox={`0 0 ${SCORE.wide} ${SCORE.tall}`}
+      aria-hidden="true"
+      set:html={longScore()}
+    />
+  </div>
+  <div class="john">
     <Drawing
       src={joy}
-      alt="A drawing of John conducting with a baton, eyes closed and smiling. Over his head, the marks of Claude, OpenAI, and Gemini stand on the lines of a music staff."
+      alt="A drawing of John conducting with a baton, eyes closed and smiling. Over his head runs a line of sheet music, and some of its notes are the marks of Claude, OpenAI, and Gemini."
       sizes="(min-width: 60rem) 440px, 300px"
       widths={[300, 440, 600, 840]}
     />
   </div>
-  <svg
-    class="agents"
-    viewBox={`0 0 ${BOX.w} ${BOX.h}`}
-    aria-hidden="true"
-    set:html={agents(ROW, "band")}
-  />
 </div>
 
 <style>
-  .scene {
-    position: relative;
-    width: min(100%, 24rem);
-    margin-inline: auto;
+  .score {
+    margin-inline: calc(-1 * var(--in));
+    overflow: clip;
   }
   svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
+    display: block;
+    width: calc(100% * var(--half));
   }
+  /* The baton's tip reaches the staff. */
   .john {
-    position: absolute;
+    position: relative;
+    width: min(80%, 19rem);
+    margin: -2.25rem auto 0;
   }
   .john :global(img) {
     width: 100%;
   }
-  @media (min-width: 60rem) {
-    .scene {
-      width: min(100%, 35rem);
+  @media (min-width: 40rem) {
+    svg {
+      width: 100%;
     }
-    .staff {
-      clip-path: inset(0 -100% 0 0);
+  }
+  @media (min-width: 60rem) {
+    .score {
+      margin-left: 0;
+    }
+    .john {
+      width: min(80%, 27.5rem);
+      margin-top: -3.5rem;
     }
   }
 </style>

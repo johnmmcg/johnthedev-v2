@@ -1,6 +1,7 @@
-/* A line of unfurl's own music, engraved for the back of the AI card: the start of
-   "refract", a melody a player unlocks, note for note as the game plays it. Each link of a
-   chain is a beat. Every third note is one of the agents he works with.
+/* A line of unfurl's own music, engraved for the back of the AI card and, with more of it,
+   for the AI section: "refract", a melody a player unlocks, note for note as the game plays
+   it. Each link of a chain is a beat, and a chain of eight fills two bars. Every third note
+   is one of the agents he works with.
 
    The clef and the heads are outlines from Bravura, Steinberg's music font
    (OFL), 10 to a staff space. The rest follows its engraving defaults. */
@@ -17,55 +18,81 @@ type Glyph = keyof typeof GLYPHS;
 type Note = { at: number; by?: AgentKey };
 /** One quarter note, or two eighths under a beam. */
 type Beat = Note[];
-const REFRACT: Beat[] = [
-  [{ at: 0 }],
-  [{ at: 5, by: "claude" }],
-  [{ at: 9 }],
-  [{ at: 7 }],
-  [{ at: 2, by: "gemini" }],
-  [{ at: 5 }, { at: 2 }],
-  [{ at: 0, by: "openai" }],
-  [{ at: 5 }],
+type Bar = Beat[];
+/** A chain of eight that turns clockwise, in the first color: the chord of C. */
+const CLOCKWISE: Bar[] = [
+  [[{ at: 0 }], [{ at: 5, by: "claude" }], [{ at: 9 }], [{ at: 7 }]],
+  [
+    [{ at: 2, by: "gemini" }],
+    [{ at: 5 }, { at: 2 }],
+    [{ at: 0, by: "openai" }],
+    [{ at: 5 }],
+  ],
+];
+/** The same chain turning the other way: the chord of A minor. */
+const COUNTER: Bar[] = [
+  [[{ at: -2 }], [{ at: 3, by: "claude" }], [{ at: 7 }], [{ at: 5 }]],
+  [
+    [{ at: 0, by: "gemini" }],
+    [{ at: 3 }, { at: 0 }],
+    [{ at: -2, by: "openai" }],
+    [{ at: 3 }],
+  ],
 ];
 
-/* The band is 840 by 386, and the staff crosses it from edge to edge. The top line, how far
-   apart the lines are, where the clef stands, and the middles of the first and last notes. */
-const [TOP, GAP, CLEF, FIRST, LAST] = [140, 28, 40, 168, 782];
-/* In staff spaces. */
+/* How far apart the staff's lines are. Everything else is counted in these. */
+const GAP = 28;
 const HEAD = 1.18;
 const STEM = 3.5;
 const THIN = 0.13;
 /** Half of how wide an agent's mark is. */
 const MARK = 1.08;
+/** How far out on a mark its stem stands, as a part of that half. Each one's edge is at
+    its own height there, and the stem runs on behind the mark. */
+const SIDE: Record<AgentKey, number> = {
+  claude: 0.78,
+  openai: 0.86,
+  gemini: 0.5,
+};
 
-export function sheetMusic() {
-  const y = (at: number) => TOP + (4 - at / 2) * GAP;
+type Layout = {
+  bars: Bar[];
+  /** The staff's top line, and how far it runs. */
+  top: number;
+  wide: number;
+  clef: number;
+  /** The middle of the first note, and from one to the next. */
+  first: number;
+  step: number;
+  /** The extra room a bar line gets, if there are bar lines. */
+  barRoom?: number;
+};
+
+function engrave({ bars, top, wide, clef, first, step, barRoom }: Layout) {
+  const y = (at: number) => top + (4 - at / 2) * GAP;
   const glyph = (name: Glyph, x: number, at: number) =>
     `<path transform="translate(${n(x)} ${n(y(at))}) scale(${GAP / 10})" d="${GLYPHS[name]}"/>`;
   const bold = (d: string, width: number) =>
     `<path fill="none" stroke="${INK}" stroke-width="${n(width * GAP)}" d="${d}"/>`;
-  let out = glyph("clef", CLEF, 2);
+  let out = glyph("clef", clef, 2);
   let marks = "";
+  let count = 0;
 
   /* The notes stand evenly, so there is air around each mark. */
-  const step = (LAST - FIRST) / (REFRACT.flat().length - 1);
-  let middle = FIRST;
-  for (const beat of REFRACT) {
-    const notes = beat.map((note, k) => ({
-      ...note,
-      x: middle + k * step - (HEAD / 2) * GAP,
-    }));
+  let middle = first;
+  function beam(beat: Beat) {
+    const notes = beat.map((note, k) => ({ ...note, x: middle + k * step }));
     middle += beat.length * step;
     for (const { at, by, x } of notes) {
+      const half = by ? MARK : HEAD / 2;
+      /* Middle C stands on a short line of its own, under the staff. */
+      if (at === -2) {
+        const reach = (half + 0.4) * GAP;
+        out += bold(`M${n(x - reach)} ${n(y(at))}H${n(x + reach)}`, 0.16);
+      }
       if (by)
-        marks += agentHead(
-          by,
-          x + (HEAD / 2) * GAP,
-          y(at),
-          2 * MARK * GAP,
-          `r${by}`,
-        );
-      else out += glyph("black", x, at);
+        marks += agentHead(by, x, y(at), 2 * MARK * GAP, `r${count++}${by}`);
+      else out += glyph("black", x - half * GAP, at);
     }
     /* The note farthest from the middle line says which way the stems go. */
     const far = notes.reduce((a, b) =>
@@ -76,14 +103,15 @@ export function sheetMusic() {
     const ends = notes.map((note) => y(note.at) + way * STEM * GAP);
     /* The beam is flat, as close as the nearest head allows. */
     const end = rises ? Math.min(...ends) : Math.max(...ends);
-    /* A stem stands at the side of a head, and in the middle of a mark. */
-    const side = rises ? HEAD - THIN / 2 : THIN / 2;
-    const stems = notes.map(
-      (note) => note.x + (note.by ? HEAD / 2 : side) * GAP,
-    );
+    /* A stem that rises stands at the right side of its head, and one that falls at the
+       left. An agent's mark is no different. */
+    const stems = notes.map(({ x, by }) => {
+      const side = by ? SIDE[by] * MARK : (HEAD - THIN) / 2;
+      return x - way * side * GAP;
+    });
     notes.forEach((note, k) => {
       out += bold(
-        `M${n(stems[k])} ${n(y(note.at) + way * 0.17 * GAP)}V${n(end)}`,
+        `M${n(stems[k])} ${n(y(note.at) + way * (note.by ? 0 : 0.17) * GAP)}V${n(end)}`,
         THIN,
       );
     });
@@ -92,9 +120,40 @@ export function sheetMusic() {
       out += `<path d="M${n(stems[0] - half)} ${n(end)}H${n(stems[1] + half)}v${n(-way * 0.5 * GAP)}H${n(stems[0] - half)}z"/>`;
     }
   }
+  for (const bar of bars) {
+    bar.forEach(beam);
+    if (barRoom === undefined) continue;
+    const x = middle - step / 2 + barRoom / 2;
+    out += bold(`M${n(x)} ${n(y(8))}V${n(y(0))}`, 0.16);
+    middle += barRoom;
+  }
 
   const lines = [0, 1, 2, 3, 4]
-    .map((i) => `M-10 ${TOP + i * GAP}H850`)
+    .map((i) => `M-10 ${top + i * GAP}H${wide + 10}`)
     .join("");
   return `<path fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="${n(THIN * GAP)}" d="${lines}"/><g fill="${INK}">${out}</g>${marks}`;
 }
+
+/** The back of the AI card, 840 by 386. The staff crosses it from edge to edge. */
+export const sheetMusic = () =>
+  engrave({
+    bars: CLOCKWISE,
+    top: 140,
+    wide: 840,
+    clef: 40,
+    first: 168,
+    step: 76.75,
+  });
+
+/** The AI section's: four bars, and `half` is where the first two end. */
+export const SCORE = { wide: 1560, half: 852, tall: 250 };
+export const longScore = () =>
+  engrave({
+    bars: [...CLOCKWISE, ...COUNTER],
+    top: 66,
+    wide: SCORE.wide,
+    clef: 40,
+    first: 168,
+    step: 71,
+    barRoom: 38,
+  });
