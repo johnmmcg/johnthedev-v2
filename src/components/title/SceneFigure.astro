@@ -26,6 +26,7 @@ const { ratio, ledge, class: className, ...rest } = Astro.props;
     `--ratio: ${ratio}` +
     (ledge ? `; --ledge-at: ${ledge.at}; --ledge-line: ${ledge.line}` : "")
   }
+  data-ink-set
   {...rest}
 >
   <slot name="behind" />

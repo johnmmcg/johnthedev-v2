@@ -70,4 +70,11 @@ const inline = priority ? sketchInline(src) : undefined;
   html[data-js] img[data-sketched="inking"] {
     background: none;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-js]
+      [data-ink-set]:has(img[data-sketched=""]:not([data-ink-after] img))
+      [data-ink-after] {
+      opacity: 0;
+    }
+  }
 </style>

@@ -80,7 +80,7 @@ const nodes = [..."yyyrybyybybryryb"];
           data-card={id}
         >
           <div class="art">
-            <div class="picture">
+            <div class="picture" data-ink-set>
               <Drawing
                 src={art}
                 alt=""
@@ -99,7 +99,12 @@ const nodes = [..."yyyrybyybybryryb"];
                 />
               )}
               {id === "puzzle" && (
-                <svg class="nodes" viewBox="0 0 88 88" aria-hidden="true">
+                <svg
+                  class="nodes"
+                  viewBox="0 0 88 88"
+                  aria-hidden="true"
+                  data-ink-after
+                >
                   {nodes.map((color, i) => (
                     <circle
                       class={color}
@@ -111,7 +116,12 @@ const nodes = [..."yyyrybyybybryryb"];
                 </svg>
               )}
               {id === "design" && (
-                <svg class="screens" viewBox="0 0 160 94" aria-hidden="true">
+                <svg
+                  class="screens"
+                  viewBox="0 0 160 94"
+                  aria-hidden="true"
+                  data-ink-after
+                >
                   <rect x="14" y="14" width="50" height="66" rx="5" />
                   <path d="M22 26h20M22 36h34M22 46h34M22 56h34M22 68h16" />
                   <path class="thick" d="M72 47h14M81 41l6 6-6 6" />

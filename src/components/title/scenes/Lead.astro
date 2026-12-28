@@ -67,10 +67,10 @@ const mine = "Tech Lead Manager";
       />
     </div>
     {/* Each thing on the desk stands on its own, so a wide screen can spread them out. */}
-    <div class="prop plant">
+    <div class="prop plant" data-ink-after>
       <Drawing src={plant} alt="" sizes="24vw" widths={[360, 540, 1000]} />
     </div>
-    <div class="prop laptop">
+    <div class="prop laptop" data-ink-after>
       <Drawing
         src={laptop}
         alt=""
@@ -84,6 +84,7 @@ const mine = "Tech Lead Manager";
       aria-label="Squeeze the rubber duck"
       disabled
       data-duck
+      data-ink-after
     >
       <span class="body">
         <Drawing
@@ -94,7 +95,7 @@ const mine = "Tech Lead Manager";
         />
       </span>
     </button>
-    <div class="prop mug">
+    <div class="prop mug" data-ink-after>
       <Drawing
         src={mug}
         alt=""
@@ -110,7 +111,7 @@ const mine = "Tech Lead Manager";
         ]}
       />
     </div>
-    <div class="prop carafe">
+    <div class="prop carafe" data-ink-after>
       <Drawing
         src={carafe}
         alt=""
@@ -132,6 +133,7 @@ const mine = "Tech Lead Manager";
       role="group"
       aria-label="A video call with my team of five"
       data-call
+      data-ink-after
     >
       {team.map(({ role, avatar }, i) => (
         <button

@@ -78,13 +78,14 @@ const eyes = [
       <div class="sc-flip">
         <div class="sc-side sc-front" data-share-side="front">
           <div class="sc-face">
-            <span class="sc-scene">
+            <span class="sc-scene" data-ink-set>
               {behind && (
                 <svg
                   class="sc-layer"
                   viewBox={`0 0 ${BOX.w} ${BOX.h}`}
                   preserveAspectRatio="none"
                   aria-hidden="true"
+                  data-ink-after="each"
                   set:html={behind}
                 />
               )}
@@ -92,8 +93,12 @@ const eyes = [
               <Art id={id} sizes="16rem" foil />
               {id === "resume" && (
                 <>
-                  <span class="sc-year sc-first">2013</span>
-                  <span class="sc-year sc-last">Now</span>
+                  <span class="sc-year sc-first" data-ink-after>
+                    2013
+                  </span>
+                  <span class="sc-year sc-last" data-ink-after>
+                    Now
+                  </span>
                 </>
               )}
               {over && (
@@ -102,6 +107,7 @@ const eyes = [
                   viewBox={`0 0 ${BOX.w} ${BOX.h}`}
                   preserveAspectRatio="none"
                   aria-hidden="true"
+                  data-ink-after="each"
                   set:html={over}
                 />
               )}
