@@ -19,7 +19,7 @@ const deg = (quarters: number) => `${quarters * 90}deg`;
 
 export function puzzleMark(mark: HTMLElement) {
   const nodes = [...mark.children] as HTMLElement[];
-  const discs = nodes.map((node) => node.firstElementChild as HTMLElement);
+  const discs = nodes.map((node) => node.firstElementChild as SVGElement);
   /** Quarter turns so far, of the mark and of each disc. */
   let spun = 0;
   let turned = [0, 0, 0, 0];
@@ -36,7 +36,7 @@ export function puzzleMark(mark: HTMLElement) {
     });
   }
   function rotate(
-    el: HTMLElement,
+    el: HTMLElement | SVGElement,
     from: number,
     to: number,
     duration: number,

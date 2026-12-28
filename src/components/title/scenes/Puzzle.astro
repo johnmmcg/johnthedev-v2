@@ -29,7 +29,15 @@ const nodes = [1, 2, 3, 4];
       <span class="mark" data-mark-nodes>
         {nodes.map((number, i) => (
           <button class="node" type="button" aria-label={`Turn node ${number}`}>
-            <span class="disc" style={`transform: rotate(${i * 90}deg)`}></span>
+            <svg
+              class="disc"
+              style={`transform: rotate(${i * 90}deg)`}
+              viewBox="-10 -10 20 20"
+              aria-hidden="true"
+            >
+              <circle r="10" />
+              <path d="M-5 0H5M1.2 -4L5 0 1.2 4" />
+            </svg>
           </button>
         ))}
       </span>
@@ -84,7 +92,7 @@ const nodes = [1, 2, 3, 4];
     --c-ink: var(--unfurl-ink);
   }
 
-  /* The boxes, the cut-out arrows and the color are the game's. */
+  /* The boxes, the arrows and the color are the game's. */
   .mark {
     position: relative;
     flex: none;
@@ -122,10 +130,17 @@ const nodes = [1, 2, 3, 4];
     display: block;
     width: 100%;
     height: 100%;
-    background: var(--unfurl-ink);
-    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'><mask id='a'><circle r='10' fill='white'/><path d='M-5 0H5M1.2 -4L5 0 1.2 4' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/></mask><circle r='10' mask='url(%23a)'/></svg>")
-      center / 100% 100% no-repeat;
+    overflow: visible;
+    fill: var(--unfurl-ink);
     transition: scale var(--t1) var(--ease);
+  }
+  /* The color of the phone's screen in the drawing. */
+  .disc path {
+    fill: none;
+    stroke: #f4eee3;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   @media (hover: hover) {
     .node:hover .disc {

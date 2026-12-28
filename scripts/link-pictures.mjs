@@ -1,4 +1,5 @@
-/* Draws the eight link pictures, public/the/<id>.png, 1200 by 630.
+/* Draws the eight link pictures, public/the/<id>.png, 1200 by 630 at twice
+   the pixels.
    Run it after changing a share card:  node scripts/link-pictures.mjs
    It runs the dev server on a port of its own, takes a picture of each
    /share/picture/<id> page (which only exists in dev), and stops the server. */
@@ -15,6 +16,7 @@ try {
   await mkdir("public/the", { recursive: true });
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 2,
   });
   for (const id of ids) {
     await page.goto(
@@ -28,7 +30,7 @@ try {
     });
     /* A flat drawing needs few colors, and a short palette makes a small file. */
     const file = await sharp(await page.screenshot())
-      .png({ palette: true, colors: 128, effort: 10 })
+      .png({ palette: true, colors: 256, effort: 10 })
       .toFile(`public/the/${id}.png`);
     console.log(id, `${(file.size / 1024).toFixed(1)} KB`);
   }

@@ -59,12 +59,11 @@ const mine = "Tech Lead Manager";
   <SceneFigure class="desk" ratio={1.971}>
     <span class="top" slot="behind"></span>
     <div class="drawing">
-      {/* Phones see the middle half of it, so they get a smaller file than its full width asks for. */}
       <Drawing
         src={desk}
         alt="A drawing of John's desk: a monitor with a video call on it, a keyboard, a laptop, a houseplant, a small blue rubber duck, a white mug of coffee, and a glass carafe half full of coffee."
-        sizes="(min-width: 56rem) 82vw, 119vw"
-        widths={[780, 1080, 1400, 1971]}
+        sizes="(min-width: 56rem) 82vw, (min-width: 40rem) 110vw, 187vw"
+        widths={[780, 1080, 1400, 1971, 2720]}
       />
     </div>
     {/* Each thing on the desk stands on its own, so a wide screen can spread them out. */}
@@ -75,18 +74,23 @@ const mine = "Tech Lead Manager";
       <Drawing
         src={laptop}
         alt=""
-        sizes="(min-width: 56rem) 23vw, 28vw"
+        sizes="(min-width: 56rem) 23vw, (min-width: 40rem) 25vw, 42vw"
         widths={[260, 420, 640, 900]}
       />
     </div>
     <div class="prop duck">
-      <Drawing src={duck} alt="" sizes="6vw" widths={[112]} />
+      <Drawing
+        src={duck}
+        alt=""
+        sizes="(min-width: 40rem) 6vw, 11vw"
+        widths={[120, 180, 360]}
+      />
     </div>
     <div class="prop mug">
       <Drawing
         src={mug}
         alt=""
-        sizes="(min-width: 56rem) 6vw, 8vw"
+        sizes="(min-width: 40rem) 7vw, 13vw"
         widths={[100, 200, 300]}
       />
       <Steam
@@ -102,7 +106,7 @@ const mine = "Tech Lead Manager";
       <Drawing
         src={carafe}
         alt=""
-        sizes="(min-width: 56rem) 9vw, 13vw"
+        sizes="(min-width: 56rem) 9vw, (min-width: 40rem) 12vw, 20vw"
         widths={[160, 300, 440]}
       />
       <Steam
@@ -152,7 +156,7 @@ const mine = "Tech Lead Manager";
             src={john}
             alt=""
             sizes="(min-width: 56rem) 21vw, 48vw"
-            widths={[360, 540, 780, 1080]}
+            widths={[360, 540, 780, 1080, 1359]}
           />
         </span>
         <span class="voice" aria-hidden="true">

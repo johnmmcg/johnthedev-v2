@@ -4,9 +4,10 @@
    scene that is still underneath pulls the circles above it back in, so changing your
    mind midway never jumps.
 
-   Only the first scene loads its pictures. The rest load on the first sign that they are
-   wanted: a pointer, a finger or the keyboard reaching a title, or a swipe starting. If a
-   picture is slow or fails, the wipe goes ahead after a short wait. */
+   The first scene's pictures load first. The rest follow one scene at a time once the page
+   is done, or sooner on a sign that one is wanted: a pointer, a finger or the keyboard
+   reaching a title, or a swipe starting. If a picture is slow or fails, the wipe goes
+   ahead after a short wait. */
 import { titleIds, type TitleId } from "../../data/site";
 import { whileInView } from "../../lib/in-view";
 import { reducedMotion } from "../../lib/motion";
@@ -251,7 +252,20 @@ export function startStage(stage: HTMLElement) {
   const first = currentTitle();
   cut(first);
   makeReachable(first);
-  void load(first);
+  const ready = load(first);
   arrive(first, FIRST_ENTER_MS, true);
   stage.setAttribute("data-ready", "");
+
+  // The other scenes, once nothing else is waiting. Not for someone saving data.
+  const { connection } = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+  };
+  async function loadRest() {
+    await ready;
+    for (const title of titleIds) await load(title);
+  }
+  if (!connection?.saveData) {
+    if (document.readyState === "complete") void loadRest();
+    else window.addEventListener("load", () => void loadRest(), { once: true });
+  }
 }

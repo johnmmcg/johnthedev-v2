@@ -278,7 +278,7 @@ test.describe("a card's short address", () => {
         // A PNG's width and height are at bytes 16 and 20.
         const bytes = await file.body();
         expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
-          1200, 630,
+          2400, 1260,
         ]);
       }
     });

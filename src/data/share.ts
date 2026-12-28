@@ -191,5 +191,5 @@ export const shareTitle = (card: ShareCard) =>
 export const sharePath = (id: ShareId) => `/the/${id}`;
 export const shareAddress = (id: ShareId) => `johnthedev.com${sharePath(id)}`;
 export const shareUrl = (id: ShareId) => `https://www.${shareAddress(id)}`;
-/** The link picture, 1200 by 630. */
+/** The link picture, 1200 by 630 at twice the pixels. */
 export const sharePicture = (id: ShareId) => `/the/${id}.png`;
