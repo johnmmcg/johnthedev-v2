@@ -3,6 +3,7 @@ import { fieldStyle, portraitOf, stopId, stops } from "../../data/resume";
 import Arrow from "../ui/Arrow.astro";
 import Drawing from "../ui/Drawing.astro";
 import Duties from "./Duties.astro";
+import More from "./More.astro";
 import Skills from "./Skills.astro";
 
 /* The résumé, newest first. In plain HTML and on paper it is a list, each stop with a
@@ -76,10 +77,19 @@ import Skills from "./Skills.astro";
           <p class="when">{stop.when}</p>
           {stop.note && <p class="note">{stop.note}</p>}
         </header>
-        <div class="skills">
-          <Skills unlocked={stop.unlocked} tools={stop.tools} />
-        </div>
         <div class="did">
+          {stop.school && <Duties kind="school" items={stop.school} />}
+          {stop.professional && (
+            <>
+              {stop.personal && <h3>Professional</h3>}
+              <Duties kind="job" items={stop.professional} />
+              {stop.more && (
+                <More id={`${stop.key}-more`} count={stop.more.length}>
+                  <Duties kind="job" items={stop.more} />
+                </More>
+              )}
+            </>
+          )}
           {stop.titles && (
             <>
               <h3
@@ -104,13 +114,6 @@ import Skills from "./Skills.astro";
               </ol>
             </>
           )}
-          {stop.school && <Duties kind="school" items={stop.school} />}
-          {stop.professional && (
-            <>
-              {stop.personal && <h3>Professional</h3>}
-              <Duties kind="job" items={stop.professional} />
-            </>
-          )}
           {stop.personal && (
             <>
               <h3>Personal</h3>
@@ -122,6 +125,9 @@ import Skills from "./Skills.astro";
               <b>AI boom</b> {stop.ai}
             </p>
           )}
+        </div>
+        <div class="skills">
+          <Skills unlocked={stop.unlocked} tools={stop.tools} />
         </div>
       </li>
     ))}
@@ -216,9 +222,6 @@ import Skills from "./Skills.astro";
   }
   .did > :global(* + h3) {
     margin-top: 1.125rem;
-  }
-  .titles + :global(ul) {
-    margin-top: 0.875rem;
   }
   /* Each title stands a step higher than the last. */
   .titles {
@@ -399,13 +402,13 @@ import Skills from "./Skills.astro";
       border-top: 0;
       scroll-margin-top: calc(var(--bar-h) + var(--band));
     }
-    :global(html[data-js]) .skills {
+    :global(html[data-js]) .did {
       grid-row: calc(var(--i) * 3 + 3);
       padding-top: 1rem;
     }
-    :global(html[data-js]) .did {
+    :global(html[data-js]) .skills {
       grid-row: calc(var(--i) * 3 + 4);
-      padding-block: 1.125rem 1.5rem;
+      padding-block: 1.25rem 1.75rem;
     }
 
     :global(html[data-js]) .rail {

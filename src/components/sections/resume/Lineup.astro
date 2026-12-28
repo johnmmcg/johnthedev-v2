@@ -44,7 +44,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
       {lineup.map((stop) => (
         <li
           class="stop"
-          style={fieldStyle(stop.lineup.field ?? stop.field)}
+          style={fieldStyle(stop.field)}
           data-open={stop.key === "now" ? "" : undefined}
           data-ink-set
         >
@@ -101,7 +101,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     <Button class="full" href={links.resume} node>
       See the full résumé
     </Button>
-    <ShareButton card="resume" class="share" />
+    <ShareButton card="resume" look="icon" class="share" />
   </div>
 </Section>
 
@@ -153,17 +153,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     padding: 0 0.75rem 0 1.5rem;
   }
   .next :global(.share) {
-    padding-inline: 1.125rem 1.25rem;
-  }
-  /* No room for both words here, so sharing is its icon. */
-  @media (max-width: 26.24rem) {
-    .next :global(.share) {
-      width: 3.25rem;
-      padding: 0;
-    }
-    .next :global(.share span) {
-      display: none;
-    }
+    width: 3.25rem;
   }
   @media (max-width: 22.49rem) {
     .next {

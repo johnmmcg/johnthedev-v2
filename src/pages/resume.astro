@@ -1,6 +1,8 @@
 ---
 import Threads from "../components/resume/Threads.astro";
 import Timeline from "../components/resume/Timeline.astro";
+import ShareButton from "../components/share/ShareButton.astro";
+import Button from "../components/ui/Button.astro";
 import Hi from "../components/sections/hi/index.astro";
 import Page from "../layouts/Page.astro";
 import { email, links } from "../data/site";
@@ -32,9 +34,15 @@ const contact = [
       <p>{contact.join("  |  ")}</p>
     </div>
     <div class="screen-head">
-      <h1>
-        The <b>résumé</b>
-      </h1>
+      <div class="top">
+        <h1>
+          The <b>résumé</b>
+        </h1>
+        <Button look="quiet" small data-print>
+          Print or PDF
+        </Button>
+        <ShareButton card="resume" look="icon" />
+      </div>
       <p class="claim">Nine stops, newest first.</p>
       <p class="proof">
         Scroll back through each job. Each portrait started from a photo of me
@@ -51,6 +59,9 @@ const contact = [
   import { startSettle } from "../lib/settle";
 
   startSettle();
+  document
+    .querySelector("[data-print]")!
+    .addEventListener("click", () => window.print());
 </script>
 
 <style>
@@ -63,6 +74,19 @@ const contact = [
   }
   .resume > :global(*) {
     grid-column: main;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+  .top :global([data-print]) {
+    margin-left: auto;
+    padding-inline: 0.875rem;
+  }
+  :global(html:not([data-js])) .top :global([data-print]) {
+    display: none;
   }
   h1 {
     font-size: var(--text-2);
@@ -81,6 +105,10 @@ const contact = [
     }
     h1 {
       font-size: var(--text-3);
+    }
+    /* Beside the name, not across the page from it. */
+    .top :global([data-print]) {
+      margin-left: 1.25rem;
     }
   }
 </style>

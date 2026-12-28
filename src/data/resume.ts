@@ -35,7 +35,6 @@ export type Stop = {
     role?: string;
     when?: string;
     line: string;
-    field?: Field;
   };
   /** What he could do by the end that he couldn't before. A few, biggest first, and each
       one backed by a line of the job. */
@@ -45,6 +44,8 @@ export type Stop = {
   titles?: { title: string; from?: string }[];
   school?: string[];
   professional?: string[];
+  /** The rest of a long list, behind a button on screen. */
+  more?: string[];
   /** These may hold a link. */
   personal?: string[];
   ai?: string;
@@ -91,17 +92,19 @@ export const stops: Stop[] = [
       { title: "Tech Lead Manager", from: "2026" },
     ],
     professional: [
-      "Manage a staff engineer and two senior engineers, and lead a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
-      "The staff engineer oversees claims with my support, while I focus on underwriting and enrollment. The two senior engineers have taken on more features and projects, and the designer ships some changes on their own with AI agents.",
       "Led engineering for the new version of Greenlight Guarantee, an insurance product that stands in for a guarantor, so renters don't need a co-signer to move in. I designed its enrollment side, and built the part that matches each renter to underwriting rules the risk team sets.",
       "Unified how renters get their enrollment link, after pushing hard for it. Renters invited by hand and renters synced from a property's system became one kind of renter, with nearly the same screens. It made enrollment simpler to manage, and to teach.",
       "Authored my department's Human in the Loop standard, to align everyone on where people should stay involved in the SDLC and where AI agents should take over. The CTO signed off.",
-      "Plan and launch major new products with VPs and attorneys outside my department, across legal, compliance, and underwriting, from scoping to the staged rollout.",
-      "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts. I also walked a backend engineer through how my team works, and they built, measured, and shipped a change to an enrollment question.",
-      "Wrote the system design for one shared set of funnel events. My team improved it, and built most of it.",
       "Led a performance project that made a checkout page load much faster on phones, mostly by doing less work before it appears. Also fixed a timing bug that kept a phone wallet from opening, and sped up a slow list page that property managers use.",
+      "Manage a staff engineer and two senior engineers, and lead a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
+    ],
+    more: [
+      "Wrote the system design for one shared set of funnel events. My team improved it, and built most of it.",
       "One of four core members who built the design system Greenlight's apps share, including a Rails wrapper that gives every API response the same shape.",
       "Built a staging tool that lets teammates demo and test the core enrollment flow without affecting real renters.",
+      "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts. I also walked a backend engineer through how my team works, and they built, measured, and shipped a change to an enrollment question.",
+      "Plan and launch major new products with VPs and attorneys outside my department, across legal, compliance, and underwriting, from scoping to the staged rollout.",
+      "The staff engineer oversees claims with my support, while I focus on underwriting and enrollment. The two senior engineers have taken on more features and projects, and the designer ships some changes on their own with AI agents.",
       "Serve on call. I set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors. When emails fail, I resend them with scripts that start with a dry run.",
     ],
     personal: [
@@ -114,7 +117,7 @@ export const stops: Stop[] = [
   {
     key: "joined",
     year: "2024",
-    field: "product",
+    field: "dev",
     org: "Rhino",
     role: "Senior Software Engineer II",
     when: "July 2023 to December 2025",
@@ -123,7 +126,6 @@ export const stops: Stop[] = [
     lineup: {
       org: "Rhino, now Greenlight Rent",
       line: "I was technical lead on a renters insurance launch, and lead front-end engineer on the org's shared component library.",
-      field: "dev",
     },
     unlocked: [
       "Technical lead",

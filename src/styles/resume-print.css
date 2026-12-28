@@ -123,9 +123,6 @@
   html #content .timeline .did .titles .from::after {
     content: ")";
   }
-  html #content .timeline .did .titles + ul {
-    margin-top: 2pt;
-  }
   html #content .timeline .did h3 {
     margin: 1.5pt 0 0;
   }
