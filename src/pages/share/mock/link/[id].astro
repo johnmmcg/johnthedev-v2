@@ -9,11 +9,11 @@ import "../../../../styles/share-card.css";
 import "../../../../styles/share-link.css";
 
 /* A link picture with other choices than data/share.ts makes, for the sheets:
-   /share/mock/link/lead-lead-L1. Only while `astro dev`
+   /share/mock/link/lead-lead-M1. Only while `astro dev`
    runs, like the rest of them. */
 export const getStaticPaths = () =>
   import.meta.env.DEV
-    ? ["L1", "L2", "L3", "L4", "L5"].map((letter) => ({
+    ? ["M1", "M2", "M3"].map((letter) => ({
         params: { id: `lead-lead-${letter}` },
       }))
     : [];

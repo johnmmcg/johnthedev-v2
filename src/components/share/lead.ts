@@ -1,7 +1,7 @@
-/* The lead card, still being chosen. In front, the conversation behind him, and what
-   everyone in it agreed on (L1 to L5). On the back, five lines that come in on their own
-   and leave together, down and to the right, four ways (S1 to S4) and in four sets of
-   colors (C1 to C4). */
+/* The lead card, still being chosen. In front, a launch in speech bubbles behind him: a
+   list with every box checked, a flag, and a rocket (M1 to M3 are what goes with them).
+   On the back, five lines that come in on their own and leave together, down and to the
+   right, four ways (S1 to S4) and in four sets of colors (C1 to C4). */
 import type { Picks } from "../../data/share";
 import {
   at,
@@ -18,95 +18,121 @@ import {
 
 // ---------- the front ----------
 type Side = 1 | -1;
-/** A speech bubble, `w` by `h`, and a tail 40 more. The tail is `tail` along and points
-    right (1) or left (-1). */
-const bubble = (w: number, h: number, tail: number, side: Side, on: string) => {
-  const r = Math.min(44, h / 2);
-  return `<path fill="${on}" d="M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}H${tail + 26}Q${tail + 12 * side} ${h + 18} ${tail + 34 * side} ${h + 40}Q${tail - 12} ${h + 30} ${tail - 26} ${h}H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z"/>`;
+/* Two sizes of bubble, with the same round corners. */
+const BIG = [272, 204] as const;
+const SMALL = [184, 138] as const;
+const ROUND = 62;
+/** A speech bubble, and a tail 38 more. The tail is `tail` along and points right (1) or
+    left (-1). */
+const bubble = (
+  [w, h]: readonly [number, number],
+  tail: number,
+  side: Side,
+  on: string,
+) => {
+  const r = ROUND;
+  const [near, far] = [tail - 26 * side, tail + 26 * side];
+  return (
+    plate(w, h, r, on) +
+    `<path fill="${on}" d="M${near} ${h - 6}V${h}Q${tail - 6 * side} ${h + 28} ${tail + 34 * side} ${h + 38}Q${tail + 14 * side} ${h + 18} ${far} ${h}V${h - 6}Z"/>`
+  );
 };
 
-/* What they agreed on, around its own middle, 0 0, about 130 tall. */
-const pole = (color: string) => line("M0 62V-62", color, 11);
-const goals: Record<Picks["lead"], (tone: Tone) => string> = {
-  /** A pennant. */
-  L1: ({ off }) =>
-    at(
-      -38,
-      0,
-      1,
-      pole(off) +
-        `<path fill="${off}" stroke="${off}" stroke-width="10" stroke-linejoin="round" d="M16 -56L96 -20 16 16Z"/>`,
-    ),
-  /** A square flag with a notch in its end. */
-  L2: ({ off }) =>
-    at(
-      -46,
-      0,
-      1,
-      pole(off) +
-        `<path fill="${off}" stroke="${off}" stroke-width="10" stroke-linejoin="round" d="M16 -56H100L80 -21 100 14H16Z"/>`,
-    ),
-  /** The flag at the finish. */
-  L3: ({ on, off }) =>
-    at(
-      -50,
-      0,
-      1,
-      pole(off) +
-        plate(100, 78, 8, off, 10, -64) +
-        [0, 1, 2]
-          .flatMap((row) =>
-            [0, 1, 2, 3].map((col) =>
-              (row + col) % 2
-                ? plate(21, 21, 2, on, 18 + col * 21, -56.5 + row * 21)
-                : "",
-            ),
-          )
-          .join(""),
-    ),
-  /** A list with every box checked. */
-  L4: ({ on, off }) =>
-    [-52, 0, 52]
-      .map(
-        (y, i) =>
-          plate(40, 40, 10, off, -84, y - 20) +
-          line(`M-74 ${y + 1}L-67 ${y + 8} -54 ${y - 8}`, on, 8) +
-          line(`M-22 ${y}H${[78, 48, 66][i]}`, off, 13),
-      )
-      .join(""),
-  /** A rocket on its way. */
-  L5: ({ on, off }) =>
-    `<g transform="translate(-3 3) rotate(45)"><g fill="${off}" stroke="${off}" stroke-width="6" stroke-linejoin="round">` +
-    `<path d="M0 -84C28 -62 36 -26 27 26H-27C-36 -26 -28 -62 0 -84Z"/>` +
-    `<path d="M-40 -8C-56 4 -60 22 -58 46L-36 30ZM40 -8C56 4 60 22 58 46L36 30Z"/>` +
-    `<path d="M-14 44H14C14 60 6 72 0 82C-6 72 -14 60 -14 44Z"/></g>` +
-    dot(0, -28, 13, on) +
-    "</g>",
-};
-const says = {
-  words: ({ on, off }: Tone) =>
-    bubble(290, 150, 216, 1, on) + line("M50 52H240M50 98H168", off, 15),
-  typing: ({ on, off }: Tone) =>
-    bubble(230, 126, 70, -1, on) +
-    [68, 115, 162].map((x) => dot(x, 63, 13, off)).join(""),
-  question: ({ on, off }: Tone) =>
-    bubble(166, 126, 56, -1, on) +
-    line("M63 44C63 20 103 20 103 45C103 62 83 62 83 78", off, 13) +
-    dot(83, 99, 8, off),
+/* What is in them. Each is around its own middle, 0 0: the first two are about 130 tall
+   for a big bubble, and the rest are about 80 for a small one. */
+type Piece = (tone: Tone) => string;
+/** A list with every box checked. */
+const list: Piece = ({ on, off }) =>
+  [-50, 0, 50]
+    .map(
+      (y, i) =>
+        plate(40, 40, 11, off, -86, y - 20) +
+        line(`M-76 ${y + 1}L-69 ${y + 8} -56 ${y - 7}`, on, 8) +
+        line(`M-24 ${y}H${[78, 46, 64][i]}`, off, 14),
+    )
+    .join("");
+/** A rocket on its way. */
+const rocket: Piece = ({ on, off }) =>
+  `<g transform="translate(14 -12) rotate(45) scale(0.92)"><g fill="${off}" stroke="${off}" stroke-width="8" stroke-linejoin="round">` +
+  `<path d="M0 -84C36 -60 50 -22 37 26H-37C-50 -22 -36 -60 0 -84Z"/>` +
+  `<path d="M-54 -2C-72 12 -76 32 -72 56L-48 38ZM54 -2C72 12 76 32 72 56L48 38Z"/>` +
+  `<path d="M-19 47H19C19 62 9 74 0 84C-9 74 -19 62 -19 47Z"/></g>` +
+  dot(0, -24, 16, on) +
+  "</g>";
+const pole = (x: number, off: string) => line(`M${x} 41V-41`, off, 12);
+/** A flag with a notch in its end. */
+const flag: Piece = ({ off }) =>
+  pole(-35, off) +
+  `<path fill="${off}" stroke="${off}" stroke-width="8" stroke-linejoin="round" d="M-18 -39H42L29 -14 42 11H-18Z"/>`;
+/** The flag at the finish. */
+const finish: Piece = ({ on, off }) =>
+  pole(-37, off) +
+  plate(68, 54, 7, off, -24, -44) +
+  [0, 1, 2]
+    .flatMap((row) =>
+      [0, 1, 2, 3].map((col) =>
+        (row + col) % 2
+          ? plate(14, 14, 1.5, on, -18 + col * 14, -38 + row * 14)
+          : "",
+      ),
+    )
+    .join("");
+const typing: Piece = ({ off }) =>
+  [-40, 0, 40].map((x) => dot(x, 0, 12, off)).join("");
+const question: Piece = ({ off }) =>
+  line("M-20 -20C-20 -44 20 -44 20 -19C20 -2 0 -2 0 14", off, 13) +
+  dot(0, 35, 8.5, off);
+
+/* The two small ones, left and right. */
+const UNDER: Record<Picks["lead"], readonly [Piece, Piece]> = {
+  M1: [flag, typing],
+  M2: [flag, finish],
+  M3: [question, flag],
 };
 export function leadFront(look: Picks["lead"], where: Where, field: string) {
   const tone = { on: mix(field, INK, 0.14), off: field };
-  const goal =
-    bubble(272, 216, 76, -1, tone.on) + at(136, 108, 1, goals[look](tone));
-  const { words, question, typing } = says;
-  return where === "card"
-    ? at(40, 440, 1, words(tone)) +
-        at(60, 668, 1, question(tone)) +
-        at(690, 440, 1, goal) +
-        at(806, 724, 0.7, typing(tone))
-    : at(50, 306, 0.6, words(tone)) +
-        at(252, 300, 0.66, question(tone)) +
-        at(384, 240, 0.66, goal);
+  const say = (
+    [w, h]: readonly [number, number],
+    tail: number,
+    side: Side,
+    piece: Piece,
+    scale = 1,
+  ) =>
+    bubble([w, h], tail, side, tone.on) + at(w / 2, h / 2, scale, piece(tone));
+  /* The right side mirrors the left. */
+  if (where === "card") {
+    const [left, right] = UNDER[look];
+    return (
+      at(42, 440, 1, say(BIG, 184, 1, list)) +
+      at(686, 440, 1, say(BIG, 88, -1, rocket)) +
+      at(58, 676, 1, say(SMALL, 88, -1, left)) +
+      at(758, 676, 1, say(SMALL, 96, 1, right))
+    );
+  }
+  const row: [Piece, number][] =
+    look === "M2"
+      ? [
+          [list, 1],
+          [flag, 1.5],
+          [finish, 1.5],
+          [rocket, 1],
+        ]
+      : [
+          [list, 1],
+          [flag, 1.5],
+          [rocket, 1],
+        ];
+  const [scale, gap] = row.length === 4 ? [0.42, 14] : [0.55, 20];
+  return row
+    .map(([piece, big], i) =>
+      at(
+        50 + i * (BIG[0] * scale + gap),
+        406 - BIG[1] * scale,
+        scale,
+        say(BIG, 88, -1, piece, big),
+      ),
+    )
+    .join("");
 }
 
 // ---------- the back ----------

@@ -23,7 +23,7 @@ export const cardIds = shareIds.filter((id) => id !== "coffee");
 
 /* What is still being chosen. Each is one letter here, and a card or a link picture can be
    handed another to try it (see pages/share/mock).
-   lead: what everyone agreed on, on that front. leadBack and leadColors: how the lines on
+   lead: what is with the list, the flag, and the rocket on that front. leadBack and leadColors: how the lines on
      its back run, and their colors. All three are in components/share/lead.ts.
    resume, puzzle, designer: what is behind him on theirs, and resumeBack, puzzleBack, aiBack, and
      designerBack are the pictures on those backs (resume.ts, unfurl.ts, designer.ts, and
@@ -41,12 +41,12 @@ export type Picks = Record<
   | "phone",
   Letter
 > & {
-  lead: "L1" | "L2" | "L3" | "L4" | "L5";
+  lead: "M1" | "M2" | "M3";
   leadBack: "S1" | "S2" | "S3" | "S4";
   leadColors: "C1" | "C2" | "C3" | "C4";
 };
 export const picks: Picks = {
-  lead: "L5",
+  lead: "M1",
   leadBack: "S2",
   leadColors: "C1",
   aiBack: "A",
