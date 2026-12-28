@@ -38,7 +38,7 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
       <div class="side">
         <slot name="side" />
       </div>
-      {share && <ShareButton card={share} corner />}
+      {share && <ShareButton card={share} look="corner" />}
     </div>
     <Fold id={`${id}-more`} label={more}>
       <slot />

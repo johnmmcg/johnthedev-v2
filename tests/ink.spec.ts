@@ -101,8 +101,8 @@ test("the commit graph fills in from the top of the first column to the last squ
         parseFloat(getComputedStyle(square).animationDelay),
       ),
     );
-  expect(starts).toHaveLength(81);
+  expect(starts).toHaveLength(95);
   expect(starts).toEqual(starts.toSorted((a, b) => a - b));
-  expect(new Set(starts).size).toBe(81);
+  expect(new Set(starts).size).toBe(95);
   await expect(page.locator("[data-graph] i").last()).toHaveCSS("opacity", "1");
 });

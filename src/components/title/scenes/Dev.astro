@@ -9,7 +9,7 @@ import TitleScene from "../TitleScene.astro";
    the scene comes on, after the drawing if that is late. A pointer over it lights the
    squares around itself, and the mark on the laptop glows along. */
 const shades =
-  "322301223322222232324233223443344412212110111112213412344323443221111012231113412";
+  "23241032132230122332222223232423322344334441221211011111221341234432344322111101223111341224312";
 ---
 
 <TitleScene
@@ -116,14 +116,15 @@ const shades =
   .glow {
     --light: #fffaeb;
   }
-  /* From the table up to --clear below the top of the art space. 81 squares make 9 rows
-     of 9. Where the space is wider than tall they go 7 high instead. --tall is the height
-     of the graph and the gap under it, counted in squares. */
+  /* From the table up to --clear below the top of the art space. 95 squares make 10
+     columns of 9 and a week that is half done. Where the space is wider than tall they
+     make 13 columns of 7 and the same. --tall is the height of the graph and the gap
+     under it, counted in squares. */
   .graph {
     --clear: 0.25rem;
     --rows: 9;
     --tall: 11.22;
-    --widest: 8.9cqw;
+    --widest: 7.1cqw;
     --table: calc(var(--figure-width) / var(--ratio) * var(--ledge-at));
     --cell: min(
       var(--widest),
@@ -144,7 +145,7 @@ const shades =
     .graph {
       --rows: 7;
       --tall: 8.74;
-      --widest: 6.6cqw;
+      --widest: 5.6cqw;
     }
   }
   .graph i {
@@ -164,7 +165,7 @@ const shades =
   }
   @media (prefers-reduced-motion: no-preference) {
     .graph i {
-      animation: commit 240ms var(--ease) calc(300ms + var(--at) * 16ms)
+      animation: commit 240ms var(--ease) calc(300ms + var(--at) * 14ms)
         backwards;
     }
   }

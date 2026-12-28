@@ -35,16 +35,18 @@ import Puzzle from "./scenes/Puzzle.astro";
         John the
       </span>
     </p>
-    <ShareButton card="title" class="share-first" />
   </div>
   <p class="sr-only" aria-live="polite" data-title-live></p>
   <TitlePicker />
   <div class="by">
-    <div class="who">
-      <h1>John McGuinness</h1>
-      <p>Tech Lead Manager, Greenlight Rent</p>
+    <div>
+      <div class="who">
+        <h1>John McGuinness</h1>
+        <p>Tech Lead Manager, Greenlight Rent</p>
+      </div>
+      <p>Previously Spotify, Music Choice, and Comcast</p>
     </div>
-    <p>Previously Spotify, Music Choice, and Comcast</p>
+    <ShareButton card="title" look="icon" class="share-first" />
   </div>
 </div>
 
@@ -81,15 +83,24 @@ import Puzzle from "./scenes/Puzzle.astro";
   }
 
   .by {
-    display: grid;
-    gap: 0.125rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     padding: 0.625rem var(--pad) 0.875rem;
     color: var(--mute);
     font-size: var(--text-0);
     line-height: 1.35;
   }
+  /* The icon's own edge is on the margin, not its box's. */
+  .by :global(.share-first) {
+    flex: none;
+    margin-block: -0.25rem;
+    margin-right: -0.75rem;
+  }
   .who {
     position: relative;
+    margin-bottom: 0.125rem;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -100,6 +111,11 @@ import Puzzle from "./scenes/Puzzle.astro";
     font-size: var(--text-1);
     font-weight: 700;
     line-height: 1.3;
+  }
+  @media (min-width: 40rem) {
+    .by {
+      justify-content: flex-start;
+    }
   }
   @media (min-width: 60rem) {
     h1 {
