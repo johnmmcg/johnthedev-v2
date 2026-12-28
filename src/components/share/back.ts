@@ -96,13 +96,13 @@ export function backBand(
   look: Picks,
   hands: Hands,
 ) {
+  /* The lead's has a ground of its own. */
+  if (id === "lead") return leadBand(look.leadBack, look.leadColors);
   const ground = mix(field, INK, 0.1);
   const picture = () => {
     switch (id) {
       case "dev":
         return at(-7.5, -5, 1, commitGrid());
-      case "lead":
-        return leadBand(look.leadBack, look.leadColors);
       case "product":
         return vote(field, hands);
       case "designer":

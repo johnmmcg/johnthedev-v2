@@ -22,6 +22,21 @@ const boards = [
   { wide: false, from: -1300, w: 3600 },
 ];
 
+/* The coffee under the V60, in seconds from when he starts to pour. It runs once the pour
+   is done, thins out, and stops. Then it drips, each drop later and slower than the last.
+   The coffee rings where it lands, twice at a time while it runs and once for a drop. */
+const LANDS = 0.68;
+const rings = [
+  { from: 2.8, takes: 2, times: 2 },
+  { from: 3.8, takes: 2, times: 2 },
+];
+const drops: { from: number; takes: number; times?: number }[] = [
+  { from: 6.8, takes: 0.9 },
+  { from: 7.7, takes: 1.1 },
+  { from: 9.1, takes: 1.4 },
+  { from: 11.2, takes: 1.9 },
+];
+
 const small = {
   alt: "",
   sizes: "(min-width: 56rem) 9vw, 15vw",
@@ -48,7 +63,7 @@ const small = {
     <div class="base">
       <Drawing
         src={base}
-        alt="A drawing of John, eyes on the pour, tilting a copper kettle over the V60 on his table. A wooden shelf with four coffees on it is behind him. A fifth coffee, a scale, and a hand grinder are on the table."
+        alt="A drawing of John, eyes on the pour, tilting a copper kettle over a V60. It sits on a glass carafe half full of coffee, on a scale. A wooden shelf with four coffees on it is behind him. A fifth coffee, a mug, and a hand grinder are on the table."
         sizes="(min-width: 56rem) 48vw, 84vw"
       />
     </div>
@@ -82,6 +97,49 @@ const small = {
     <div class="prop mug">
       <Drawing src={mug} {...small} />
     </div>
+    <svg class="prop carafe" viewBox="0 0 150 112" aria-hidden="true">
+      <path
+        class="handle"
+        d="M112 30C137 22 141 40 137 58C134 72 128 80 116 80"
+      ></path>
+      <path
+        class="handle in"
+        d="M112 30C137 22 141 40 137 58C134 72 128 80 116 80"
+      ></path>
+      <path
+        class="glass"
+        d="M24 -5C24 18 25 24 20 33C14 43 11 52 11 64C11 80 15 92 20 99C28 109 102 109 110 99C115 92 119 80 119 64C119 52 116 43 110 33C105 24 106 18 106 -5z"
+      ></path>
+      <path
+        class="coffee-in"
+        d="M12.500 59C11 76 16 91 21.500 97.500C30 106 100 106 108.500 97.500C114 91 119 76 117.500 59z"
+      ></path>
+      <ellipse class="top" cx="65" cy="59" rx="52.500" ry="6.500"></ellipse>
+      {[...rings, ...drops].map(({ from, takes = 2, times = 1 }) => (
+        <ellipse
+          class="ripple"
+          cx="65"
+          cy="59.500"
+          rx="15"
+          ry="2.400"
+          style={`animation-delay: ${from + (times > 1 ? 0 : takes * LANDS)}s; animation-iteration-count: ${times}`}
+        />
+      ))}
+      <path class="stream" pathLength="1" d="M65 -5V59"></path>
+      <path class="stream lit" d="M65 -5V59"></path>
+      {drops.map(({ from, takes }) => (
+        <path
+          class="drop"
+          d="M65 0C67 4 68.600 6 68.600 8.400A3.600 3.600 0 0 1 61.400 8.400C61.400 6 63 4 65 0z"
+          style={`animation-delay: ${from}s; animation-duration: ${takes}s`}
+        />
+      ))}
+      <path class="glare" d="M23 47C19.500 56 19.500 72 23 82"></path>
+      <path
+        class="rim"
+        d="M24 -5C24 18 25 24 20 33C14 43 11 52 11 64C11 80 15 92 20 99C28 109 102 109 110 99C115 92 119 80 119 64C119 52 116 43 110 33C105 24 106 18 106 -5z"
+      ></path>
+    </svg>
     <div class="prop v60">
       <Drawing src={v60} {...small} />
     </div>
@@ -175,6 +233,7 @@ const small = {
       window.clearTimeout(timer);
       land();
       scene.removeAttribute("data-pouring");
+      scene.removeAttribute("data-brewing");
       scene.removeAttribute("data-hop");
     }
     return {
@@ -183,6 +242,7 @@ const small = {
         stop();
         scene.offsetWidth; // so both can start again from the top
         scene.setAttribute("data-pouring", "");
+        scene.setAttribute("data-brewing", "");
         scene.setAttribute("data-hop", "");
         timer = window.setTimeout(
           () => scene.removeAttribute("data-pouring"),
@@ -197,7 +257,7 @@ const small = {
 <style>
   /* From the box to the grinder is 2.5% to 102.7% of the drawing, so its middle is 52.6%.
      The drawing is the top square and the table comes 4% further down, so a scale fits
-     under the mug. */
+     under the carafe. */
   .bar {
     --figure-width: min(100cqh * var(--ratio), 84cqw);
     --figure-left: calc(50cqw - 0.526 * var(--figure-width));
@@ -358,7 +418,7 @@ const small = {
   }
   .grinder {
     bottom: 3.2cqw;
-    left: 86.5%;
+    left: 89%;
     width: 16.2cqw;
   }
   .scale {
@@ -368,9 +428,157 @@ const small = {
     translate: -50% 0;
   }
   .mug {
-    bottom: 6cqw;
-    left: calc(48.4% - 0.365 * 12.75cqw);
-    width: 12.75cqw;
+    bottom: 3.2cqw;
+    left: 75.4%;
+    width: 12cqw;
+  }
+  .carafe {
+    bottom: 5.4cqw;
+    left: calc(48.4% - 0.65 * 10cqw);
+    width: 15cqw;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rim {
+    stroke: var(--line);
+    stroke-width: 3;
+  }
+  .handle {
+    stroke: var(--line);
+    stroke-width: 11;
+  }
+  .handle.in {
+    stroke: #dfe6e5;
+    stroke-width: 5.5;
+  }
+  .glass {
+    fill: #dfe6e5;
+  }
+  .coffee-in {
+    fill: #4b2a19;
+  }
+  .top {
+    fill: #70452b;
+  }
+  .stream {
+    stroke: #5d3622;
+    stroke-width: 3.2;
+    stroke-dasharray: 1;
+  }
+  .stream.lit {
+    stroke: #875636;
+    stroke-width: 1.2;
+    stroke-dasharray: 9 7 4 12;
+  }
+  .drop {
+    fill: #5d3622;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  .ripple {
+    stroke: #a5714b;
+    stroke-width: 1.4;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  .stream,
+  .drop,
+  .ripple {
+    opacity: 0;
+  }
+  .glare {
+    stroke: #fff;
+    stroke-width: 3;
+    opacity: 0.75;
+  }
+  :global([data-brewing]) .stream {
+    animation: stream 4.2s 2.5s linear;
+  }
+  :global([data-brewing]) .lit {
+    animation:
+      lit 4.2s 2.5s linear,
+      flow 0.7s linear infinite;
+  }
+  :global([data-brewing]) .drop {
+    animation-name: drip;
+  }
+  :global([data-brewing]) .ripple {
+    animation: ripple 2s linear;
+  }
+  @keyframes stream {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 1;
+    }
+    7% {
+      stroke-dashoffset: 0;
+    }
+    60% {
+      stroke-width: 3.2;
+    }
+    93% {
+      stroke-width: 1.6;
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-width: 1.6;
+      stroke-dashoffset: -1;
+      opacity: 1;
+    }
+  }
+  @keyframes lit {
+    from,
+    7% {
+      opacity: 0;
+    }
+    12%,
+    60% {
+      opacity: 1;
+    }
+    80%,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+  /* A drop swells, lets go, and is gone where it lands. */
+  @keyframes drip {
+    from {
+      transform: scale(0.15);
+      opacity: 1;
+      animation-timing-function: ease-out;
+    }
+    45% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    68% {
+      transform: translateY(49px);
+      opacity: 1;
+      animation-timing-function: step-end;
+    }
+    69%,
+    to {
+      transform: translateY(49px);
+      opacity: 0;
+    }
+  }
+  @keyframes ripple {
+    from {
+      transform: scale(0.15);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.7);
+      opacity: 0;
+    }
   }
   .v60 {
     bottom: 16.5625cqw;
@@ -432,7 +640,8 @@ const small = {
   .steam path:nth-child(3) {
     animation-delay: 1s;
   }
-  :global([data-paused]) :is(.steam path, .water, .coffee svg) {
+  :global([data-paused])
+    :is(.steam path, .water, .stream, .drop, .ripple, .coffee svg) {
     animation-play-state: paused;
   }
   @keyframes steam {

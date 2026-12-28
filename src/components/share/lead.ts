@@ -1,7 +1,7 @@
 /* The lead card, still being chosen. In front, a launch in speech bubbles behind him: a
    list with every box checked, a flag, and a rocket (M1 to M3 are what goes with them).
-   On the back, five lines that come in on their own and leave together, down and to the
-   right, four ways (S1 to S4) and in four sets of colors (C1 to C4). */
+   On the back, lines that come from every side of the left, cross, and arrive at one
+   target on the right, three ways (T1 to T3) and in four palettes (P1 to P4). */
 import type { Picks } from "../../data/share";
 import {
   at,
@@ -136,59 +136,83 @@ export function leadFront(look: Picks["lead"], where: Where, field: string) {
 }
 
 // ---------- the back ----------
-const COLORS: Record<Picks["leadColors"], readonly string[]> = {
-  /* Blue, yellow, paper, pink, and navy. */
-  C1: ["#a9c6ee", "#f4cf5b", PAPER, "#f4a6a0", "#30527d"],
-  /* The colors of the other five on the first screen. */
-  C2: ["#f4cf5b", "#f4a6a0", PAPER, "#a9c6ee", "#b9703a"],
-  /* The card's own green, from pale to deep. */
-  C3: [PAPER, "#cdebd9", "#94d3b3", "#2f7d5b", "#1b4a37"],
-  /* Warm, from cream to brick. */
-  C4: ["#fff3d6", "#f4cf5b", "#ef9f5a", "#d9583f", "#7a2532"],
+type Palette = readonly [ground: string, ...lines: string[]];
+/* What the lines are on, then the lines. The first line's color is the target's too. */
+const COLORS: Record<Picks["leadColors"], Palette> = {
+  P1: ["#1c4a38", PAPER, "#ff9676", "#f7c85a", "#8fd9b6", "#f6b9c4", PAPER],
+  P2: ["#4b1d38", PAPER, "#f29bbb", "#e4537f", "#8fd9b6", "#ffc79b", PAPER],
+  P3: ["#203257", PAPER, "#f58b52", "#f4cf5b", "#a9c6ee", "#62b88f", PAPER],
+  P4: [
+    "#fbf2df",
+    "#1f5a43",
+    "#ec6a4c",
+    "#edb03a",
+    "#3d8fa3",
+    "#ef9fb0",
+    "#1f5a43",
+  ],
 };
-/* Five lines, 34 wide and 42 apart once they are together. Each formation gives the path
-   of one, the outside one first. The band is 840 by 386. */
-const APART = 42;
-const LINES: Record<Picks["leadBack"], (i: number) => string> = {
-  /* Down from the top, one at a time, and the inside one from the left. */
-  S1: (i) => {
-    const r = 64 + (4 - i) * APART;
-    const y = 390 - r;
-    const turn = 120 + i * 40;
-    const x = 372 - i * 108;
-    const start =
-      i === 4
-        ? `M-20 ${y}`
-        : `M${x} -20V${y - turn}A${turn} ${turn} 0 0 0 ${x + turn} ${y}`;
-    return `${start}H538A${r} ${r} 0 0 1 ${538 + r} 390V420`;
-  },
-  /* In from the left, spread out, and gathered before the turn. */
-  S2: (i) => {
-    const r = 64 + (4 - i) * APART;
-    const from = 42 + i * 76;
-    const y = 42 + i * APART;
-    return `M-20 ${from}H70C230 ${from} 250 ${y} 410 ${y}H548A${r} ${r} 0 0 1 ${548 + r} ${y + r}V420`;
-  },
-  /* In from the left, and all down at once on the slant. */
-  S3: (i) => {
-    const y = 43 + i * 75;
-    const x = y + 284 - (i - 2) * APART * Math.SQRT2;
-    const r = 34;
-    return `M-20 ${y}H${n(x - r)}Q${n(x)} ${y} ${n(x + r * 0.7)} ${n(y + r * 0.7)}L${n(x + 460)} ${y + 460}`;
-  },
-  /* Each starts somewhere of its own, and they round one wide bend. */
-  S4: (i) => {
-    const r = 118 + (4 - i) * 50;
-    const x = [44, 250, 120, 330, 190][i];
-    return `M${x} ${400 - r}H452A${r} ${r} 0 0 1 ${452 + r} 400V430`;
-  },
+
+type Corner = readonly [x: number, y: number, round?: number];
+/** A line through every corner, each rounded by its own amount or by `round`. */
+function track(round: number, ...corners: Corner[]) {
+  const toward = ([ax, ay]: Corner, [bx, by]: Corner, far: number) => {
+    const part = far / Math.hypot(bx - ax, by - ay);
+    return `${n(ax + (bx - ax) * part)} ${n(ay + (by - ay) * part)}`;
+  };
+  return corners
+    .map((corner, i) => {
+      const [x, y, r = round] = corner;
+      if (!i) return `M${x} ${y}`;
+      if (i === corners.length - 1) return `L${x} ${y}`;
+      return `L${toward(corner, corners[i - 1], r)}Q${x} ${y} ${toward(corner, corners[i + 1], r)}`;
+    })
+    .join("");
+}
+/* Where they all arrive. */
+const TARGET = { x: 668, y: 193 };
+/* Where each line runs, the first one furthest under. The band is 840 by 386. */
+const LINES: Record<Picks["leadBack"], readonly string[]> = {
+  /* Long curves that weave through each other, then fan in. */
+  T1: [
+    "M-20 193H668",
+    "M-20 336C110 336 130 50 300 50C470 50 590 70 668 193",
+    "M170 -20C170 200 220 336 380 336C500 336 590 316 668 193",
+    "M262 406C262 240 330 121 440 121C520 121 558 138 668 193",
+    "M352 -20C352 140 380 265 470 265C530 265 558 248 668 193",
+  ],
+  /* Right angles, then in side by side. */
+  T2: [
+    track(56, [100, -20], [100, 153], [668, 153]),
+    track(56, [-20, 193], [668, 193]),
+    track(56, [-20, 273], [668, 273]),
+    track(56, [210, 406], [210, 113], [668, 113]),
+    track(56, [340, -20], [340, 233], [668, 233]),
+  ],
+  /* Two pairs that trade places on the slant, and one straight through. */
+  T3: [
+    track(40, [-20, 193], [668, 193]),
+    track(40, [0, 406], [346, 60], [566, 60], [690, 184]),
+    track(40, [62, 406], [364, 104, 24], [548, 104, 24], [650, 206]),
+    track(40, [130, -20], [476, 326], [566, 326], [690, 202]),
+    track(40, [192, -20], [494, 282, 24], [548, 282, 24], [650, 180]),
+  ],
 };
-export const leadBand = (
-  look: Picks["leadBack"],
-  colors: Picks["leadColors"],
-) =>
-  `<g fill="none" stroke-linecap="round" stroke-width="${look === "S4" ? 40 : 34}">${COLORS[
-    colors
-  ]
-    .map((color, i) => `<path stroke="${color}" d="${LINES[look](i)}"/>`)
-    .join("")}</g>`;
+export function leadBand(look: Picks["leadBack"], colors: Picks["leadColors"]) {
+  const [ground, ...lines] = COLORS[colors];
+  const rings = [
+    [112, ground],
+    [98, lines[0]],
+    [70, ground],
+    [50, lines[1]],
+    [22, ground],
+  ] as const;
+  return (
+    `<rect width="840" height="386" fill="${ground}"/>` +
+    /* A line that goes over another leaves a gap on each side of itself. */
+    LINES[look]
+      .map((d, i) => line(d, ground, 46) + line(d, lines[i], 28))
+      .join("") +
+    rings.map(([r, color]) => dot(TARGET.x, TARGET.y, r, color)).join("")
+  );
+}

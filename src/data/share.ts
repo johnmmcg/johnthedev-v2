@@ -42,13 +42,13 @@ export type Picks = Record<
   Letter
 > & {
   lead: "M1" | "M2" | "M3";
-  leadBack: "S1" | "S2" | "S3" | "S4";
-  leadColors: "C1" | "C2" | "C3" | "C4";
+  leadBack: "T1" | "T2" | "T3";
+  leadColors: "P1" | "P2" | "P3" | "P4";
 };
 export const picks: Picks = {
   lead: "M1",
-  leadBack: "S2",
-  leadColors: "C1",
+  leadBack: "T1",
+  leadColors: "P1",
   aiBack: "A",
   puzzle: "A",
   puzzleBack: "A",
