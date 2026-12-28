@@ -2,7 +2,8 @@
 
    Every <Section> carries data-section (its id) and data-menu (the id the menu shows
    for it). The current one is the last whose top is above a line 42% down the view.
-   Above the first section, `current` is null: that is the first screen.
+   Above the first section, `current` is null: that is the first screen. One that is
+   folded away does not count.
 
    Listen for "section:change" on document. */
 export type SectionChange = { section: string | null; menu: string | null };
@@ -29,7 +30,10 @@ function read(elements: HTMLElement[]): HTMLElement | null {
     return elements.at(-1) ?? null;
   }
   return (
-    elements.findLast((el) => el.getBoundingClientRect().top <= line) ?? null
+    elements.findLast(
+      (el) =>
+        el.getClientRects().length && el.getBoundingClientRect().top <= line,
+    ) ?? null
   );
 }
 

@@ -7,7 +7,8 @@ import Say from "../Say.astro";
 
 /* What goes with one card: a count, a line that says what is happening, and buttons.
    toys.ts runs them, and deck.ts turns the card over. Every card fits in the same few rows,
-   so the ones with less don't leave a hole. */
+   so the ones with less don't leave a hole. On a phone they are a bar along the bottom of
+   the screen (index.astro), so there they are as low as they can be. */
 interface Props {
   id: CardId;
   current: boolean;
@@ -139,5 +140,60 @@ const longest = Object.values(says[id]).map((line) =>
   }
   .row > :global(:nth-child(3)) {
     flex-basis: 100%;
+  }
+  @container deck (max-width: 37.99rem) {
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-self: end;
+      gap: 0.5rem;
+      padding: 0.625rem 0.75rem 0.75rem;
+      border: solid var(--c-ink);
+      border-width: 1.5px 1.5px 0;
+      background: var(--raise);
+      pointer-events: auto;
+    }
+    /* The count and what is happening, then a choice if there is one, then every button. */
+    .count {
+      display: contents;
+    }
+    .count p {
+      margin: 0;
+      font-size: var(--text-0);
+    }
+    .count b {
+      min-width: 2ch;
+      font-size: 1.75rem;
+    }
+    .count .exact {
+      font-size: 1.25rem;
+    }
+    .controls > :global(.room) {
+      flex: 1 1 60%;
+      margin: 0;
+      font-size: var(--text-0);
+      line-height: 1.25;
+    }
+    .controls:has(.exact) > :global(.room) {
+      flex-basis: 100%;
+    }
+    .row[role="radiogroup"] {
+      flex-basis: 100%;
+    }
+    .row:last-child {
+      flex: 1 1 auto;
+    }
+    .row:last-child > :global(*) {
+      flex-basis: auto;
+    }
+    .count > :global(.button) {
+      flex: 1 1 auto;
+      order: 1;
+    }
+    :is(.row, .count) > :global(.button) {
+      padding-inline: 0.5rem;
+      font-size: var(--text-0);
+    }
   }
 </style>

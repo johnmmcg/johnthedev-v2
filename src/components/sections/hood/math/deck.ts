@@ -15,6 +15,25 @@ const TURN_MS = 640;
 const over = (animations: Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
 
+/** Scrolls until nothing covers the card's board: the tabs over it, or the controls under
+    it. The rest of the card comes too when there is room. */
+function uncover(card: HTMLElement, controls: HTMLElement) {
+  const board = card.querySelector("[data-board]")!.getBoundingClientRect();
+  const { bottom: end, right } = card.getBoundingClientRect();
+  const under = controls.getBoundingClientRect();
+  const high =
+    document.querySelector("[data-strip]")!.getBoundingClientRect().bottom + 12;
+  const low = (under.left < right ? under.top : window.innerHeight) - 12;
+  const top = board.top - high;
+  const bottom = (end - board.top < low - high ? end : board.bottom) - low;
+  const by = top < 0 ? top : Math.max(0, Math.min(top, bottom));
+  if (!by) return;
+  window.scrollBy({
+    top: by,
+    behavior: reducedMotion() ? "instant" : "smooth",
+  });
+}
+
 export function startDeck(root: HTMLElement) {
   const all = (name: string) => [
     ...root.querySelectorAll<HTMLElement>(`[data-${name}]`),
@@ -139,14 +158,18 @@ export function startDeck(root: HTMLElement) {
     });
     button?.addEventListener("click", turnOver);
     card.addEventListener("click", (event) => {
-      if (swiped || (event.target as Element).closest("[data-board]")) return;
-      turnOver();
+      if (swiped) return;
+      if ((event.target as Element).closest("[data-board]")) {
+        uncover(card, controls[i]);
+      } else turnOver();
     });
   });
-  // Playing the board brings it back to the front.
+  // Playing the board brings it back to the front, and into view.
   controls.forEach((panel) =>
     panel.addEventListener("click", ({ target }) => {
-      if (turned && (target as Element).closest("[data-press]")) turnOver();
+      if (!(target as Element).closest("[data-press]")) return;
+      if (turned) turnOver();
+      uncover(cards[at].card, panel);
     }),
   );
   all("previous")[0].addEventListener("click", () => step(-1));

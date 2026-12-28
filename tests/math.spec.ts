@@ -70,3 +70,31 @@ test("the math is on the back of each fact, and no card moves the page", async (
     expect(await height()).toBe(before);
   }
 });
+
+test("on a phone, playing a board brings it clear of the tabs and the controls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const [id, name] of [
+    ["chain", "Play the chain"],
+    ["hardest", "Show the 6"],
+  ] as const) {
+    await openCard(page, id);
+    // The top of the card is under the site's bars, and the rest runs off the screen.
+    await front(page).evaluate((card) => {
+      const { top } = card.getBoundingClientRect();
+      window.scrollBy({ top: top - 130, behavior: "instant" });
+    });
+    await controls(page).getByRole("button", { name }).click();
+    await expect(async () => {
+      const [strip, board, dock] = await Promise.all([
+        page.locator("[data-strip]").boundingBox(),
+        front(page).locator("[data-board]").boundingBox(),
+        controls(page).boundingBox(),
+      ]);
+      expect(board!.y).toBeGreaterThanOrEqual(strip!.y + strip!.height);
+      expect(board!.y + board!.height).toBeLessThanOrEqual(dock!.y);
+      expect(dock!.y + dock!.height).toBeLessThanOrEqual(665);
+    }).toPass();
+  }
+});

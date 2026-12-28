@@ -199,6 +199,28 @@ test("the arrow keys, Home, and End move through each set of tabs", async ({
   }
 });
 
+test("under the hood, the tabs stay in view, and a pick starts at its top", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await arriveAt(page, "/#model-unfurl");
+  const bar = page.locator("[data-bar]");
+  await expect(bar.getByRole("button")).toContainText("Under the hood");
+  await page.evaluate(() => window.scrollBy({ top: 500, behavior: "instant" }));
+  const strip = page.locator("[data-strip]");
+  const under = async (el: Locator) => {
+    const box = (await el.boundingBox())!;
+    return Math.round(box.y + box.height);
+  };
+  const barFoot = await under(bar);
+  expect(Math.round((await strip.boundingBox())!.y)).toBe(barFoot);
+  await strip.getByRole("tab", { name: "On call" }).click();
+  const part = (await page.locator("#model-on-call").boundingBox())!;
+  const gap = part.y - (await under(strip));
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThan(40);
+});
+
 /** One tab is chosen and has the keyboard, and its panel is the only one showing. */
 async function expectTab(tabs: Locator, at: number) {
   await expect(tabs.nth(at)).toBeFocused();

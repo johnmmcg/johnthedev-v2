@@ -5,16 +5,13 @@ import Decision from "../../components/sections/hood/Decision.astro";
 import OnCall from "../../components/sections/hood/OnCall.astro";
 import MathDeck from "../../components/sections/hood/math/index.astro";
 import Staging from "../../components/sections/hood/Staging.astro";
+import { masks } from "../../components/sections/hood/math/shapes";
 import Tab from "../../components/ui/Tab.astro";
 import { parts, type PartId } from "../../data/hood";
 
 /* "Under the hood" for the closer look in dev: his own game, four models and one
-   decision behind tabs, with a claim each. Without script they all show, one under another. */
-interface Props {
-  /** Other words for a claim the page has already made. */
-  claims?: Partial<Record<PartId, string>>;
-}
-const { claims = {} } = Astro.props;
+   decision behind tabs, with a claim each. The tabs stay under the header while you read.
+   Without script they all show, one under another. */
 const models: Record<PartId, typeof Checkout> = {
   analytics: Decision,
   checkout: Checkout,
@@ -26,18 +23,23 @@ const models: Record<PartId, typeof Checkout> = {
 ---
 
 <dev-models>
-  <div class="tabs" role="tablist" aria-label="Under the hood">
-    {parts.map(({ id, tab, more }, i) => (
-      <Tab id={`model-tab-${id}`} controls={`model-${id}`} selected={i === 0}>
-        {more ? `${tab} ${more}` : tab}
-      </Tab>
-    ))}
+  <div class="strip" data-strip>
+    <div class="tabs" role="tablist" aria-label="Under the hood" data-tabs>
+      {parts.map(({ id, tab, more }, i) => (
+        <Tab id={`model-tab-${id}`} controls={`model-${id}`} selected={i === 0}>
+          <span>
+            {tab}
+            {more && <span class="more">{more}</span>}
+          </span>
+        </Tab>
+      ))}
+    </div>
   </div>
   {parts.map(({ id, tone, claim, facts }, i) => {
     const Model = models[id];
     return (
       <div
-        class="part"
+        class:list={["part", { nodes: id === "unfurl" }]}
         role="tabpanel"
         id={`model-${id}`}
         aria-labelledby={`model-tab-${id}`}
@@ -45,8 +47,8 @@ const models: Record<PartId, typeof Checkout> = {
         style={`--accent: var(--accent-${tone}); --field: var(--field-${tone})`}
       >
         <div>
-          <h4>{claims[id] ?? claim}</h4>
-          <ul role="list">
+          <h4>{claim}</h4>
+          <ul role="list" style={id === "unfurl" ? masks : undefined}>
             {facts.map((fact) => (
               <li set:html={fact} />
             ))}
@@ -59,11 +61,35 @@ const models: Record<PartId, typeof Checkout> = {
 </dev-models>
 
 <script>
+  import { reducedMotion } from "../../lib/motion";
   import { startTabs } from "../../lib/tabs";
 
   class DevModels extends HTMLElement {
     connectedCallback() {
-      startTabs(this);
+      const strip = this.querySelector<HTMLElement>("[data-strip]")!;
+      const tabs = this.querySelector<HTMLElement>("[data-tabs]")!;
+
+      /** On a phone the tabs run off the side. This brings the chosen one to the middle. */
+      const center = (behavior: ScrollBehavior) => {
+        const tab = tabs.querySelector<HTMLElement>("[aria-selected=true]")!;
+        tabs.scrollTo({
+          left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2,
+          behavior,
+        });
+      };
+      startTabs(this, () => {
+        center(reducedMotion() ? "instant" : "smooth");
+        // Picked from further down, the new part starts at its top, right under the tabs.
+        const part = this.querySelector(":scope > [data-shown]")!;
+        const { height, bottom } = strip.getBoundingClientRect();
+        const gap = parseFloat(getComputedStyle(this).rowGap);
+        const past = part.getBoundingClientRect().top - bottom - gap;
+        if (height && past < -1) {
+          window.scrollBy({ top: past, behavior: "instant" });
+        }
+      });
+      // The tabs have no size until the band they are in opens.
+      new ResizeObserver(() => center("instant")).observe(tabs);
     }
   }
   customElements.define("dev-models", DevModels);
@@ -71,20 +97,39 @@ const models: Record<PartId, typeof Checkout> = {
 
 <style>
   dev-models {
+    --strip-h: 4rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
+  }
+  /* A second bar under the site's own, as wide as the band. */
+  .strip {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 5;
+    margin-inline: calc(var(--in) * -1);
+    background: var(--field);
+    box-shadow: 0 1.5px 0 var(--c-ink);
   }
   .tabs {
     display: flex;
-    flex-wrap: wrap;
     gap: 0.5rem;
+    align-items: center;
+    height: var(--strip-h);
+    padding-inline: var(--in);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
-  :global(html:not([data-js])) .tabs {
+  .tabs > :global(*) {
+    flex: none;
+  }
+  :global(html:not([data-js])) .strip {
     display: none;
   }
   .part {
     /* A link to one lands with the tabs still in view. */
-    scroll-margin-top: calc(var(--bar-h) + 9rem);
+    scroll-margin-top: calc(var(--bar-h) + var(--strip-h) + 1.25rem);
     display: grid;
     gap: 1.125rem;
     align-items: start;
@@ -119,6 +164,50 @@ const models: Record<PartId, typeof Checkout> = {
     width: 0.625rem;
     height: 2px;
     background: currentColor;
+  }
+  /* unfurl's points are its own nodes, turned to face the words. */
+  .nodes li {
+    padding-left: 1.75rem;
+  }
+  .nodes li::before,
+  .nodes li::after {
+    top: 0.1em;
+    left: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--fill);
+    mask: var(--shape) center / 100% 100% no-repeat;
+  }
+  .nodes li::after {
+    content: "";
+    position: absolute;
+    background: var(--on-fill);
+    mask: var(--arrow) center / 56% no-repeat;
+    rotate: 90deg;
+  }
+  .nodes li:nth-child(3n + 1) {
+    --shape: var(--circle);
+    --fill: #e43b5e;
+    --on-fill: #fff;
+  }
+  .nodes li:nth-child(3n + 2) {
+    --shape: var(--diamond);
+    --fill: #43679a;
+    --on-fill: #fff;
+  }
+  .nodes li:nth-child(3n) {
+    --shape: var(--octagon);
+    --fill: #ecd263;
+    --on-fill: #221c17;
+  }
+  @media (max-width: 59.99rem) {
+    .more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   @media (min-width: 60rem) {
     .part {

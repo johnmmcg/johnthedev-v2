@@ -1,7 +1,7 @@
 ---
-import joy from "../assets/drawings/ai/joy.webp";
 import desk from "../assets/drawings/dev/desk.webp";
 import Borrowed from "../components/sections/ai/Borrowed.astro";
+import Conducting from "../components/sections/ai/Conducting.astro";
 import Conductor from "../components/sections/ai/Conductor.astro";
 import Skills from "../components/sections/ai/Skills.astro";
 import FlowDemo from "../components/sections/dev/FlowDemo.astro";
@@ -73,7 +73,7 @@ import Standard from "../plans/Standard.astro";
       </dl>
       <FlowDemo />
     </div>
-    <div class="hood" id="hood">
+    <div class="hood" id="hood" data-section="hood" data-menu="dev">
       <h3>Under the hood</h3>
       <Models />
     </div>
@@ -83,18 +83,11 @@ import Standard from "../plans/Standard.astro";
     share="ai"
     heading="How I work with AI"
     claim="I plan the work, then conduct the agents."
-    proof="I led my department's Human in the Loop standard for AI. A person owns what ships, and the CTO signed off."
+    proof="I write custom skills and create collaborative agent workflows. I also led my department's Human in the Loop standard, so a person owns what ships. The CTO signed off."
     more="Conduct a real run yourself"
     flush
   >
-    <div class="picture conduct" slot="side">
-      <Drawing
-        src={joy}
-        alt="A drawing of John conducting with a baton, eyes closed and smiling."
-        sizes="(min-width: 60rem) 400px, 260px"
-        widths={[260, 400, 520, 800]}
-      />
-    </div>
+    <Conducting slot="side" />
     <div>
       <h3 class="sr-only">Conducting the agents</h3>
       <p class="scope">
@@ -116,10 +109,6 @@ import Standard from "../plans/Standard.astro";
 <style>
   .picture :global(img) {
     width: 100%;
-  }
-  .conduct {
-    max-width: 16rem;
-    margin-inline: auto;
   }
   /* The quotes fill their own band, so the gap before them is all this one's. */
   :global(#ai.band.band) {
@@ -167,9 +156,6 @@ import Standard from "../plans/Standard.astro";
     text-wrap: pretty;
   }
   @media (min-width: 60rem) {
-    .conduct {
-      max-width: 25rem;
-    }
     /* The columns of the models under it. */
     .flow {
       grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);

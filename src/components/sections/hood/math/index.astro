@@ -10,7 +10,9 @@ import "../../../../styles/lean.css";
 
 /* unfurl's mathematics cards, the same ones as on its own site: a deck to page through,
    cards that lean and turn over, and boards to play on. The script loads when the deck is
-   close to being seen. Without script the fronts are a plain list. */
+   close to being seen. On a phone the controls stay at the foot of the screen while a card
+   is on it, so what you press and what it does are in view together. Without script the
+   fronts are a plain list. */
 ---
 
 <math-deck>
@@ -85,7 +87,7 @@ import "../../../../styles/lean.css";
 <style>
   math-deck {
     display: block;
-    container-type: inline-size;
+    container: deck / inline-size;
     min-width: 0;
   }
   /* A card on its way under the others runs off the side of the panel. */
@@ -171,8 +173,44 @@ import "../../../../styles/lean.css";
     justify-self: stretch;
     width: auto;
   }
+  @container deck (max-width: 37.99rem) {
+    /* One column, so the controls can stay on screen the whole way down the card. */
+    :global(html[data-js]) .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    :global(html[data-js]) :is(.stage, .beside) {
+      display: contents;
+    }
+    :is(.cards, .nav) {
+      align-self: center;
+      width: min(100%, 22rem);
+      touch-action: pan-y pinch-zoom;
+    }
+    /* The pages of the deck are over the card, and its controls are right under it. */
+    .nav {
+      order: -1;
+    }
+    .toys {
+      margin-inline: -0.5rem;
+      pointer-events: none;
+    }
+    .links {
+      padding-bottom: 0.375rem;
+    }
+  }
+  @container deck (max-width: 37.99rem) {
+    @media (min-height: 28rem) {
+      .toys {
+        position: sticky;
+        bottom: 0;
+        z-index: 4;
+      }
+    }
+  }
   /* The card gives up some width first, so the buttons beside it always fit. */
-  @container (min-width: 38rem) {
+  @container deck (min-width: 38rem) {
     .panel {
       grid-template-columns: minmax(18rem, 22rem) minmax(17.25rem, 1fr);
       gap: 1.25rem;
@@ -184,8 +222,12 @@ import "../../../../styles/lean.css";
       gap: 0.25rem;
       padding-block: 0;
     }
+    /* On a screen shorter than the card, they stay beside the part you can see. */
     .toys {
-      align-content: center;
+      position: sticky;
+      top: calc(var(--bar-h) + var(--strip-h, 0px) + 1rem);
+      bottom: 1rem;
+      align-self: center;
     }
   }
 </style>

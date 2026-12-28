@@ -4,7 +4,7 @@ import type { TitleId } from "./site";
 export type PartId =
   "analytics" | "checkout" | "on-call" | "staging" | "design-system" | "unfurl";
 
-/** The tab reads `tab` and then `more`. In the header on a phone, `more` is only spoken. */
+/** The tab reads `tab` and then `more`. On a phone or a tablet `more` is only spoken. */
 export const parts: {
   id: PartId;
   tab: string;

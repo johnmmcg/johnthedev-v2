@@ -10,7 +10,8 @@ const listed = menuOf();
 const names = [
   ...listed,
   ...[...sections, ...cards].filter(
-    ({ title }) => title && !listed.some((section) => section.title === title),
+    ({ title, under }) =>
+      under || (title && !listed.some((section) => section.title === title)),
   ),
 ];
 const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);

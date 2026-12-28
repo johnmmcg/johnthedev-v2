@@ -78,13 +78,15 @@ export function startHeader(bar: HTMLElement) {
 
   // ---------- where you are ----------
   /** On the first screen that is the section of the title you picked. */
-  const place = () =>
-    currentSection().menu ??
+  const picked = () =>
     [...sections, ...cards].find((s) => s.title === currentTitle())!.id;
 
   function show() {
-    const id = place();
-    for (const names of titles) swap(names, id);
+    const { section, menu } = currentSection();
+    const id = menu ?? picked();
+    // A section the menu does not list still has a name of its own.
+    const own = sections.some((s) => s.id === section && s.under);
+    for (const names of titles) swap(names, own ? section! : id);
     if (!links.some((link) => link.dataset.to === id)) {
       nav.style.setProperty("--mark-width", "0px");
       opener.style.removeProperty("--dot");
