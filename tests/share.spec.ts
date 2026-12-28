@@ -135,6 +135,38 @@ test.describe("the dialog", () => {
     await expectClosed(page, first);
   });
 
+  test("a side of the card never shows its mirror image as it turns", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, page.locator("[data-first-screen] [data-share]"), "dev");
+    for (const up of ["back", "front"] as const) {
+      /* How wide each side that can be seen is, all the way through the turn. Under zero
+         it would be mirrored. */
+      const widths = await sheet(page).evaluate((dialog) => {
+        dialog.querySelector<HTMLElement>("[data-share-turn]")!.click();
+        const sides = [...dialog.querySelectorAll("[data-share-side]")];
+        return sides.flatMap((side) => {
+          const [move] = side.getAnimations();
+          move.pause();
+          return Array.from({ length: 64 }, (_, i) => {
+            move.currentTime = i * 10;
+            const { transform, visibility } = getComputedStyle(side);
+            return visibility === "visible" ? new DOMMatrix(transform).a : 0;
+          });
+        });
+      });
+      expect(Math.min(...widths)).toBeGreaterThan(-0.001);
+      expect(Math.max(...widths)).toBe(1);
+      await sheet(page).evaluate((dialog) => {
+        const parts = "[data-share-side], [data-share-shade]";
+        for (const part of dialog.querySelectorAll(parts))
+          part.getAnimations().forEach((move) => move.finish());
+      });
+      await expect(side(page, up)).toHaveJSProperty("inert", false);
+    }
+  });
+
   test("the card turns over, and its code grows and shrinks", async ({
     page,
   }) => {

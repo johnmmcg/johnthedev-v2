@@ -11,8 +11,8 @@ import styles from "../styles/share.css?url";
 import { startLean } from "./lean";
 import { reducedMotion } from "./motion";
 import { startSheetDrag } from "./sheet-drag";
+import { TURN, turnSides } from "./turn";
 
-const TURN = { duration: 640, easing: "cubic-bezier(0.45, 0, 0.25, 1)" };
 const COPIED_MS = 1600;
 /* A press that moves this far was a drag, not a press. */
 const DRAG_PX = 10;
@@ -74,7 +74,6 @@ export async function openShare(id: string, opener: HTMLElement) {
 function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   const find = <T extends HTMLElement>(selector: string) =>
     sheet.querySelector<T>(selector)!;
-  const flip = find("[data-share-flip]");
   const front = find('[data-share-side="front"]');
   const back = find('[data-share-side="back"]');
   const shade = find("[data-share-shade]");
@@ -94,16 +93,14 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
 
   // ---------- the turn ----------
   const words = find("[data-share-turn-words]");
-  const parts = [flip, front, back, shade];
+  const parts = [front, back, shade];
   /** Which side is up, with nothing moving. */
   function show(side: "front" | "back") {
     const toBack = side === "back";
     front.inert = toBack;
     back.inert = !toBack;
-    flip.style.transform = toBack ? "rotateY(180deg)" : "";
     words.textContent = toBack ? "Back to the front" : "Turn it over";
   }
-  /* Each side is swapped at the halfway point, when the card is edge on. */
   function turnOver() {
     if (turning) return;
     const toBack = back.inert;
@@ -112,21 +109,9 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
     show(toBack ? "back" : "front");
     if (reducedMotion()) return;
     turning = true;
-    const swap = (a: string, b: string) => [
-      { visibility: a, offset: 0 },
-      { visibility: a, offset: 0.5 },
-      { visibility: b, offset: 0.5 },
-      { visibility: b, offset: 1 },
-    ];
-    const [shown, hidden] = [
-      swap("hidden", "visible"),
-      swap("visible", "hidden"),
-    ];
-    const [from, to] = toBack ? ["0deg", "180deg"] : ["180deg", "0deg"];
+    const [leaving, arriving] = toBack ? [front, back] : [back, front];
     const moves = [
-      flip.animate({ transform: [`rotateY(${from})`, `rotateY(${to})`] }, TURN),
-      front.animate(toBack ? hidden : shown, TURN),
-      back.animate(toBack ? shown : hidden, TURN),
+      ...turnSides(leaving, arriving, { back: !toBack }),
       shade.animate({ scale: ["1 1", "0.16 1", "1 1"] }, TURN),
     ];
     Promise.all(moves.map((move) => move.finished.catch(() => {}))).then(

@@ -4,13 +4,13 @@
 import { showLabel } from "../../../../lib/demo";
 import { startLean } from "../../../../lib/lean";
 import { reducedMotion } from "../../../../lib/motion";
+import { turnSides } from "../../../../lib/turn";
 import { drawField } from "./field";
 import { startToy } from "./toys";
 
 /** How far a finger has to travel to count as a swipe. */
 const SWIPE = 44;
 const CHANGE_MS = 1000;
-const TURN_MS = 640;
 
 const over = (animations: Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
@@ -45,10 +45,9 @@ export function startDeck(root: HTMLElement) {
   const cards = all("card").map((card, i) => {
     const [front, back = null] =
       card.querySelectorAll<HTMLElement>("[data-side]");
-    const flip = front.parentElement!;
     const button = controls[i].querySelector<HTMLElement>("[data-turn]");
     const reset = startToy(card, controls[i]);
-    return { card, flip, front, back, button, reset };
+    return { card, front, back, button, reset };
   });
 
   let at = 0;
@@ -67,32 +66,19 @@ export function startDeck(root: HTMLElement) {
 
   /** Turns the front card over, or back. */
   const turn = async () => {
-    const { card, flip, front, back, button } = cards[at];
+    const { card, front, back, button } = cards[at];
     if (!back || !button) return;
     turned = !turned;
     card.toggleAttribute("data-turned", turned);
     showLabel(button, turned ? "back" : "why");
     if (reducedMotion()) return;
-    const timing = {
-      duration: TURN_MS,
-      easing: "cubic-bezier(.45, 0, .25, 1)",
-    };
-    const angles = [0, 180].map(
-      (deg) => `perspective(87rem) rotateY(${deg}deg)`,
+    const [leaving, arriving] = turned ? [front, back] : [back, front];
+    await over(
+      turnSides(leaving, arriving, {
+        back: !turned,
+        depth: "perspective(87rem)",
+      }),
     );
-    // Each side is hidden by hand. With preserve-3d, a card that leans behind its own plane
-    // can't be tapped in Chromium.
-    const seen = ["visible", "visible", "hidden", "hidden"];
-    const offset = [0, 0.5, 0.5, 1];
-    const unseen = seen.toReversed();
-    await over([
-      flip.animate(
-        { transform: turned ? angles : angles.toReversed() },
-        timing,
-      ),
-      front.animate({ visibility: turned ? seen : unseen, offset }, timing),
-      back.animate({ visibility: turned ? unseen : seen, offset }, timing),
-    ]);
   };
 
   /** The front card slides off to the left and goes under. Going back, the one before it

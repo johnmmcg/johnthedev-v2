@@ -44,15 +44,10 @@
 }
 .sc-flip {
   position: relative;
-  transform-style: preserve-3d;
-}
-.sc-side {
-  backface-visibility: hidden;
 }
 .sc-back {
   position: absolute;
   inset: 0;
-  transform: rotateY(180deg);
 }
 .sc-side[inert] {
   visibility: hidden;
