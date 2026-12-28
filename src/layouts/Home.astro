@@ -56,9 +56,15 @@ import Base from "./Base.astro";
   main > [data-first-screen].first {
     height: clamp(41rem, 100svh, 60rem);
   }
+  /* On a short phone the drawing gives up some height, so the name fits the screen. */
+  @media (max-width: 39.99rem) {
+    main > [data-first-screen].first {
+      height: clamp(38rem, 100svh, 60rem);
+    }
+  }
   @media (max-width: 22rem) {
     main > [data-first-screen].first {
-      min-height: 44.5rem;
+      min-height: 39.25rem;
     }
   }
   [data-first-screen] .by {

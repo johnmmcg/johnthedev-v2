@@ -199,7 +199,6 @@ export const stops: Stop[] = [
       line: "I joined a new team for podcasts and audiobooks, and worked on playback speed and the pop-out video player.",
     },
     unlocked: [
-      "Setting product direction",
       "Working across departments",
       "Coaching junior engineers 1:1",
       "Shipping at global scale",
