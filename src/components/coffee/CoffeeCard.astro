@@ -12,7 +12,7 @@ const { id, name, country, flag_emoji, producer, roaster } = coffee;
 ---
 
 <a
-  class="card brush on-field"
+  class="card stamp on-field"
   data-move="card"
   href={`/coffee/${id}`}
   style={`${coffeeStyle(coffee)}; ${coffeeMoves(coffee)}`}
@@ -24,7 +24,7 @@ const { id, name, country, flag_emoji, producer, roaster } = coffee;
     {shortCountry(coffee)}
   </span>
   <h2>
-    <span class="brush-line" data-move="name">
+    <span class="stamp-line" data-move="name">
       {name}
     </span>
   </h2>
@@ -35,28 +35,30 @@ const { id, name, country, flag_emoji, producer, roaster } = coffee;
 
 <style>
   .card {
-    --coat: color-mix(in srgb, var(--pour) 55%, var(--on-field-paper));
-    --ring: 1.5px;
+    --face: var(--pour);
+    --reach: color-mix(in srgb, var(--pour) 55%, var(--on-field-paper));
+    --ring: 2px;
+    /* It stands on the page, not on its own color. */
+    --edge-ink: var(--ink);
+    --c-stamp: var(--on-field-paper);
     display: flex;
     flex-direction: column;
     height: 100%;
     min-height: 17rem;
     padding: 1rem 1.25rem 1.125rem;
     border-radius: 1.375rem 0 1.375rem 1.375rem;
-    background: var(--pour);
-    box-shadow: inset 0 0 0 var(--ring) currentColor;
     text-decoration: none;
   }
   /* The ring is around the card, on the page's own color. */
   .card:focus-visible {
     outline-color: var(--ink);
   }
-  /* Its notes, drawn as a pattern that fades out before the words. It lies on top of the
-     brush coat, and the words lie on top of it. */
+  /* Its notes, drawn as a pattern that fades out before the words. The words
+     lie on top of it. */
   .card::before {
     content: "";
     position: absolute;
-    inset: var(--ring);
+    inset: 0;
     border-radius: inherit;
     background: currentColor;
     opacity: 0.26;
@@ -71,13 +73,13 @@ const { id, name, country, flag_emoji, producer, roaster } = coffee;
   }
   .card > .flag {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: calc(var(--ring) * -1);
+    right: calc(var(--ring) * -1);
     display: grid;
     place-items: center;
     width: 3rem;
     height: 3rem;
-    border: var(--ring) solid currentColor;
+    border: var(--ring) solid var(--edge-ink);
     border-bottom-left-radius: 1.125rem;
     background: var(--paper);
     font-size: 1.375rem;

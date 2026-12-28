@@ -5,7 +5,7 @@ import Decision from "../../components/sections/hood/Decision.astro";
 import OnCall from "../../components/sections/hood/OnCall.astro";
 import MathDeck from "../../components/sections/hood/math/index.astro";
 import Staging from "../../components/sections/hood/Staging.astro";
-import BrushTab from "../../components/ui/BrushTab.astro";
+import Tab from "../../components/ui/Tab.astro";
 import { parts, type PartId } from "../../data/hood";
 
 /* "Under the hood" for the closer look in dev: his own game, four models and one
@@ -28,13 +28,9 @@ const models: Record<PartId, typeof Checkout> = {
 <dev-models>
   <div class="tabs" role="tablist" aria-label="Under the hood">
     {parts.map(({ id, tab, more }, i) => (
-      <BrushTab
-        id={`model-tab-${id}`}
-        controls={`model-${id}`}
-        selected={i === 0}
-      >
+      <Tab id={`model-tab-${id}`} controls={`model-${id}`} selected={i === 0}>
         {more ? `${tab} ${more}` : tab}
-      </BrushTab>
+      </Tab>
     ))}
   </div>
   {parts.map(({ id, tone, claim, facts }, i) => {

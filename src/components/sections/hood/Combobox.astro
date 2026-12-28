@@ -5,8 +5,8 @@
    phone a change and what it does are on one screen. The pretend API and the keys are in
    combobox.ts. */
 import { apis, found, tally, WAITING } from "../../../data/hood";
-import BrushButton from "../../ui/BrushButton.astro";
-import BrushChip from "../../ui/BrushChip.astro";
+import Button from "../../ui/Button.astro";
+import Chip from "../../ui/Chip.astro";
 import Model from "./Model.astro";
 import Say from "./Say.astro";
 
@@ -49,14 +49,14 @@ const settings = [
             <span id={`hood-${name}-name`}>{legend}</span>
             <div class="choices">
               {choices.map(([value, label], i) => (
-                <BrushChip
+                <Chip
                   name={`hood-${name}`}
                   value={value}
                   checked={i === 0}
                   data-setting={name}
                 >
                   {label}
-                </BrushChip>
+                </Chip>
               ))}
             </div>
           </div>
@@ -104,9 +104,9 @@ const settings = [
           longest={[found(3, "properties", 2), WAITING]}
         />
         <div class="actions">
-          <BrushButton small data-type>
+          <Button small data-type>
             Type “ma” for me
-          </BrushButton>
+          </Button>
           <span data-tally>{tally(2, 1)}</span>
         </div>
         <p class="keys">Up and Down move, Enter picks, Escape closes.</p>
@@ -293,7 +293,7 @@ const settings = [
   }
   .settings {
     display: grid;
-    gap: 0.25rem;
+    gap: 0.5rem;
   }
   .setting {
     display: grid;
@@ -310,14 +310,11 @@ const settings = [
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    border-radius: 0.75rem;
-    box-shadow: inset 0 0 0 1.5px
-      color-mix(in srgb, var(--ink) 46%, transparent);
+    gap: 0.4375rem;
+    padding-right: 3px;
   }
   .choices :global(.chip) {
     padding-inline: 0.25rem;
-    border-radius: 0.75rem;
-    box-shadow: none;
     white-space: nowrap;
   }
   .below {

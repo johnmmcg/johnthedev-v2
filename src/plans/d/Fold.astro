@@ -1,5 +1,5 @@
 ---
-import BrushButton from "../../components/ui/BrushButton.astro";
+import Button from "../../components/ui/Button.astro";
 import Node from "../../components/ui/Node.astro";
 
 /* The bar along the bottom of a band, and the rest of the story, which opens under it.
@@ -17,7 +17,7 @@ const { id, label } = Astro.props;
     type="button"
     aria-expanded="false"
     aria-controls={id}
-    data-brush
+    data-stamp
     data-bar-button
   >
     {label}
@@ -28,9 +28,9 @@ const { id, label } = Astro.props;
       <div class="inside">
         <slot />
         <div class="end">
-          <BrushButton look="quiet" small data-leave>
+          <Button look="quiet" small data-leave>
             Close
-          </BrushButton>
+          </Button>
         </div>
       </div>
     </div>

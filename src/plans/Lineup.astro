@@ -2,7 +2,7 @@
 import { fieldStyle, portraitOf, stops } from "../data/resume";
 import { links } from "../data/site";
 import ShareButton from "../components/share/ShareButton.astro";
-import BrushButton from "../components/ui/BrushButton.astro";
+import Button from "../components/ui/Button.astro";
 import Drawing from "../components/ui/Drawing.astro";
 import Kicker from "../components/ui/Kicker.astro";
 import Section from "../components/ui/Section.astro";
@@ -27,9 +27,9 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     <p class="claim">From music tech to Tech Lead Manager.</p>
   </div>
   <div class="all">
-    <BrushButton class="full" href={links.resume} node>
+    <Button class="full" href={links.resume} node>
       See the full résumé
-    </BrushButton>
+    </Button>
     <ShareButton card="resume" />
   </div>
 

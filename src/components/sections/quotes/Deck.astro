@@ -1,7 +1,7 @@
 ---
 import { quotes } from "../../../data/quotes";
 import Arrow from "../../ui/Arrow.astro";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import Node from "../../ui/Node.astro";
 
 /* The best line of each quote, on two pages: the three long ones, then the four short. Press one to read all of it. Pages turn
@@ -52,7 +52,7 @@ const split = (text: string, strong: string) => {
                 class="open"
                 aria-expanded="false"
                 aria-label={`Read all of what ${name} wrote`}
-                data-brush
+                data-stamp
                 data-open
               >
                 <Node />
@@ -64,7 +64,7 @@ const split = (text: string, strong: string) => {
     ))}
   </div>
   <div class="controls">
-    <BrushButton
+    <Button
       look="quiet"
       class="step"
       aria-label="Previous references"
@@ -72,7 +72,7 @@ const split = (text: string, strong: string) => {
       data-previous
     >
       <Arrow to="left" />
-    </BrushButton>
+    </Button>
     <ol class="dots" role="list">
       {pages.map((_, i) => (
         <li class="dot">
@@ -85,14 +85,9 @@ const split = (text: string, strong: string) => {
         </li>
       ))}
     </ol>
-    <BrushButton
-      look="quiet"
-      class="step"
-      aria-label="More references"
-      data-next
-    >
+    <Button look="quiet" class="step" aria-label="More references" data-next>
       <Arrow />
-    </BrushButton>
+    </Button>
     <span class="count" aria-hidden="true" data-count>
       1 of {count}
     </span>
@@ -170,13 +165,13 @@ const split = (text: string, strong: string) => {
     --node-turn: 90deg;
     background: color-mix(
       in srgb,
-      var(--c-ink) calc(var(--on) * 100%),
+      var(--c-stamp) calc(var(--on) * 100%),
       transparent
     );
     box-shadow: inset 0 0 0 1.5px var(--c-ink);
     color: color-mix(
       in srgb,
-      var(--c-paper) calc(var(--on) * 100%),
+      var(--on-field) calc(var(--on) * 100%),
       var(--c-ink)
     );
     transition:
@@ -294,7 +289,7 @@ const split = (text: string, strong: string) => {
     outline-offset: -4px;
   }
   .count {
-    margin-left: 0.25rem;
+    margin-left: 0.625rem;
     color: var(--c-mute);
     font-size: var(--text-0);
     white-space: nowrap;

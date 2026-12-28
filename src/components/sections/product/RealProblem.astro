@@ -1,6 +1,6 @@
 ---
 import { prompts, steps } from "../../../data/request";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import OneOf from "../../ui/OneOf.astro";
 import Window from "../../ui/Window.astro";
 
@@ -45,15 +45,15 @@ const title = "Find the real problem";
       <OneOf lines={{ ...prompts, ...ends }} on="start" data-say />
     </p>
     <div class="actions">
-      <BrushButton node class="go" data-go>
+      <Button node class="go" data-go>
         <span data-label>Ask why</span>
-      </BrushButton>
-      <BrushButton look="quiet" data-build>
+      </Button>
+      <Button look="quiet" data-build>
         Build it now
-      </BrushButton>
-      <BrushButton look="quiet" class="reset" aria-disabled="true" data-reset>
+      </Button>
+      <Button look="quiet" class="reset" aria-disabled="true" data-reset>
         Start over
-      </BrushButton>
+      </Button>
     </div>
   </Window>
   <span class="sr-only" role="status" data-status></span>
@@ -181,13 +181,13 @@ const title = "Find the real problem";
   /* There once there is something to take back. Its room is always kept. */
   .actions :global(.reset) {
     transition:
-      transform var(--t1) var(--ease),
+      var(--stamp-moves),
       opacity var(--t2) var(--ease),
       visibility 0s;
   }
   .actions :global(.reset[aria-disabled="true"]) {
     visibility: hidden;
     opacity: 0;
-    transition-delay: 0s, 0s, var(--t2);
+    transition-delay: 0s, 0s, 0s, 0s, 0s, var(--t2);
   }
 </style>

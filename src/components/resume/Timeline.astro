@@ -13,11 +13,21 @@ import Skills from "./Skills.astro";
 <div class="timeline" data-timeline>
   <div class="rail">
     <div class="steps">
-      <button type="button" data-step="-1" aria-describedby="stop-keys">
+      <button
+        type="button"
+        class="stamp"
+        data-step="-1"
+        aria-describedby="stop-keys"
+      >
         <span class="word">Later</span>
         <Arrow to="up" />
       </button>
-      <button type="button" data-step="1" aria-describedby="stop-keys">
+      <button
+        type="button"
+        class="stamp"
+        data-step="1"
+        aria-describedby="stop-keys"
+      >
         <Arrow to="down" />
         <span class="word">Earlier</span>
       </button>
@@ -385,7 +395,6 @@ import Skills from "./Skills.astro";
     :global(html[data-js]) .rail {
       --inset: calc((var(--band) - 6rem) / 2);
       --control: var(--on-field);
-      --control-on: var(--on-field-paper);
       position: sticky;
       top: calc(var(--bar-h) + var(--inset));
       z-index: 3;
@@ -409,35 +418,26 @@ import Skills from "./Skills.astro";
     min-width: 2.75rem;
     min-height: 2.75rem;
     padding: 0 0.6875rem;
-    border: 1.5px solid var(--control);
-    border-radius: 999px;
-    color: var(--control);
+    --edge-ink: var(--control);
+    --face: transparent;
+    --reach: var(--field-dev);
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--control)
+    );
     font-size: var(--text-0);
     font-weight: 650;
     line-height: 1;
-    transition:
-      background-color var(--t1) var(--ease),
-      color var(--t1) var(--ease),
-      transform var(--t1) var(--ease);
   }
   .steps button:focus-visible {
     outline-color: var(--control);
   }
-  .steps button:not([aria-disabled="true"]):active {
-    background: var(--control);
-    color: var(--control-on);
-    transform: scale(0.94);
-  }
-  @media (hover: hover) {
-    .steps button:not([aria-disabled="true"]):hover {
-      background: var(--control);
-      color: var(--control-on);
-    }
-  }
   /* At either end it stays where it is, and a press only nudges it. */
   .steps button[aria-disabled="true"] {
-    border-style: dashed;
-    opacity: 0.55;
+    --d: var(--depth);
+    box-shadow: none;
+    opacity: 0.45;
     cursor: default;
   }
   .steps button[data-nudge] {
@@ -477,7 +477,6 @@ import Skills from "./Skills.astro";
     }
     :global(html[data-js]) .timeline:has([data-stop="temple"][data-on]) .rail {
       --control: #fff;
-      --control-on: #9e1b34;
     }
   }
 
@@ -497,7 +496,6 @@ import Skills from "./Skills.astro";
     }
     :global(html[data-js]) .rail {
       --control: var(--ink);
-      --control-on: var(--paper);
       top: calc(var(--bar-h) + 1rem);
       grid-column: 1;
       justify-self: stretch;

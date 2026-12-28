@@ -9,9 +9,9 @@ const { posts } = Astro.props;
 <ul role="list">
   {posts.map(({ href, title, description, date }) => (
     <li>
-      <a href={href} data-brush>
+      <a href={href} data-stamp>
         <h2>
-          <span class="brush-line">{title}</span>
+          <span class="stamp-line">{title}</span>
         </h2>
         {description && <p>{description}</p>}
         <p class="date">{date}</p>

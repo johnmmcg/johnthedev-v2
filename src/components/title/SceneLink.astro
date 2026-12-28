@@ -7,8 +7,8 @@ const { href } = Astro.props;
 ---
 
 <p>
-  <a class="link" href={href} data-opens>
-    <span class="under">
+  <a class="link" href={href} data-opens data-stamp>
+    <span class="stamp-line">
       <slot />
     </span>
     <span class="arrow" aria-hidden="true">
@@ -30,14 +30,6 @@ const { href } = Astro.props;
     font-weight: 650;
     text-decoration: none;
     white-space: nowrap;
-  }
-  .under {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.22em;
-  }
-  .link:hover .under {
-    text-decoration-thickness: 3px;
   }
   .arrow {
     transition: transform var(--t2) var(--ease);

@@ -2,7 +2,7 @@
 /* Two enrollment flows fold into one. "Change the Rules step" marks every copy that needs
    the edit, so the count drops as the flows fold in. The script is in flow-demo.ts. */
 import { flows, flowSteps, type FlowStep } from "../../../data/flows";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import Node from "../../ui/Node.astro";
 import Window from "../../ui/Window.astro";
 
@@ -20,7 +20,7 @@ const words = (steps: FlowStep[]) =>
             <button
               type="button"
               class="row"
-              data-brush
+              data-stamp
               data-flow={name}
               aria-label={`${name}: ${words(steps)}. Fold it into the one flow`}
             >
@@ -51,18 +51,12 @@ const words = (steps: FlowStep[]) =>
       in.
     </p>
     <div class="actions">
-      <BrushButton small data-change>
+      <Button small data-change>
         Change the Rules step
-      </BrushButton>
-      <BrushButton
-        class="reset"
-        look="quiet"
-        small
-        data-reset
-        aria-disabled="true"
-      >
+      </Button>
+      <Button class="reset" look="quiet" small data-reset aria-disabled="true">
         Start over
-      </BrushButton>
+      </Button>
     </div>
   </Window>
 </flow-demo>

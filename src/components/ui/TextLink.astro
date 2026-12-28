@@ -2,7 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import Arrow from "./Arrow.astro";
 
-/* A link on its own line: a thin underline, and a brush stroke over it on hover.
+/* A link on its own line: a colored underline that fills up behind the words on hover.
    Links inside a sentence are plain <a>. */
 interface Props extends HTMLAttributes<"a"> {
   arrow?: "right" | "down" | "back";
@@ -10,9 +10,9 @@ interface Props extends HTMLAttributes<"a"> {
 const { arrow, class: className, ...rest } = Astro.props;
 ---
 
-<a class:list={["link", arrow, className]} data-brush {...rest}>
+<a class:list={["link", arrow, className]} data-stamp {...rest}>
   {arrow === "back" && <Arrow to="left" />}
-  <span class="brush-line">
+  <span class="stamp-line">
     <slot />
   </span>
   {arrow && arrow !== "back" && <Arrow to={arrow} />}

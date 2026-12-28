@@ -63,6 +63,10 @@ const alone = !titleNames[title].includes(" ");
     color: var(--on-field);
     --c-ink: var(--on-field);
     --c-paper: var(--on-field-paper);
+    --c-stamp: var(--field-product);
+  }
+  .scene:is([data-scene="product"], [data-scene="puzzle"]) {
+    --c-stamp: var(--field-dev);
   }
   /* Which scene shows. With script, stage.ts puts data-live on it. Until that has run it
      goes by <html data-title>, and with no script at all by the picker's radio button. */

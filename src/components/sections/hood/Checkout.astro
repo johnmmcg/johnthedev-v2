@@ -2,7 +2,7 @@
 /* A page load drawn as a waterfall, and four switches that speed it up in any order. The
    bars come from timeline() in data/hood.ts. The script is in checkout.ts. */
 import { faster, fixes, loads, timeline, type Load } from "../../../data/hood";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import Model from "./Model.astro";
 import Say from "./Say.astro";
 
@@ -59,9 +59,9 @@ const start = timeline({
       longest={[faster(["defer", "lazy", "cache"])]}
     />
     <div class="actions">
-      <BrushButton look="quiet" small data-reset aria-disabled="true">
+      <Button look="quiet" small data-reset aria-disabled="true">
         Put it back
-      </BrushButton>
+      </Button>
     </div>
   </Model>
 </checkout-model>

@@ -10,7 +10,12 @@ import { titleIds, titleNames } from "../../data/site";
   <div class="options">
     <span class="marker" aria-hidden="true" data-marker></span>
     {titleIds.map((title) => (
-      <label class="option" data-title={title}>
+      <label
+        class="option"
+        data-title={title}
+        data-stamp
+        style={`--reach: var(--field-${title})`}
+      >
         <input
           type="radio"
           name="title"
@@ -102,28 +107,47 @@ import { titleIds, titleNames } from "../../data/site";
     justify-content: center;
     min-height: 2.75rem;
     padding: 0 0.25rem;
-    border: 1.5px solid var(--edge);
-    border-radius: 0.75rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.625rem;
+    background-clip: padding-box;
     font-size: var(--text-0);
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.01em;
     white-space: nowrap;
     pointer-events: none;
+    --d: calc(3px + var(--on) * 2px - var(--press) * 5px);
+    translate: calc(3px - var(--d)) calc(3px - var(--d));
+    box-shadow:
+      var(--d) var(--d) 0 var(--ink),
+      var(--d) var(--d) 0 -1px var(--ink),
+      var(--d) var(--d) 0 -1px var(--ink);
     transition:
-      transform var(--t1) var(--ease),
-      border-color var(--t1) var(--ease),
+      translate var(--t1) var(--ease),
+      box-shadow var(--t1) var(--ease),
+      background-color var(--t1) var(--ease),
       color var(--t3) var(--ease);
   }
-  .option:hover .card {
-    border-color: var(--ink);
+  /* Reaching for one shows its own color. */
+  input:not(:checked) + .card {
+    background-color: color-mix(
+      in srgb,
+      var(--reach) calc(var(--on) * 100%),
+      transparent
+    );
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--ink)
+    );
   }
-  .option:active .card {
-    transform: scale(0.96);
+  .option:active {
+    --press: 1;
   }
+  /* The picked one stays pressed in, and the marker under it lines up with that. */
   input:checked + .card {
-    border-color: var(--on-field);
-    background: var(--title-field);
+    --d: 0px;
+    background-color: var(--title-field);
     color: var(--on-field);
   }
   input:focus-visible + .card {
@@ -135,7 +159,8 @@ import { titleIds, titleNames } from "../../data/site";
     top: 0;
     left: 0;
     visibility: hidden;
-    border-radius: 0.75rem;
+    translate: 3px 3px;
+    border-radius: 0.625rem;
     background: var(--title-field);
     transition:
       transform var(--t3) var(--ease-wipe),

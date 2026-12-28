@@ -1,7 +1,7 @@
 ---
 import wordmark from "../../assets/drawings/title/unfurl-wordmark.svg?url";
 import Game from "../../components/sections/puzzle/Game.astro";
-import BrushButton from "../../components/ui/BrushButton.astro";
+import Button from "../../components/ui/Button.astro";
 import { links } from "../../data/site";
 ---
 
@@ -9,9 +9,9 @@ import { links } from "../../data/site";
   <div>
     <img src={wordmark} alt="unfurl" width="272" height="78" loading="lazy" />
     <p class="line">I made it to be a small, calm start to the morning.</p>
-    <BrushButton class="play" href={links.unfurl} look="play" node>
+    <Button class="play" href={links.unfurl} look="play" node>
       Play today's puzzle
-    </BrushButton>
+    </Button>
     <dl>
       {/* The puzzle title scene links here. */}
       <div id="how-to-play">

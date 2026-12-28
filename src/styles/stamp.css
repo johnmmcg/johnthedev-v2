@@ -1,0 +1,88 @@
+/* The stamp: a hard ink edge and a hard ink shadow. Reach for a control and it lifts and
+   fills with color. Press it and it lands on its own shadow.
+
+   .stamp        A control. Set --face to its color at rest and --reach to its color on hover.
+   .stamp-line   The words of a link: a colored underline that fills up behind them.
+
+   Both read --on, which is 1 while the control is hovered, focused or just tapped.
+   A finger has no hover, so lib/motion.ts sets data-tapped for a moment. */
+.stamp,
+[data-stamp] {
+  --on: 0;
+  --press: 0;
+}
+@media (hover: hover) {
+  .stamp:hover,
+  [data-stamp]:hover {
+    --on: 1;
+  }
+}
+.stamp:is([data-tapped], :focus-visible, :has(:focus-visible)),
+[data-stamp]:is([data-tapped], :focus-visible, :has(:focus-visible)) {
+  --on: 1;
+}
+.stamp:active {
+  --press: 1;
+}
+.stamp:is(:disabled, [aria-disabled="true"], :has(:disabled)) {
+  --on: 0;
+  --press: 0;
+}
+
+.stamp {
+  /* How far it stands off the page. The shadow's far corner never moves. */
+  --depth: 4px;
+  --edge-ink: var(--c-ink);
+  --d: calc(
+    var(--depth) + var(--on) * 2px - var(--press) * (var(--depth) + 2px)
+  );
+  position: relative;
+  isolation: isolate;
+  translate: calc(var(--depth) - var(--d)) calc(var(--depth) - var(--d));
+  border: 2px solid var(--edge-ink);
+  border-radius: 0.625rem;
+  background-clip: padding-box;
+  background-color: color-mix(
+    in srgb,
+    var(--reach) calc(var(--on) * 100%),
+    var(--face)
+  );
+  /* The last two lie inside the first. They close the hairline of page that shows between
+     a rounded edge and its own shadow. */
+  box-shadow:
+    var(--d) var(--d) 0 var(--edge-ink),
+    var(--d) var(--d) 0 -1px var(--edge-ink),
+    var(--d) var(--d) 0 -1px var(--edge-ink);
+  /* A control that moves in one more way adds it after this. */
+  --stamp-moves:
+    translate var(--t1) var(--ease), color var(--t1) var(--ease),
+    background-color var(--t1) var(--ease), box-shadow var(--t1) var(--ease);
+  transition: var(--stamp-moves);
+}
+/* What the pointer can hit stays put while the control moves, so an edge never flickers
+   and a press near a corner still counts. */
+.stamp::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--d) - var(--depth) - 4px) -8px -8px
+    calc(var(--d) - var(--depth) - 4px);
+  z-index: -1;
+}
+
+.stamp-line {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  background: linear-gradient(var(--c-stamp), var(--c-stamp)) 0 100% / 100%
+    calc(3px + var(--on) * 100%) no-repeat;
+  box-shadow: 0 2px var(--c-ink);
+  color: color-mix(
+    in srgb,
+    var(--on-field) calc(var(--on) * 100%),
+    currentColor
+  );
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition:
+    background-size var(--t1) var(--ease),
+    color var(--t1) var(--ease);
+}

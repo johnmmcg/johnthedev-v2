@@ -1,7 +1,7 @@
 ---
 import type { ShareId } from "../../data/share";
 import { shareCard, shareTitle } from "../../data/share";
-import BrushButton from "../ui/BrushButton.astro";
+import Button from "../ui/Button.astro";
 
 /* The button that opens a share card. `card` is which one, and "title" is the first
    screen's: it shares whichever John is picked. It needs script, so without script it
@@ -15,7 +15,7 @@ const { card, class: className } = Astro.props;
 const title = shareTitle(shareCard(card === "title" ? "dev" : card));
 ---
 
-<BrushButton
+<Button
   class:list={["share", className]}
   look="quiet"
   small
@@ -27,7 +27,7 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
     <path d="M8 10V1.75M4.9 4.6 8 1.5l3.1 3.1M3 8.5v4.250c0 .7.550 1.250 1.250 1.250h7.500c.7 0 1.250-.550 1.250-1.250V8.500"></path>
   </svg>
   <span>Share</span>
-</BrushButton>
+</Button>
 
 <script>
   import { startShare } from "../../lib/share";
@@ -53,6 +53,8 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
      picked, in the ink that shows on every scene's color. With its word from 640. */
   .share-first {
     --c-ink: var(--on-field);
+    --c-paper: var(--on-field-paper);
+    --c-stamp: var(--field-product);
     position: absolute;
     top: 0.75rem;
     right: var(--pad);
@@ -66,6 +68,8 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
       right: calc(var(--pad) - 0.75rem);
       width: 2.75rem;
       padding: 0;
+      --face: transparent;
+      border: 0;
       box-shadow: none;
     }
     .share-first :global(svg) {

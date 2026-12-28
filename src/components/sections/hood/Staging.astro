@@ -2,8 +2,8 @@
 /* A small model of the staging tool: pick how a made-up renter arrives and which step they
    start on, then set one up. It never works in prod. The script is in staging.ts. */
 import { testArrivals, testSteps } from "../../../data/hood";
-import BrushButton from "../../ui/BrushButton.astro";
-import BrushChip from "../../ui/BrushChip.astro";
+import Button from "../../ui/Button.astro";
+import Chip from "../../ui/Chip.astro";
 import Model from "./Model.astro";
 import Say from "./Say.astro";
 import { blocked, ready, start } from "./staging-words";
@@ -18,14 +18,14 @@ const steps = Object.entries(testSteps);
         <b id="staging-arrives">How they arrive</b>
         <div class="chips">
           {Object.entries(testArrivals).map(([value, { name }], i) => (
-            <BrushChip
+            <Chip
               name="staging-arrives"
               value={value}
               checked={i === 0}
               autocomplete="off"
             >
               {name}
-            </BrushChip>
+            </Chip>
           ))}
         </div>
       </div>
@@ -33,14 +33,14 @@ const steps = Object.entries(testSteps);
         <b id="staging-step">Where they start</b>
         <div class="chips">
           {steps.map(([value, name], i) => (
-            <BrushChip
+            <Chip
               name="staging-step"
               value={value}
               checked={i === 1}
               autocomplete="off"
             >
               {name}
-            </BrushChip>
+            </Chip>
           ))}
         </div>
       </div>
@@ -86,12 +86,12 @@ const steps = Object.entries(testSteps);
     </div>
     <Say start={start} longest={[start, blocked, ready("synced", "details")]} />
     <div class="actions">
-      <BrushButton class="press" small data-set-up>
+      <Button class="press" small data-set-up>
         Set up a renter
-      </BrushButton>
-      <BrushButton class="press" look="quiet" small data-prod>
+      </Button>
+      <Button class="press" look="quiet" small data-prod>
         Try it in prod
-      </BrushButton>
+      </Button>
     </div>
   </Model>
 </staging-model>

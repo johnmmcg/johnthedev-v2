@@ -22,7 +22,7 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
 ---
 
 <Section id={id} class="band">
-  <div class="panel on-field">
+  <div class:list={["panel", "on-field", { cream: id === "ai" }]}>
     <div class:list={["head", { flush }]}>
       <div class="words">
         {heading ? (
@@ -56,6 +56,9 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
     grid-column: full;
     overflow: clip;
     background: var(--field);
+  }
+  .cream {
+    --c-stamp: var(--field-dev);
   }
   .head {
     display: grid;

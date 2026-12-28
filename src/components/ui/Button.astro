@@ -4,7 +4,7 @@ import Node from "./Node.astro";
 
 /* The site's button. With `href` it is a link, without it is a <button>.
      solid   the main thing to do
-     quiet   an outline
+     quiet   an outline that fills on hover
      play    unfurl's red, for playing the game
    `node` adds the round arrow at the end. It draws with --c-ink and --c-paper, so it works
    on paper, on a field and on the dark band. */
@@ -29,7 +29,7 @@ const Tag = href ? "a" : "button";
 ---
 
 <Tag
-  class:list={["button", "brush", look, { small, "has-node": node }, className]}
+  class:list={["button", "stamp", look, { small, "has-node": node }, className]}
   href={href}
   type={href ? undefined : type}
   {...rest}
@@ -48,7 +48,6 @@ const Tag = href ? "a" : "button";
     gap: 0.625rem;
     min-height: 3rem;
     padding: 0 1.375rem;
-    border-radius: 999px;
     font-size: var(--text-1);
     font-weight: 650;
     line-height: 1;
@@ -65,34 +64,38 @@ const Tag = href ? "a" : "button";
     padding-right: 0.5rem;
   }
 
-  .solid,
-  .play {
-    background: var(--c-ink);
-    color: var(--c-paper);
-    --coat: color-mix(in srgb, var(--c-paper) 20%, var(--c-ink));
+  .button {
+    --face: var(--c-stamp);
+    --reach: var(--c-stamp);
+    color: var(--on-field);
   }
   .play {
-    background: var(--unfurl-red);
+    --face: var(--unfurl-red);
+    --reach: color-mix(in srgb, var(--unfurl-ink) 14%, var(--unfurl-red));
     color: var(--unfurl-cream);
-    --coat: color-mix(in srgb, var(--unfurl-ink) 26%, var(--unfurl-red));
   }
   .quiet {
-    --ring: 1.5px;
-    --coat: color-mix(in srgb, var(--c-ink) 13%, transparent);
-    box-shadow: inset 0 0 0 1.5px var(--c-ink);
-    color: var(--c-ink);
+    --face: var(--c-paper);
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--c-ink)
+    );
   }
   .solid :global([data-node]) {
-    background: var(--c-paper);
-    color: var(--c-ink);
+    background: var(--on-field);
+    color: var(--c-stamp);
   }
   .play :global([data-node]) {
     background: var(--unfurl-cream);
     color: var(--unfurl-red);
   }
 
+  /* Off, it has no edge and no shadow. */
   .button:is(:disabled, [aria-disabled="true"]) {
-    background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+    --d: var(--depth);
+    border-color: transparent;
+    background: color-mix(in srgb, var(--c-ink) 8%, transparent) border-box;
     box-shadow: none;
     color: var(--c-mute);
     cursor: not-allowed;

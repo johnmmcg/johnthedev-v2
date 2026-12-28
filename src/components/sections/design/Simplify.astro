@@ -1,7 +1,7 @@
 ---
 import phone from "../../../assets/drawings/design/phone.webp";
 import { says } from "../../../data/enrollment";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import Drawing from "../../ui/Drawing.astro";
 import OneOf from "../../ui/OneOf.astro";
 import Form from "./Form.astro";
@@ -40,9 +40,9 @@ const title = "Simplify it";
         <OneOf lines={says} on={4} data-say />
       </p>
       <div class="actions">
-        <BrushButton node data-go>
+        <Button node data-go>
           <span data-label>Drop a repeat</span>
-        </BrushButton>
+        </Button>
       </div>
     </div>
   </div>

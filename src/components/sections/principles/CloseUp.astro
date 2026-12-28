@@ -148,8 +148,9 @@ const Name = `h${level + 1}` as "h2" | "h3";
       margin-bottom: calc(var(--ledge) + clamp(0.625rem, 100svh - 35rem, 1rem));
     }
   }
-  @media (max-width: 22.5rem) {
+  @media (max-width: 26rem) {
     .top {
+      column-gap: 1.25rem;
       grid-template-columns: auto 1fr;
     }
     .title {

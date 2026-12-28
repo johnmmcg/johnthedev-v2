@@ -1,6 +1,6 @@
 ---
 import Card from "../../components/share/Card.astro";
-import BrushButton from "../../components/ui/BrushButton.astro";
+import Button from "../../components/ui/Button.astro";
 import {
   shareCard,
   shareIds,
@@ -35,8 +35,10 @@ const hasCard = id !== "coffee";
         <div class="ss-hold">
           <Card id={id} />
         </div>
-        <button class="ss-turn" type="button" data-share-turn>
-          <span data-share-turn-words>Turn it over</span>
+        <button class="ss-turn" type="button" data-stamp data-share-turn>
+          <span class="stamp-line" data-share-turn-words>
+            Turn it over
+          </span>
         </button>
       </>
     ) : (
@@ -50,27 +52,27 @@ const hasCard = id !== "coffee";
       />
     )}
     <div class="ss-acts">
-      <BrushButton class="ss-copy" data-share-copy={shareUrl(id)}>
+      <Button class="ss-copy" data-share-copy={shareUrl(id)}>
         <span class="ss-swap">
           <span>Copy link</span>
           <span data-share-copy-result>Copied</span>
         </span>
-      </BrushButton>
-      <BrushButton
+      </Button>
+      <Button
         look="quiet"
         data-share-send={shareUrl(id)}
         data-share-title={title}
         hidden
       >
         Share
-      </BrushButton>
-      <BrushButton
+      </Button>
+      <Button
         look="quiet"
         href={sharePicture(id)}
         download={`${title.toLowerCase().replaceAll(" ", "-")}.png`}
       >
         Save picture
-      </BrushButton>
+      </Button>
     </div>
     <p class="sr-only" role="status" data-share-status></p>
   </div>

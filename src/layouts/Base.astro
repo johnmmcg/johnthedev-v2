@@ -11,7 +11,7 @@ import {
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
-import "../styles/brush.css";
+import "../styles/stamp.css";
 
 /* The document every page shares: metadata, fonts, theme, skip link. Pages other than
    the homepage use Page.astro, which adds the bar and the footer. */
@@ -81,10 +81,10 @@ const imageAlt = `${shareTitle(shareCard(picture))}. ${shareCard(picture).alt}`;
     <SkipLink {...skipTo} />
     <slot />
     <script>
-      import { startBrush } from "../lib/motion";
+      import { startStamp } from "../lib/motion";
       import { startThemeSwitches } from "../lib/theme";
 
-      startBrush();
+      startStamp();
       startThemeSwitches();
     </script>
   </body>

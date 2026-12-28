@@ -1,5 +1,5 @@
 ---
-/* One circle and one arrow from unfurl's mark. Inside a .brush or data-brush control the
+/* One circle and one arrow from unfurl's mark. Inside a .stamp or data-stamp control the
    arrow makes one full turn on hover or tap (lib/motion.ts). Put data-done on the control
    and the arrow becomes a tick. */
 ---
@@ -23,7 +23,7 @@
     height: 100%;
     overflow: visible;
     rotate: var(--node-turn, 0deg);
-    transition: rotate var(--brush-stroke) var(--ease);
+    transition: rotate 420ms var(--ease);
   }
   [data-turning] svg {
     animation: node-turn 560ms cubic-bezier(0.45, 0, 0.15, 1);

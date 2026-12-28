@@ -2,7 +2,7 @@
 /* Four emails failed to send. The visitor checks them, runs the resend in local and in
    staging, and only then can press "Resend in prod". The script is in on-call.ts. */
 import { callSteps, emails, followUp, stages } from "../../../data/hood";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import Swap from "../../ui/Swap.astro";
 import Model from "./Model.astro";
 import Say from "./Say.astro";
@@ -53,10 +53,10 @@ const buttons = Object.fromEntries(
       longest={Object.values(callSteps).map(({ say }) => say)}
     />
     <div class="actions">
-      <BrushButton class="press" small data-next>
+      <Button class="press" small data-next>
         <Swap labels={buttons} ticked="staging" />
-      </BrushButton>
-      <BrushButton
+      </Button>
+      <Button
         class="press"
         small
         data-resend
@@ -67,7 +67,7 @@ const buttons = Object.fromEntries(
           labels={{ ready: "Resend in prod", sent: "Resent" }}
           ticked="sent"
         />
-      </BrushButton>
+      </Button>
     </div>
     <p class="why" id="hood-why" data-why>
       {callSteps.alert.why}

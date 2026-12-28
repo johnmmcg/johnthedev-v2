@@ -98,12 +98,16 @@
   --c-paper: var(--paper);
   --c-mute: var(--mute);
   --c-rule: var(--rule);
+  /* The color a control is stamped in. The words on it are always dark. */
+  --c-stamp: var(--field-dev);
 }
 .on-field {
   --c-ink: var(--on-field);
   --c-paper: var(--unfurl-cream);
   --c-mute: var(--on-field);
   --c-rule: color-mix(in srgb, var(--on-field) 32%, transparent);
+  /* Yellow shows on every field but the yellow and the cream ones, which set blue. */
+  --c-stamp: var(--field-product);
   color: var(--c-ink);
 }
 .on-band {
@@ -111,6 +115,7 @@
   --c-paper: var(--unfurl-ink);
   --c-mute: color-mix(in srgb, var(--unfurl-cream) 72%, var(--unfurl-ink));
   --c-rule: color-mix(in srgb, var(--unfurl-cream) 30%, transparent);
+  --c-stamp: var(--field-dev);
   color: var(--c-ink);
 }
 .on-raise {
@@ -118,5 +123,6 @@
   --c-paper: var(--raise);
   --c-mute: var(--mute);
   --c-rule: var(--rule);
+  --c-stamp: var(--field-dev);
   color: var(--c-ink);
 }

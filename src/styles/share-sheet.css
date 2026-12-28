@@ -93,10 +93,6 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.ss-turn span {
-  padding-bottom: 0.1875rem;
-  background: linear-gradient(currentColor 0 0) 0 100% / 100% 1.5px no-repeat;
-}
 /* Copy link on its own row, then the others side by side. Share is only there where the
    device has a share sheet, and Save picture takes the row when it isn't. */
 .ss-acts {

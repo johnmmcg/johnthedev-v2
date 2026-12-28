@@ -7,9 +7,9 @@ export const reducedMotion = () => motionQuery.matches;
 
 const TAP_MS = 700;
 
-/* A finger has no hover, so a tap plays the hover stroke once. Controls opt in with
-   .brush or data-brush. A control with a <Node> also turns its arrow, one full turn. */
-export function startBrush() {
+/* A finger has no hover, so a tap plays the hover once. Controls opt in with
+   .stamp or data-stamp. A control with a <Node> also turns its arrow, one full turn. */
+export function startStamp() {
   const taps = new WeakMap<Element, number>();
 
   const turn = (control: Element) =>
@@ -17,7 +17,7 @@ export function startBrush() {
 
   document.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse") return;
-    const control = (event.target as Element).closest(".brush, [data-brush]");
+    const control = (event.target as Element).closest(".stamp, [data-stamp]");
     if (!control) return;
     window.clearTimeout(taps.get(control));
     control.setAttribute("data-tapped", "");
@@ -30,7 +30,7 @@ export function startBrush() {
 
   document.addEventListener("pointerover", (event) => {
     if (event.pointerType !== "mouse") return;
-    const control = (event.target as Element).closest(".brush, [data-brush]");
+    const control = (event.target as Element).closest(".stamp, [data-stamp]");
     if (control && !control.contains(event.relatedTarget as Node | null)) {
       turn(control);
     }

@@ -13,7 +13,7 @@ import lead from "../../../assets/drawings/title/lead-john.webp";
 import product from "../../../assets/drawings/title/product-a.webp";
 import puzzle from "../../../assets/drawings/title/puzzle.webp";
 import { run } from "../../../data/ai";
-import BrushButton from "../../ui/BrushButton.astro";
+import Button from "../../ui/Button.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Simulation from "../../ui/Simulation.astro";
 import Swap from "../../ui/Swap.astro";
@@ -178,14 +178,14 @@ const marks = {
   </ol>
 
   <div class="actions">
-    <BrushButton look="quiet" data-back aria-disabled="true">
+    <Button look="quiet" data-back aria-disabled="true">
       Back
-    </BrushButton>
-    <BrushButton class="main" data-main>
+    </Button>
+    <Button class="main" data-main>
       <Swap
         labels={Object.fromEntries(steps.map(([id, { next }]) => [id, next]))}
       />
-    </BrushButton>
+    </Button>
   </div>
   <p class="sr-only" role="status" data-status></p>
 </conductor-demo>

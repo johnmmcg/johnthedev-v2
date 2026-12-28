@@ -1,7 +1,7 @@
 ---
 import { cards, says, type CardId } from "../../../../data/mathematics";
-import BrushButton from "../../../ui/BrushButton.astro";
-import BrushChip from "../../../ui/BrushChip.astro";
+import Button from "../../../ui/Button.astro";
+import Chip from "../../../ui/Chip.astro";
 import Swap from "../../../ui/Swap.astro";
 import Say from "../Say.astro";
 
@@ -52,9 +52,9 @@ const longest = Object.values(says[id]).map((line) =>
       </p>
     )}
     {resets && (
-      <BrushButton look="quiet" small data-press="reset">
+      <Button look="quiet" small data-press="reset">
         Start over
-      </BrushButton>
+      </Button>
     )}
   </div>
   <Say start={says[id].start} longest={longest} />
@@ -64,28 +64,28 @@ const longest = Object.values(says[id]).map((line) =>
       role="radiogroup"
       aria-label="Which way a tap turns a node"
     >
-      <BrushChip name="math-way" value="-1" autocomplete="off">
+      <Chip name="math-way" value="-1" autocomplete="off">
         Turn left
-      </BrushChip>
-      <BrushChip name="math-way" value="1" checked autocomplete="off">
+      </Chip>
+      <Chip name="math-way" value="1" checked autocomplete="off">
         Turn right
-      </BrushChip>
+      </Chip>
     </div>
   )}
   <div class="row">
     {Object.entries(buttons[id] ?? {}).map(([name, label]) => (
-      <BrushButton small data-press={name}>
+      <Button small data-press={name}>
         {label}
-      </BrushButton>
+      </Button>
     ))}
     {id === "how" ? (
-      <BrushButton look="quiet" small data-onward>
+      <Button look="quiet" small data-onward>
         See the math
-      </BrushButton>
+      </Button>
     ) : (
-      <BrushButton look="quiet" small data-turn>
+      <Button look="quiet" small data-turn>
         <Swap labels={{ why: "Why it's true", back: "Turn it back" }} />
-      </BrushButton>
+      </Button>
     )}
   </div>
 </div>
