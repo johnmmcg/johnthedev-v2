@@ -1,4 +1,8 @@
+import { showLabel, Timers } from "../../../lib/demo";
 import { reducedMotion } from "../../../lib/motion";
+
+/* How long the last edit shows before the tick. */
+const EDIT_MS = 650;
 
 class FlowDemo extends HTMLElement {
   #rows = [...this.querySelectorAll<HTMLButtonElement>("[data-flow]")];
@@ -6,6 +10,8 @@ class FlowDemo extends HTMLElement {
   #count = this.querySelector<HTMLElement>("[data-count]")!;
   #say = this.querySelector<HTMLElement>("[data-say]")!;
   #reset = this.querySelector<HTMLElement>("[data-reset]")!;
+  #button = this.querySelector<HTMLElement>("[data-change]")!;
+  #timers = new Timers();
   #start = this.#say.textContent!.trim();
   #labels = this.#rows.map((row) => row.ariaLabel);
   #changed = false;
@@ -15,9 +21,7 @@ class FlowDemo extends HTMLElement {
     for (const row of this.#rows) {
       row.addEventListener("click", () => this.#fold(row));
     }
-    this.querySelector("[data-change]")!.addEventListener("click", () =>
-      this.#change(),
-    );
+    this.#button.addEventListener("click", () => this.#change());
     this.#reset.addEventListener("click", () => this.#startOver());
   }
 
@@ -50,6 +54,7 @@ class FlowDemo extends HTMLElement {
   }
 
   #change() {
+    if (this.#button.ariaDisabled === "true") return;
     this.#clearEdits();
     this.#changed = true;
     const folded = this.#folded;
@@ -58,14 +63,33 @@ class FlowDemo extends HTMLElement {
       owner.querySelector('[data-step="rules"]')!.toggleAttribute("data-edit");
     }
     const copies = owners.length + (folded ? 1 : 0);
+    if (copies === 1) this.#timers.after(EDIT_MS, () => this.#finish());
     this.#paint(
       copies === 1
-        ? "One edit, and both get it."
+        ? "Just one edit."
         : `Rules live in ${copies} places, so one change takes ${copies} edits.${folded ? "" : " Tap a flow to fold it in."}`,
     );
   }
 
+  /* One edit reached both flows, and there is nothing left to do. */
+  #finish() {
+    this.#clearEdits();
+    this.#mark(true);
+    this.#paint("Done! One edit, and both flows got it.");
+  }
+
+  #mark(done: boolean) {
+    this.#one.toggleAttribute("data-done", done);
+    this.#button.ariaDisabled = done ? "true" : null;
+    showLabel(this.#button, done ? "done" : "change");
+    for (const words of this.querySelectorAll("[data-folded]")) {
+      words.textContent = done ? "got the new rules" : "uses the one flow";
+    }
+  }
+
   #startOver() {
+    this.#timers.clear();
+    this.#mark(false);
     this.#clearEdits();
     for (const flight of this.#flights) flight.cancel();
     this.#changed = false;

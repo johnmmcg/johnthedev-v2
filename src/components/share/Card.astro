@@ -1,10 +1,8 @@
 ---
 import {
-  picks,
   shareAddress,
   shareCard,
   shareUrl,
-  type Picks,
   type ShareId,
 } from "../../data/share";
 import { qr } from "../../lib/qr";
@@ -13,7 +11,7 @@ import Words from "./Words.astro";
 import { agents, arcLine, QUATREFOIL, staff, type Standing } from "./art";
 import { backBand } from "./back";
 import { motif } from "./front";
-import { hands } from "./pictures";
+import { drawn } from "./pictures";
 
 /* A share card, 63 by 88, with a front and a back. The front is John on the card's color
    over a dark band with his name. The back is two lines the site says, one picture, and a
@@ -24,11 +22,8 @@ import { hands } from "./pictures";
    This is a page partial's markup, so nothing here can be a scoped style. */
 interface Props {
   id: ShareId;
-  /** Other choices than data/share.ts makes, to try them. */
-  look?: Partial<Picks>;
 }
-const { id, look: other } = Astro.props;
-const look = { ...picks, ...other };
+const { id } = Astro.props;
 const card = shareCard(id);
 
 /* What is drawn with him, in a box 1000 by 1120: the part of the card above his name. */
@@ -125,7 +120,7 @@ const eyes = [
                 viewBox="0 0 840 386"
                 preserveAspectRatio="xMidYMid slice"
                 aria-hidden="true"
-                set:html={backBand(id, card.field, look, await hands())}
+                set:html={backBand(id, card.field, await drawn())}
               />
             </div>
             <button

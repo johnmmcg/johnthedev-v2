@@ -21,11 +21,6 @@ export type ShareId = (typeof shareIds)[number];
     picture. */
 export const cardIds = shareIds.filter((id) => id !== "coffee");
 
-/* What is still being chosen: the picture on the lead's back (components/share/lead.ts). A
-   card can be handed another to try it (see pages/share/mock). */
-export type Picks = { leadBack: "A" | "B" | "C" | "D" };
-export const picks: Picks = { leadBack: "C" };
-
 /** How a word of the title is marked. The six are the first screen's own marks. */
 export type Mark =
   "dev" | "lead" | "product" | "designer" | "puzzle" | "coffee" | "none";

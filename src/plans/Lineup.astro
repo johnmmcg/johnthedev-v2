@@ -29,12 +29,7 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       The <b>résumé</b>
     </Kicker>
     <p class="claim">From music tech to Tech Lead Manager.</p>
-  </div>
-  <div class="all">
-    <Button class="full" href={links.resume} node>
-      See the full résumé
-    </Button>
-    <ShareButton card="resume" />
+    <ShareButton card="resume" class="share" />
   </div>
 
   <plan-lineup class="row">
@@ -92,6 +87,9 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
       ))}
     </ol>
   </plan-lineup>
+  <Button class="full" href={links.resume} node>
+    See the full résumé
+  </Button>
 </Section>
 
 <script>
@@ -129,15 +127,12 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
 </script>
 
 <style>
-  .all {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.625rem 0.75rem;
-    justify-self: start;
+  .words :global(.share) {
     margin-top: 1rem;
   }
   .full {
+    justify-self: start;
+    margin-top: 1.5rem;
     min-height: 3.25rem;
     padding: 0 0.75rem 0 1.5rem;
     font-size: 1.125rem;
@@ -283,19 +278,24 @@ const places: Record<string, string> = { gap: "Self study", temple: "Temple" };
     }
   }
 
+  /* The bubbles need the height over him. Where the row is wide and short, they stand
+     beside him. */
+  @media (max-width: 37.49rem) {
+    .stop:has(.talk) .about {
+      min-height: 14.5rem;
+    }
+  }
+  @media (min-width: 37.5rem) and (max-width: 59.99rem) {
+    .stop:has(.talk) .open {
+      padding-right: calc(var(--side) + 2 * var(--him) + 1rem);
+    }
+    .talk.phone {
+      right: calc(var(--side) + var(--him));
+      bottom: 0.75rem;
+    }
+  }
+
   @media (min-width: 48rem) {
-    .resume {
-      grid-template-columns:
-        [full-start] var(--side) [main-start] minmax(0, 1fr)
-        auto [main-end] var(--side) [full-end];
-    }
-    .words {
-      grid-column: 2;
-    }
-    .all {
-      grid-column: 3;
-      align-self: end;
-    }
     .row {
       margin-top: 2rem;
     }

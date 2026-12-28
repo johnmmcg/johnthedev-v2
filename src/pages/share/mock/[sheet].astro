@@ -1,6 +1,6 @@
 ---
 import Card from "../../../components/share/Card.astro";
-import { cardIds, picks, shareIds, type Picks } from "../../../data/share";
+import { cardIds, shareIds } from "../../../data/share";
 import "../../../styles/fonts.css";
 import "../../../styles/tokens.css";
 import "../../../styles/base.css";
@@ -10,21 +10,14 @@ import "../../../styles/share-color.css";
 
 /* The share cards laid out to look at. Like the link pictures' page, this is only there
    while `astro dev` runs, so the built site has none of it.
-     /share/mock/cards      every card, front and back, as data/share.ts picks
-     /share/mock/links      every link picture
-     /share/mock/lead-back  every choice for the lead's back */
+     /share/mock/cards      every card, front and back
+     /share/mock/links      every link picture */
 export const getStaticPaths = () =>
   import.meta.env.DEV
-    ? ["cards", "links", "lead-back"].map((sheet) => ({ params: { sheet } }))
+    ? ["cards", "links"].map((sheet) => ({ params: { sheet } }))
     : [];
 
 const { sheet } = Astro.params;
-const BACKS: [Picks["leadBack"], string][] = [
-  ["A", "A trail sign"],
-  ["B", "Everyone's cursor"],
-  ["C", "Three hands"],
-  ["D", "A crew"],
-];
 ---
 
 <!doctype html>
@@ -33,22 +26,9 @@ const BACKS: [Picks["leadBack"], string][] = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="robots" content="noindex" />
-    <title>Share cards to choose from</title>
+    <title>Share cards</title>
   </head>
   <body data-sheet={sheet}>
-    {sheet === "lead-back" && (
-      <main class="line">
-        {BACKS.map(([letter, label]) => (
-          <figure class="back">
-            <figcaption>
-              {letter}. {label}
-              {picks.leadBack === letter && " (my pick)"}
-            </figcaption>
-            <Card id="lead" look={{ leadBack: letter }} />
-          </figure>
-        ))}
-      </main>
-    )}
     {sheet === "cards" && (
       <main class="rows">
         {(
@@ -90,13 +70,6 @@ const BACKS: [Picks["leadBack"], string][] = [
     background: #f7f4ed;
     color: #1c1814;
   }
-  figure {
-    margin: 0;
-  }
-  figcaption {
-    margin: 0 0 12px;
-    font: 600 20px/1.2 var(--font-text);
-  }
   .rows {
     display: grid;
     gap: 44px;
@@ -105,10 +78,6 @@ const BACKS: [Picks["leadBack"], string][] = [
   .pairs {
     display: flex;
     gap: 32px;
-  }
-  .front,
-  .back {
-    width: 380px;
   }
   .small {
     width: 300px;

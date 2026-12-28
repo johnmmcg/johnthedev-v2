@@ -1,9 +1,12 @@
 ---
 /* Two enrollment flows fold into one. "Change the Rules step" marks every copy that needs
-   the edit, so the count drops as the flows fold in. The script is in flow-demo.ts. */
+   the edit, so the count drops as the flows fold in. With both folded in, that one edit is
+   the end: the tick is drawn and both flows say they got it. The script is in
+   flow-demo.ts. */
 import { flows, flowSteps, type FlowStep } from "../../../data/flows";
 import Button from "../../ui/Button.astro";
 import Node from "../../ui/Node.astro";
+import Swap from "../../ui/Swap.astro";
 import Window from "../../ui/Window.astro";
 
 const oneFlow = Object.keys(flowSteps) as FlowStep[];
@@ -30,7 +33,9 @@ const words = (steps: FlowStep[]) =>
                   {flowSteps[step]}
                 </span>
               ))}
-              <span class="folded">uses the one flow</span>
+              <span class="folded" data-folded>
+                uses the one flow
+              </span>
               <Node />
             </button>
           </li>
@@ -44,6 +49,7 @@ const words = (steps: FlowStep[]) =>
           </span>
         ))}
         <span class="count" aria-hidden="true" data-count></span>
+        <Node />
       </div>
     </div>
     <p class="say" role="status" data-say>
@@ -52,7 +58,10 @@ const words = (steps: FlowStep[]) =>
     </p>
     <div class="actions">
       <Button small data-change>
-        Change the Rules step
+        <Swap
+          labels={{ change: "Change the Rules step", done: "Rules changed" }}
+          ticked="done"
+        />
       </Button>
       <Button class="reset" look="quiet" small data-reset aria-disabled="true">
         Start over
@@ -154,7 +163,7 @@ const words = (steps: FlowStep[]) =>
     transition: opacity var(--t2) var(--ease);
   }
   .row :global([data-node]) {
-    grid-column: 6;
+    grid-area: 1 / 6;
     justify-self: end;
     width: 1.75rem;
     height: 1.75rem;
@@ -213,6 +222,26 @@ const words = (steps: FlowStep[]) =>
     padding-right: 0.25rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+  /* The end: the count gives way to a tick. */
+  .one :global([data-node]) {
+    scale: 0.4;
+    opacity: 0;
+    transition:
+      scale var(--t2) cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity var(--t1) var(--ease);
+  }
+  .one[data-done] :global([data-node]) {
+    background: var(--ink);
+    color: var(--raise);
+    scale: 1;
+    opacity: 1;
+  }
+  .one[data-done] .step {
+    opacity: 1;
+  }
+  .one[data-done] .count {
+    opacity: 0;
   }
 
   /* A copy of the step that needs the edit. */

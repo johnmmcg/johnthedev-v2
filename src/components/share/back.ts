@@ -1,15 +1,13 @@
 /* The picture on the back of each share card. It fills a band 840 by 386 across the top,
    edge to edge, on a shade of the card's color, and the words start under it. */
-import type { Picks, ShareId } from "../../data/share";
+import type { ShareId } from "../../data/share";
 import { at, INK, mix, n, PAPER } from "./art";
 import { designerBack } from "./designer";
-import { leadBand } from "./lead";
-import type { Hand } from "./pictures";
+import { leadBack } from "./lead";
+import type { Drawn } from "./pictures";
 import { resumeBack } from "./resume";
 import { sheetMusic } from "./score";
 import { lockup } from "./unfurl";
-
-type Hands = readonly [down: Hand, up: Hand];
 
 // ---------- dev ----------
 /* The first screen's commit graph (title/scenes/Dev.astro): one digit a square, for how
@@ -77,8 +75,8 @@ function doubts(color: string) {
   return `<g fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${marks}</g>`;
 }
 /** The two pages, with a thumb down for one and a thumb up for the other. */
-function vote(field: string, [down, up]: Hands) {
-  const hand = ({ src, tall }: Hands[number], x: number, y: number) =>
+function vote(field: string, [down, up]: Drawn["hands"]) {
+  const hand = ({ src, tall }: Drawn["hands"][number], x: number, y: number) =>
     `<image href="${src}" x="${x}" y="${y}" width="272" height="${n(272 * tall)}"/>`;
   return (
     doubts(mix(field, INK, 0.17)) +
@@ -89,22 +87,17 @@ function vote(field: string, [down, up]: Hands) {
   );
 }
 
-/** The picture on a card's back, for the words picked (data/share.ts). */
-export function backBand(
-  id: ShareId,
-  field: string,
-  look: Picks,
-  hands: Hands,
-) {
+/** The picture on a card's back. */
+export function backBand(id: ShareId, field: string, drawn: Drawn) {
   /* The lead's has a ground of its own. */
-  if (id === "lead") return leadBand(look.leadBack);
+  if (id === "lead") return leadBack(drawn.pointing);
   const ground = mix(field, INK, 0.1);
   const picture = () => {
     switch (id) {
       case "dev":
         return at(-7.5, -5, 1, commitGrid());
       case "product":
-        return vote(field, hands);
+        return vote(field, drawn.hands);
       case "designer":
         return designerBack();
       case "puzzle":
