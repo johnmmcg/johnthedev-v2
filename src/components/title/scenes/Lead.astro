@@ -217,7 +217,7 @@ const mine = "Technical Lead";
 </TitleScene>
 
 <script>
-  import { loadQuack, quack } from "../../../lib/quack";
+  import { loadSqueak, squeak } from "../../../lib/squeak";
   import { registerScene } from "../../../lib/scenes";
 
   /** How long each person talks on arrival. */
@@ -264,7 +264,7 @@ const mine = "Technical Lead";
       talk(tiles[(tiles.indexOf(speaker) + 1) % tiles.length]);
     });
 
-    // The duck shakes when the pointer reaches it, and squeezes and quacks when pressed.
+    // The duck shakes when the pointer reaches it, and squeezes and squeaks when pressed.
     function play(name: "shake" | "squeeze") {
       if (name === "shake" && duck.dataset.play === "squeeze") return;
       delete duck.dataset.play;
@@ -277,14 +277,14 @@ const mine = "Technical Lead";
     });
     duck.addEventListener("click", () => {
       play("squeeze");
-      quack();
+      squeak();
     });
     duck.addEventListener("animationend", () => delete duck.dataset.play);
 
     return {
       // The mic goes round the team once and back to John, then the button pulses.
       enter({ reduced }) {
-        void loadQuack();
+        void loadSqueak();
         // Someone who already passed the mic keeps it.
         if (reduced || call.querySelector("[data-talking]")) return;
         who.setAttribute("aria-live", "off");

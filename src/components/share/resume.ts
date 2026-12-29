@@ -41,88 +41,85 @@ const ORDER: Skill[] = [
   "speed",
   "email",
 ];
-/* One even grid, edge to edge like wrapping paper: every other row is half a step over, and
-   a row is half a step under the last, so the gaps are the same both ways. `letters` is
-   where the words are and `him` is what John covers, each x from and to and y from and
-   to. A symbol that would touch a word is left out whole, and so is one he would hide. */
-const GRID: Record<
-  Where,
-  {
-    middle: number;
-    step: number;
-    top: number;
-    rows: number;
-    size: number;
-    air: number;
-    letters: number[][];
-    him: number[][];
-  }
-> = {
-  card: {
-    middle: 500,
-    step: 222,
-    top: 0,
-    rows: 10,
-    size: 78,
-    air: 8,
-    letters: [
-      [451, 549, 96, 138],
-      [196, 804, 176, 316],
-      [50, 173, 610, 656],
-      [827, 950, 610, 656],
-    ],
-    him: [
-      [350, 650, 560, 960],
-      [190, 810, 960, 1300],
-    ],
-  },
-  link: {
-    middle: 805,
-    step: 156,
-    top: 34,
-    rows: 6,
-    size: 54,
-    air: 7,
-    letters: [
-      [50, 115, 50, 78],
-      [50, 444, 112, 202],
-      [49, 106, 268, 290],
-      [580, 632, 268, 290],
-    ],
-    him: [
-      [735, 885, 130, 360],
-      [640, 975, 350, 500],
-    ],
-  },
+const icons = (color: string, size: number, spots: [Skill, number, number][]) =>
+  `<g ${ROUND} stroke="${color}" color="${color}" stroke-width="1.700">${spots.map(([skill, x, y]) => symbol(skill, x, y, size)).join("")}</g>`;
+/** x from and to, and y from and to. */
+type Box = [x0: number, x1: number, y0: number, y1: number];
+const touches = (x: number, y: number, r: number, [x0, x1, y0, y1]: Box) =>
+  x + r > x0 && x - r < x1 && y + r > y0 && y - r < y1;
+
+/* On the card they stand on both sides of the line over his head (art.ts), so it reads as a
+   path through them: four by him, for what he does most, and the rest around the outside.
+   Each is a pair, as far from the middle on the left as on the right, and none is cut off,
+   under the line, or behind him. */
+const PAIRS: [x: number, y: number, left: Skill, right: Skill][] = [
+  [279, 651, "coding", "design"],
+  [229, 806, "music", "ai"],
+  [240, 72, "database", "oneToOne"],
+  [82, 146, "react", "speaking"],
+  [74, 300, "javascript", "analytics"],
+  [110, 452, "door", "abTest"],
+  [84, 1000, "headset", "team"],
+];
+const pairs = (color: string) =>
+  icons(
+    color,
+    78,
+    PAIRS.flatMap(([x, y, left, right]): [Skill, number, number][] => [
+      [left, x, y],
+      [right, 1000 - x, y],
+    ]),
+  );
+
+/* In a link picture, one even grid, edge to edge like wrapping paper: every other row is
+   half a step over, and a row is half a step under the last, so the gaps are the same both
+   ways. A symbol that would touch a word is left out whole, and so is one he would hide. */
+const GRID = {
+  middle: 805,
+  step: 156,
+  top: 34,
+  rows: 6,
+  size: 54,
+  air: 7,
+  words: [
+    [50, 115, 50, 78],
+    [50, 444, 112, 202],
+    [49, 106, 268, 290],
+    [580, 632, 268, 290],
+  ] as Box[],
+  him: [
+    [735, 885, 130, 360],
+    [640, 975, 350, 500],
+  ] as Box[],
 };
-export function pattern(where: Where, color: string) {
-  const { middle, step, top, rows, size, air, letters, him } = GRID[where];
-  const r = size / 2 + air;
-  const clear = (x: number, y: number) =>
-    letters.every(
+function grid(color: string) {
+  const { middle, step, top, rows, size, air, words, him } = GRID;
+  const half = size / 2;
+  const hidden = (x: number, y: number) =>
+    him.some(
       ([x0, x1, y0, y1]) =>
-        x + r < x0 || x - r > x1 || y + r < y0 || y - r > y1,
-    ) &&
-    !him.some(
-      ([x0, x1, y0, y1]) =>
-        x - size / 2 > x0 &&
-        x + size / 2 < x1 &&
-        y - size / 2 > y0 &&
-        y + size / 2 < y1,
+        x - half > x0 && x + half < x1 && y - half > y0 && y + half < y1,
     );
   const spots: [number, number][] = [];
   for (let row = 0; row < rows; row++) {
     /* Half steps from the middle. */
     for (let k = -20 + (row % 2); k <= 20; k += 2) {
       const [x, y] = [middle + (k * step) / 2, top + (row * step) / 2];
-      if (x > -size / 2 && x < 1000 + size / 2 && clear(x, y))
-        spots.push([x, y]);
+      if (x < -half || x > 1000 + half || hidden(x, y)) continue;
+      if (words.some((box) => touches(x, y, half + air, box))) continue;
+      spots.push([x, y]);
     }
   }
   if (spots.length > ORDER.length)
-    throw new Error(`${where}: ${spots.length} places for ${ORDER.length}`);
-  return `<g ${ROUND} stroke="${color}" color="${color}" stroke-width="1.700">${spots.map(([x, y], i) => symbol(ORDER[i], x, y, size)).join("")}</g>`;
+    throw new Error(`link: ${spots.length} places for ${ORDER.length}`);
+  return icons(
+    color,
+    size,
+    spots.map(([x, y], i) => [ORDER[i], x, y]),
+  );
 }
+export const pattern = (where: Where, color: string) =>
+  where === "card" ? pairs(color) : grid(color);
 
 // ---------- the back ----------
 /* A quilt, one on each square, no two the same. */

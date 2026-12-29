@@ -33,4 +33,4 @@ bun run build && bun run test
 
 ## Sound credits
 
-The rubber duck's quacks are from [Mallard Duck Quack Flying Away](https://freesound.org/s/456770/) by WavJunction.com, released under CC0.
+The rubber duck's squeak is from [rubber duck -CsG-.wav](https://freesound.org/s/350917/) by csaszi, released under CC0.

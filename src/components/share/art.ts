@@ -168,9 +168,10 @@ export function stop(
   const k = across / 100;
   return `<path transform="translate(${n(x - across / 2)} ${n(y - across / 2)}) scale(${+k.toFixed(3)})" d="${outlines[i % 3]}" fill="${foil ? "#fff" : STOPS[i]}" stroke="${foil ? "#000" : INK}" stroke-width="${n(line / k)}" stroke-linejoin="round"/>${last ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(across * 0.15)}" fill="${foil ? "#000" : INK}"/>` : ""}`;
 }
-/** The line over his head on the résumé card, or the foil on its stops. */
+/** The line over his head on the résumé card, just short of half a circle, or the foil on
+    its stops. */
 export const overHead = (foil = false) =>
-  arcLine(500, 1130, 700, 235, 305, 50, foil);
+  arcLine(500, 810, 400, 184, 356, 50, foil);
 /** A line of stops along part of a circle. */
 function arcLine(
   cx: number,

@@ -68,12 +68,15 @@
   --sc-art-bottom: -12.7cqw;
 }
 /* The years, under the two ends of the line. */
+/* Each centered under its end of the line. */
 .sc-year {
-  top: 60.6cqw;
+  top: 84cqw;
+  width: 20cqw;
+  text-align: center;
 }
 .sc-first {
-  left: 5cqw;
+  left: 0.1cqw;
 }
 .sc-last {
-  right: 5cqw;
+  right: 0.1cqw;
 }
