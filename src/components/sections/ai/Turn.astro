@@ -23,7 +23,7 @@ const { who } = Astro.props;
   </div>
   {who === "me" && (
     <span class="face">
-      <Drawing src={john} alt="" sizes="42px" widths={[42, 84, 126]} />
+      <Drawing src={john} alt="" sizes="74px" widths={[74, 148, 222]} />
     </span>
   )}
 </div>
@@ -38,7 +38,7 @@ const { who } = Astro.props;
     align-items: end;
     justify-self: end;
     gap: 0.5rem;
-    max-width: min(94%, 29.25rem);
+    max-width: min(96%, 29.75rem);
   }
   .me .says {
     min-width: 0;
@@ -46,23 +46,23 @@ const { who } = Astro.props;
     border-radius: 1.25rem 1.25rem 0.375rem 1.25rem;
     background: color-mix(in srgb, var(--field-dev) 42%, transparent);
   }
+  /* Zoomed in on his head. */
   .face {
     position: relative;
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 50%;
     background: var(--field-product);
-    box-shadow: 0 0 0 1.5px var(--ink);
     overflow: hidden;
   }
   .face :global(img) {
     position: absolute;
-    top: 2%;
+    top: 0;
     left: 50%;
-    width: 150%;
+    width: 205%;
     max-width: none;
-    translate: -52% 0;
+    translate: -55% 0;
   }
   .claude {
     display: grid;
