@@ -100,7 +100,7 @@
 /* dev: typed at a terminal. The letters are cut after the last one typed. Under them
    there is room for the cursor, which stands on the next cell. */
 .title-mark[data-mark="dev"] {
-  font-family: var(--font-mono);
+  font-family: "Dev Mono", var(--font-mono);
   font-weight: 600;
   letter-spacing: 0;
   --end: calc(var(--typed) * 1ch + 0.02em);

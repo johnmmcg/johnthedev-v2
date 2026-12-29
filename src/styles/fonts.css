@@ -13,3 +13,12 @@
   size-adjust: 93%;
   font-display: swap;
 }
+/* Dev Mono is IBM Plex Mono SemiBold cut down to the letters of "dev", and a 0 so that
+   1ch is one cell. Renamed because its license keeps "Plex" for the full font. It is
+   small enough that the build puts it in the stylesheet. */
+@font-face {
+  font-family: "Dev Mono";
+  src: url("../assets/fonts/dev-mono.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}

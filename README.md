@@ -29,7 +29,7 @@ bun run build && bun run test
 
 ## Font credits
 
-[Young Serif](https://github.com/google/fonts/tree/main/ofl/youngserif) and [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk), both under the SIL Open Font License. The license texts sit next to the files in `src/assets/fonts/`.
+[Young Serif](https://github.com/google/fonts/tree/main/ofl/youngserif) and [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk), both under the SIL Open Font License. The word "dev" in the title is [IBM Plex Mono](https://github.com/google/fonts/tree/main/ofl/ibmplexmono), cut down to its letters, renamed, and under the same license. The license texts sit next to the files in `src/assets/fonts/`.
 
 ## Sound credits
 
