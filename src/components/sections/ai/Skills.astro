@@ -54,7 +54,7 @@ const faces = [
         <div class="about">
           <h4>{claim}</h4>
           <ul role="list">
-            {skills.map(({ name, does, open }) => (
+            {skills.map(({ name, does, open, seen }) => (
               <li>
                 <span
                   class="tile"
@@ -64,7 +64,10 @@ const faces = [
                 </span>
                 <div>
                   <h5>{open ? <a href={skillPage(name)}>{name}</a> : name}</h5>
-                  <p>{does}</p>
+                  <p>
+                    {does}
+                    {seen && <a href={seen.href}>{seen.text}</a>}
+                  </p>
                 </div>
               </li>
             ))}
@@ -368,6 +371,7 @@ const faces = [
     gap: 1.5rem;
     align-content: start;
     min-width: 0;
+    scroll-margin-top: calc(var(--bar-h) + 2.5rem);
   }
   h4 {
     font-family: var(--font-display);

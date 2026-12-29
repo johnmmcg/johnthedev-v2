@@ -45,9 +45,22 @@ const numbers = [
     ))}
   </ul>
   <ul class="numbers" role="list">
-    {numbers.map(({ name, example, icon }) => (
+    {numbers.map(({ name, example, icon }, i) => (
       <li>
-        <svg viewBox="0 0 44 44" aria-hidden="true">
+        {i > 0 && (
+          <svg
+            class="link"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 0C0 55 100 45 100 100"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+        )}
+        <svg class="icon" viewBox="0 0 44 44" aria-hidden="true">
           <circle cx="22" cy="22" r="22"></circle>
           <path d={icon}></path>
         </svg>
@@ -157,13 +170,25 @@ const numbers = [
     white-space: nowrap;
   }
 
-  /* A list on a phone, and three across where each name and example fits on one line. */
+  /* Stairs on a phone, and three across where each name and example fits on one line. A
+     line joins the icons, behind them. */
   .numbers {
+    --icon: 2.75rem;
+    --gap: 1.125rem;
+    --step: min(3.5rem, (100cqi - 12.5rem) / 2);
     display: grid;
-    gap: 0.75rem;
+    gap: var(--gap);
     margin-top: 1.125rem;
+    isolation: isolate;
+  }
+  .numbers li:nth-child(2) {
+    margin-left: var(--step);
+  }
+  .numbers li:nth-child(3) {
+    margin-left: calc(2 * var(--step));
   }
   .numbers li {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -175,18 +200,32 @@ const numbers = [
   .numbers span {
     font-size: var(--text-0);
   }
-  .numbers svg {
+  .icon {
     flex: none;
-    width: 2.75rem;
+    width: var(--icon);
     fill: var(--field-lead);
   }
-  .numbers li:nth-child(2) svg {
+  .numbers li:nth-child(2) .icon {
     fill: var(--field-dev);
   }
-  .numbers li:nth-child(3) svg {
+  .numbers li:nth-child(3) .icon {
     fill: var(--field-designer);
   }
-  .numbers path {
+  .link {
+    position: absolute;
+    z-index: -1;
+    bottom: 50%;
+    left: calc(var(--icon) / 2 - var(--step));
+    width: var(--step);
+    height: calc(100% + var(--gap));
+    overflow: visible;
+  }
+  .link path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .icon path {
     fill: none;
     stroke: var(--on-field);
     stroke-width: 3.5;
@@ -201,8 +240,10 @@ const numbers = [
     margin-top: 1.25rem;
   }
   .team :global(.ducks) {
+    position: relative;
     width: 100%;
     max-width: 23rem;
+    margin-bottom: -0.5rem;
   }
   .approved {
     display: flex;
@@ -236,6 +277,22 @@ const numbers = [
     .numbers {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.5rem;
+    }
+    .numbers li:nth-child(n) {
+      margin-left: 0;
+    }
+    .numbers li + li::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: calc(var(--icon) / 2 - 1px);
+      right: 50%;
+      width: calc(100% + 0.5rem);
+      height: 2px;
+      background: var(--ink);
+    }
+    .link {
+      display: none;
     }
     .numbers li {
       display: grid;

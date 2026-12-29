@@ -9,7 +9,7 @@ import Agent from "../ai/Agent.astro";
 /* One pass of the figjam-review skill, as the board it happens on: the same three screens in
    four steps, from the first screenshots to the last look. On a phone the steps are pages you
    swipe through. */
-const [engineer, , otherEngineer, designer] = team;
+const [engineer, secondEngineer, otherEngineer, designer] = team;
 const steps = [
   {
     kind: "shoot",
@@ -28,8 +28,8 @@ const steps = [
   },
   {
     kind: "approve",
-    name: "We do a final review",
-    how: "The designer and I approve the fresh screenshots.",
+    name: "We approve the design",
+    how: "The designer and I do a final review of the fresh screenshots.",
   },
 ];
 
@@ -84,7 +84,7 @@ const after: Shape[][] = [
 ];
 ---
 
-<figure data-review-board>
+<figure id="design-review" data-review-board>
   <figcaption>
     <b>
       <svg viewBox="0 0 38 57" aria-hidden="true">
@@ -110,7 +110,12 @@ const after: Shape[][] = [
     </b>
     <span>/figjam-review flow</span>
   </figcaption>
-  <ol role="list" aria-label="How a design review goes" data-steps>
+  <ol
+    role="list"
+    aria-label="How a design review goes"
+    data-steps
+    id="review-steps"
+  >
     {steps.map(({ kind, name, how }, i) => (
       <li class={kind}>
         <span class="count" aria-hidden="true">
@@ -142,9 +147,6 @@ const after: Shape[][] = [
                     {shapes.map(([shape, x, y, width, height, rx]) => (
                       <rect class={shape} {...{ x, y, width, height, rx }} />
                     ))}
-                    {shapes.some(([shape]) => shape === "pick") && (
-                      <path class="tick" d="M78 44l5 5 9-10" />
-                    )}
                   </g>
                 </svg>
                 {kind === "shoot" && (
@@ -197,10 +199,16 @@ const after: Shape[][] = [
         <i data-on={i === 0 || undefined} />
       ))}
     </span>
-    <button type="button" aria-label="Previous step" aria-disabled="true">
+    <span class="sr-only" role="status" data-said></span>
+    <button
+      type="button"
+      aria-label="Previous step"
+      aria-controls="review-steps"
+      aria-disabled="true"
+    >
       <Arrow to="left" />
     </button>
-    <button type="button" aria-label="Next step">
+    <button type="button" aria-label="Next step" aria-controls="review-steps">
       <Arrow />
     </button>
   </div>
@@ -213,10 +221,15 @@ const after: Shape[][] = [
         <TeamAvatar {...engineer.avatar} />
       </span>
       <span class="face">
+        <TeamAvatar {...secondEngineer.avatar} />
+      </span>
+      <span class="face">
         <TeamAvatar {...otherEngineer.avatar} />
       </span>
     </span>
-    Before it ships, agents and engineers review the code too.
+    <span class="after">
+      Before it ships, agents and engineers review the code too.
+    </span>
   </p>
 </figure>
 
@@ -228,6 +241,7 @@ const after: Shape[][] = [
   )) {
     const steps = board.querySelector<HTMLElement>("[data-steps]")!;
     const [back, next] = board.querySelectorAll("button");
+    const said = board.querySelector("[data-said]")!;
     const dots = board.querySelectorAll<HTMLElement>("[data-pages] i");
     let at = 0;
 
@@ -245,6 +259,8 @@ const after: Shape[][] = [
     };
     const go = (to: number) => {
       if (to < 0 || to >= dots.length) return;
+      const name = steps.children[to].querySelector("b")!.textContent;
+      said.textContent = `Step ${to + 1} of ${dots.length}, ${name}`;
       const most = steps.scrollWidth - steps.clientWidth;
       steps.scrollTo({
         left: (most * to) / (dots.length - 1),
@@ -262,6 +278,7 @@ const after: Shape[][] = [
   figure {
     --line: 1.5px solid var(--ink);
     min-width: 0;
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
     border: var(--line);
     border-radius: 1.375rem;
     background: var(--raise);
@@ -272,7 +289,8 @@ const after: Shape[][] = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
     padding: 0.75rem 1rem;
     border-bottom: var(--line);
   }
@@ -317,7 +335,7 @@ const after: Shape[][] = [
     padding: 0.625rem 1rem 0.625rem 0.75rem;
     border: var(--line);
     border-radius: 0.875rem;
-    background: color-mix(in srgb, var(--tint) 42%, var(--raise));
+    background: color-mix(in srgb, var(--tint) var(--much, 42%), var(--raise));
   }
   .shoot {
     --tint: var(--field-dev);
@@ -330,6 +348,13 @@ const after: Shape[][] = [
   }
   .approve {
     --tint: var(--field-lead);
+    --much: 60%;
+  }
+  :global(:root[data-theme="dark"]) .fix {
+    --much: 36%;
+  }
+  :global(:root[data-theme="dark"]) .approve {
+    --much: 48%;
   }
   .count {
     display: grid;
@@ -337,6 +362,7 @@ const after: Shape[][] = [
     place-items: center;
     width: 1.5rem;
     height: 1.5rem;
+    border: 1px solid var(--ink);
     border-radius: 50%;
     background: var(--ink);
     color: var(--raise);
@@ -404,7 +430,6 @@ const after: Shape[][] = [
     overflow: visible;
   }
   .then path,
-  .tick,
   .camera path,
   .lens,
   .ok path {
@@ -412,9 +437,6 @@ const after: Shape[][] = [
     stroke: var(--on-field);
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-  .tick {
-    stroke-width: 3;
   }
   .then path {
     stroke: var(--ink);
@@ -441,7 +463,7 @@ const after: Shape[][] = [
     width: 27%;
   }
 
-  /* ---------- a comment, and then its tick ---------- */
+  /* ---------- a comment, and then an OK ---------- */
   .face {
     position: relative;
     display: block;
@@ -514,14 +536,19 @@ const after: Shape[][] = [
   /* ---------- what comes after ---------- */
   .next {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.375rem 0.75rem;
     padding: 0.625rem 1rem;
     border-top: var(--line);
     font-size: var(--text-0);
     font-weight: 650;
     line-height: 1.35;
     text-wrap: pretty;
+  }
+  .after {
+    flex: 1 1 11rem;
+    min-width: 0;
   }
   .reviewers {
     display: flex;
@@ -552,7 +579,8 @@ const after: Shape[][] = [
   @media (max-width: 43.99rem) {
     ol {
       grid-auto-flow: column;
-      grid-auto-columns: calc(100% - 0.875rem);
+      grid-auto-columns: calc(100% - 0.625rem);
+      gap: 0.75rem;
       padding: 0.75rem;
       overflow: auto hidden;
       overscroll-behavior-x: contain;
@@ -610,19 +638,26 @@ const after: Shape[][] = [
     }
     button[aria-disabled="true"] {
       cursor: default;
-      opacity: 0.35;
+      border-color: color-mix(in srgb, var(--ink) 35%, var(--raise));
+      color: color-mix(in srgb, var(--ink) 35%, var(--raise));
     }
   }
   @media (max-width: 22.99rem) {
     figcaption {
-      gap: 0.5rem;
       padding-inline: 0.75rem;
     }
-    figcaption b {
-      font-size: 1rem;
+    .reviewers .face {
+      width: 1.625rem;
+      height: 1.625rem;
     }
-    figcaption span {
-      font-size: 0.75rem;
+    .reviewers :global(.agent) {
+      width: 1.125rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .dots i[data-on] {
+      background: CanvasText;
+      forced-color-adjust: none;
     }
   }
 </style>

@@ -96,6 +96,8 @@ interface Skill {
   does: string;
   /** It has a page in JStack. */
   open?: boolean;
+  /** Where else on the site it's shown at work. */
+  seen?: { text: string; href: string };
 }
 
 /** The workflows John built. Each is one tab, and Skills.astro has a made-up chat for
@@ -128,6 +130,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       {
         name: "figjam-review",
         does: "Puts screenshots from local and staging on a FigJam board, reads the designer's comments where they're pinned, makes the changes, and shoots the screens again.",
+        seen: { text: "See how a review goes", href: "/#design-review" },
       },
     ],
   },

@@ -79,7 +79,13 @@ import TeamCall from "./TeamCall.astro";
   .wire {
     display: none;
   }
-  @media (min-width: 72rem) {
+  @media (min-width: 44rem) and (max-width: 79.99rem) {
+    dl {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 2rem;
+    }
+  }
+  @media (min-width: 80rem) {
     .growth {
       position: relative;
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
