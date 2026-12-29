@@ -1,7 +1,7 @@
-/* A line of unfurl's own music, engraved for the back of the AI card and, with more of it,
-   for the AI section: "refract", a melody a player unlocks, note for note as the game plays
-   it. Each link of a chain is a beat, and a chain of eight fills two bars. Every third note
-   is one of the agents he works with.
+/* Two lines of music, engraved. The back of the AI card has one of unfurl's own: "refract",
+   a melody a player unlocks, note for note as the game plays it. The AI section has a tune
+   made for it, which plays there and comes home to C. In both, every third note is one of
+   the agents he works with.
 
    The clef and the heads are outlines from Bravura, Steinberg's music font
    (OFL), 10 to a staff space. The rest follows its engraving defaults. */
@@ -14,13 +14,14 @@ const GLYPHS = {
 };
 type Glyph = keyof typeof GLYPHS;
 
-/** A note: how high (0 is the bottom line, E), and an agent if its mark is the head. */
-type Note = { at: number; by?: AgentKey };
+/** A note: how high (0 is the bottom line, E), an agent if its mark is the head, and
+    whether it is held for two beats. */
+type Note = { at: number; by?: AgentKey; held?: boolean };
 /** One quarter note, or two eighths under a beam. */
 type Beat = Note[];
 type Bar = Beat[];
-/** A chain of eight that turns clockwise, in the first color: the chord of C. */
-const CLOCKWISE: Bar[] = [
+/** The card's: a chain of eight in the game, which is the chord of C. */
+const REFRACT: Bar[] = [
   [[{ at: 0 }], [{ at: 5, by: "claude" }], [{ at: 9 }], [{ at: 7 }]],
   [
     [{ at: 2, by: "gemini" }],
@@ -29,15 +30,22 @@ const CLOCKWISE: Bar[] = [
     [{ at: 5 }],
   ],
 ];
-/** The same chain turning the other way: the chord of A minor. */
-const COUNTER: Bar[] = [
-  [[{ at: -2 }], [{ at: 3, by: "claude" }], [{ at: 7 }], [{ at: 5 }]],
+/** The section's: it climbs from do to the mi above the next one, then falls to that do. */
+const TUNE: Bar[] = [
+  [[{ at: -2 }], [{ at: 0, by: "claude" }], [{ at: 2 }], [{ at: 5 }]],
   [
-    [{ at: 0, by: "gemini" }],
-    [{ at: 3 }, { at: 0 }],
-    [{ at: -2, by: "openai" }],
-    [{ at: 3 }],
+    [{ at: 3, by: "gemini" }],
+    [{ at: 2 }, { at: 3 }],
+    [{ at: 2, by: "openai" }],
+    [{ at: 0 }],
   ],
+  [
+    [{ at: 1 }],
+    [{ at: 3, by: "claude" }],
+    [{ at: 5 }, { at: 6 }],
+    [{ at: 7, by: "gemini" }],
+  ],
+  [[{ at: 6 }], [{ at: 4 }], [{ at: 5, by: "openai", held: true }]],
 ];
 
 /* How far apart the staff's lines are. Everything else is counted in these. */
@@ -72,14 +80,9 @@ type Layout = {
   plays?: boolean;
 };
 
-/* A chain, as the game plays it: it leans on the first of every six links, and the sixth
-   is the pair. */
-const CHAIN = 8;
-const loud = (beat: number, second: boolean) => {
-  const link = (beat % CHAIN) % 6;
-  if (link === 5) return second ? 0.55 : 0.75;
-  return link === 0 ? 1 : 0.8;
-};
+/* It leans on the first beat of a bar, and goes easy on the second of a pair. */
+const loud = (beat: number, second: boolean) =>
+  second ? 0.6 : beat % 4 === 0 ? 1 : 0.8;
 /** Half steps above middle C, on the white keys. */
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 const pitch = (at: number) =>
@@ -102,7 +105,8 @@ function engrave(layout: Layout) {
   let middle = first;
   function beam(beat: Beat) {
     const notes = beat.map((note, k) => ({ ...note, x: middle + k * step }));
-    middle += beat.length * step;
+    const beatsLong = beat[0].held ? 2 : 1;
+    middle += Math.max(beat.length, beatsLong) * step;
     const heads = notes.map(({ at, by, x }) => {
       const half = by ? MARK : HEAD / 2;
       /* Middle C stands on a short line of its own, under the staff. */
@@ -146,7 +150,7 @@ function engrave(layout: Layout) {
       const when = beats + k / notes.length;
       marks += `<g fill="${INK}" style="transform-origin:${n(x)}px ${n(y(at))}px" data-note="${pitch(at)}" data-beat="${when}" data-loud="${loud(beats, k > 0)}">${alone ? stem : ""}${heads[k]}</g>`;
     });
-    beats++;
+    beats += beatsLong;
     if (stems.length > 1) {
       const half = (THIN / 2) * GAP;
       out += `<path d="M${n(stems[0] - half)} ${n(end)}H${n(stems[1] + half)}v${n(-way * 0.5 * GAP)}H${n(stems[0] - half)}z"/>`;
@@ -171,7 +175,7 @@ function engrave(layout: Layout) {
 export const sheetMusic = (foil = false) =>
   engrave({
     foil,
-    bars: CLOCKWISE,
+    bars: REFRACT,
     top: 140,
     wide: 840,
     clef: 40,
@@ -183,7 +187,7 @@ export const sheetMusic = (foil = false) =>
 export const SCORE = { wide: 1560, half: 852, tall: 250 };
 export const longScore = () =>
   engrave({
-    bars: [...CLOCKWISE, ...COUNTER],
+    bars: TUNE,
     top: 66,
     wide: SCORE.wide,
     clef: 40,

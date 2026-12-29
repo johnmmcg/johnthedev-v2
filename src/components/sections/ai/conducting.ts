@@ -4,8 +4,8 @@ import { play, type Note, type Playing } from "../../../lib/imprint";
 
 /** Seconds a beat lasts. */
 const BEAT = 0.3;
-/** Beats in a chain, as the game plays it. Two bars, and all a phone shows at once. */
-const CHAIN = 8;
+/** Beats in two bars, all a phone shows at once. */
+const HALF = 8;
 
 function start(scene: HTMLElement) {
   const button = scene.querySelector<HTMLElement>("[data-play]")!;
@@ -17,8 +17,8 @@ function start(scene: HTMLElement) {
     pitch: Number(dataset.note),
     at: Number(dataset.beat) * BEAT,
     loud: Number(dataset.loud),
-    // The game holds the fourth link of a chain, and here the last note rings out.
-    long: Number(dataset.beat) % CHAIN === 3 || i === heads.length - 1,
+    // The last one rings out.
+    long: i === heads.length - 1,
   }));
   const end = line.at(-1)!.at + 0.7;
 
@@ -42,7 +42,7 @@ function start(scene: HTMLElement) {
       heads[i].toggleAttribute("data-lit", now >= at && now < at + 0.4),
     );
     // It turns as the last note before it fades, so the next one is there in time.
-    scene.toggleAttribute("data-second", now > (CHAIN - 0.4) * BEAT);
+    scene.toggleAttribute("data-second", now > (HALF - 0.4) * BEAT);
     if (now < end) frame = requestAnimationFrame(follow);
     else {
       scene.removeAttribute("data-second");

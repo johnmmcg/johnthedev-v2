@@ -6,8 +6,8 @@ import john from "../../../assets/drawings/lead/ducks/john.webp";
 import pencil from "../../../assets/drawings/lead/ducks/pencil.webp";
 import Drawing from "../../ui/Drawing.astro";
 
-/* The team again, as five rubber ducks, John's in the middle. Each squeaks its own note,
-   low to high, five that sound right in any order. */
+/* The team as five rubber ducks, John's in the middle, signing off on an experiment. Each
+   squeaks its own note, low to high, five that sound right in any order. */
 const ducks = [
   { src: headphones, wears: "headphones", note: -4 },
   { src: cap, wears: "a cap", note: -2 },
@@ -24,12 +24,7 @@ const ducks = [
       aria-label={`Squeeze the duck with ${wears}`}
       data-note={note}
     >
-      <Drawing
-        src={src}
-        alt=""
-        sizes="(min-width: 60rem) 80px, 17vw"
-        widths={[80, 160, 240]}
-      />
+      <Drawing src={src} alt="" sizes="64px" widths={[64, 128, 192]} />
     </button>
   ))}
 </div>
@@ -49,15 +44,11 @@ const ducks = [
 </script>
 
 <style>
-  /* They stand on one line, John's team above and what each of them does below. */
   .ducks {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.5rem;
+    gap: clamp(0.125rem, 1vw, 0.5rem);
     align-items: end;
-    max-width: 27rem;
-    margin-top: 1rem;
-    border-bottom: 2px solid var(--c-ink);
   }
   button {
     padding: 0;
@@ -72,8 +63,6 @@ const ducks = [
   button :global(img) {
     display: block;
     width: 100%;
-    /* Its outline stands in the line, not on top of it. */
-    margin-bottom: -1px;
     transform-origin: 50% 100%;
   }
   button[data-squeezed] :global(img) {
