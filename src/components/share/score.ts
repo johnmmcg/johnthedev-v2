@@ -183,8 +183,8 @@ export const sheetMusic = (foil = false) =>
     step: 76.75,
   });
 
-/** The AI section's: four bars, and `half` is where the first two end. */
-export const SCORE = { wide: 1560, half: 852, tall: 250 };
+/** The AI section's: four bars. */
+export const SCORE = { wide: 1560, tall: 250 };
 export const longScore = () =>
   engrave({
     bars: TUNE,

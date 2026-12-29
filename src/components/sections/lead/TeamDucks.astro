@@ -4,7 +4,7 @@ import cap from "../../../assets/drawings/lead/ducks/cap.webp";
 import headphones from "../../../assets/drawings/lead/ducks/headphones.webp";
 import john from "../../../assets/drawings/lead/ducks/john.webp";
 import pencil from "../../../assets/drawings/lead/ducks/pencil.webp";
-import Drawing from "../../ui/Drawing.astro";
+import Duck from "../../ui/Duck.astro";
 
 /* The team as five rubber ducks, John's in the middle, signing off on an experiment. Each
    squeaks its own note, low to high, five that sound right in any order. */
@@ -17,31 +17,17 @@ const ducks = [
 ];
 ---
 
-<div class="ducks" role="group" aria-label="Five rubber ducks" data-ducks>
+<div class="ducks" role="group" aria-label="Five rubber ducks">
   {ducks.map(({ src, wears, note }) => (
-    <button
-      type="button"
-      aria-label={`Squeeze the duck with ${wears}`}
-      data-note={note}
-    >
-      <Drawing src={src} alt="" sizes="64px" widths={[64, 128, 192]} />
-    </button>
+    <Duck
+      src={src}
+      label={`Squeeze the duck with ${wears}`}
+      note={note}
+      sizes="64px"
+      widths={[64, 128, 192]}
+    />
   ))}
 </div>
-
-<script>
-  import { startDuck } from "../../../lib/squeak";
-
-  const ducks = document.querySelectorAll<HTMLElement>("[data-ducks] button");
-  for (const duck of ducks) {
-    const squeeze = () => {
-      delete duck.dataset.squeezed;
-      duck.offsetWidth; // so it can start again
-      duck.dataset.squeezed = "";
-    };
-    startDuck(duck, squeeze, Number(duck.dataset.note));
-  }
-</script>
 
 <style>
   .ducks {
@@ -49,42 +35,5 @@ const ducks = [
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: clamp(0.125rem, 1vw, 0.5rem);
     align-items: end;
-  }
-  button {
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  button:focus-visible {
-    border-radius: 0.5rem;
-    outline-offset: 2px;
-  }
-  button :global(img) {
-    display: block;
-    width: 100%;
-    transform-origin: 50% 100%;
-  }
-  button[data-squeezed] :global(img) {
-    animation: squeezed 520ms;
-  }
-  @keyframes squeezed {
-    20% {
-      transform: scale(1.12, 0.78);
-    }
-    48% {
-      transform: scale(0.95, 1.07);
-    }
-    72% {
-      transform: scale(1.02, 0.98);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    button[data-squeezed] :global(img) {
-      animation: none;
-    }
-  }
-  :global(html:not([data-js])) button {
-    cursor: default;
   }
 </style>

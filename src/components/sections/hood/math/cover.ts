@@ -33,14 +33,15 @@ export function startCover(root: HTMLElement, deck: HTMLElement) {
      the words would be too small to read, and the card scrolls. */
   const fit = () => {
     if (!sheet.open) return;
-    const tooTall = () => cards.scrollHeight > cards.clientHeight + 1;
-    let size = 1;
     cards.style.setProperty("--fit", "1");
-    while (tooTall() && size > SMALLEST) {
-      size -= 0.02;
-      cards.style.setProperty("--fit", size.toFixed(2));
-    }
-    cards.toggleAttribute("data-scrolls", tooTall());
+    const { paddingTop, paddingBottom } = getComputedStyle(cards);
+    const room =
+      cards.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+    const tall = (cards.firstElementChild as HTMLElement).offsetHeight;
+    const size = Math.max(SMALLEST, Math.min(1, room / tall));
+    cards.style.setProperty("--tall", `${tall}px`);
+    cards.style.setProperty("--fit", size.toFixed(3));
+    cards.toggleAttribute("data-scrolls", tall * size > room + 1);
   };
   new ResizeObserver(fit).observe(cards);
 

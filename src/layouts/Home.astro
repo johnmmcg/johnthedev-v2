@@ -40,7 +40,7 @@ import Base from "./Base.astro";
 
 <style is:global>
   /* The menu comes in with the header. Without script there is no header, so it stays. */
-  html[data-js]:not([data-lifted]) [data-menu-button] {
+  html[data-js]:not([data-docked]) [data-menu-button] {
     opacity: 0;
     visibility: hidden;
   }

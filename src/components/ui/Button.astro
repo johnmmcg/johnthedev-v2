@@ -94,6 +94,7 @@ const Tag = href ? "a" : "button";
   /* Off, it has no edge and no shadow. */
   .button:is(:disabled, [aria-disabled="true"]) {
     --d: var(--depth);
+    --ring-shadow: 0px;
     border-color: transparent;
     background: color-mix(in srgb, var(--c-ink) 8%, transparent) border-box;
     box-shadow: none;

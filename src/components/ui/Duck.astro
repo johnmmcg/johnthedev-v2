@@ -1,0 +1,75 @@
+---
+/* A rubber duck: it squashes and squeaks when pressed. */
+import type { ImageMetadata } from "astro";
+import Drawing from "./Drawing.astro";
+
+interface Props {
+  src: ImageMetadata;
+  /** What a screen reader calls the button. */
+  label: string;
+  /** How many semitones above the first duck it squeaks. */
+  note?: number;
+  sizes: string;
+  widths: number[];
+}
+const { src, label, note = 0, sizes, widths } = Astro.props;
+---
+
+<button type="button" aria-label={label} data-duck-note={note}>
+  <Drawing src={src} alt="" sizes={sizes} widths={widths} />
+</button>
+
+<script>
+  import { startDuck } from "../../lib/squeak";
+
+  for (const duck of document.querySelectorAll<HTMLElement>(
+    "[data-duck-note]",
+  )) {
+    const squeeze = () => {
+      delete duck.dataset.squeezed;
+      duck.offsetWidth; // so it can start again
+      duck.dataset.squeezed = "";
+    };
+    startDuck(duck, squeeze, Number(duck.dataset.duckNote));
+  }
+</script>
+
+<style>
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    border-radius: 0.5rem;
+    outline-offset: 2px;
+  }
+  button :global(img) {
+    display: block;
+    width: 100%;
+    transform-origin: 50% 100%;
+  }
+  button[data-squeezed] :global(img) {
+    animation: squeezed 520ms;
+  }
+  @keyframes squeezed {
+    20% {
+      transform: scale(1.12, 0.78);
+    }
+    48% {
+      transform: scale(0.95, 1.07);
+    }
+    72% {
+      transform: scale(1.02, 0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button[data-squeezed] :global(img) {
+      animation: none;
+    }
+  }
+  :global(html:not([data-js])) button {
+    cursor: default;
+  }
+</style>

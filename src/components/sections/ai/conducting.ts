@@ -4,8 +4,6 @@ import { play, type Note, type Playing } from "../../../lib/imprint";
 
 /** Seconds a beat lasts. */
 const BEAT = 0.3;
-/** Beats in two bars, all a phone shows at once. */
-const HALF = 8;
 
 function start(scene: HTMLElement) {
   const button = scene.querySelector<HTMLElement>("[data-play]")!;
@@ -41,11 +39,8 @@ function start(scene: HTMLElement) {
     line.forEach(({ at }, i) =>
       heads[i].toggleAttribute("data-lit", now >= at && now < at + 0.4),
     );
-    // It turns as the last note before it fades, so the next one is there in time.
-    scene.toggleAttribute("data-second", now > (HALF - 0.4) * BEAT);
     if (now < end) frame = requestAnimationFrame(follow);
     else {
-      scene.removeAttribute("data-second");
       void music!.end();
       music = undefined;
       show(false);

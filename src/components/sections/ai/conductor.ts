@@ -16,6 +16,13 @@ class ConductorDemo extends HTMLElement {
     this.#back.addEventListener("click", () => {
       if (this.#at > 0) this.#go(this.#at - 1);
     });
+    // Opening one of John's calls closes the others, and each can be closed again.
+    const calls = this.querySelectorAll<HTMLInputElement>("[data-turned]");
+    for (const call of calls)
+      call.addEventListener("change", () => {
+        if (!call.checked) return;
+        for (const other of calls) other.checked = other === call;
+      });
   }
 
   #go(to: number) {

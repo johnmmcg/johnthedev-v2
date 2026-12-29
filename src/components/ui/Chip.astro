@@ -43,10 +43,6 @@ const { class: className, ...input } = Astro.props;
     --face: var(--c-stamp);
     color: var(--on-field);
   }
-  .chip:has(:focus-visible) {
-    outline: 3px solid var(--c-ink);
-    outline-offset: 3px;
-  }
   .chip:has(:disabled) {
     color: var(--c-mute);
     cursor: not-allowed;

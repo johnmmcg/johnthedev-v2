@@ -136,8 +136,9 @@ const models: Record<PartId, typeof Checkout> = {
     align-items: center;
     height: var(--strip-h);
     padding-inline: var(--in);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+    /* Sideways only: left to itself, a finger pulls the row down out of its own strip. */
+    overflow: auto hidden;
+    overscroll-behavior: contain auto;
     scrollbar-width: none;
   }
   .tabs > :global(*) {

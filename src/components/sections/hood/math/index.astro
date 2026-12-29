@@ -230,19 +230,28 @@ const title = "The math, on seven cards";
   .cover > .links {
     margin: 0.75rem 0 0;
   }
+  /* Whole cards, drawn small. It's a scale and not a zoom, because Safari on an iPhone
+     zooms only some of the sizes in a card. */
   .fan {
+    --small: 0.4;
+    --tall: 34rem;
+    display: grid;
+    justify-content: center;
+    height: calc(var(--tall) * var(--small) + 1.25rem);
+    padding-top: 0.25rem;
     cursor: pointer;
   }
   .fan ul {
     display: grid;
-    justify-content: center;
-    padding-block: 0.25rem 0.5rem;
+    grid-template: var(--tall) / 20rem;
+    justify-self: center;
+    width: 20rem;
+    height: var(--tall);
+    scale: var(--small);
+    transform-origin: top;
   }
-  /* Each is a whole card, drawn small. */
   .fan ul > :global(li) {
     --way: 0;
-    width: 20rem;
-    zoom: 0.4;
     pointer-events: none;
     rotate: calc(var(--way) * 9deg);
     translate: calc(var(--way) * 12.5rem)
@@ -253,6 +262,11 @@ const title = "The math, on seven cards";
   }
   .fan ul > :global(li:nth-child(2)) {
     --way: 1;
+  }
+  @container deck (max-width: 21rem) {
+    .fan {
+      --small: 0.32;
+    }
   }
   @container deck (min-width: 38rem) {
     .cover {
@@ -340,7 +354,10 @@ const title = "The math, on seven cards";
     touch-action: pinch-zoom;
   }
   .sheet .cards > :global(li) {
-    zoom: var(--fit, 1);
+    scale: var(--fit, 1);
+    transform-origin: top;
+    /* The room it no longer needs. */
+    margin-bottom: calc((var(--fit, 1) - 1) * var(--tall, 0px));
   }
   .sheet .cards[data-scrolls] {
     touch-action: pan-y pinch-zoom;

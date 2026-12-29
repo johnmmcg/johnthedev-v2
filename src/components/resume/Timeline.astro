@@ -449,12 +449,10 @@ import Skills from "./Skills.astro";
     font-weight: 650;
     line-height: 1;
   }
-  .steps button:focus-visible {
-    outline-color: var(--control);
-  }
   /* At either end it stays where it is, and a press only nudges it. */
   .steps button[aria-disabled="true"] {
     --d: var(--depth);
+    --ring-shadow: 0px;
     box-shadow: none;
     opacity: 0.45;
     cursor: default;

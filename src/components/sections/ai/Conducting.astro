@@ -5,16 +5,12 @@ import Drawing from "../../ui/Drawing.astro";
 
 /* John conducting, under a line of music whose notes are, here and there, the agents he
    works with (share/score.ts). The staff runs off both sides of the band, and on a laptop
-   it starts beside the words. A phone has room for the first two of its four bars.
+   it starts beside the words. All four bars show at once, on a phone too.
 
    It plays (conducting.ts), and each note bounces as it sounds. */
 ---
 
-<div
-  class="scene"
-  data-conducting
-  style={`--half: ${SCORE.wide / SCORE.half}; --rest: ${(SCORE.half - SCORE.wide) / SCORE.wide}`}
->
+<div class="scene" data-conducting>
   <div class="score">
     <svg
       viewBox={`0 0 ${SCORE.wide} ${SCORE.tall}`}
@@ -57,8 +53,13 @@ import Drawing from "../../ui/Drawing.astro";
   }
   .score svg {
     display: block;
-    width: calc(100% * var(--half));
-    transition: transform var(--t3) var(--ease);
+    width: 100%;
+  }
+  /* The staff is small on a phone, so the hop is a bigger part of it. */
+  @media (max-width: 47.99rem) {
+    .score {
+      --hop: -24px;
+    }
   }
   /* A note as it sounds: a small hop that lands with a little give. */
   @media (prefers-reduced-motion: no-preference) {
@@ -71,7 +72,7 @@ import Drawing from "../../ui/Drawing.astro";
       animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
     }
     30% {
-      transform: translateY(-13px) scale(1.2);
+      transform: translateY(var(--hop, -13px)) scale(1.2);
       animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
     }
     68% {
@@ -132,17 +133,6 @@ import Drawing from "../../ui/Drawing.astro";
     width: 100%;
   }
 
-  /* A phone turns to the last two bars once it has played the first two. */
-  @media (max-width: 39.99rem) {
-    [data-second] .score svg {
-      transform: translateX(calc(100% * var(--rest)));
-    }
-  }
-  @media (min-width: 40rem) {
-    .score svg {
-      width: 100%;
-    }
-  }
   @media (min-width: 60rem) {
     .score {
       margin-left: 0;

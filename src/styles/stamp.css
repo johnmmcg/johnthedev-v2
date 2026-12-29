@@ -69,6 +69,20 @@
   z-index: -1;
 }
 
+/* The focus ring goes around the control and its shadow as one shape, with the same clear
+   space on every side. */
+.stamp:is(:focus-visible, :has(:focus-visible)) {
+  outline: none;
+}
+.stamp:is(:focus-visible, :has(:focus-visible))::after {
+  /* 4px of space, past the 2px edge. One with no edge or no shadow says so. */
+  --clear: calc(-4px - var(--ring-edge, 2px));
+  --far: calc(var(--clear) - var(--ring-shadow, var(--d)));
+  inset: var(--clear) var(--far) var(--far) var(--clear);
+  border-radius: calc(0.625rem + 4px);
+  outline: 3px solid var(--c-ink);
+}
+
 .stamp-line {
   padding-inline: 0.12em;
   margin-inline: -0.12em;

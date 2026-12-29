@@ -59,18 +59,10 @@ import SectionNav from "./SectionNav.astro";
     height: var(--bar-h);
     padding-inline: var(--side);
     border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    background: var(--paper);
     opacity: var(--landed, 0);
     /* Holds still while the page under it fades (lib/jump.ts). */
     view-transition-name: bar;
-  }
-  /* A blur on the bar itself would trap the panel inside it. */
-  .bar::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    backdrop-filter: blur(12px);
   }
   :global(html:not([data-js])) .bar {
     display: none;
@@ -110,7 +102,14 @@ import SectionNav from "./SectionNav.astro";
     stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform var(--t2) var(--ease);
+    transition:
+      opacity var(--t2) var(--ease),
+      transform var(--t2) var(--ease);
+  }
+  /* The words pass over it on their way. */
+  :global(html[data-flying]) .open svg {
+    opacity: 0;
+    transition: none;
   }
   .open[aria-expanded="true"] svg {
     transform: rotate(180deg);

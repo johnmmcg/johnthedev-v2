@@ -44,6 +44,109 @@ test.describe("the title picker", () => {
   });
 });
 
+test.describe("the title's flight to the header", () => {
+  const flying = "html[data-flying]";
+  const landed = "html[data-lifted]:not([data-flying])";
+  const home = "html:not([data-lifted]):not([data-flying])";
+  const sizes = [
+    { width: 320, height: 568 },
+    { width: 402, height: 780 },
+    { width: 820, height: 1180 },
+    { width: 1440, height: 900 },
+  ];
+
+  /** Holds the flight still and steps through it: the closest any two words come. The boxes
+      are cut to the letters, and count as apart when they are clear of each other either
+      sideways or up and down. */
+  const closest = (page: Page) =>
+    page.evaluate(() => {
+      const flights = document
+        .getAnimations()
+        .filter(
+          ({ effect }) =>
+            effect instanceof KeyframeEffect &&
+            effect.target?.matches("body > div[aria-hidden] > span") &&
+            "transform" in effect.getKeyframes()[0],
+        );
+      const words = flights.map(({ effect }) => {
+        const { target } = effect as KeyframeEffect;
+        return { target: target!, text: target!.textContent };
+      });
+      for (const flight of flights) flight.pause();
+      let gap = Infinity;
+      for (let time = 0; time <= 460; time += 10) {
+        for (const flight of flights) flight.currentTime = time;
+        const boxes = words.map(({ target, text }) => {
+          const { left, right, top, bottom, height } =
+            target.getBoundingClientRect();
+          return {
+            text,
+            left,
+            right,
+            top: top + height * 0.14,
+            bottom: bottom - height * (text === "John the" ? 0.12 : 0.04),
+          };
+        });
+        boxes.forEach((a, i) => {
+          for (const b of boxes.slice(i + 1)) {
+            if (a.text === b.text) continue;
+            const over = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            gap = Math.min(gap, Math.max(b.left - a.right, -over));
+          }
+        });
+      }
+      for (const flight of flights) flight.play();
+      return { words: new Set(words.map(({ text }) => text)).size, gap };
+    });
+
+  for (const title of ["lead", "product"] as const)
+    test(`no two words of ${title} touch, there or back`, async ({ page }) => {
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        await page.goto(`/?t=${title}`);
+        await page.evaluate(() => document.fonts.ready);
+        for (const [y, end] of [
+          [60, landed],
+          [0, home],
+        ] as const) {
+          await page.evaluate((y) => scrollTo(0, y), y);
+          await expect(page.locator(flying)).toBeAttached();
+          const { words, gap } = await closest(page);
+          expect(words).toBe(title === "lead" ? 2 : 3);
+          expect(gap, `${size.width} wide, to ${y}`).toBeGreaterThan(0);
+          await expect(page.locator(end)).toBeAttached();
+        }
+      }
+    });
+
+  test("a phone's toolbar coming or going doesn't cut it short", async ({
+    page,
+  }) => {
+    await page.goto("/?t=lead");
+    const wasFlying = await page.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame);
+      scrollTo(0, 60);
+      while (!document.documentElement.hasAttribute("data-flying"))
+        await frame();
+      dispatchEvent(new Event("resize"));
+      return document.documentElement.hasAttribute("data-flying");
+    });
+    expect(wasFlying).toBe(true);
+    await expect(page.locator(landed)).toBeAttached();
+  });
+
+  test("turning back midway ends at the top, with nothing left over", async ({
+    page,
+  }) => {
+    await page.goto("/?t=lead");
+    await page.evaluate(() => scrollTo(0, 60));
+    await expect(page.locator(flying)).toBeAttached();
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(page.locator(home)).toBeAttached();
+    await expect(page.locator("body > div[aria-hidden] > span")).toHaveCount(0);
+  });
+});
+
 test("a coffee tapped on the shelf trades places with the one on the table", async ({
   page,
 }) => {
@@ -449,12 +552,21 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
     await back.click();
     await expectStep(steps.length - 2);
     if (width < 1152) {
-      for (const { what, points } of run.turnedDown) {
+      // The first is open. Opening one closes the last, and all of them can be closed.
+      const duck = demo.locator("[data-duck-note]");
+      const [first, ...others] = run.turnedDown;
+      await expect(demo.getByText(first.points[0])).toBeVisible();
+      for (const { what, points } of [...others, first]) {
         await demo.getByText(what).click();
         await expect(demo.locator(".points:visible")).toHaveCount(1);
         await expect(demo.getByText(points[0])).toBeVisible();
         expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
       }
+      await expect(duck).not.toBeInViewport();
+      await demo.getByText(first.what).click();
+      await expect(demo.locator(".points:visible")).toHaveCount(0);
+      await expect(duck).toBeInViewport({ ratio: 0.9 });
+      expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
     }
     await next.click();
     await next.click();

@@ -81,6 +81,19 @@ import Puzzle from "./scenes/Puzzle.astro";
   :global(html[data-lifted]) .stage :global(.title-mark) {
     opacity: 0;
   }
+  /* Its mark is drawn once it lands, as in the header. */
+  :global(html[data-js]:not([data-flying]))
+    .stage
+    :global(
+      [data-live]:not([data-wiping]) .title-mark:not([data-mark="dev"])::after
+    ) {
+    transition: clip-path var(--t2) var(--ease);
+  }
+  :global(html[data-flying])
+    .stage
+    :global(.title-mark:not([data-mark="dev"])::after) {
+    clip-path: inset(-1em 110% -1em -0.2em);
+  }
 
   .by {
     display: flex;
