@@ -1,6 +1,8 @@
 /* Every color, size and speed on the site. Light is the default. Dark is on when
-   <html data-theme="dark">, which only the visitor's own switch sets. */
-:root {
+   <html data-theme="dark">, which only the visitor's own switch sets. A picture of a
+   light screen takes `in-light` and keeps the light colors in both. */
+:root,
+.in-light {
   color-scheme: light;
 
   --paper: #f8f5ee;
@@ -38,7 +40,9 @@
   --unfurl-yellow: #e8bd1c;
   --unfurl-cream: #f6f1e7;
   --unfurl-ink: #231b14;
+}
 
+:root {
   --font-text: "Hanken Grotesk", system-ui, sans-serif;
   --font-display: "Young Serif", Georgia, serif;
   --font-mono:

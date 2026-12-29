@@ -124,7 +124,7 @@ const faces = [
                   database.
                 </p>
                 <p>The following are screenshots from the local build:</p>
-                <ol class="shots" role="list">
+                <ol class="shots in-light" role="list">
                   <li>
                     <svg viewBox="0 0 64 84" aria-hidden="true">
                       <path d="M10 14h28M10 28h44M10 38h44M10 48h30" />
@@ -515,6 +515,10 @@ const faces = [
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .shots li {
+    background: var(--raise);
+    color: var(--ink);
   }
   .shots svg {
     stroke-width: 3;
