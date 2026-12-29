@@ -45,7 +45,6 @@ test.describe("the title picker", () => {
 });
 
 test.describe("the title's flight to the header", () => {
-  const flying = "html[data-flying]";
   const landed = "html[data-lifted]:not([data-flying])";
   const home = "html:not([data-lifted]):not([data-flying])";
   const sizes = [
@@ -55,11 +54,15 @@ test.describe("the title's flight to the header", () => {
     { width: 1440, height: 900 },
   ];
 
-  /** Holds the flight still and steps through it: the closest any two words come. The boxes
-      are cut to the letters, and count as apart when they are clear of each other either
-      sideways or up and down. */
-  const closest = (page: Page) =>
-    page.evaluate(() => {
+  /** Scrolls to `y`, holds the flight still as it starts, and steps through it: the closest
+      any two words come. The boxes are cut to the letters, and count as apart when they are
+      clear of each other either sideways or up and down. All of it runs in the page, so a
+      slow machine can't miss the flight. */
+  const closest = (page: Page, y: number) =>
+    page.evaluate(async (y) => {
+      scrollTo(0, y);
+      while (!document.documentElement.hasAttribute("data-flying"))
+        await new Promise(requestAnimationFrame);
       const flights = document
         .getAnimations()
         .filter(
@@ -97,7 +100,7 @@ test.describe("the title's flight to the header", () => {
       }
       for (const flight of flights) flight.play();
       return { words: new Set(words.map(({ text }) => text)).size, gap };
-    });
+    }, y);
 
   for (const title of ["lead", "product"] as const)
     test(`no two words of ${title} touch, there or back`, async ({ page }) => {
@@ -109,9 +112,7 @@ test.describe("the title's flight to the header", () => {
           [60, landed],
           [0, home],
         ] as const) {
-          await page.evaluate((y) => scrollTo(0, y), y);
-          await expect(page.locator(flying)).toBeAttached();
-          const { words, gap } = await closest(page);
+          const { words, gap } = await closest(page, y);
           expect(words).toBe(title === "lead" ? 2 : 3);
           expect(gap, `${size.width} wide, to ${y}`).toBeGreaterThan(0);
           await expect(page.locator(end)).toBeAttached();
@@ -139,9 +140,12 @@ test.describe("the title's flight to the header", () => {
     page,
   }) => {
     await page.goto("/?t=lead");
-    await page.evaluate(() => scrollTo(0, 60));
-    await expect(page.locator(flying)).toBeAttached();
-    await page.evaluate(() => scrollTo(0, 0));
+    await page.evaluate(async () => {
+      scrollTo(0, 60);
+      while (!document.documentElement.hasAttribute("data-flying"))
+        await new Promise(requestAnimationFrame);
+      scrollTo(0, 0);
+    });
     await expect(page.locator(home)).toBeAttached();
     await expect(page.locator("body > div[aria-hidden] > span")).toHaveCount(0);
   });
