@@ -96,11 +96,11 @@ interface Skill {
   does: string;
   /** It has a page in JStack. */
   open?: boolean;
-  /** Where else on the site it's shown at work. */
+  /** Where else on the site it's shown at work. The text is HTML. */
   seen?: { text: string; href: string };
 }
 
-/** The workflows John built. Each is one tab, and Skills.astro has a made-up chat for
+/** The workflows John built. Each is one tab, and Skills.astro has an example chat for
     each. The words follow the skill files themselves, so read those before a rewrite. */
 export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
   {
@@ -130,7 +130,10 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       {
         name: "figjam-review",
         does: "Puts screenshots from local and staging on a FigJam board, reads the designer's comments where they're pinned, makes the changes, and shoots the screens again.",
-        seen: { text: "See how a review goes", href: "/#design-review" },
+        seen: {
+          text: "Check out a <span>/figjam-review</span> example",
+          href: "/#design-review",
+        },
       },
     ],
   },

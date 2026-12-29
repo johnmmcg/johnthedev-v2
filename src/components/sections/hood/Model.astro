@@ -2,7 +2,7 @@
 /* The card around each model, with the note that says it is an illustration. Give the line
    that explains the next step class="why" and the row of buttons class="actions". Those need
    script, so they hide without it. */
-import Simulation from "../../ui/Simulation.astro";
+import Example from "../../ui/Example.astro";
 
 interface Props {
   note: string;
@@ -14,7 +14,7 @@ const { note, class: className } = Astro.props;
 <figure class:list={["model", "on-raise", className]}>
   <slot />
   <figcaption>
-    <Simulation label="Illustration">{note}</Simulation>
+    <Example label="Example">{note}</Example>
   </figcaption>
 </figure>
 

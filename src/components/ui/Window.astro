@@ -1,13 +1,24 @@
 ---
 /* A card drawn as an app window: a title, a small note on the right, and whatever the
    slot holds. */
+import Example from "./Example.astro";
+
 interface Props {
   title: string;
   note?: string;
+  /** What it is an example of, in place of a note. */
+  example?: string;
   level?: 3 | 4;
   class?: string;
 }
-const { title, note, level = 3, class: className, ...rest } = Astro.props;
+const {
+  title,
+  note,
+  example,
+  level = 3,
+  class: className,
+  ...rest
+} = Astro.props;
 const Heading = `h${level}` as const;
 ---
 
@@ -15,6 +26,7 @@ const Heading = `h${level}` as const;
   <div class="top">
     <Heading class="title">{title}</Heading>
     {note && <p class="note">{note}</p>}
+    {example && <Example icon="chat" label={example} />}
   </div>
   <slot />
 </div>
