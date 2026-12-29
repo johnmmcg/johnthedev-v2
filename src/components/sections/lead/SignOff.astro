@@ -51,19 +51,28 @@ const numbers = [
           <circle cx="22" cy="22" r="22"></circle>
           <path d={icon}></path>
         </svg>
-        <b>{name}</b>
-        <span>{example}</span>
+        <p>
+          <b>{name}</b>
+          <span>{example}</span>
+        </p>
       </li>
     ))}
   </ul>
   <div class="team">
     <TeamDucks />
-    <b class="stamped">Signed off</b>
+    <b class="approved">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="21" height="21" rx="6"></rect>
+        <path d="M7 12.5l3.5 3.5L17 8.5"></path>
+      </svg>
+      Approved!
+    </b>
   </div>
 </figure>
 
 <style>
   figure {
+    container-type: inline-size;
     align-self: start;
     padding: 1.25rem;
     border-radius: 1.375rem;
@@ -148,24 +157,27 @@ const numbers = [
     white-space: nowrap;
   }
 
+  /* A list on a phone, and three across where each name and example fits on one line. */
   .numbers {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+    gap: 0.75rem;
     margin-top: 1.125rem;
   }
   .numbers li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    line-height: 1.3;
+  }
+  .numbers p {
     display: grid;
-    align-content: start;
-    justify-items: center;
+  }
+  .numbers span {
     font-size: var(--text-0);
-    line-height: 1.25;
-    text-align: center;
-    text-wrap: balance;
   }
   .numbers svg {
+    flex: none;
     width: 2.75rem;
-    margin-bottom: 0.4375rem;
     fill: var(--field-lead);
   }
   .numbers li:nth-child(2) svg {
@@ -182,28 +194,56 @@ const numbers = [
     stroke-linejoin: round;
   }
 
-  /* The team stands on the line you sign on. */
+  /* The team stands on what they agreed to. */
   .team {
     display: grid;
-    grid-template-columns: minmax(0, 21rem) auto;
-    align-items: end;
-    justify-content: space-between;
-    gap: clamp(0.5rem, 2vw, 1.25rem);
-    margin-top: 1.125rem;
-    border-bottom: 2px solid var(--ink);
+    justify-items: center;
+    margin-top: 1.25rem;
   }
-  .stamped {
-    margin-bottom: 0.75rem;
-    padding: 0.2em 0.45em;
-    border: 0.125em solid;
-    border-radius: 0.375em;
-    color: var(--accent-designer);
+  .team :global(.ducks) {
+    width: 100%;
+    max-width: 23rem;
+  }
+  .approved {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.875rem;
+    background: var(--field-lead);
+    color: var(--on-field);
     font-family: var(--font-display);
-    font-size: clamp(0.9375rem, 0.5rem + 2vw, 1.375rem);
+    font-size: var(--text-2);
     font-weight: 400;
-    line-height: 1.15;
-    white-space: nowrap;
-    rotate: -7deg;
+    line-height: 1.2;
+  }
+  .approved svg {
+    width: 1.5rem;
+    fill: var(--on-field-paper);
+    stroke: var(--on-field);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .approved path {
+    fill: none;
+    stroke-width: 3;
+  }
+  @container (min-width: 28rem) {
+    .numbers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .numbers li {
+      display: grid;
+      gap: 0.4375rem;
+      justify-items: center;
+      text-align: center;
+      white-space: nowrap;
+    }
   }
   @media (min-width: 60rem) {
     figure {

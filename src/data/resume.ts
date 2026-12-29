@@ -103,7 +103,7 @@ export const stops: Stop[] = [
       "Designed one shared set of funnel events that works across two enrollment systems, each on its own stack. My team improved it, and built most of it.",
       "One of four core members who built the design system Greenlight's apps share, including a Rails wrapper that gives every API response the same shape.",
       "Built a staging tool that lets teammates demo and test the core enrollment flow without affecting real renters.",
-      "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, a skill that makes the document my team agrees on before a test starts. I also walked a backend engineer through how my team works, and they built, measured, and shipped a change to an enrollment question.",
+      "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, an agent skill that makes the document my team agrees on before a test starts. I also walked a backend engineer through how my team works, and they built, measured, and shipped a change to an enrollment question.",
       "Plan and launch major new products with VPs and attorneys outside my department, across legal, compliance, and underwriting, from scoping to the staged rollout.",
       "The staff engineer oversees claims with my support, while I focus on underwriting and enrollment. The two senior engineers have taken on more features and projects, and the designer ships some changes on their own with AI agents.",
       "Serve on call. I set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors. When emails fail, I resend them with scripts that start with a dry run.",
