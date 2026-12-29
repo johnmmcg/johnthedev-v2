@@ -1,120 +1,78 @@
-/* Plays the line of music over John's head. Each note lights up as it sounds, he changes
-   with every bar, and it ends the way a perfect board does in the game. */
-import { Timers } from "../../../lib/demo";
-import { play, type Note } from "../../../lib/imprint";
+/* Plays the line of music over John's head. Each note bounces as it is heard: the sound's
+   own clock moves the picture, so the two can't drift apart. */
+import { play, type Note, type Playing } from "../../../lib/imprint";
 
 /** Seconds a beat lasts. */
 const BEAT = 0.3;
-const BAR = 4;
+/** Beats in a chain, as the game plays it. Two bars, and all a phone shows at once. */
 const CHAIN = 8;
-/* What the game plays for a perfect board: pitch and beat. It waits a moment first. */
-const HOLD = 0.8;
-const FLOURISH = [
-  [0, 0],
-  [7, 0.25],
-  [16, 0.5],
-  [19, 0.75],
-  [12, 1.5],
-];
-type Pose = "joy" | "cue" | "hold" | "finale";
 
 function start(scene: HTMLElement) {
   const button = scene.querySelector<HTMLElement>("[data-play]")!;
-  const score = scene.querySelector<HTMLElement>(".score")!;
-  const john = scene.querySelector<HTMLElement>("[data-pose]")!;
-  const heads = [...scene.querySelectorAll<SVGElement>("[data-note]")];
-  const lights = [...scene.querySelectorAll("[data-light]")];
-  /* The agents' heads are drawn after all the black ones, and the lights as they sound. */
-  heads.sort((a, b) => Number(a.dataset.beat) - Number(b.dataset.beat));
-  const beats = heads.map((head) => Number(head.dataset.beat));
-  const end = Math.ceil(beats.at(-1)!);
+  /* The black notes and the agents, in the order they sound. */
+  const heads = [...scene.querySelectorAll<SVGElement>("[data-note]")].sort(
+    (a, b) => Number(a.dataset.beat) - Number(b.dataset.beat),
+  );
+  const line: Note[] = heads.map(({ dataset }, i) => ({
+    pitch: Number(dataset.note),
+    at: Number(dataset.beat) * BEAT,
+    loud: Number(dataset.loud),
+    // The game holds the fourth link of a chain, and here the last note rings out.
+    long: Number(dataset.beat) % CHAIN === 3 || i === heads.length - 1,
+  }));
+  const end = line.at(-1)!.at + 0.7;
 
-  const timers = new Timers();
-  let stop: (() => void) | undefined;
-  /** Goes up with every press, so one that is still starting knows it is out of date. */
-  let turn = 0;
+  let music: Playing | undefined;
+  let playing = false;
+  let starting = false;
+  let frame = 0;
 
-  const pose = (name: Pose) => (john.dataset.pose = name);
-  const near = () => scene.toggleAttribute("data-near", true);
-  const light = (i: number, on: boolean) => {
-    heads[i].toggleAttribute("data-lit", on);
-    lights[i].toggleAttribute("data-lit", on);
-  };
-  function rest() {
-    turn++;
-    timers.clear();
-    stop?.();
-    stop = undefined;
-    heads.forEach((_, i) => light(i, false));
-    scene.removeAttribute("data-playing");
-    scene.removeAttribute("data-second");
-    button.setAttribute("aria-label", "Play the music");
-  }
-
-  async function begin() {
-    rest();
-    const mine = turn;
-    near();
-    pose("joy");
-    scene.toggleAttribute("data-playing", true);
-    button.setAttribute("aria-label", "Stop the music");
-
-    const line: Note[] = heads.map(({ dataset }, i) => ({
-      pitch: Number(dataset.note),
-      at: beats[i] * BEAT,
-      loud: Number(dataset.loud),
-      // The game leans on the fourth link of a chain.
-      long: beats[i] % CHAIN === 3,
-    }));
-    const close = (end + HOLD - 1) * BEAT;
-    const flourish = FLOURISH.map(([pitch, beat], i) => ({
-      pitch,
-      at: close + beat * BEAT,
-      loud: 0.9,
-      long: i === FLOURISH.length - 1,
-    }));
-    const halt = await play([...line, ...flourish]);
-    if (mine !== turn) return halt();
-    stop = halt;
-
-    line.forEach(({ at }, i) => {
-      timers.after(at * 1000, () => light(i, true));
-      timers.after((at + BEAT * 0.8) * 1000, () => light(i, false));
-    });
-    for (let beat = BAR; beat < end; beat += BAR) {
-      timers.after(beat * BEAT * 1000, () =>
-        pose((beat / BAR) % 2 ? "cue" : "joy"),
-      );
-    }
-    /* It turns as the last note before it fades, so the next one is there in time. */
-    timers.after((2 * BAR - 0.4) * BEAT * 1000, () =>
-      scene.toggleAttribute("data-second", true),
+  function show(on: boolean) {
+    playing = on;
+    scene.toggleAttribute("data-playing", on);
+    button.setAttribute(
+      "aria-label",
+      on ? "Pause the music" : "Play the music",
     );
-    timers.after(close * 1000, () => {
-      pose("finale");
-      heads.forEach((_, i) => light(i, true));
-    });
-    timers.after((close + 1.5 * BEAT + 1.2) * 1000, () => {
-      rest();
-      pose("joy");
-    });
   }
 
-  function press() {
-    if (!scene.hasAttribute("data-playing")) return void begin();
-    rest();
-    pose("hold");
-    timers.after(1100, () => pose("joy"));
+  function follow() {
+    const now = music!.heard();
+    line.forEach(({ at }, i) =>
+      heads[i].toggleAttribute("data-lit", now >= at && now < at + 0.4),
+    );
+    // It turns as the last note before it fades, so the next one is there in time.
+    scene.toggleAttribute("data-second", now > (CHAIN - 0.4) * BEAT);
+    if (now < end) frame = requestAnimationFrame(follow);
+    else {
+      scene.removeAttribute("data-second");
+      void music!.end();
+      music = undefined;
+      show(false);
+    }
   }
 
-  button.addEventListener("click", press);
-  score.addEventListener("click", press);
-  scene.addEventListener("pointerenter", near);
-  button.addEventListener("focus", near);
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting || !scene.hasAttribute("data-playing")) return;
-    rest();
-    pose("joy");
+  async function go() {
+    show(true);
+    if (starting) return;
+    starting = true;
+    if (music) await music.resume();
+    else music = await play(line);
+    starting = false;
+    // Someone may have paused it while it was starting.
+    if (!playing) return void music.pause();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(follow);
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    show(false);
+    void music?.pause();
+  }
+
+  button.addEventListener("click", () => (playing ? pause() : void go()));
+  new IntersectionObserver((entries) => {
+    if (playing && !entries.at(-1)!.isIntersecting) pause();
   }).observe(scene);
 }
 

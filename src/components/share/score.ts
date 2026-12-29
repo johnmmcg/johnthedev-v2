@@ -68,7 +68,7 @@ type Layout = {
   step: number;
   /** The extra room a bar line gets, if there are bar lines. */
   barRoom?: number;
-  /** Each head says what to play, and has a light behind it (lib/imprint.ts). */
+  /** Each note is its own group that says what to play (sections/ai/conducting.ts). */
   plays?: boolean;
 };
 
@@ -95,7 +95,6 @@ function engrave(layout: Layout) {
     `<path fill="none" stroke="${ink}" stroke-width="${n(width * GAP)}" d="${d}"/>`;
   let out = glyph("clef", clef, 2);
   let marks = "";
-  let lights = "";
   let count = 0;
   let beats = 0;
 
@@ -104,25 +103,17 @@ function engrave(layout: Layout) {
   function beam(beat: Beat) {
     const notes = beat.map((note, k) => ({ ...note, x: middle + k * step }));
     middle += beat.length * step;
-    notes.forEach(({ at, by, x }, k) => {
+    const heads = notes.map(({ at, by, x }) => {
       const half = by ? MARK : HEAD / 2;
       /* Middle C stands on a short line of its own, under the staff. */
       if (at === -2) {
         const reach = (half + 0.4) * GAP;
         out += bold(`M${n(x - reach)} ${n(y(at))}H${n(x + reach)}`, 0.16);
       }
-      let head = by
+      return by
         ? agentHead(by, x, y(at), 2 * MARK * GAP, `r${count++}${by}`)
         : glyph("black", x - half * GAP, at);
-      if (plays) {
-        const when = beats + k / notes.length;
-        head = `<g data-note="${pitch(at)}" data-beat="${when}" data-loud="${loud(beats, k > 0)}">${head}</g>`;
-        lights += `<circle data-light cx="${n(x)}" cy="${n(y(at))}" r="${n((half + 0.55) * GAP)}"/>`;
-      }
-      if (by) marks += head;
-      else out += head;
     });
-    beats++;
     /* The note farthest from the middle line says which way the stems go. */
     const far = notes.reduce((a, b) =>
       Math.abs(b.at - 4) > Math.abs(a.at - 4) ? b : a,
@@ -138,12 +129,24 @@ function engrave(layout: Layout) {
       const side = by ? SIDE[by] * MARK : (HEAD - THIN) / 2;
       return x - way * side * GAP;
     });
-    notes.forEach((note, k) => {
-      out += bold(
-        `M${n(stems[k])} ${n(y(note.at) + way * (note.by ? 0 : 0.17) * GAP)}V${n(end)}`,
+    notes.forEach(({ at, by, x }, k) => {
+      const stem = bold(
+        `M${n(stems[k])} ${n(y(at) + way * (by ? 0 : 0.17) * GAP)}V${n(end)}`,
         THIN,
       );
+      if (!plays) {
+        out += stem;
+        if (by) marks += heads[k];
+        else out += heads[k];
+        return;
+      }
+      /* A note under a beam leaves its stem behind when it bounces. */
+      const alone = notes.length === 1;
+      if (!alone) out += stem;
+      const when = beats + k / notes.length;
+      marks += `<g fill="${INK}" style="transform-origin:${n(x)}px ${n(y(at))}px" data-note="${pitch(at)}" data-beat="${when}" data-loud="${loud(beats, k > 0)}">${alone ? stem : ""}${heads[k]}</g>`;
     });
+    beats++;
     if (stems.length > 1) {
       const half = (THIN / 2) * GAP;
       out += `<path d="M${n(stems[0] - half)} ${n(end)}H${n(stems[1] + half)}v${n(-way * 0.5 * GAP)}H${n(stems[0] - half)}z"/>`;
@@ -161,7 +164,7 @@ function engrave(layout: Layout) {
   const lines = [0, 1, 2, 3, 4]
     .map((i) => `M-10 ${top + i * GAP}H${wide + 10}`)
     .join("");
-  return `${lights}<path fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="${n(THIN * GAP)}" d="${lines}"/><g fill="${INK}">${out}</g>${marks}`;
+  return `<path fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="${n(THIN * GAP)}" d="${lines}"/><g fill="${INK}">${out}</g>${marks}`;
 }
 
 /** The back of the AI card, 840 by 386. The staff crosses it from edge to edge. */

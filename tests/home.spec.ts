@@ -178,29 +178,49 @@ test("one press of the duck is one squeak", async ({ page }) => {
   expect(await count()).toBe(2);
 });
 
-test("the line of music plays, stops, and ends on its own", async ({
+test("the line of music plays, pauses, and ends on its own", async ({
   page,
 }) => {
   await page.goto("/");
   const scene = page.locator("[data-conducting]");
-  const john = scene.locator("[data-pose]");
+  const play = scene.getByRole("button", { name: "Play the music" });
+  const pause = scene.getByRole("button", { name: "Pause the music" });
+  // A note's bounce is too short to catch from out here, so the page keeps count.
+  await scene.evaluate((el) => {
+    const bounced: string[] = [];
+    new MutationObserver((all) => {
+      for (const { target } of all) {
+        const note = target as SVGElement;
+        if (note.hasAttribute("data-lit")) bounced.push(note.dataset.beat!);
+      }
+    }).observe(el, { subtree: true, attributeFilter: ["data-lit"] });
+    Object.assign(window, { bounced });
+  });
+  const bounced = () =>
+    page.evaluate(() => (window as unknown as { bounced: string[] }).bounced);
   await scene.scrollIntoViewIfNeeded();
-  await scene.hover();
 
-  await scene.getByRole("button", { name: "Play the music" }).click();
-  await expect(scene.locator("[data-note][data-lit]").first()).toBeVisible();
-  await expect(john).toHaveAttribute("data-pose", "cue");
-  await scene.getByRole("button", { name: "Stop the music" }).click();
-  await expect(john).toHaveAttribute("data-pose", "hold");
+  await play.click();
+  await expect.poll(async () => (await bounced()).length).toBeGreaterThan(1);
+  await pause.click();
+  await expect(play).toBeVisible();
+  const before = (await bounced()).length;
+  await page.waitForTimeout(700);
+  expect(await bounced()).toHaveLength(before);
+
+  // It goes on from there, and every note bounces once, in order.
+  await play.click();
+  await expect(pause).toBeVisible();
+  await expect(play).toBeVisible({ timeout: 12_000 });
+  const all = await scene
+    .locator("[data-note]")
+    .evaluateAll((notes) =>
+      notes
+        .map((note) => (note as SVGElement).dataset.beat!)
+        .sort((a, b) => Number(a) - Number(b)),
+    );
+  expect(await bounced()).toEqual(all);
   await expect(scene.locator("[data-lit]")).toHaveCount(0);
-  await expect(john).toHaveAttribute("data-pose", "joy");
-
-  await scene.getByRole("button", { name: "Play the music" }).click();
-  await expect(john).toHaveAttribute("data-pose", "finale", { timeout: 9000 });
-  await expect(
-    scene.getByRole("button", { name: "Play the music" }),
-  ).toBeVisible();
-  await expect(john).toHaveAttribute("data-pose", "joy");
 });
 
 test("the fold demo's one button leads to the end", async ({ page }) => {

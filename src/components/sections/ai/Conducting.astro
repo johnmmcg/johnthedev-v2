@@ -1,7 +1,4 @@
 ---
-import cue from "../../../assets/drawings/ai/cue.webp";
-import finale from "../../../assets/drawings/ai/finale.webp";
-import hold from "../../../assets/drawings/ai/hold.webp";
 import joy from "../../../assets/drawings/ai/joy.webp";
 import { longScore, SCORE } from "../../share/score";
 import Drawing from "../../ui/Drawing.astro";
@@ -10,12 +7,7 @@ import Drawing from "../../ui/Drawing.astro";
    works with (share/score.ts). The staff runs off both sides of the band, and on a laptop
    it starts beside the words. A phone has room for the first two of its four bars.
 
-   It plays (conducting.ts): each note lights up as it sounds, and John goes with it. */
-const size = {
-  sizes: "(min-width: 60rem) 440px, 300px",
-  widths: [300, 440, 600, 840],
-};
-const others = { cue, hold, finale };
+   It plays (conducting.ts), and each note bounces as it sounds. */
 ---
 
 <div
@@ -30,33 +22,25 @@ const others = { cue, hold, finale };
       set:html={longScore()}
     />
   </div>
-  <div class="under">
-    <button
-      class="stamp play"
-      type="button"
-      aria-label="Play the music"
-      data-play
-    >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path class="go" d="M5 3.2v9.6L12.8 8z"></path>
-        <path class="halt" d="M4 4h8v8H4z"></path>
-      </svg>
-    </button>
-  </div>
-  <div class="john" data-pose="joy">
+  <div class="john">
     <Drawing
       src={joy}
       alt="A drawing of John conducting with a baton, eyes closed and smiling. Over his head runs a line of sheet music, and some of its notes are the marks of Claude, OpenAI, and Gemini."
-      class="joy"
-      {...size}
+      sizes="(min-width: 60rem) 440px, 300px"
+      widths={[300, 440, 600, 840]}
     />
-    {/* They only load once someone comes near the music. */}
-    <div class="others" aria-hidden="true">
-      {Object.entries(others).map(([name, src]) => (
-        <Drawing src={src} alt="" class={name} {...size} />
-      ))}
-    </div>
   </div>
+  <button
+    class="stamp play"
+    type="button"
+    aria-label="Play the music"
+    data-play
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path class="go" d="M5 3.2v9.6L12.8 8z"></path>
+      <path class="halt" d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z"></path>
+    </svg>
+  </button>
 </div>
 
 <script>
@@ -64,6 +48,9 @@ const others = { cue, hold, finale };
 </script>
 
 <style>
+  .scene {
+    position: relative;
+  }
   .score {
     margin-inline: calc(-1 * var(--in));
     overflow: clip;
@@ -73,53 +60,54 @@ const others = { cue, hold, finale };
     width: calc(100% * var(--half));
     transition: transform var(--t3) var(--ease);
   }
-  /* A note as it sounds. */
-  .score :global(:is([data-note], [data-light])) {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      transform var(--t2) var(--ease),
-      opacity var(--t2) var(--ease);
+  /* A note as it sounds: a small hop that lands with a little give. */
+  @media (prefers-reduced-motion: no-preference) {
+    .score :global([data-note][data-lit]) {
+      animation: bounce 380ms both;
+    }
   }
-  .score :global([data-light]) {
-    fill: var(--c-stamp);
-    opacity: 0;
-    transform: scale(0.5);
+  @keyframes bounce {
+    0% {
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+    }
+    30% {
+      transform: translateY(-13px) scale(1.2);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: translateY(2px) scale(1.05, 0.93);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
   }
-  .score :global([data-light][data-lit]) {
-    opacity: 1;
-    transform: none;
-    transition-duration: 60ms;
-  }
-  .score :global([data-note][data-lit]) {
-    transform: scale(1.14);
-    transition-duration: 60ms;
+  /* Without motion it only grows while it sounds. */
+  @media (prefers-reduced-motion: reduce) {
+    .score :global([data-note][data-lit]) {
+      transform: scale(1.2);
+    }
   }
 
-  /* Under the end of the staff, clear of his hands. It takes no room of its own. */
-  .under {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: flex-end;
-    height: 0;
-  }
+  /* In the open beside him, well under the notes. */
   .play {
     --face: var(--on-field-paper);
     --reach: var(--c-stamp);
     --edge-ink: var(--on-field);
+    position: absolute;
+    right: 0;
+    bottom: 32%;
     display: grid;
     place-items: center;
-    flex: none;
     width: 2.75rem;
     height: 2.75rem;
     color: var(--on-field);
   }
   .play svg {
-    width: 1.25rem;
+    width: 1.375rem;
     fill: currentColor;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: 1.25;
     stroke-linejoin: round;
   }
   .halt,
@@ -128,21 +116,6 @@ const others = { cue, hold, finale };
   }
   [data-playing] .halt {
     display: block;
-  }
-  @media (hover: hover) {
-    .play {
-      opacity: 0;
-      transition:
-        var(--stamp-moves),
-        opacity var(--t1) var(--ease);
-    }
-    .scene:is(:hover, [data-playing]) .play,
-    .play:focus-visible {
-      opacity: 1;
-    }
-    .score {
-      cursor: pointer;
-    }
   }
   :global(html:not([data-js])) .play {
     display: none;
@@ -157,26 +130,6 @@ const others = { cue, hold, finale };
   }
   .john :global(img) {
     width: 100%;
-    transition: opacity var(--t1) ease-out;
-  }
-  .others {
-    display: none;
-  }
-  [data-near] .others {
-    display: block;
-  }
-  .others :global(img) {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-  }
-  [data-pose="cue"] :global(.cue),
-  [data-pose="hold"] :global(.hold),
-  [data-pose="finale"] :global(.finale) {
-    opacity: 1;
-  }
-  .john:not([data-pose="joy"]) :global(.joy) {
-    opacity: 0;
   }
 
   /* A phone turns to the last two bars once it has played the first two. */
@@ -193,6 +146,9 @@ const others = { cue, hold, finale };
   @media (min-width: 60rem) {
     .score {
       margin-left: 0;
+    }
+    .play {
+      bottom: 52%;
     }
     .john {
       width: min(80%, 27.5rem);
