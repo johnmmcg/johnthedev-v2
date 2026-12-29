@@ -5,21 +5,11 @@ import { links } from "../../data/site";
 /* How unfurl's slowest requests got faster. The numbers are from December 2026, so the
    page keeps its date instead of being updated. */
 
-/** One square is one file, 49 to a row, so both pictures are at the same scale. */
-const across = 49;
-const loads = [
-  { files: 1274, when: "before" },
-  { files: 69, when: "after" },
-].map(({ files, when }) => {
-  const full = Math.floor(files / across);
-  const left = files % across;
-  return {
-    files: files.toLocaleString("en-US"),
-    when,
-    rows: Math.ceil(files / across),
-    path: `M0 0H${across}V${full}${left ? `H${left}V${full + 1}` : ""}H0Z`,
-  };
-});
+/** What's left after the fix, as a share of what it was. */
+const drops = [
+  { what: "files for a fresh server to read", less: "95% fewer", left: 5 },
+  { what: "time to its first answer", less: "86% less", left: 14 },
+];
 ---
 
 <Page
@@ -46,76 +36,60 @@ const loads = [
     were the unlucky one, you felt it.
   </p>
 
-  <h2>Who found it</h2>
-  <p>
-    I noticed it by playing my own game. On December 4, I opened the board and
-    my score was missing. A moment later, it popped in. It’s a tiny thing, and I
-    can’t leave tiny things like that alone.
-  </p>
-  <p>
-    I asked the AI agent I work with to fix it, and it handed the job to a
-    second agent. That one found the mismatch: the board gave up on scores after
-    4 seconds, and the server sometimes took 5 to 6.
-  </p>
-  <p>
-    The first fix was to have the board wait 8 seconds instead. It was built and
-    tested, and it would have filled in my score. But that’s just waiting more
-    patiently for something slow. I asked why it should ever take that long.
-  </p>
-  <p>
-    A third agent went looking for those seconds, found the cause, and wrote the
-    real fix. So the agents get credit for the digging and the code. I noticed
-    it, questioned the first fix, and approved the second.
-  </p>
+  <h2>Who did what</h2>
+  <ul>
+    <li>
+      <b>I noticed it.</b> On December 4, I opened the board and my score was
+      missing. A moment later, it popped in. I can’t leave tiny things like that
+      alone, so I asked the AI agent I work with to fix it.
+    </li>
+    <li>
+      <b>An agent raised the limit.</b> The board gave up on scores after 4
+      seconds, and the server sometimes took 5 to 6. So the first fix let it
+      wait for 8.
+    </li>
+    <li>
+      <b>Another agent dug deeper.</b> It went looking for where those seconds
+      were going, and had the cause and a fix ready that same night.
+    </li>
+    <li>
+      <b>I made the call.</b> The next morning, I turned down the longer wait.
+      That’s just waiting more patiently for something slow. I approved the real
+      fix, and asked for one quick request instead of several in a row.
+    </li>
+    <li>
+      <b>Agents built that too.</b> It was in by the afternoon.
+    </li>
+  </ul>
 
   <h2>The cause</h2>
   <p>
-    The code for sign-in, the database, and error tracking sat in about 1,270
-    separate files. A fresh server had to find and read them one by one before
-    it could answer anything. That’s a lot of homework just to say hi.
+    Two things added up. The first was the cold start. The code for sign-in, the
+    database, and error tracking sat in lots of small, separate files, and a
+    fresh server had to find and read them one by one before it could answer
+    anything. That’s a lot of homework just to say hi.
   </p>
-  <figure>
-    {loads.map(({ files, when, rows, path }) => (
-      <div>
-        <p>
-          <b>{files}</b> files {when}
-        </p>
-        <svg viewBox={`0 0 ${across} ${rows}`} aria-hidden="true">
-          <defs>
-            <pattern
-              id={`files-${when}`}
-              width="1"
-              height="1"
-              patternUnits="userSpaceOnUse"
-            >
-              <rect width="0.75" height="0.75" />
-            </pattern>
-          </defs>
-          <path d={path} fill={`url(#files-${when})`} />
-        </svg>
-      </div>
-    ))}
-    <figcaption>
-      Each square is one file a fresh server reads before its first answer,
-      counted on my Mac.
-    </figcaption>
-  </figure>
+  <p>
+    The second was a line. The board asked for the puzzle, waited for it, and
+    only then asked for your scores. Each request in that line was another
+    chance to meet a sleeping server.
+  </p>
 
   <h2>What it wasn’t</h2>
   <p>Four fair guesses, and what ruled each one out.</p>
   <ul>
     <li>
       <b>A timeout.</b> That would add the same wait every time. This wait grew
-      with the files: up to 3.7 seconds for the home page’s 396, and 5 to 6 for
-      about 1,270.
+      with the files. The home page needs about a third as many, and it never
+      took more than 3.7 seconds.
     </li>
     <li>
       <b>The database.</b> A page that doesn’t exist never asks it for anything,
       and one still took 5.9 seconds.
     </li>
     <li>
-      <b>Error tracking.</b> The home page loads the same 228 files of it, and
-      stayed at 3.7 seconds or less.
+      <b>Error tracking.</b> The home page loads all the same error tracking
+      code, and it stayed at 3.7 seconds or less.
     </li>
     <li>
       <b>The size of the server.</b> It’s about 15 MB, small for a function on
@@ -125,25 +99,45 @@ const loads = [
 
   <h2>The fix</h2>
   <p>
-    The build now packs that code in with the game’s own, so a fresh server
-    reads 69 files instead. It also uses a lighter version of the database
-    client. On my Mac, the first request to a fresh server went from 815
-    milliseconds to 113, the middle of seven runs each.
+    <b>Pack the files.</b> The build now packs that code in with the game’s own,
+    so a fresh server has 95% fewer files to read. It also uses a lighter
+    version of the database client.
+  </p>
+  <figure>
+    {drops.map(({ what, less, left }) => (
+      <div>
+        <p>
+          <b>{less}</b> {what}
+        </p>
+        <div class="bar" aria-hidden="true">
+          <span style={`width: ${left}%`} />
+        </div>
+      </div>
+    ))}
+    <figcaption>
+      The solid part is what’s left. Measured on my Mac, and the time is the
+      middle of seven runs before and after.
+    </figcaption>
+  </figure>
+  <p>
+    That took two lines of settings, one changed import, and an update to the
+    script that checks licenses. I love a small change that does a lot. There’s
+    one catch: a package that reads files sitting next to its own code could
+    break once it’s packed. None does today.
   </p>
   <p>
-    All of that took two lines of settings, one changed import, and an update to
-    the script that checks licenses. I love a small change that does a lot.
-  </p>
-  <p>
-    There’s one catch. A package that reads files sitting next to its own code
-    could break once it’s packed. None does today.
+    <b>Ask once.</b> The board now gets your scores in a single request, sent at
+    the same time as the one for the puzzle. On my Mac, with a phone’s delay
+    added, a signed-in board loads in 72% less time, down from 885 milliseconds
+    to 244. If you’ve never played, there are no scores to look up, so it
+    doesn’t ask.
   </p>
 
   <h2>Before and after</h2>
   <p>
-    These cover every route that reads the sign-in session, in production. I
-    wish both had been measured the same way, but they weren’t, so here’s what
-    each one counts.
+    The slowest requests now take about 60% less time. These numbers cover every
+    route that reads the sign-in session, in production. I wish both had been
+    measured the same way, but they weren’t, so here’s what each one counts.
   </p>
   <dl>
     <div>
@@ -178,20 +172,10 @@ const loads = [
   </p>
   <ul>
     <li>
-      <b>Scores come sooner.</b> The board used to ask for the puzzle, wait for
-      it, and only then ask for your scores. Now it asks for both at once. On my
-      Mac, with a phone’s delay added, a signed-in board went from 885
-      milliseconds to 244.
-    </li>
-    <li>
-      <b>New players skip a step.</b> If you’ve never played, there are no
-      scores to look up, so the board doesn’t ask anymore.
-    </li>
-    <li>
       <b>A first visit is quicker.</b> With the server sorted, I had the agents
-      time what a new player waits for. The board needed 124 downloads before it
-      could show. Five fixes later, it needed 33. On a slow phone connection,
-      that took the wait from 4.3 seconds to 2.3.
+      time what a new player waits for. Five fixes later, the board needs 73%
+      fewer downloads before it can show. On a slow phone connection, that cut
+      the wait by 47%, from 4.3 seconds to 2.3.
     </li>
     <li>
       <b>A missing credit turned up.</b> The updated license check found an open
@@ -207,8 +191,8 @@ const loads = [
   <p>
     A fresh start still takes 1.4 to 2 seconds. Most of that is probably Netlify
     starting the server, but that’s an estimate, because the logs don’t time
-    that part. The two halves of the fix went out together, so I can’t tell you
-    which one deserves more of the credit.
+    that part. The packed files and the lighter database client went out
+    together, so I can’t tell you which one deserves more of the credit.
   </p>
   <p>
     We stopped here because it landed in the 1 to 2 seconds we expected, and
@@ -242,13 +226,15 @@ const loads = [
     font-weight: 400;
     font-variant-numeric: lining-nums;
   }
-  /* A whole number of pixels to a square, so every gap comes out the same. */
-  svg {
-    display: block;
-    width: 100%;
-    width: round(down, 100%, 49px);
+  .bar {
+    height: 0.75rem;
     margin-top: 0.5rem;
-    fill: var(--accent-dev);
+    background: color-mix(in srgb, var(--accent-dev) 22%, transparent);
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent-dev);
   }
   figcaption {
     color: var(--mute);

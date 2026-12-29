@@ -139,10 +139,23 @@ const marks = {
               )}
               {id === "call" && (
                 <ul class="turned" role="list">
-                  {run.turnedDown.map(({ what, why }) => (
+                  {run.turnedDown.map(({ what, points }, i) => (
                     <li>
-                      <h5>{what}</h5>
-                      <p set:html={why} />
+                      <h5>
+                        <label>
+                          <input
+                            type="radio"
+                            name="turned-down"
+                            checked={i === 0}
+                          />
+                          {what}
+                        </label>
+                      </h5>
+                      <ul class="points" role="list">
+                        {points.map((point) => (
+                          <li set:html={point} />
+                        ))}
+                      </ul>
                     </li>
                   ))}
                 </ul>
@@ -193,6 +206,7 @@ const marks = {
 <style>
   .demo {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 1rem;
     padding: 0.375rem;
     border-radius: 1.375rem;
@@ -226,7 +240,7 @@ const marks = {
      the size and nothing moves between them. The new one fades in over the last. */
   .steps {
     display: grid;
-    grid-template-rows: auto 1fr auto auto;
+    grid-template: auto 1fr auto auto / minmax(0, 1fr);
     min-width: 0;
   }
   .step {
@@ -402,14 +416,26 @@ const marks = {
     line-height: 1.35;
     text-wrap: pretty;
   }
-  .turned li {
+  .turned > li {
     padding-block: 0.625rem;
   }
-  .turned li + li {
+  .turned > li + li {
     border-top: 1.5px solid color-mix(in srgb, var(--on-field) 18%, transparent);
   }
   h5 {
     font-weight: 700;
+  }
+  .points {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1.1em;
+    list-style: disc;
+  }
+  .points li::marker {
+    font-size: 0.8em;
+  }
+  .turned input {
+    display: none;
   }
   .turned :global(a) {
     white-space: nowrap;
@@ -433,6 +459,63 @@ const marks = {
     z-index: 1;
     grid-area: 2 / 1 / auto / -1;
   }
+  @media (max-width: 71.99rem) {
+    /* One open at a time, so the words stay big enough to read. A wide screen shows all
+       three, and nothing there is a control. */
+    .turned {
+      align-self: stretch;
+      /* Room for the longest one, so the panel holds its size as they open. */
+      min-height: 26.25rem;
+      padding-block: 0;
+      text-wrap: wrap;
+    }
+    .turned > li {
+      position: relative;
+      padding-block: 0;
+    }
+    .turned input {
+      display: block;
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .turned label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-height: 2.75rem;
+      cursor: pointer;
+    }
+    .turned label::after {
+      content: "";
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin: -0.25rem 0.25rem 0 0;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      rotate: 45deg;
+      transition:
+        rotate var(--t2) var(--ease),
+        margin var(--t2) var(--ease);
+    }
+    .turned > li:has(input:checked) label::after {
+      margin-top: 0.25rem;
+      rotate: 225deg;
+    }
+    .turned label:has(input:focus-visible) {
+      outline: 3px solid var(--on-field);
+      outline-offset: -3px;
+      border-radius: 0.5rem;
+    }
+    .points {
+      padding-bottom: 0.75rem;
+    }
+    .turned > li:not(:has(input:checked)) .points {
+      display: none;
+    }
+  }
   /* On a phone its words come first, and the panel takes the room they leave. */
   @media (max-width: 47.99rem) {
     .step[data-step="call"] {
@@ -449,6 +532,16 @@ const marks = {
       grid-row: 3;
       min-height: 0;
     }
+    .turned {
+      min-height: 26.5rem;
+    }
+    .turned label {
+      min-height: 2.5rem;
+    }
+    .points {
+      gap: 0.1875rem;
+      padding-bottom: 0.5rem;
+    }
   }
   /* A small phone keeps the words and lets the drawing go. */
   @media (max-width: 22.49rem), (max-width: 47.99rem) and (max-height: 45rem) {
@@ -464,11 +557,36 @@ const marks = {
     }
     .turned {
       padding: 0 0.625rem;
+      min-height: 20.5rem;
       font-size: 0.875rem;
-      line-height: 1.3;
+      line-height: 1.25;
     }
-    .turned li {
-      padding-block: 0.3125rem;
+    .points {
+      gap: 0.0625rem;
+    }
+    .turned label {
+      min-height: 2.25rem;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .step[data-step="call"] .stage {
+      padding: 0.125rem;
+    }
+    .turned label {
+      min-height: 2.125rem;
+    }
+    .turned {
+      min-height: 18.5rem;
+      font-size: 0.78125rem;
+      line-height: 1.2;
+    }
+    .points {
+      padding-bottom: 0.25rem;
+    }
+    [data-step="call"] .line {
+      padding-bottom: 0.25rem;
+      font-size: 0.9375rem;
+      line-height: 1.25;
     }
   }
 
@@ -491,6 +609,13 @@ const marks = {
   }
   .actions > :global(.main) {
     flex: 1;
+  }
+
+  @media (max-width: 22.49rem) {
+    .actions > :global(*) {
+      min-width: 0;
+      padding-inline: 0.75rem;
+    }
   }
 
   /* Without script every step is there, one under the other. */
@@ -562,7 +687,7 @@ const marks = {
     .stage {
       grid-template-columns: 7.5rem minmax(0, 1fr);
       gap: 1rem 1.25rem;
-      min-height: 23rem;
+      min-height: 26.25rem;
       padding: 1.25rem;
     }
     .who,
@@ -590,7 +715,7 @@ const marks = {
       font-size: var(--text-1);
     }
     [data-step="call"] .stage {
-      --peek: 8rem;
+      --peek: 6.75rem;
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: 0;
     }
@@ -598,10 +723,10 @@ const marks = {
       padding: 0.25rem 1.125rem;
     }
     .turned {
-      font-size: 1.125rem;
+      font-size: 1.0625rem;
     }
-    .turned li {
-      padding-block: 0.875rem;
+    .turned > li {
+      padding-block: 0.625rem;
     }
     .line {
       font-family: var(--font-display);

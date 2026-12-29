@@ -17,20 +17,35 @@ export const run = {
     { job: "Review", did: "Found 7 problems" },
     { job: "Title scenes", did: "Built all six" },
   ],
-  /** Work John turned down: the first two on his puzzle game and this page, the third
-      his own idea. The facts are in /unfurl/cold-start and the commit that made the cut. */
+  /** Work John turned down on his puzzle game and this page. Each point is HTML. */
   turnedDown: [
     {
-      what: "Waiting longer for late scores",
-      why: `On a cold start, scores in my puzzle game could take 5 to 6 seconds, so an agent had it wait up to 8. I asked why it should ever take that long, and the next agent fixed <a href="/unfurl/cold-start">the real cause</a>.`,
+      what: "A longer timeout for slow scores",
+      points: [
+        "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
+        "I shifted focus to the root causes: cold starts and queued requests.",
+        `Load times all fell: 72% for returning players, 47% for first visits on slow phones, and <a href="/unfurl/cold-start">about 60%</a> at the slowest.`,
+      ],
     },
     {
       what: "A copy of my game",
-      why: `An agent built a copy of the board for this page. A copy goes out of date, so I asked for <a href="/#puzzle">the real game</a> in a frame.`,
+      points: [
+        "An agent built a copy of the board for this page.",
+        `I had both projects edited to embed <a href="/#puzzle">the real game</a> in an iframe.`,
+        "We also locked down unfurl to allow only johnthedev.com as an approved iframe embedder.",
+        "Updates show up here on their own.",
+        "170 KB of game assets stay out of this page’s bundle.",
+      ],
     },
     {
-      what: "Drawings that load as a sketch",
-      why: `This one was my idea. I had the effect measured, and for someone reading along, it never played. <a href="${commit("ab4b242")}">I cut it</a>.`,
+      what: "A crash fix with no room to spare",
+      points: [
+        "Testing by hand on my phone, I hit a Safari crash simulators missed.",
+        "An agent just froze the animated cards. I wanted headroom.",
+        "Now cards draw at display size and pause off screen.",
+        "Essential scripts run inline, and the rest wait until after first load.",
+        "Half the code of the agents’ first approach and 80% less memory, with room for rich, high frame rate animations.",
+      ],
     },
   ],
   steps: {

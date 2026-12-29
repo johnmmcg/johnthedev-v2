@@ -326,6 +326,14 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
     }
     await back.click();
     await expectStep(steps.length - 2);
+    if (width < 1152) {
+      for (const { what, points } of run.turnedDown) {
+        await demo.getByText(what).click();
+        await expect(demo.locator(".points:visible")).toHaveCount(1);
+        await expect(demo.getByText(points[0])).toBeVisible();
+        expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
+      }
+    }
     await next.click();
     await next.click();
     await expectStep(0);
