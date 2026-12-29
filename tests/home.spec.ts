@@ -91,6 +91,23 @@ test("the commit graph lights up under the mouse and goes dark after", async ({
   await expect(lit).toHaveCount(0);
 });
 
+test("squares in the commit graph glow at random, and stop off screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const glowing = () =>
+    page.evaluate(
+      () =>
+        document
+          .querySelector("[data-graph]")!
+          .getAnimations({ subtree: true })
+          .filter(({ playState }) => playState === "running").length,
+    );
+  await expect.poll(glowing).toBeGreaterThan(2);
+  await page.evaluate(() => window.scrollTo(0, 4000));
+  await expect.poll(glowing, { timeout: 10_000 }).toBe(0);
+});
+
 test("the duck shakes when hovered and squeezes when pressed", async ({
   page,
 }) => {

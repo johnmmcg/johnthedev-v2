@@ -5,9 +5,9 @@ import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
 
 /* The wall behind him is a commit graph. It is a fixed sample, one digit per square for
-   how dark it is, top to bottom and then left to right. It fills in that way each time
-   the scene comes on, after the drawing if that is late. A pointer over it lights the
-   squares around itself, and the mark on the laptop glows along. */
+   how dark it is, top to bottom and then left to right. Squares glow softly at random,
+   a few at a time. A pointer over it lights the squares around itself, and the mark on
+   the laptop glows along. */
 const shades =
   "23241032132230122332222223232423322344334441221211011111221341234432344322111101223111341224312";
 ---
@@ -19,8 +19,8 @@ const shades =
 >
   <SceneFigure class="wide" ratio={1.0861} ledge={{ at: 0.1048, line: 0.0035 }}>
     <div class="graph" slot="behind" aria-hidden="true" data-graph>
-      {[...shades].map((shade, at) => (
-        <i data-shade={shade} style={`--at: ${at}`} />
+      {[...shades].map((shade) => (
+        <i data-shade={shade} />
       ))}
     </div>
     <Drawing
@@ -54,6 +54,9 @@ const shades =
   const REACH = 2.6;
   /** How long a tap stays lit. */
   const TAP_MS = 900;
+  /** A square starts to glow this often, and takes this long to come and go. */
+  const GLOW_EVERY_MS = 420;
+  const GLOW_MS = { least: 3200, most: 5200 };
 
   registerScene("dev", (scene) => {
     const graph = scene.querySelector<HTMLElement>("[data-graph]")!;
@@ -93,6 +96,25 @@ const shades =
       frame = window.requestAnimationFrame(() => light(clientX, clientY));
     }
 
+    let glowing = 0;
+    const glows = new Map<HTMLElement, Animation>();
+    function glow() {
+      if (document.hidden || scene.closest("[data-paused]")) return;
+      const square = squares[Math.floor(Math.random() * squares.length)];
+      if (glows.has(square)) return;
+      const { least, most } = GLOW_MS;
+      const animation = square.animate(
+        { opacity: [0, 0.45 + Math.random() * 0.35, 0] },
+        {
+          pseudoElement: "::after",
+          duration: least + Math.random() * (most - least),
+          easing: "ease-in-out",
+        },
+      );
+      glows.set(square, animation);
+      animation.onfinish = () => glows.delete(square);
+    }
+
     scene.addEventListener("pointermove", follow);
     scene.addEventListener("pointerdown", follow);
     scene.addEventListener("pointerleave", ({ pointerType }) => {
@@ -107,7 +129,13 @@ const shades =
       });
     }
     return {
+      enter({ reduced }) {
+        if (!reduced) glowing = window.setInterval(glow, GLOW_EVERY_MS);
+      },
       leave() {
+        window.clearInterval(glowing);
+        for (const animation of glows.values()) animation.cancel();
+        glows.clear();
         window.clearTimeout(timer);
         dark();
       },
@@ -167,17 +195,15 @@ const shades =
     transition-duration: max(80ms, 1200ms - var(--near, 0) * 1600ms);
     transition-timing-function: ease-out;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .graph i {
-      animation: commit 240ms var(--ease) calc(300ms + var(--at) * 14ms)
-        backwards;
-    }
-  }
-  @keyframes commit {
-    from {
-      opacity: 0;
-      scale: 0.6;
-    }
+  .graph i::after {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    /* Whiter than the pointer's light, which turns gray on this blue at half strength. */
+    background: #f1f7ff;
+    box-shadow: 0 0 calc(var(--cell) * 0.35) rgb(241 247 255 / 0.7);
+    opacity: 0;
   }
   .graph [data-shade="1"] {
     --shade: 7%;

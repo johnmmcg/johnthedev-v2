@@ -369,13 +369,15 @@ const mine = "Technical Lead";
     display: none;
   }
   .laptop {
-    --x: 200;
+    --x: 236;
     --foot: 790;
     --w: 440;
+    /* On a tall phone the desk is bigger, and this keeps a corner of it in view. */
+    left: max(var(--x) * var(--u), 59.4cqw - 50vw + 8vw - var(--w) * var(--u));
   }
   .duck {
-    --x: 704;
-    --foot: 751;
+    --x: 744;
+    --foot: 747;
     --w: 112;
   }
   button.duck {
@@ -436,15 +438,26 @@ const mine = "Technical Lead";
       animation-timing-function: ease-in-out;
     }
   }
+  /* The coffee stands out past the monitor, and stops short of the edge of the screen on
+     a phone that shows less of the desk. --after is what it leaves on its right. */
+  .mug,
+  .carafe {
+    left: min(
+      var(--x) * var(--u),
+      59.4cqw + 50vw - (var(--w) + var(--after)) * var(--u)
+    );
+  }
   .mug {
-    --x: 1349;
+    --x: 1442;
     --foot: 741;
     --w: 128;
+    --after: 251;
   }
   .carafe {
-    --x: 1482;
+    --x: 1590;
     --foot: 769;
     --w: 209;
+    --after: 24;
   }
 
   /* A Google Meet window on the monitor. */
@@ -742,6 +755,11 @@ const mine = "Technical Lead";
     .duck {
       --x: 1400;
       --foot: 752;
+    }
+    .laptop,
+    .mug,
+    .carafe {
+      left: calc(var(--x) * var(--u));
     }
     .mug {
       --x: 1560;
