@@ -108,6 +108,22 @@ test("squares in the commit graph glow at random, and stop off screen", async ({
   await expect.poll(glowing, { timeout: 10_000 }).toBe(0);
 });
 
+test("the bike coasts to a stop when you reach it, and its duck squeezes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const bike = page.locator("[data-bike]");
+  await expect(bike).toHaveAttribute("data-waiting", "");
+  await bike.scrollIntoViewIfNeeded();
+  await expect(bike).not.toHaveAttribute("data-waiting", "");
+  await expect(bike).toHaveCSS("translate", "none");
+  const duck = page.getByRole("button", {
+    name: "Squeeze the duck in the basket",
+  });
+  await duck.click();
+  await expect(duck).toHaveAttribute("data-squeezed", "");
+});
+
 test("the duck shakes when hovered and squeezes when pressed", async ({
   page,
 }) => {

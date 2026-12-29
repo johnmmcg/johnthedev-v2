@@ -11,7 +11,7 @@ import FlowDemo from "../components/sections/dev/FlowDemo.astro";
 import Models from "../components/sections/hood/Models.astro";
 import Experiment from "../components/sections/lead/Experiment.astro";
 import Growth from "../components/sections/lead/Growth.astro";
-import TeamCall from "../components/sections/lead/TeamCall.astro";
+import TeamBike from "../components/sections/lead/TeamBike.astro";
 import LeadWeek from "../components/sections/lead/Week.astro";
 import Principles from "../components/sections/principles/index.astro";
 import Quotes from "../components/sections/quotes/index.astro";
@@ -33,8 +33,9 @@ import Home from "../layouts/Home.astro";
     claim="I set direction, coach, and build."
     proof="I've been leading projects since 2018. Now I lead a team of three engineers and a designer."
     more="My week, team, and experiments"
+    flush
   >
-    <TeamCall slot="side" />
+    <TeamBike slot="side" />
     <LeadWeek />
     <Growth />
     <Experiment />
