@@ -58,13 +58,24 @@ export async function seeAll(page: Page) {
 }
 
 /** Other sites (the Apple Music players) answer with an empty page, so their bad days
-    aren't this site's. */
+    aren't this site's. And it is silent: WebKit plays out loud even with no window, and
+    the ducks squeak. */
 export const test = base.extend({
   context: async ({ context }, use) => {
     await context.route(
       (url) => url.hostname !== "localhost",
       (route) => route.fulfill({ contentType: "text/html", body: "" }),
     );
+    await context.addInitScript(() => {
+      const { connect } = AudioNode.prototype;
+      AudioNode.prototype.connect = function (this: AudioNode, to: never) {
+        if (!((to as AudioNode) instanceof AudioDestinationNode))
+          return connect.call(this, to);
+        const mute = new GainNode(this.context, { gain: 0 });
+        connect.call(mute, to);
+        return connect.call(this, mute as never);
+      } as typeof connect;
+    });
     await use(context);
   },
 });

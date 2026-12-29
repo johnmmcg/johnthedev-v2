@@ -6,12 +6,12 @@
 
 export const cardIds = [
   "how",
+  "count",
   "chain",
   "spread",
   "detour",
   "loop",
   "hardest",
-  "count",
 ] as const;
 export type CardId = (typeof cardIds)[number];
 

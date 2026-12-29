@@ -122,14 +122,14 @@ export const stops: Stop[] = [
     org: "Rhino",
     role: "Senior Software Engineer II",
     when: "July 2023 to December 2025",
-    note: "Senior until 2024. Rhino is now Greenlight Rent.",
+    note: "Senior until 2024. Rhino rebranded to Greenlight Rent. Same company.",
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
       org: "Rhino, now Greenlight Rent",
       line: "I was technical lead on a renters insurance launch, and lead front-end engineer on the org's shared component library.",
     },
     unlocked: [
-      "Technical lead on a launch",
+      "Technical lead on product launch",
       "Component library lead",
       "Presenting AI tools",
     ],

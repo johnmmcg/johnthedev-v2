@@ -83,12 +83,6 @@ export const solid: Partial<Record<Skill, string>> = {
   react: "M12 10.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z",
 };
 /** One of them, `size` across, its middle at x and y. The group it is in sets the color, as
-    `color`, and the line. `inside` fills its lines. */
-export const symbol = (
-  skill: Skill,
-  x: number,
-  y: number,
-  size: number,
-  inside?: string,
-) =>
-  `<g transform="translate(${+(x - size / 2).toFixed(1)} ${+(y - size / 2).toFixed(1)}) scale(${+(size / 24).toFixed(3)})"><path${inside ? ` fill="${inside}"` : ""} d="${skills[skill]}"/>${solid[skill] ? `<path fill="currentColor" stroke="none" d="${solid[skill]}"/>` : ""}</g>`;
+    `color`, and the line. */
+export const symbol = (skill: Skill, x: number, y: number, size: number) =>
+  `<g transform="translate(${+(x - size / 2).toFixed(1)} ${+(y - size / 2).toFixed(1)}) scale(${+(size / 24).toFixed(3)})"><path d="${skills[skill]}"/>${solid[skill] ? `<path fill="currentColor" stroke="none" d="${solid[skill]}"/>` : ""}</g>`;

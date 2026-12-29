@@ -115,7 +115,7 @@
 .ss-acts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--gap-stamp);
   width: 100%;
   max-width: 24rem;
   margin-top: 0.625rem;

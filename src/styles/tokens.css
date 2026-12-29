@@ -98,6 +98,8 @@
   --c-paper: var(--paper);
   --c-mute: var(--mute);
   --c-rule: var(--rule);
+  /* Between two stamped controls: room for one's shadow, and for the other to lift. */
+  --gap-stamp: 0.75rem;
   /* The color a control is stamped in. The words on it are always dark. */
   --c-stamp: var(--field-dev);
 }

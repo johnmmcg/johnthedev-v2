@@ -149,6 +149,75 @@ test("the duck shakes when hovered and squeezes when pressed", async ({
   expect(errors).toEqual([]);
 });
 
+test("one press of the duck is one squeak", async ({ page }) => {
+  await page.addInitScript(() => {
+    const squeaks: number[] = [];
+    Object.assign(window, { squeaks });
+    const { start } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function () {
+      squeaks.push(this.playbackRate.value);
+      start.call(this);
+    };
+  });
+  await page.goto("/?t=lead");
+  const count = () =>
+    page.evaluate(
+      () => (window as unknown as { squeaks: number[] }).squeaks.length,
+    );
+  const duck = page.getByRole("button", { name: "Squeeze the rubber duck" });
+  await duck.click();
+  await expect.poll(count).toBe(1);
+  // The space bar scrolls the page again.
+  await expect(duck).not.toBeFocused();
+  // Holding Enter down is one press too.
+  await duck.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect.poll(count).toBe(2);
+  await page.waitForTimeout(700);
+  expect(await count()).toBe(2);
+});
+
+test("the line of music plays, stops, and ends on its own", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const scene = page.locator("[data-conducting]");
+  const john = scene.locator("[data-pose]");
+  await scene.scrollIntoViewIfNeeded();
+  await scene.hover();
+
+  await scene.getByRole("button", { name: "Play the music" }).click();
+  await expect(scene.locator("[data-note][data-lit]").first()).toBeVisible();
+  await expect(john).toHaveAttribute("data-pose", "cue");
+  await scene.getByRole("button", { name: "Stop the music" }).click();
+  await expect(john).toHaveAttribute("data-pose", "hold");
+  await expect(scene.locator("[data-lit]")).toHaveCount(0);
+  await expect(john).toHaveAttribute("data-pose", "joy");
+
+  await scene.getByRole("button", { name: "Play the music" }).click();
+  await expect(john).toHaveAttribute("data-pose", "finale", { timeout: 9000 });
+  await expect(
+    scene.getByRole("button", { name: "Play the music" }),
+  ).toBeVisible();
+  await expect(john).toHaveAttribute("data-pose", "joy");
+});
+
+test("the fold demo's one button leads to the end", async ({ page }) => {
+  await page.goto("/#hood");
+  const demo = page.locator("flow-demo");
+  const say = demo.getByRole("status");
+  for (const [name, then] of [
+    ["Change the Rules step", "Rules live in 2 places"],
+    ["Fold it into one flow", "One flow for both"],
+    ["Change the Rules step", "Just one edit"],
+    ["Save the change", "Done!"],
+  ]) {
+    await demo.getByRole("button", { name }).click();
+    await expect(say).toContainText(then);
+  }
+});
+
 /* Or parts of the title on its way out show through the one coming in. */
 test("each title keeps its layers to itself", async ({ page }) => {
   await page.goto("/");

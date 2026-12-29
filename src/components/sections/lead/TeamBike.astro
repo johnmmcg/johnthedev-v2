@@ -44,17 +44,15 @@ const spokes = Array.from({ length: 20 }, (_, i) => 9 + 18 * i);
 
 <script>
   import { arrive } from "../../../lib/arrive";
-  import { loadSqueak, squeak } from "../../../lib/squeak";
+  import { startDuck } from "../../../lib/squeak";
 
   const bike = document.querySelector<HTMLElement>("[data-bike]")!;
   const duck = bike.querySelector<HTMLElement>("[data-bike-duck]")!;
   arrive(bike, { share: 0.6 });
-  duck.addEventListener("pointerenter", () => void loadSqueak());
-  duck.addEventListener("click", () => {
+  startDuck(duck, () => {
     delete duck.dataset.squeezed;
     duck.offsetWidth; // so it can start again
     duck.dataset.squeezed = "";
-    void squeak();
   });
 </script>
 

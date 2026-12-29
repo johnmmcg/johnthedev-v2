@@ -217,7 +217,7 @@ const mine = "Technical Lead";
 </TitleScene>
 
 <script>
-  import { loadSqueak, squeak } from "../../../lib/squeak";
+  import { loadSqueak, startDuck } from "../../../lib/squeak";
   import { registerScene } from "../../../lib/scenes";
 
   /** How long each person talks on arrival. */
@@ -275,10 +275,7 @@ const mine = "Technical Lead";
     duck.addEventListener("pointerenter", ({ pointerType }) => {
       if (pointerType === "mouse") play("shake");
     });
-    duck.addEventListener("click", () => {
-      play("squeeze");
-      squeak();
-    });
+    startDuck(duck, () => play("squeeze"));
     duck.addEventListener("animationend", () => delete duck.dataset.play);
 
     return {

@@ -1,0 +1,101 @@
+---
+import beanie from "../../../assets/drawings/lead/ducks/beanie.webp";
+import cap from "../../../assets/drawings/lead/ducks/cap.webp";
+import headphones from "../../../assets/drawings/lead/ducks/headphones.webp";
+import john from "../../../assets/drawings/lead/ducks/john.webp";
+import pencil from "../../../assets/drawings/lead/ducks/pencil.webp";
+import Drawing from "../../ui/Drawing.astro";
+
+/* The team again, as five rubber ducks, John's in the middle. Each squeaks its own note,
+   low to high, five that sound right in any order. */
+const ducks = [
+  { src: headphones, wears: "headphones", note: -4 },
+  { src: cap, wears: "a cap", note: -2 },
+  { src: john, wears: "John's glasses", note: 0 },
+  { src: beanie, wears: "a beanie", note: 3 },
+  { src: pencil, wears: "a pencil", note: 5 },
+];
+---
+
+<div class="ducks" role="group" aria-label="Five rubber ducks" data-ducks>
+  {ducks.map(({ src, wears, note }) => (
+    <button
+      type="button"
+      aria-label={`Squeeze the duck with ${wears}`}
+      data-note={note}
+    >
+      <Drawing
+        src={src}
+        alt=""
+        sizes="(min-width: 60rem) 80px, 17vw"
+        widths={[80, 160, 240]}
+      />
+    </button>
+  ))}
+</div>
+
+<script>
+  import { startDuck } from "../../../lib/squeak";
+
+  const ducks = document.querySelectorAll<HTMLElement>("[data-ducks] button");
+  for (const duck of ducks) {
+    const squeeze = () => {
+      delete duck.dataset.squeezed;
+      duck.offsetWidth; // so it can start again
+      duck.dataset.squeezed = "";
+    };
+    startDuck(duck, squeeze, Number(duck.dataset.note));
+  }
+</script>
+
+<style>
+  /* They stand on one line, John's team above and what each of them does below. */
+  .ducks {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+    align-items: end;
+    max-width: 27rem;
+    margin-top: 1rem;
+    border-bottom: 2px solid var(--c-ink);
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    border-radius: 0.5rem;
+    outline-offset: 2px;
+  }
+  button :global(img) {
+    display: block;
+    width: 100%;
+    /* Its outline stands in the line, not on top of it. */
+    margin-bottom: -1px;
+    transform-origin: 50% 100%;
+  }
+  button[data-squeezed] :global(img) {
+    animation: squeezed 520ms;
+  }
+  @keyframes squeezed {
+    20% {
+      transform: scale(1.12, 0.78);
+    }
+    48% {
+      transform: scale(0.95, 1.07);
+    }
+    72% {
+      transform: scale(1.02, 0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button[data-squeezed] :global(img) {
+      animation: none;
+    }
+  }
+  :global(html:not([data-js])) button {
+    cursor: default;
+  }
+</style>

@@ -1,8 +1,8 @@
 ---
 /* Two enrollment flows fold into one. "Change the Rules step" marks every copy that needs
-   the edit, so the count drops as the flows fold in. With both folded in, that one edit is
-   the end: the tick is drawn and both flows say they got it. The script is in
-   flow-demo.ts. */
+   the edit, and then the same button folds the flows into one. With both folded in there is
+   one edit to save, and that is the end: the tick is drawn and both flows say they got it.
+   The script is in flow-demo.ts. */
 import { flows, flowSteps, type FlowStep } from "../../../data/flows";
 import Button from "../../ui/Button.astro";
 import Node from "../../ui/Node.astro";
@@ -59,7 +59,12 @@ const words = (steps: FlowStep[]) =>
     <div class="actions">
       <Button small data-change>
         <Swap
-          labels={{ change: "Change the Rules step", done: "Rules changed" }}
+          labels={{
+            change: "Change the Rules step",
+            fold: "Fold it into one flow",
+            save: "Save the change",
+            done: "Rules changed",
+          }}
           ticked="done"
         />
       </Button>
@@ -279,7 +284,7 @@ const words = (steps: FlowStep[]) =>
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--gap-stamp);
   }
   /* The way back shows once there is something to take back. Its room is always kept. */
   .reset {

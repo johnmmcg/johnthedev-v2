@@ -23,6 +23,7 @@ const models: Record<PartId, typeof Checkout> = {
 ---
 
 <dev-models>
+  <span class="over" data-over></span>
   <div class="strip" data-strip>
     <div class="tabs" role="tablist" aria-label="Under the hood" data-tabs>
       {parts.map(({ id, tab, more }, i) => (
@@ -88,6 +89,10 @@ const models: Record<PartId, typeof Checkout> = {
           window.scrollBy({ top: past, behavior: "instant" });
         }
       });
+      // The line under the tabs is for what scrolls beneath them, so it waits until then.
+      new IntersectionObserver(([{ isIntersecting }]) =>
+        strip.toggleAttribute("data-stuck", !isIntersecting),
+      ).observe(this.querySelector("[data-over]")!);
       // The tabs have no size until the band they are in opens.
       new ResizeObserver(() => center("instant")).observe(tabs);
     }
@@ -98,6 +103,7 @@ const models: Record<PartId, typeof Checkout> = {
 <style>
   dev-models {
     --strip-h: 4rem;
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
@@ -109,11 +115,24 @@ const models: Record<PartId, typeof Checkout> = {
     z-index: 5;
     margin-inline: calc(var(--in) * -1);
     background: var(--field);
+    box-shadow: 0 1.5px 0 transparent;
+    transition: box-shadow var(--t1) var(--ease);
+  }
+  .strip[data-stuck] {
     box-shadow: 0 1.5px 0 var(--c-ink);
+  }
+  /* As far over the tabs as the site's bar is tall, so it leaves the screen as they stick. */
+  .over {
+    position: absolute;
+    top: calc(var(--bar-h) * -1);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
   }
   .tabs {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--gap-stamp);
     align-items: center;
     height: var(--strip-h);
     padding-inline: var(--in);

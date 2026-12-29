@@ -56,10 +56,10 @@ const PAIRS: [x: number, y: number, left: Skill, right: Skill][] = [
   [279, 651, "coding", "design"],
   [229, 806, "music", "ai"],
   [240, 72, "database", "oneToOne"],
-  [82, 146, "react", "speaking"],
+  [82, 146, "react", "claude"],
   [74, 300, "javascript", "analytics"],
   [110, 452, "door", "abTest"],
-  [84, 1000, "headset", "team"],
+  [84, 1000, "headset", "rails"],
 ];
 const pairs = (color: string) =>
   icons(
@@ -128,8 +128,6 @@ const SQUARES: Skill[][] = [
   ["music", "javascript", "systems", "oneToOne", "claude"],
   ["collaborating", "headset", "rails", "abTest", "speaking", "css"],
 ];
-/* The bot keeps its own color. */
-const BOT = "#d98a68";
 const PALE = "#f1e7d0";
 /* Each square's color, and the four its foil runs through: a light, a full, and a
    neighbor on either side, so it shines and is still the same color. */
@@ -161,13 +159,7 @@ function quilt(foil: boolean) {
       if (x > 0 && x < 840) seams += `M${n(x)} ${n(i * h)}v${n(h)}`;
     }
     row.forEach((skill, k) => {
-      marks += symbol(
-        skill,
-        (k + 0.5 + over) * w,
-        (i + 0.5) * h,
-        82,
-        skill === "claude" ? (foil ? "#000" : BOT) : undefined,
-      );
+      marks += symbol(skill, (k + 0.5 + over) * w, (i + 0.5) * h, 82);
     });
   });
   const ink = foil ? "#000" : INK;

@@ -68,10 +68,25 @@ type Layout = {
   step: number;
   /** The extra room a bar line gets, if there are bar lines. */
   barRoom?: number;
+  /** Each head says what to play, and has a light behind it (lib/imprint.ts). */
+  plays?: boolean;
 };
 
+/* A chain, as the game plays it: it leans on the first of every six links, and the sixth
+   is the pair. */
+const CHAIN = 8;
+const loud = (beat: number, second: boolean) => {
+  const link = (beat % CHAIN) % 6;
+  if (link === 5) return second ? 0.55 : 0.75;
+  return link === 0 ? 1 : 0.8;
+};
+/** Half steps above middle C, on the white keys. */
+const WHITE = [0, 2, 4, 5, 7, 9, 11];
+const pitch = (at: number) =>
+  WHITE[(at + 2) % 7] + 12 * Math.floor((at + 2) / 7);
+
 function engrave(layout: Layout) {
-  const { bars, top, wide, clef, first, step, barRoom, foil } = layout;
+  const { bars, top, wide, clef, first, step, barRoom, foil, plays } = layout;
   const ink = foil ? "#fff" : INK;
   const y = (at: number) => top + (4 - at / 2) * GAP;
   const glyph = (name: Glyph, x: number, at: number) =>
@@ -80,24 +95,34 @@ function engrave(layout: Layout) {
     `<path fill="none" stroke="${ink}" stroke-width="${n(width * GAP)}" d="${d}"/>`;
   let out = glyph("clef", clef, 2);
   let marks = "";
+  let lights = "";
   let count = 0;
+  let beats = 0;
 
   /* The notes stand evenly, so there is air around each mark. */
   let middle = first;
   function beam(beat: Beat) {
     const notes = beat.map((note, k) => ({ ...note, x: middle + k * step }));
     middle += beat.length * step;
-    for (const { at, by, x } of notes) {
+    notes.forEach(({ at, by, x }, k) => {
       const half = by ? MARK : HEAD / 2;
       /* Middle C stands on a short line of its own, under the staff. */
       if (at === -2) {
         const reach = (half + 0.4) * GAP;
         out += bold(`M${n(x - reach)} ${n(y(at))}H${n(x + reach)}`, 0.16);
       }
-      if (by)
-        marks += agentHead(by, x, y(at), 2 * MARK * GAP, `r${count++}${by}`);
-      else out += glyph("black", x - half * GAP, at);
-    }
+      let head = by
+        ? agentHead(by, x, y(at), 2 * MARK * GAP, `r${count++}${by}`)
+        : glyph("black", x - half * GAP, at);
+      if (plays) {
+        const when = beats + k / notes.length;
+        head = `<g data-note="${pitch(at)}" data-beat="${when}" data-loud="${loud(beats, k > 0)}">${head}</g>`;
+        lights += `<circle data-light cx="${n(x)}" cy="${n(y(at))}" r="${n((half + 0.55) * GAP)}"/>`;
+      }
+      if (by) marks += head;
+      else out += head;
+    });
+    beats++;
     /* The note farthest from the middle line says which way the stems go. */
     const far = notes.reduce((a, b) =>
       Math.abs(b.at - 4) > Math.abs(a.at - 4) ? b : a,
@@ -136,7 +161,7 @@ function engrave(layout: Layout) {
   const lines = [0, 1, 2, 3, 4]
     .map((i) => `M-10 ${top + i * GAP}H${wide + 10}`)
     .join("");
-  return `<path fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="${n(THIN * GAP)}" d="${lines}"/><g fill="${INK}">${out}</g>${marks}`;
+  return `${lights}<path fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="${n(THIN * GAP)}" d="${lines}"/><g fill="${INK}">${out}</g>${marks}`;
 }
 
 /** The back of the AI card, 840 by 386. The staff crosses it from edge to edge. */
@@ -162,4 +187,5 @@ export const longScore = () =>
     first: 168,
     step: 71,
     barRoom: 38,
+    plays: true,
   });
