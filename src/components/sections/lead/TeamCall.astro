@@ -1,5 +1,5 @@
 ---
-import john from "../../../assets/drawings/title/lead-john.webp";
+import john from "../../../assets/drawings/lead/thumbs-up.webp";
 import { team } from "../../../data/team";
 import TeamAvatar from "../../title/scenes/TeamAvatar.astro";
 import Drawing from "../../ui/Drawing.astro";
@@ -11,7 +11,7 @@ const [staff, senior, otherSenior, designer] = team;
 <div
   class="call"
   role="img"
-  aria-label="My team on a video call: a staff engineer, two senior engineers, a designer, and me in the middle."
+  aria-label="My team on a video call: a staff engineer, two senior engineers, a designer, and me in the middle with a thumbs up."
 >
   {[staff, senior].map(({ avatar }) => (
     <span class="tile">
@@ -57,11 +57,11 @@ const [staff, senior, otherSenior, designer] = team;
   }
   .me :global(img) {
     position: absolute;
-    top: 7%;
+    top: 8%;
     left: 50%;
-    width: 132%;
+    width: 112%;
     max-width: none;
-    translate: -52% 0;
+    translate: -49% 0;
   }
   /* The one talking. */
   .me::after {

@@ -43,7 +43,6 @@ const numbers = [
         <span class="button">{button}</span>
       </li>
     ))}
-    <li class="none">No tests</li>
   </ul>
   <ul class="numbers" role="list">
     {numbers.map(({ name, example, icon }) => (
@@ -89,21 +88,18 @@ const numbers = [
     font-size: var(--text-0);
   }
 
-  /* Who sees what. Two groups get a version, and a small one gets no tests at all. */
+  /* Who sees what. */
   .groups {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.48fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.625rem;
     margin-top: 1rem;
   }
-  .version,
-  .none {
+  .version {
     display: grid;
     justify-items: center;
     min-height: 8.5rem;
     border-radius: 1rem;
-  }
-  .version {
     grid-template-rows: 1fr;
     gap: 0.4375rem;
     padding: 0.625rem;
@@ -150,14 +146,6 @@ const numbers = [
     line-height: 1.1;
     text-align: center;
     white-space: nowrap;
-  }
-  .none {
-    align-content: center;
-    border: 2px dashed var(--ink);
-    font-size: var(--text-0);
-    font-weight: 650;
-    line-height: 1.2;
-    text-align: center;
   }
 
   .numbers {
@@ -217,23 +205,12 @@ const numbers = [
     white-space: nowrap;
     rotate: -7deg;
   }
-  /* The smallest phones have no room for three across. */
-  @media (max-width: 23rem) {
-    .groups {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .none {
-      grid-column: 1 / -1;
-      min-height: 2.75rem;
-    }
-  }
   @media (min-width: 60rem) {
     figure {
       align-self: center;
       padding: 1.75rem;
     }
-    .version,
-    .none {
+    .version {
       min-height: 9.5rem;
     }
   }
