@@ -1,5 +1,6 @@
 ---
-import designer from "../../../assets/drawings/title/designer.webp";
+import john from "../../../assets/drawings/title/designer-john.webp";
+import monitor from "../../../assets/drawings/title/designer-monitor.webp";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
@@ -22,8 +23,17 @@ const fields = [
   link={{ href: "#design", label: "The design work" }}
 >
   <SceneFigure class="desk" ratio={1.243} ledge={{ at: 0.1079, line: 0.0055 }}>
+    {/* On its own, so it can stand farther off and leave the form room to float. */}
+    <div class="monitor" slot="behind">
+      <Drawing
+        src={monitor}
+        alt=""
+        sizes="(min-width: 56rem) 10vw, 18vw"
+        widths={[90, 180, 350]}
+      />
+    </div>
     <Drawing
-      src={designer}
+      src={john}
       alt="A drawing of John in profile at a standing desk, facing his monitor."
       sizes="(min-width: 56rem) 58vw, 104vw"
     />
@@ -96,17 +106,44 @@ const fields = [
 </script>
 
 <style>
+  /* A length worked out in the scene, so the form can use it inside the drawing. */
+  @property --apart {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
   .desk {
-    --figure-width: min(100cqh * var(--ratio), 104cqw);
-    --ledge-left: calc(50cqw + var(--figure-width) / 2 - 2px);
+    --figure-width: min(100cqh * var(--ratio), 100cqw);
+    /* From his back to the foot of the monitor is 90% of the drawing. --apart is how much
+       farther the monitor stands than it was drawn, as far as the screen has room. */
+    --edge: 0.75rem;
+    --apart: clamp(
+      0.14 * var(--figure-width),
+      100cqw - 0.9 * var(--figure-width) - 2 * var(--edge),
+      0.3 * var(--figure-width)
+    );
+    --figure-left: calc(50cqw - 0.465 * var(--figure-width) - var(--apart) / 2);
+    --ledge-left: calc(var(--figure-left) + 0.667 * var(--figure-width));
+  }
+  .monitor {
+    position: absolute;
+    bottom: calc(var(--figure-width) / var(--ratio) * 0.105);
+    left: calc(var(--figure-left) + 0.745 * var(--figure-width) + var(--apart));
+    width: calc(var(--figure-width) * 0.175);
+  }
+  .monitor :global(img) {
+    width: 100%;
+    user-select: none;
   }
 
-  /* The hand on the mouse reaches 22% up the drawing, so the form floats clear of it. */
+  /* Halfway from his nose to the screen, counting the two sheets behind it. The hand on
+     the mouse reaches 22% up the drawing, so it floats clear of that too. */
   .form {
+    --wide: 31%;
     position: absolute;
     bottom: 26.5%;
-    left: 42%;
-    width: 31%;
+    left: calc(56% + var(--apart) / 2 - var(--wide) * 0.55);
+    width: var(--wide);
     height: 66%;
     --red: #a3202f;
   }
@@ -342,8 +379,7 @@ const fields = [
   }
   @container figure (max-width: 24rem) {
     .form {
-      left: 40%;
-      width: 35%;
+      --wide: 35%;
       height: 74%;
     }
     .back {
@@ -371,7 +407,7 @@ const fields = [
   }
   @container figure (max-width: 18rem) {
     .form {
-      width: 38%;
+      --wide: 42%;
       height: 77%;
     }
     .step {
@@ -406,7 +442,11 @@ const fields = [
   }
   @container figure (max-width: 14rem) {
     .form {
-      height: 86%;
+      --wide: 47%;
+      height: 84%;
+    }
+    .front {
+      padding-block: 0.3125rem;
     }
     .dots {
       display: none;
@@ -418,9 +458,11 @@ const fields = [
 
   @container stage (min-width: 56rem) {
     .desk {
-      --figure-width: min(88cqh * var(--ratio), 100cqw + 2rem);
-      --figure-left: calc(100cqw - var(--figure-width));
-      --ledge-left: 100cqw;
+      --edge: 1.5rem;
+      --figure-width: min(88cqh * var(--ratio), 94cqw);
+      --figure-left: calc(
+        100cqw - 0.915 * var(--figure-width) - var(--apart) - var(--edge)
+      );
     }
   }
 </style>
