@@ -7,6 +7,7 @@ import { skillPage, workflows } from "../../../data/ai";
 import Example from "../../ui/Example.astro";
 import Tab from "../../ui/Tab.astro";
 import Drawing from "../../ui/Drawing.astro";
+import Figma from "../../ui/Figma.astro";
 import Mark from "./Mark.astro";
 import Turn from "./Turn.astro";
 
@@ -122,6 +123,7 @@ const faces = [
                   screen. The receipt went out, and the order is in the
                   database.
                 </p>
+                <p>The following are screenshots from the local build:</p>
                 <ol class="shots" role="list">
                   <li>
                     <svg viewBox="0 0 64 84" aria-hidden="true">
@@ -183,10 +185,17 @@ const faces = [
                 nice, lgtm! let's get this in front of design
               </Turn>
               <Turn who="claude">
+                <p>It's on the FigJam board:</p>
+                <ul class="links" role="list">
+                  <li>
+                    <Figma />
+                    <a href="/#design-review">Design review</a>
+                  </li>
+                </ul>
                 <p>
-                  It's on the board. One comment so far, pinned to the pay
-                  button: “Looks turned off.” I darkened it, and the new
-                  screenshot is next to the old one.
+                  One comment so far, pinned to the pay button: “Looks turned
+                  off.” I darkened it, and the new screenshot is next to the old
+                  one.
                 </p>
               </Turn>
             </>
@@ -550,6 +559,11 @@ const faces = [
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .links :global(.figma) {
+    flex: none;
+    width: 1.375rem;
+    height: 1.25rem;
   }
   .links code {
     min-width: 0;

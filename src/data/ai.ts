@@ -125,7 +125,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
     skills: [
       {
         name: "verify",
-        does: "Runs the change in a real browser and hands back screenshots, or a report for each test. On my own projects, it starts with a throwaway database and shows me the rows it wrote.",
+        does: "Runs the change in a real browser and hands back screenshots, or a report for each test. It generates full test data for every scenario, then gives me links to each environment so I can see the changes and test them myself.",
       },
       {
         name: "figjam-review",
