@@ -3,11 +3,25 @@ import type { Foil } from "./foil";
 
 /* One layer of foil over what it is laid on. styles/share-card.css has the shine. */
 type Props = Foil;
-const { mask, deep } = Astro.props;
+const { mask, deep, tiles } = Astro.props;
+const part = (n: number, of: number) => `${+((n / of) * 100).toFixed(3)}%`;
 ---
 
 <i
-  class:list={["sc-foil", deep && "sc-deep"]}
+  class:list={["sc-foil", deep && "sc-deep", tiles && "sc-tiles"]}
   style={`--sc-foil: ${mask}`}
   aria-hidden="true"
-></i>
+>
+  {tiles?.map(({ at: [x, y, w, h], colors, start }) => (
+    <b
+      style={{
+        left: part(x, 840),
+        top: part(y, 386),
+        width: part(w, 840),
+        height: part(h, 386),
+        "--start": start.toFixed(3),
+        ...Object.fromEntries(colors.map((c, i) => [`--c${i + 1}`, c])),
+      }}
+    />
+  ))}
+</i>

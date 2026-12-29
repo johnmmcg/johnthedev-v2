@@ -95,13 +95,10 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     </ol>
   </plan-lineup>
   <div class="next">
+    <ShareButton card="resume" look="icon" class="share" />
     <Button class="full" href={links.resume} node>
       See the full résumé
     </Button>
-    <ShareButton card="resume" look="icon" class="share" />
-    <p class="credit">
-      I made these drawings with Gemini, starting from photos of me.
-    </p>
   </div>
 </Section>
 
@@ -140,10 +137,11 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
 </script>
 
 <style>
+  /* Share, and then the way on, its arrow at the right edge of the page. */
   .next {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.875rem;
     margin-top: 1.5rem;
   }
@@ -152,17 +150,20 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     font-size: 1.125rem;
   }
   .full {
+    flex: 1;
+    justify-content: space-between;
     padding: 0 0.75rem 0 1.5rem;
   }
-  .credit {
-    flex: 1 1 20rem;
-    max-width: 26rem;
-    color: var(--c-mute);
-    line-height: 1.4;
-    text-wrap: balance;
-  }
   .next :global(.share) {
+    flex: none;
     width: 3.25rem;
+    /* The icon, and not the room to press it, lines up with the page. */
+    margin-left: -1.125rem;
+  }
+  @media (min-width: 37.5rem) {
+    .full {
+      flex: 0 1 22rem;
+    }
   }
   @media (max-width: 22.49rem) {
     .next {

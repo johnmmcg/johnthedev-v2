@@ -23,6 +23,65 @@ const fields = [
   link={{ href: "#design", label: "The design work" }}
 >
   <SceneFigure class="desk" ratio={1.243} ledge={{ at: 0.1079, line: 0.0055 }}>
+    {/* His keyboard from the end, half behind the mouse: the rest his wrists go on, and a
+        row of keys for each color it has. */}
+    <svg viewBox="0 -140 510 148" class="keys" slot="behind" aria-hidden="true">
+      <g stroke="#0a0a0a" stroke-width="9" stroke-linejoin="round">
+        <path
+          fill="#b87848"
+          d="M8 -6V-30Q8 -38 16 -41L30 -46Q34 -47 40 -47L160 -53Q172 -53 172 -42V-6Q172 0 165 0H15Q8 0 8 -6Z"
+        />
+        <path fill="#0a0a0a" d="M440 -12L450 0H476L478 -14Z" />
+        <path
+          fill="#7088ab"
+          stroke-width="8"
+          d="M199 -49.3L207 -85.3Q208 -89.3 212 -87.8Q220.5 -85.3 234 -96.3Q238 -93.8 239 -89.8L242 -53.8Z"
+        />
+        <path
+          fill="#7088ab"
+          stroke-width="8"
+          d="M248.5 -54.5L255.7 -86.5Q256.7 -90.5 260.7 -89.6Q270 -86.5 282.7 -96.5Q286.7 -95 287.7 -91L291.5 -59Z"
+        />
+        <path
+          fill="#474d52"
+          stroke-width="8"
+          d="M298 -59.7L304.4 -89.7Q305.4 -93.7 309.4 -93.4Q319.5 -89.7 331.4 -98.7Q335.4 -98.2 336.4 -94.2L341 -64.2Z"
+        />
+        <path
+          fill="#474d52"
+          stroke-width="8"
+          d="M347.5 -64.9L353.1 -96.9Q354.1 -100.9 358.1 -101.2Q369 -96.9 380.1 -104.9Q384.1 -105.4 385.1 -101.4L390.5 -69.4Z"
+        />
+        <path
+          fill="#474d52"
+          stroke-width="8"
+          d="M397 -70.1L401.8 -107.1Q402.8 -111.1 406.8 -112Q418.5 -107.1 428.8 -114.1Q432.8 -115.6 433.8 -111.6L440 -74.6Z"
+        />
+        <path
+          fill="#7088ab"
+          stroke-width="8"
+          d="M446.5 -75.3L450.9 -116.3Q451.9 -120.3 455.9 -121.5Q468 -116.3 477.9 -122.8Q481.9 -124.8 482.9 -120.8L489.5 -79.8Z"
+        />
+        <path
+          fill="#33383d"
+          d="M192 -6L186 -40Q186 -50 196 -51L490 -81.9Q502 -82.9 502 -70.9L496 -16Q495 -8 486 -8L202 -4Q193 -4 192 -6Z"
+        />
+      </g>
+      <path
+        fill="none"
+        stroke="#8a5530"
+        stroke-width="8"
+        stroke-linecap="round"
+        d="M19 -14H161"
+      />
+      <path
+        fill="none"
+        stroke="#5a6168"
+        stroke-width="5"
+        stroke-linecap="round"
+        d="M202 -39L482 -68.4"
+      />
+    </svg>
     {/* On its own, so it can stand farther off and leave the form room to float. */}
     <div class="monitor" slot="behind">
       <Drawing
@@ -34,7 +93,7 @@ const fields = [
     </div>
     <Drawing
       src={john}
-      alt="A drawing of John in profile at a standing desk, facing his monitor."
+      alt="A drawing of John in profile at a standing desk, facing his monitor over his keyboard."
       sizes="(min-width: 56rem) 58vw, 104vw"
     />
     <div class="form" data-form>
@@ -124,6 +183,13 @@ const fields = [
     );
     --figure-left: calc(50cqw - 0.465 * var(--figure-width) - var(--apart) / 2);
     --ledge-left: calc(var(--figure-left) + 0.667 * var(--figure-width));
+  }
+  /* It lies on the line of the table, as big as it would be beside the mouse. */
+  .keys {
+    position: absolute;
+    bottom: calc(var(--figure-width) / var(--ratio) * 0.1005);
+    left: calc(var(--figure-left) + 0.606 * var(--figure-width));
+    width: calc(var(--figure-width) * 0.255);
   }
   .monitor {
     position: absolute;

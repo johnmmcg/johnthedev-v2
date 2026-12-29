@@ -10,12 +10,20 @@ import { devFoil, productFoil } from "./back";
 import { designerChecks, designerTiles } from "./designer";
 import { motif } from "./front";
 import type { Drawn } from "./pictures";
-import { resumeFoil } from "./resume";
+import { resumeFoil, resumeTiles } from "./resume";
 import { sheetMusic } from "./score";
 import { edgeFoil, frameFoil, lockupFoil, nameMark } from "./unfurl";
 
-/** One layer. `deep` is for what is drawn in ink, so it still reads. */
-export type Foil = { mask: string; deep?: boolean };
+/** A square with foil of its own: x, y, width, and height on the back's picture, the four
+    colors it runs through, and where in them it starts, 0 to 1. */
+export type Tile = {
+  at: [x: number, y: number, w: number, h: number];
+  colors: string[];
+  start: number;
+};
+/** One layer. `deep` is for what is drawn in ink, so it still reads. With `tiles`, the
+    colors are theirs and not the rainbow. */
+export type Foil = { mask: string; deep?: boolean; tiles?: Tile[] };
 
 const foil = (w: number, h: number, inner: string, deep = false): Foil => ({
   mask: `url("data:image/svg+xml,${encodeURIComponent(
@@ -67,7 +75,7 @@ export function backFoil(id: ShareId, { stripes }: Drawn): Foil[] {
     case "designer":
       return [back(designerTiles()), back(designerChecks(), true)];
     case "resume":
-      return [back(resumeFoil())];
+      return [{ ...back(resumeFoil()), tiles: resumeTiles() }];
     case "puzzle":
       return [back(frameFoil()), back(lockupFoil(), true)];
     case "ai":

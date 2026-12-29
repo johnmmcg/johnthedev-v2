@@ -1,7 +1,6 @@
 ---
-import puzzle from "../../../assets/drawings/title/puzzle.webp";
-import wordmark from "../../../assets/drawings/title/unfurl-wordmark.svg?url";
-import { tagline, tagWide } from "../../share/unfurl";
+import puzzle from "../../../assets/drawings/title/puzzle-night.webp";
+import { nameMark, tagline, tagWide } from "../../share/unfurl";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
@@ -44,21 +43,19 @@ const GAP = 0.45;
           </button>
         ))}
       </span>
-      <img
+      <svg
         class="wordmark"
-        src={wordmark}
-        alt="unfurl"
-        width="272"
-        height="78"
-        loading="lazy"
-        draggable="false"
+        viewBox="0 0 272.08 78"
+        role="img"
+        aria-label="unfurl"
+        set:html={nameMark(0, 0, 272.08, "currentColor")}
       />
       <svg
         class="tagline"
         viewBox={`3 -75 ${tagWide(GAP) * 100 - 6} 96`}
         role="img"
         aria-label="Tap, turn, solve."
-        set:html={tagline(0, 0, 100, GAP)}
+        set:html={tagline(0, 0, 100, GAP, "night")}
       />
     </div>
   </SceneFigure>
@@ -85,7 +82,10 @@ const GAP = 0.45;
     --figure-width: min(100cqh * var(--ratio), 112cqw);
     --figure-left: max(0.5rem, (100cqw - var(--figure-width)) / 2);
   }
+  /* unfurl in dark mode, in the game's own colors. --night is painted in the drawing. */
   .screen {
+    --night: #221c17;
+    --night-ink: #f6efe2;
     position: absolute;
     top: 5.565%;
     left: 9.438%;
@@ -97,8 +97,8 @@ const GAP = 0.45;
     width: 28.882%;
     height: 75.478%;
     padding-bottom: 1.5cqw;
-    color: var(--unfurl-ink);
-    --c-ink: var(--unfurl-ink);
+    color: var(--night-ink);
+    --c-ink: var(--night-ink);
   }
 
   /* The boxes, the arrows and the color are the game's. */
@@ -140,13 +140,12 @@ const GAP = 0.45;
     width: 100%;
     height: 100%;
     overflow: visible;
-    fill: var(--unfurl-ink);
+    fill: var(--night-ink);
     transition: scale var(--t1) var(--ease);
   }
-  /* The color of the phone's screen in the drawing. */
   .disc path {
     fill: none;
-    stroke: #f4eee3;
+    stroke: var(--night);
     stroke-width: 2.8;
     stroke-linecap: round;
     stroke-linejoin: round;

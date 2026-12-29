@@ -411,6 +411,41 @@
   --sc-foil-glint: rgb(255 255 255 / 0.45);
 }
 
+/* Squares that each shine in their own color, one glint to a square. They are solid, so
+   what they cover doesn't gray them. */
+.sc-tiles {
+  --sc-foil-most: 1;
+}
+.sc-tiles::before,
+.sc-tiles::after {
+  content: none;
+}
+.sc-tiles b {
+  position: absolute;
+  overflow: hidden;
+}
+.sc-tiles b::before {
+  content: "";
+  position: absolute;
+  inset: 0 -84cqw;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--c1) 0,
+    var(--c2) 14cqw,
+    var(--c3) 27cqw,
+    #fff 30cqw,
+    var(--c3) 33cqw,
+    var(--c4) 46cqw,
+    var(--c1) 60cqw
+  );
+  translate: calc(
+      var(--lean-x) * 36cqw + var(--lean-y) * 14cqw + (var(--start) - 0.5) *
+        60cqw
+    )
+    0;
+  transition: translate var(--lean-time);
+}
+
 /* The title's letters again, over the ink ones. The room above and below is for the tall
    letters and the tails, which the box is trimmed to leave out. */
 .sc-lean .sc-word [data-word] {

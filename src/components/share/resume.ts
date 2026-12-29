@@ -1,5 +1,6 @@
 /* The résumé card: what he has picked up, behind him and on its back. */
 import { INK, n, PAPER, ROUND, type Where } from "./art";
+import type { Tile } from "./foil";
 import { symbol, type Skill } from "./symbols";
 
 // ---------- behind him ----------
@@ -133,28 +134,32 @@ const SQUARES: Skill[][] = [
 /* The bot keeps its own color. */
 const BOT = "#d98a68";
 const PALE = "#f1e7d0";
+/* Each square's color, and the four its foil runs through: a light, a full, and a
+   neighbor on either side, so it shines and is still the same color. */
+const CLOTH: [string, string[]][] = [
+  ["#a9c6ee", ["#dcebff", "#74aaff", "#a5e0f8", "#a4bcff"]],
+  ["#f4cf5b", ["#fff3b4", "#ffbd1f", "#ffe768", "#ffae52"]],
+  ["#62b88f", ["#b4f2d1", "#22a873", "#6ce0b4", "#7fd487"]],
+  [PALE, ["#fffbf0", "#e6d09a", "#ffe6cf", "#e4efc4"]],
+  ["#f4a6a0", ["#ffdcd6", "#ff7f7d", "#ffb8a4", "#ff9cb0"]],
+  ["#cc8f58", ["#f6cd9f", "#bd7230", "#eaa959", "#dc8560"]],
+  [PAPER, ["#ffffff", "#e4def5", "#ffffff", "#d9edf0"]],
+];
+const cloth = (row: number, k: number) => CLOTH[(k + row * 3) % CLOTH.length];
+const [w, h] = [140, 386 / 3];
+/** The middle row is half a square over, with a plain half at each end. */
+const half = (row: number) => (row % 2) / 2;
+
 /** The quilt, or its foil: the squares, around what is on them. */
 function quilt(foil: boolean) {
-  const colors = [
-    "#a9c6ee",
-    "#f4cf5b",
-    "#62b88f",
-    PALE,
-    "#f4a6a0",
-    "#cc8f58",
-    PAPER,
-  ];
-  const on = (row: number, k: number) => colors[(k + row * 3) % colors.length];
-  const [w, h] = [140, 386 / 3];
   let tiles = "";
   let marks = "";
   let seams = `M-9 ${n(h)}H849M-9 ${n(2 * h)}H849`;
   SQUARES.forEach((row, i) => {
-    /* The middle row is half a square over, with a plain half at each end. */
-    const over = (i % 2) / 2;
+    const over = half(i);
     for (let k = 0; k < 7; k++) {
       const x = (k - over) * w;
-      tiles += `<path fill="${foil ? "#aaa" : on(i, k)}" d="M${n(x)} ${n(i * h)}h${w}v${n(h)}h${-w}z"/>`;
+      tiles += `<path fill="${foil ? "#fff" : cloth(i, k)[0]}" d="M${n(x)} ${n(i * h)}h${w}v${n(h)}h${-w}z"/>`;
       /* Between the squares only, so no line runs along the card's edge. */
       if (x > 0 && x < 840) seams += `M${n(x)} ${n(i * h)}v${n(h)}`;
     }
@@ -173,3 +178,13 @@ function quilt(foil: boolean) {
 }
 export const resumeBack = () => quilt(false);
 export const resumeFoil = () => quilt(true);
+/** The foil's own squares, each with its colors and how far along them it starts, so no
+    two next to each other catch the light at once. */
+export const resumeTiles = (): Tile[] =>
+  SQUARES.flatMap((_, i) =>
+    Array.from({ length: i % 2 ? 7 : 6 }, (_, k) => ({
+      at: [(k - half(i)) * w, i * h, w, h],
+      colors: cloth(i, k)[1],
+      start: ((k * 3 + i * 5) % 7) / 7,
+    })),
+  );
