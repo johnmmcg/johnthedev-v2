@@ -4,14 +4,14 @@ import TeamDucks from "./TeamDucks.astro";
 /* The document John's skill makes, as a picture: who sees what, the three kinds of numbers,
    and the team signing off. The test is made up, with the button from the comment above. */
 const versions = [
-  { name: "A", button: "Submit" },
-  { name: "B", button: "See my price" },
+  { name: "A", role: "Control", button: "Submit" },
+  { name: "B", role: "Treatment", button: "See my price" },
 ];
 const numbers = [
   {
     name: "Should move",
     example: "People who finish",
-    icon: "M22 32V13M14 21l8-8 8 8",
+    icon: "M12 11.5V31.5H33M17.5 25.5l5-6 4 3.5 6-9",
   },
   {
     name: "Explains why",
@@ -32,12 +32,12 @@ const numbers = [
     <span>Made-up example</span>
   </figcaption>
   <ul class="groups" role="list">
-    {versions.map(({ name, button }) => (
+    {versions.map(({ name, role, button }) => (
       <li class:list={["version", name]}>
-        <b>
-          <span class="sr-only">Version </span>
-          {name}
-        </b>
+        <p>
+          <b>{name}</b>
+          <span>{role}</span>
+        </p>
         <i></i>
         <i></i>
         <span class="button">{button}</span>
@@ -113,8 +113,17 @@ const numbers = [
   .B {
     background: var(--field-product);
   }
-  .version b {
+  .version p {
+    display: flex;
+    align-items: baseline;
+    align-self: start;
     justify-self: start;
+    gap: 0.375rem;
+    font-size: clamp(0.75rem, 0.35rem + 2vw, var(--text-0));
+    font-weight: 650;
+    line-height: 1;
+  }
+  .version b {
     font-family: var(--font-display);
     font-size: var(--text-3);
     font-weight: 400;
