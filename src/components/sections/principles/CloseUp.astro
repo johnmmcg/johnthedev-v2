@@ -9,7 +9,7 @@ import TextLink from "../../ui/TextLink.astro";
    whole of /principles, and what the homepage's wall zooms into.
 
    Four in a row on a laptop, two by two on a tablet. On a phone it is one at a time: a
-   swipe, the arrow keys, or the circles and arrows below. `level` is the level of its heading. */
+   swipe, the arrow keys, or the letters and arrows below. `level` is the level of its heading. */
 interface Props {
   level?: 1 | 2;
   headingId: string;
@@ -45,7 +45,14 @@ const Name = `h${level + 1}` as "h2" | "h3";
     ))}
   </ul>
   <div class="turner" data-turner>
-    <Pager pages={principles.map(({ title }) => title)} one="principle" />
+    <Pager
+      pages={principles.map(({ title }) => title)}
+      letters={principles.map(({ title, field }) => ({
+        letter: title[0],
+        color: `var(--field-${field})`,
+      }))}
+      one="principle"
+    />
   </div>
 </div>
 
@@ -134,6 +141,11 @@ const Name = `h${level + 1}` as "h2" | "h3";
     .turner {
       padding: 0.625rem var(--pad);
       margin-bottom: calc(var(--ledge) + clamp(0.625rem, 100svh - 35rem, 1rem));
+    }
+  }
+  @media (max-width: 22.99rem) {
+    .turner {
+      --turn-gap: 0.5rem;
     }
   }
   @media (max-width: 26rem) {

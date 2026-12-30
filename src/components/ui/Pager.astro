@@ -9,13 +9,15 @@ import Arrow from "./Arrow.astro";
 interface Props {
   /** What each circle is called. */
   pages: string[];
+  /** A letter for each page, in place of its circle, and the color it fills with. */
+  letters?: { letter: string; color: string }[];
   /** What one page is called, as in "Next card". */
   one: string;
   /** The id of what turns. */
   controls?: string;
   class?: string;
 }
-const { pages, one, controls, class: className } = Astro.props;
+const { pages, letters, one, controls, class: className } = Astro.props;
 ---
 
 <div class:list={["pager", className]} data-pager>
@@ -28,7 +30,11 @@ const { pages, one, controls, class: className } = Astro.props;
         aria-current={i === 0 ? "true" : undefined}
         data-dot
       >
-        <i />
+        {letters ? (
+          <b style={`--print: ${letters[i].color}`}>{letters[i].letter}</b>
+        ) : (
+          <i />
+        )}
       </button>
     ))}
   </div>
@@ -91,6 +97,30 @@ const { pages, one, controls, class: className } = Astro.props;
   }
   .dots [aria-current] i {
     background: var(--c-ink);
+  }
+  /* The letters are small framed prints. */
+  .dots:has(b) {
+    margin-left: -0.4375rem;
+  }
+  .dots button:has(b) {
+    flex-basis: 2.75rem;
+  }
+  .dots b {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 2.4375rem;
+    border: 2px solid var(--c-ink);
+    background: var(--on-field-paper);
+    box-shadow: inset 0 0 0 0.1875rem var(--on-field-paper);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 400;
+    line-height: 1;
+    transition: background-color var(--t2) var(--ease);
+  }
+  .dots [aria-current] b {
+    background: var(--print);
   }
   .turn {
     flex: none;
