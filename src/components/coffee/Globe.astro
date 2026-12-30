@@ -7,7 +7,7 @@ import RoastedBy from "./RoastedBy.astro";
 import Tastes from "./Tastes.astro";
 
 /* The coffees on a globe that turns west to east and stops on one at a time, by the
-   arrows at its sides, the dial under it, or by hand. The one under the needle is set large beside it, with how it
+   arrows, the dial under it, or by hand. The one under the needle is set large beside it, with how it
    tasted and who roasted it, and what I said of it is below. */
 const steps = [
   { by: -1, name: "Previous coffee, to the west", path: "M15 4L7 12l8 8" },
@@ -32,15 +32,16 @@ const steps = [
           ))}
           <span class="needle"></span>
         </div>
-        {steps.map(({ by, name, path }) => (
-          <button type="button" class="step" data-step={by}>
-            <span class="sr-only">{name}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="halo" d={path}></path>
-              <path d={path}></path>
-            </svg>
-          </button>
-        ))}
+        {/* The dial has this pair too, so only that one is read out. */}
+        <div aria-hidden="true">
+          {steps.map(({ by, path }) => (
+            <button type="button" class="step" data-step={by} tabindex="-1">
+              <svg viewBox="0 0 24 24">
+                <path d={path}></path>
+              </svg>
+            </button>
+          ))}
+        </div>
         <details class="about">
           <summary>
             <span class="sr-only">About the globe</span>
@@ -76,6 +77,14 @@ const steps = [
         ))}
       </div>
       <div class="dial">
+        {steps.map(({ by, name, path }) => (
+          <button type="button" class="step" data-step={by}>
+            <span class="sr-only">{name}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={path}></path>
+            </svg>
+          </button>
+        ))}
         <div class="scale" data-scale>
           <input
             type="range"
@@ -305,44 +314,26 @@ const steps = [
     border-bottom-color: var(--needle);
   }
 
-  /* One coffee at a time, from the middle of each side, just inside the globe's edge. */
+  /* One coffee at a time: from the globe's bottom corners, where a thumb is, and from the
+     ends of the dial. */
   .step {
-    --inset: max(0px, 50% - var(--radius, 47%) + 0.375rem);
-    position: absolute;
-    z-index: 2;
-    top: 50%;
-    left: var(--inset);
     display: grid;
     place-items: center;
     width: 2.75rem;
-    height: 4rem;
-    padding: 0;
-    border: 0;
-    background: none;
+    height: 2.75rem;
     color: var(--unfurl-cream);
-    translate: 0 -50%;
     touch-action: manipulation;
     cursor: pointer;
   }
-  .step[data-step="1"] {
-    right: var(--inset);
-    left: auto;
-  }
   .step svg {
-    width: 1.625rem;
-    height: 1.625rem;
-    overflow: visible;
+    width: 1.5rem;
+    height: 1.5rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 3;
+    stroke-width: 2.75;
     stroke-linecap: round;
     stroke-linejoin: round;
     transition: scale var(--t1) var(--ease);
-  }
-  /* Keeps it clear of the coast and the globe's own edge. */
-  .step .halo {
-    stroke: var(--unfurl-ink);
-    stroke-width: 8;
   }
   .step:active svg {
     scale: 0.85;
@@ -355,6 +346,24 @@ const steps = [
   .step:focus-visible {
     border-radius: 0.5rem;
     outline-offset: -4px;
+  }
+  .map .step {
+    position: absolute;
+    z-index: 2;
+    bottom: 0;
+    left: 0;
+  }
+  .map .step[data-step="1"] {
+    right: 0;
+    left: auto;
+  }
+  .dial .step {
+    width: 2.25rem;
+  }
+  .dial .step svg {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 3.5;
   }
 
   /* Its circle sits as far from the top as from the side. */
@@ -476,12 +485,17 @@ const steps = [
   }
 
   .dial {
-    padding: 0.25rem var(--pad) 0;
+    display: flex;
+    padding: 0.25rem calc(var(--pad) - 0.625rem) 0;
+  }
+  .dial .step[data-step="1"] {
+    order: 1;
   }
   /* One tick for each coffee, in the color its country has on the globe. It takes a finger
      well above and below them. */
   .scale {
     position: relative;
+    flex: 1;
     height: 2.75rem;
     touch-action: pan-y;
     user-select: none;
@@ -583,6 +597,7 @@ const steps = [
     .dial {
       position: relative;
       grid-column: 1 / -1;
+      margin-inline: -0.625rem;
       padding: 0.75rem 0 0;
     }
     /* The globe goes down behind this line, across the whole band. */

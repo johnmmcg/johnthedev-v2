@@ -105,21 +105,23 @@ test("a process and a variety say what they mean, one at a time", async ({
   const brew = page.locator("[data-name][data-on] [data-brew]");
   const [process, variety] = [
     brew.getByRole("button", { name: "Process: Washed" }),
-    brew.getByRole("button", { name: "Variety: Ethiopian Heirloom" }),
+    brew.getByRole("button", { name: "Variety: Ethiopian Landrace" }),
   ];
   await process.click();
-  await expect(brew.getByText("The fruit is washed off")).toBeVisible();
+  await expect(
+    brew.getByText("The producer takes the fruit off"),
+  ).toBeVisible();
   await variety.click();
-  await expect(brew.getByText("The fruit is washed off")).toBeHidden();
-  await expect(brew.getByText("A catch-all name")).toBeVisible();
+  await expect(brew.getByText("The producer takes the fruit off")).toBeHidden();
+  await expect(brew.getByText("Local varieties that farmers")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(brew.getByText("A catch-all name")).toBeHidden();
+  await expect(brew.getByText("Local varieties that farmers")).toBeHidden();
   await expect(variety).toBeFocused();
 
   await process.click();
   await button(page, next).click();
   await expect(
-    page.getByText("The fruit is washed off").locator("visible=true"),
+    page.getByText("The producer takes the fruit off").locator("visible=true"),
   ).toHaveCount(0);
 });
 

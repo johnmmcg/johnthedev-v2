@@ -5,9 +5,9 @@
     "name": "Heza",
     "notes": ["Raspberry", "Apricot", "Black Tea"],
     "process": "Washed",
-    "producer": "Long Miles Coffee Project",
-    "farm": "Heza",
-    "region": "Nkonge Hill",
+    "producer": "Farmers of Nkonge Hill",
+    "farm": "Long Miles Heza",
+    "region": "Kayanza",
     "roaster": {
       "name": "Passenger Coffee Roasters",
       "location": "Lancaster, Pennsylvania, USA",
@@ -23,15 +23,15 @@
     "name": "Alaka Okologisk",
     "notes": ["Peach", "Orange", "Bergamot", "Creamy"],
     "process": "Washed",
-    "producer": "Metad Agricultural Development",
-    "farm": "Alaka",
-    "region": "Benti Nenqu, Guji",
+    "producer": "Adinew family and Alaka farmers",
+    "farm": "Metad",
+    "region": "Alaka, Guji",
     "roaster": {
       "name": "The Coffee Collective",
       "location": "Copenhagen, Denmark",
       "url": "https://coffeecollective.dk/"
     },
-    "variety": "Ethiopian Heirloom",
+    "variety": "Ethiopian Landrace",
     "elevation": "2,000 - 2,200",
     "lat": 5.86,
     "lon": 38.5
@@ -99,8 +99,8 @@
     "name": "Chiang Rai Natural",
     "notes": ["Raspberry", "Pineapple", "Red Grape", "Violet"],
     "process": "Ma Family Special Natural",
-    "producer": "Ken and Wale",
-    "farm": "The Ma Family Estate",
+    "producer": "Ken and Waew",
+    "farm": "Ma Family Coffee Farm",
     "region": "Chiang Rai",
     "roaster": {
       "name": "Rogue Wave Coffee Roasters",
@@ -243,7 +243,7 @@
     "country": "Burundi",
     "notes": ["Sweet Lime Juice", "Clementine", "Violet"],
     "process": "Washed",
-    "producer": "Gahahe Washing Station",
+    "producer": "Farmers of Gahahe",
     "region": "Kayanza",
     "roaster": {
       "name": "Ceto Coffee Roasters",
@@ -348,7 +348,7 @@
     "notes": ["Peach", "Sugary Black Tea", "Bergamot", "Jasmine"],
     "said": "One of the best, most aromatic pour-overs of my life. Knocked my socks off.",
     "process": "Washed",
-    "producer": "Shonora Coffee",
+    "producer": "Shonora family and Gerba Dogo farmers",
     "farm": "Gerba Dogo",
     "region": "Guji",
     "roaster": {
@@ -356,7 +356,7 @@
       "location": "Paris",
       "url": "https://daturacoffee.com"
     },
-    "variety": "Ethiopian Heirloom",
+    "variety": "Ethiopian Landrace",
     "lat": 5.72,
     "lon": 38.95
   },
@@ -366,7 +366,7 @@
     "notes": ["Peach", "Oolong", "Lemon"],
     "said": "Elegant.",
     "process": "Washed",
-    "producer": "Testi Coffee",
+    "producer": "Testi Coffee and Bishan Wate farmers",
     "farm": "Bishan Wate",
     "region": "Hambela, Guji",
     "roaster": {
@@ -418,7 +418,7 @@
     "country": "Kenya",
     "notes": ["Apple Juice", "Hibiscus", "Honeydew"],
     "process": "Washed",
-    "producer": "Kamagogo",
+    "producer": "Farmers of Kamagogo",
     "region": "Murang’a",
     "roaster": {
       "name": "Thankfully Coffee",

@@ -323,10 +323,9 @@ export function makeGlobe(
     height = box.height;
     canvas.width = Math.round(width * sharp);
     canvas.height = Math.round(height * sharp);
-    /* Wider than the stage is tall: its top and bottom run off the band. */
-    radius = Math.min(width * 0.47, height * 0.86);
-    /* For what sits at its sides. */
-    stage.parentElement!.style.setProperty("--radius", `${radius}px`);
+    /* Wider than the stage is tall: its top and bottom run off the band, and its corners
+       are left clear for the buttons in them. */
+    radius = Math.min(width * 0.445, height * 0.86);
     draw();
   }
   new ResizeObserver(size).observe(stage);
