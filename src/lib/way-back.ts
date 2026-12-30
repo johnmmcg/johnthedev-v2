@@ -1,8 +1,8 @@
 /* A link in the middle of a page can take you somewhere else, and a button at the foot of the
    window takes you back to it (components/shell/WayBack.astro). It stays until you take it,
    press Escape, or get back to the link on your own. If you follow another link from there,
-   it takes you back one link at a time. It folds into a round button in the corner, which works
-   the same, and it's whole again for the next link. The browser's own Back works as well.
+   it takes you back one link at a time. It folds into a round button in the corner, which opens
+   it again, and it's whole for the next link. The browser's own Back works as well.
 
    A page of its own has a way back in its header. When that leads somewhere other than the
    link you came from, the button shows there too. */
@@ -14,6 +14,14 @@ interface Way {
 const ways: Way[] = [];
 let watch: IntersectionObserver | undefined;
 const pill = () => document.querySelector<HTMLElement>("[data-way-back]");
+
+/** Folds the button into the corner, or opens it again. */
+function fold(el: HTMLElement, on: boolean) {
+  const go = el.querySelector<HTMLElement>("[data-go]")!;
+  el.toggleAttribute("data-folded", on);
+  if (on) go.setAttribute("aria-label", "Show the way back");
+  else go.removeAttribute("aria-label");
+}
 
 /** Shows the button for the last link followed, or puts it away if there is none. */
 function show() {
@@ -41,7 +49,7 @@ export function hideWayBack() {
 export function offerWayBack(go: () => void, link?: Element) {
   ways.push({ go, link });
   const el = pill();
-  el?.removeAttribute("data-folded");
+  if (el) fold(el, false);
   // Lets that land first, so it rises in the middle and not from the corner.
   if (el && !el.hasAttribute("data-shown")) el.getBoundingClientRect();
   show();
@@ -136,12 +144,18 @@ export function startWayBack() {
   const el = pill()!;
   const go = el.querySelector<HTMLElement>("[data-go]")!;
   go.addEventListener("click", () => {
+    if (el.hasAttribute("data-folded")) {
+      fold(el, false);
+      // Safari doesn't focus a button you click.
+      go.focus({ preventScroll: true });
+      return;
+    }
     const way = ways.pop();
     show();
     way?.go();
   });
   el.querySelector("[data-fold]")!.addEventListener("click", () => {
-    el.setAttribute("data-folded", "");
+    fold(el, true);
     go.focus({ preventScroll: true });
   });
   document.addEventListener("keydown", ({ key }) => {

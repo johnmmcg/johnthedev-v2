@@ -604,20 +604,26 @@ test("a link to elsewhere on the page offers the way back to it", async ({
   await expect.poll(async () => Math.abs((await top()) - was)).toBeLessThan(3);
   await expect(back).toBeHidden();
 
-  // It folds into one button in the corner that still works, and it's whole for the next link.
+  // It folds into one button in the corner that opens it again, and it's whole for the next link.
   await link.click();
   await page.getByRole("button", { name: "Make it smaller" }).click();
   const width = async () =>
     (await page.locator("[data-way-back]").boundingBox())!.width;
   await expect.poll(width).toBeLessThan(50);
   await expect(page.locator("[data-way-back] button:visible")).toHaveCount(1);
+  const small = page.getByRole("button", { name: "Show the way back" });
+  await expect(small).toBeFocused();
+  await small.click();
+  await expect.poll(width).toBeGreaterThan(200);
   await expect(back).toBeFocused();
-  await back.click();
-  await expect(back).toBeHidden();
+  await page.getByRole("button", { name: "Make it smaller" }).click();
+  await expect(small).toBeVisible();
+  await page.keyboard.press("Escape");
   await link.click();
   await expect.poll(width).toBeGreaterThan(200);
 
   // Getting back to the link on your own puts it away.
+  await expect(link).not.toBeInViewport();
   await link.scrollIntoViewIfNeeded();
   await expect(back).toBeHidden();
 
