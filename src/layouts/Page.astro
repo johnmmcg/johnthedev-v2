@@ -2,6 +2,7 @@
 import Base, { type Props as BaseProps } from "./Base.astro";
 import SiteFooter from "../components/shell/SiteFooter.astro";
 import SiteMenu from "../components/shell/SiteMenu.astro";
+import WayBack from "../components/shell/WayBack.astro";
 import TextLink from "../components/ui/TextLink.astro";
 import { titleNames } from "../data/site";
 
@@ -23,7 +24,7 @@ const {
 ---
 
 <Base {...base}>
-  <header class="bar">
+  <header class="bar" data-up>
     <TextLink href={back.href} arrow="back">
       {back.label}
     </TextLink>
@@ -33,6 +34,7 @@ const {
     <slot />
   </main>
   <SiteFooter />
+  <WayBack />
 </Base>
 
 <style>

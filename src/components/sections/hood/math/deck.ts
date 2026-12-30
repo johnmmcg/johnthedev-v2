@@ -78,6 +78,7 @@ export function startDeck(root: HTMLElement) {
       turnSides(leaving, arriving, {
         back: !turned,
         depth: "perspective(87rem)",
+        away: `${0.7 * leaving.offsetWidth}px`,
       }),
     );
   };

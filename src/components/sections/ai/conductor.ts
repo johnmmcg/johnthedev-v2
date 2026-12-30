@@ -23,6 +23,16 @@ class ConductorDemo extends HTMLElement {
         if (!call.checked) return;
         for (const other of calls) other.checked = other === call;
       });
+    // Something inside a step can ask to be seen.
+    this.addEventListener("reveal", ({ target }) => {
+      const to = this.#steps.findIndex((step) => step.contains(target as Node));
+      if (to < 0) return;
+      this.#go(to);
+      const around = [...calls].find((call) =>
+        call.closest("li")!.contains(target as Node),
+      );
+      if (around) for (const call of calls) call.checked = call === around;
+    });
   }
 
   #go(to: number) {

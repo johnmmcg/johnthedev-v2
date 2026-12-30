@@ -17,14 +17,16 @@ export const TURN = {
 };
 
 /** `back` turns it the other way, as it goes when it returns to its front. `depth` is a
-    perspective() to put before the turn. */
+    perspective() to put before the turn, and `away` how far back the card moves while it's on
+    edge. About 1.4 times half its width keeps the near edge from ever standing taller than
+    the card, so nothing around it has to make room. */
 export function turnSides(
   leaving: HTMLElement,
   arriving: HTMLElement,
-  { back = false, depth = "" } = {},
+  { back = false, depth = "", away = "0px" } = {},
 ) {
   const at = (deg: number, visibility = "visible") => ({
-    transform: `${depth} rotateY(${back ? -deg : deg}deg)`,
+    transform: `${depth} translateZ(${deg ? `calc(-1 * ${away})` : "0px"}) rotateY(${back ? -deg : deg}deg)`,
     visibility,
   });
   const offset = HALFWAY;

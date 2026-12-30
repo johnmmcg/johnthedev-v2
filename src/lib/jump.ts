@@ -156,13 +156,11 @@ export function startJumps(first: HTMLElement, refresh: () => void) {
     if (!el) return;
     const link = linkOf(event)!;
     const back = wayBackTo(link);
-    const up =
-      link.getBoundingClientRect().top < el.getBoundingClientRect().top;
     if (!goTo(el.id, link.hasAttribute("data-opens"))) return;
     event.preventDefault();
     // A link in the middle of something offers the way back to it. The first screen's links
     // and the header's are only the way in.
-    if (link.closest("main") && stopOf(link) > 0) offerWayBack(back, up);
+    if (link.closest("main") && stopOf(link) > 0) offerWayBack(back, link);
     else hideWayBack();
   });
 

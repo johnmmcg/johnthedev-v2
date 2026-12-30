@@ -604,11 +604,53 @@ test("a link to elsewhere on the page offers the way back to it", async ({
   await expect.poll(async () => Math.abs((await top()) - was)).toBeLessThan(3);
   await expect(back).toBeHidden();
 
+  // It folds into one button in the corner that still works, and it's whole for the next link.
+  await link.click();
+  await page.getByRole("button", { name: "Make it smaller" }).click();
+  const width = async () =>
+    (await page.locator("[data-way-back]").boundingBox())!.width;
+  await expect.poll(width).toBeLessThan(50);
+  await expect(page.locator("[data-way-back] button:visible")).toHaveCount(1);
+  await expect(back).toBeFocused();
+  await back.click();
+  await expect(back).toBeHidden();
+  await link.click();
+  await expect.poll(width).toBeGreaterThan(200);
+
+  // Getting back to the link on your own puts it away.
+  await link.scrollIntoViewIfNeeded();
+  await expect(back).toBeHidden();
+
   // The header's own links are only a way to get around.
   await page.evaluate(() => {
     document.querySelector<HTMLElement>("[data-to='dev']")!.click();
   });
   await expect(page).toHaveURL(/#dev$/);
+  await expect(back).toBeHidden();
+});
+
+test("a link to another page offers the way back to it", async ({ page }) => {
+  await arriveAt(page, "/#ai-more");
+  const back = page.getByRole("button", { name: "Back to where you were" });
+  const demo = page.locator("conductor-demo");
+  for (let i = 0; i < 5; i++) await demo.locator("[data-main]").click();
+  await demo.getByText("A longer timeout for slow scores").click();
+  const link = demo.getByRole("link", { name: "about 60%" });
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700);
+  const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
+  const was = await top();
+  await link.click();
+  await expect(page).toHaveURL(/cold-start$/);
+  await back.click();
+  await expect(page).toHaveURL(/#ai-more$/);
+  await expect(link).toBeVisible();
+  await expect.poll(async () => Math.abs((await top()) - was)).toBeLessThan(12);
+
+  // Its header already leads back to this one.
+  await arriveAt(page, "/#hood");
+  await page.locator('#hood a[href="/unfurl/cold-start"]').first().click();
+  await expect(page).toHaveURL(/cold-start$/);
   await expect(back).toBeHidden();
 });
 
