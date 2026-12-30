@@ -12,7 +12,7 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** Shows the name for `id`. The old one slides up and out, and the new one follows it.
     Between two "John the" names only the words after it move. */
-function swap(names: HTMLElement[], id: string, still = false) {
+function swap(names: HTMLElement[], id: string) {
   const old = names.find((name) => !name.hidden);
   const next = names.find((name) => name.dataset.name === id)!;
   if (old === next) return;
@@ -23,7 +23,7 @@ function swap(names: HTMLElement[], id: string, still = false) {
   box.querySelector("[data-leaving]")?.remove();
 
   const { lifted } = document.documentElement.dataset;
-  if (!old || lifted === undefined || still || reducedMotion()) return;
+  if (!old || lifted === undefined || reducedMotion()) return;
   const leaving = old.cloneNode(true) as HTMLElement;
   leaving.hidden = false;
   leaving.removeAttribute("data-name");
@@ -80,9 +80,17 @@ export function startHeader(bar: HTMLElement) {
   const picked = () =>
     [...sections, ...cards].find((s) => s.title === currentTitle())!.id;
 
+  /** The name of that title, in the one of the two boxes that this window shows. */
+  const titleName = () =>
+    titles
+      .find(([name]) => name.parentElement!.getClientRects().length)!
+      .find((name) => name.dataset.name === picked())!;
+
   function show() {
     // The words in the air are on their way to this name. The next one waits for them.
-    if (document.documentElement.dataset.flying !== undefined) return;
+    const { flying, docked } = document.documentElement.dataset;
+    if (flying !== undefined && docked !== undefined && !titleName().hidden)
+      return;
     const { section, menu } = currentSection();
     // A section the menu does not list still has a name of its own.
     const own = sections.some((s) => s.id === section && s.under);
@@ -115,17 +123,9 @@ export function startHeader(bar: HTMLElement) {
   const menu =
     document.querySelector<HTMLDetailsElement>("[data-menu-button]")!;
   startFlight(bar, {
+    nameOf: titleName,
     onLeave(to) {
-      if (to === "first screen") {
-        setOpen(false);
-        // A quick scroll gets here before the name does, and these words fly from it.
-        for (const names of titles) {
-          for (const name of names)
-            for (const slide of name.getAnimations({ subtree: true }))
-              slide.finish();
-          swap(names, picked(), true);
-        }
-      }
+      if (to === "first screen") setOpen(false);
       if (!menu.open) return;
       // Closing hides its links, so the keyboard goes back to the button.
       if (menu.contains(document.activeElement)) {

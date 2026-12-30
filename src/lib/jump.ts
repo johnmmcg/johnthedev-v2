@@ -2,20 +2,23 @@
 
    Close by (up to two menu stops and four screens away) the page scrolls there at a pace
    you can follow. Further than that it fades out and in, about a quarter of a second, so
-   nothing rushes past. With reduced motion it is simply there.
+   nothing rushes past. With reduced motion it is simply there. The header names the place
+   from the start, and nothing in between (headFor in sections.ts).
 
    Links to any id inside a section work. Every closed <details> around the target
    opens first. On a direct load of /#id the browser does that itself. */
 import { reducedMotion } from "./motion";
-import { sectionElements } from "./sections";
+import { endJump, headFor, sectionElements } from "./sections";
 import { hideWayBack, markFound, nameOf, offerWayBack } from "./way-back";
 
 const NEAR_STOPS = 2;
 const NEAR_SCREENS = 4;
+const FADE_OUT_MS = 90;
+const FADE_IN_MS = 180;
 
-let frame = 0;
+/** Stops the jump that is on its way. */
+let stop = () => {};
 let stops: HTMLElement[][] = [];
-let refreshSections: () => void = () => {};
 
 const stopOf = (el: Element) =>
   stops.findIndex((stop) => stop.some((part) => part.contains(el)));
@@ -38,31 +41,46 @@ function goal(el: Element) {
 
 const place = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
-const stopGlide = () => {
-  cancelAnimationFrame(frame);
-  frame = 0;
-};
-
-function glide(to: () => number, done?: () => void) {
+/** The page scrolls there. Calls `done` once it has, and returns how to stop it. */
+function glide(to: () => number, done: () => void) {
   const from = window.scrollY;
   const ms = 480 + (160 * Math.abs(to() - from)) / window.innerHeight;
   let start = 0;
+  let frame = 0;
   const step = (now: number) => {
     start ||= now;
     const p = Math.min(1, (now - start) / ms);
     const eased = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
     // The goal is read every frame, so a late picture can't throw it off.
     place(from + (to() - from) * eased);
-    frame = p < 1 ? requestAnimationFrame(step) : 0;
-    if (!frame) done?.();
+    if (p < 1) frame = requestAnimationFrame(step);
+    else done();
   };
   frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
 }
 
-function land(to: () => number, done?: () => void) {
-  place(to());
-  refreshSections();
-  done?.();
+/** A sheet of paper fades in over the page and out again, and the page moves under it. The
+    header, and a title on its way, are above it. It's not a view transition: Safari starts
+    animations over when one ends, and the title jumped. */
+function fade(to: () => number, done: () => void) {
+  const sheet = document.createElement("div");
+  sheet.style.cssText =
+    "position:fixed;inset:0;z-index:18;background:var(--paper);pointer-events:none";
+  document.body.append(sheet);
+  const out = sheet.animate({ opacity: [0, 1] }, FADE_OUT_MS);
+  out.onfinish = () => {
+    place(to());
+    done();
+    sheet.animate(
+      { opacity: [1, 0] },
+      { duration: FADE_IN_MS, easing: "ease-out", fill: "forwards" },
+    ).onfinish = () => sheet.remove();
+  };
+  return () => {
+    out.cancel();
+    sheet.remove();
+  };
 }
 
 /** `to` is where the page should end up, for something inside `el`. */
@@ -70,12 +88,23 @@ function travel(el: Element, to: () => number, done?: () => void) {
   const near =
     Math.abs(stopOf(el) - stopHere()) <= NEAR_STOPS &&
     Math.abs(to() - window.scrollY) <= window.innerHeight * NEAR_SCREENS;
-  if (reducedMotion()) land(to, done);
-  else if (near) glide(to, done);
-  else if (document.startViewTransition) {
-    // `ready` rejects when the browser skips the fade. The jump has still happened.
-    document.startViewTransition(() => land(to, done)).ready.catch(() => {});
-  } else land(to, done);
+  const arrived = () => {
+    stop = () => {};
+    endJump();
+    done?.();
+  };
+  headFor(el);
+  if (reducedMotion()) {
+    place(to());
+    arrived();
+    return;
+  }
+  const halt = (near ? glide : fade)(to, arrived);
+  stop = () => {
+    stop = () => {};
+    halt();
+    endJump();
+  };
 }
 
 /** Remembers where a link is in the window, so the page can come back to it. */
@@ -83,7 +112,7 @@ function wayBackTo(link: HTMLAnchorElement) {
   const { top } = link.getBoundingClientRect();
   const url = location.href;
   return () => {
-    stopGlide();
+    stop();
     history.replaceState(null, "", url);
     const to = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -96,8 +125,8 @@ function wayBackTo(link: HTMLAnchorElement) {
 }
 
 function loadPictures(el: Element) {
-  const stop = stops[stopOf(el)];
-  for (const image of stop?.[0].querySelectorAll("img") ?? []) {
+  const [first] = stops[stopOf(el)] ?? [];
+  for (const image of first?.querySelectorAll("img") ?? []) {
     image.loading = "eager";
   }
 }
@@ -107,7 +136,7 @@ export function goTo(id: string, open = false) {
   const el = document.getElementById(id);
   if (!el || stopOf(el) < 0) return false;
 
-  stopGlide();
+  stop();
   loadPictures(el);
   // Something that opens in place without a <details> opens itself.
   el.dispatchEvent(
@@ -132,9 +161,8 @@ export function goTo(id: string, open = false) {
   return true;
 }
 
-/** `first` is the first screen. `refresh` rereads the current section after a cut. */
-export function startJumps(first: HTMLElement, refresh: () => void) {
-  refreshSections = refresh;
+/** `first` is the first screen. */
+export function startJumps(first: HTMLElement) {
   stops = [[first]];
   for (const section of sectionElements()) {
     const last = stops.at(-1)!;
@@ -189,6 +217,6 @@ export function startJumps(first: HTMLElement, refresh: () => void) {
 
   // A scroll of your own always wins.
   for (const type of ["wheel", "touchstart", "keydown"] as const) {
-    window.addEventListener(type, stopGlide, { passive: true });
+    window.addEventListener(type, () => stop(), { passive: true });
   }
 }

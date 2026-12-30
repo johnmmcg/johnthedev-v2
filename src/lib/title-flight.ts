@@ -6,6 +6,10 @@
    opacity, so a busy page or a late scroll event can't make it stutter. It starts from
    wherever the words are, so turning back midway never jumps.
 
+   A jump from the first screen sends the title off at once, before the page moves. When it
+   is going somewhere with another name, the header has that name already, and the title
+   fades out where it is. On the way back it fades in if the header had another name.
+
    On the way up the copies are fixed to the window, like the header they fly to. On the
    way back they are part of the page, like the title, so they stay with it while the page
    is still moving or bouncing.
@@ -15,17 +19,25 @@
    <html data-flying>   it is on its way
    "title:landed"       on document, once the words are where they were going */
 import { reducedMotion } from "./motion";
+import { headingFor } from "./sections";
 
-const FLIGHT_MS = 460;
+const FLIGHT_MS = 420;
 /** Points along the way that are worked out. The browser fills in between. */
 const POINTS = 32;
 /** The header covers the page early, so the words don't cross other words for long. */
-const BAR_MS = 200;
-/** One typeface turns into the other while the words move fastest. */
-const FADE_MS = 90;
-/** How far down the page the title leaves, and how near the top it sets off back. */
+const BAR_MS = 140;
+/** One typeface turns into the other on this part of the way, where the words move fast. */
+const TURN_FROM = 0.1;
+const TURN_TO = 0.17;
+/** A title that isn't what the header says comes or goes in this long. */
+const APPEAR_MS = 150;
+const VANISH_MS = 90;
+/** How far down the page the title leaves. */
 const LEAVE_AT = 4;
+/** It sets off back once the page is at the top, or has stopped this near it. On a page that
+    is still moving, the words would be carried past their place. */
 const RETURN_AT = 24;
+const STOPPED_MS = 80;
 /** Scrolling back this far means it. A finger is never quite still. */
 const TURNED = 12;
 const COPIED = [
@@ -52,6 +64,8 @@ type Copy = {
   /** Which end's typeface it wears. Both, when they are the same. */
   face: "start" | "end" | "both";
   path: Box[];
+  /** How much of it there is along the way, whichever typeface it wears. */
+  there: number[];
   flight?: Animation;
 };
 
@@ -63,20 +77,18 @@ const curve =
     1 - (1 - Math.min(1, at / by) ** late) ** early;
 /* The words share a line in the header and are stacked on the first screen, so straight
    lines would cross. "John the" clears the way, the rest shrinks and moves over, and only
-   then does the rest rise. The numbers come from a search over every title at eight window
+   then does the rest rise. The numbers come from a search over every title at eleven window
    sizes, for the smoothest routes on which no two words touch and the line under the title
-   isn't covered as the page scrolls. The way back is the same routes in reverse, so it is
-   just as clear, and so is turning back anywhere along them. */
+   isn't covered as a jump scrolls the page. The rest shrinks and moves over as one, or the
+   space inside "puzzle maker" would open and close. The way back is the same routes in
+   reverse, so it is just as clear, and so is turning back anywhere along them. */
 const JOHN: Route = {
-  x: curve(1.2, 2.4, 0.5),
-  y: curve(1.2, 3.3, 0.9),
-  size: curve(1.2, 2.1, 0.9),
+  x: curve(1, 1.35, 0.35),
+  y: curve(1.5, 1.35, 0.67),
+  size: curve(1, 3, 0.5),
 };
-const REST: Route = {
-  x: curve(1.8, 2.4, 0.7),
-  y: curve(3, 1),
-  size: curve(1.1, 2.1, 0.75),
-};
+const OVER = curve(1, 1.07, 0.51);
+const REST: Route = { x: OVER, y: curve(3.4, 2.2, 0.84), size: OVER };
 /** How much is left at a time from 0 to 1. It gets going within two frames and lands softly. */
 const left = (time: number) => (1 - time ** 1.25) ** 1.8;
 /** Where the tops of the letters are in their box. */
@@ -116,6 +128,14 @@ function along(from: Box, to: Box, route: Route, at: number): Box {
 
 const down = (box: Box, by: number): Box => ({ ...box, top: box.top + by });
 
+/** How much of a word is in this typeface, when the flight is `at` of the way. */
+function worn(face: Copy["face"], at: number) {
+  if (face === "both") return 1;
+  const turned = (at - TURN_FROM) / (TURN_TO - TURN_FROM);
+  const end = Math.max(0, Math.min(1, turned));
+  return face === "end" ? end : 1 - end;
+}
+
 /** Where `word` is in the text of `root`, at or after `after`. */
 function find(root: Element, word: string, after?: Spot): Spot | undefined {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -130,10 +150,17 @@ function find(root: Element, word: string, after?: Spot): Spot | undefined {
   }
 }
 
-/** `onLeave` runs as the title leaves for the header or starts back from it. */
+/** `nameOf` finds the title's own name in the header, hidden while the header has another.
+    `onLeave` runs as the title leaves for the header or starts back from it. */
 export function startFlight(
   bar: HTMLElement,
-  { onLeave }: { onLeave: (to: "header" | "first screen") => void },
+  {
+    nameOf,
+    onLeave,
+  }: {
+    nameOf: () => HTMLElement;
+    onLeave: (to: "header" | "first screen") => void;
+  },
 ) {
   const root = document.documentElement;
   const john = document.querySelector<HTMLElement>("[data-title-john]")!;
@@ -143,6 +170,8 @@ export function startFlight(
   air.style.cssText =
     "top:0;left:0;z-index:21;width:0;height:0;pointer-events:none";
   let copies: Copy[] = [];
+  /** The name the copies fly to, or from. */
+  let name = nameOf();
   let fades: Animation[] = [];
   let goal: 0 | 1 = 0;
   /** How far along the flight is at each of its points. */
@@ -159,15 +188,12 @@ export function startFlight(
     const words = document.querySelectorAll(
       `[data-scene="${root.dataset.title}"] .title-mark`,
     );
-    const title = [...bar.querySelectorAll<HTMLElement>("[data-name]")].find(
-      (name) => name.getClientRects().length,
-    );
-    if (!title) return;
+    name = nameOf();
     let after: Spot | undefined;
     for (const source of [john, ...words]) {
       const word = source.textContent!.trim();
       const start = find(source, word);
-      const end = find(title, word, after);
+      const end = find(name, word, after);
       if (!start || !end) continue;
       after = end;
       const from = getComputedStyle(source);
@@ -196,6 +222,7 @@ export function startFlight(
           endColor: to.color,
           face,
           path: [box, box],
+          there: [1, 1],
         });
       }
     }
@@ -206,6 +233,26 @@ export function startFlight(
       const text = copy.el.firstChild as Text;
       copy.box = boxOf({ node: text, from: 0, to: text.length });
     }
+  }
+
+  /** Where the words are in the header, once they are still. */
+  function measureEnds() {
+    const { hidden } = name;
+    name.hidden = false;
+    for (const slide of name.getAnimations({ subtree: true })) slide.finish();
+    const ends = copies.map(({ end }) => boxOf(end));
+    name.hidden = hidden;
+    return ends;
+  }
+
+  /** How much of a word the header shows. It can be on its way in. */
+  function inHeader({ end }: Copy) {
+    let seen = name.hidden ? 0 : 1;
+    for (let el = end.node.parentElement!; seen && name.contains(el);) {
+      seen *= Number(getComputedStyle(el).opacity);
+      el = el.parentElement!;
+    }
+    return seen;
   }
 
   /** What a list with one entry for each point of the flight comes to now. */
@@ -237,25 +284,23 @@ export function startFlight(
     const flown = copies.length > 0;
     if (!flown) makeCopies();
     if (!copies.length) return finish();
+    const were = flown ? copies.map(placeOf) : undefined;
+    const leg = flown ? now(legs, mix) : 1 - goal;
+    const shown = copies.map((copy) =>
+      flown ? now(copy.there, mix) : goal ? 1 : inHeader(copy),
+    );
     const starts = copies.map(({ start }) => boxOf(start));
-    const ends = copies.map(({ end }) => boxOf(end));
+    const ends = measureEnds();
     const shift = goal ? 0 : scrolled();
     // A quick scroll carries the title off the top before it leaves. It then starts level
     // with its place in the header.
     const drop = goal ? Math.max(0, ends[0].top - starts[0].top) : 0;
-    const were = flown ? copies.map(placeOf) : undefined;
-    const leg = flown ? now(legs, mix) : 1 - goal;
-    const shown = copies.map(({ el, face }) =>
-      flown
-        ? getComputedStyle(el).opacity
-        : face === "both" || (face === "start") === (goal === 1)
-          ? "1"
-          : "0",
-    );
     const colors = copies.map(({ el, startColor, endColor }) =>
       flown ? getComputedStyle(el).color : goal ? startColor : endColor,
     );
     const barWas = getComputedStyle(bar).opacity;
+    /** The header has another name, so the words only fade. */
+    const lost = goal === 1 && name.hidden;
 
     air.style.position = goal ? "fixed" : "absolute";
     fades.forEach((fade) => fade.cancel());
@@ -263,13 +308,14 @@ export function startFlight(
     const points = Array.from({ length: POINTS + 1 }, (_, i) =>
       left(i / POINTS),
     );
-    legs = points.map((left) => mix(goal, leg, left));
+    legs = points.map((left) => (lost ? leg : mix(goal, leg, left)));
     // Turning back is a shorter way.
-    const duration = FLIGHT_MS * mix(0.5, 1, Math.abs(goal - leg));
+    const duration = lost
+      ? BAR_MS
+      : FLIGHT_MS * mix(0.5, 1, Math.abs(goal - leg));
     const flight = { duration, fill: "both" } as const;
     copies.forEach((copy, i) => {
       const { el, face, startColor, endColor } = copy;
-      copy.flight?.cancel();
       const route = copy.start === copies[0].start ? JOHN : REST;
       const from = down(starts[i], shift + drop);
       const to = down(ends[i], shift);
@@ -286,18 +332,22 @@ export function startFlight(
           height: box.height + (was.height - is.height) * points[point],
         }));
       }
+      const fade = lost ? VANISH_MS : APPEAR_MS;
+      copy.there = points.map((_, point) => {
+        const time = (duration * point) / POINTS;
+        return mix(shown[i], lost ? 0 : 1, Math.min(1, time / fade));
+      });
+      const last = copy.flight;
       copy.flight = el.animate(
-        { transform: copy.path.map((box) => move(copy, box)) },
+        {
+          transform: copy.path.map((box) => move(copy, box)),
+          opacity: copy.there.map((there, point) =>
+            String(there * worn(face, legs[point])),
+          ),
+        },
         flight,
       );
-      const show = face === "both" || (face === "end") === (goal === 1);
-      if (face !== "both")
-        fades.push(
-          el.animate(
-            { opacity: [shown[i], show ? "1" : "0"] },
-            { duration: FADE_MS, fill: "both" },
-          ),
-        );
+      last?.cancel();
       const color = goal ? endColor : startColor;
       el.style.color = color;
       if (colors[i] !== color)
@@ -310,6 +360,7 @@ export function startFlight(
       ),
     );
     root.setAttribute("data-flying", "");
+    name.setAttribute("data-flown", "");
     root.setAttribute("data-lifted", "");
 
     const mine = ++turn;
@@ -326,6 +377,7 @@ export function startFlight(
     bar.style.setProperty("--landed", String(goal));
     root.toggleAttribute("data-lifted", goal === 1);
     root.removeAttribute("data-flying");
+    name.removeAttribute("data-flown");
     for (const animation of fades) animation.cancel();
     fades = [];
     copies = [];
@@ -359,20 +411,37 @@ export function startFlight(
 
   /** The furthest the page has been the other way since the title last set off. */
   let far = 0;
-  function wanted(): 0 | 1 {
+  function wanted(stopped: boolean): 0 | 1 {
     const y = window.scrollY;
+    if (headingFor() === "section") return 1;
     far = goal ? Math.max(far, y) : Math.min(far, y);
-    if (goal) return y <= 1 || (y <= RETURN_AT && far - y >= TURNED) ? 0 : 1;
+    if (goal) {
+      const back = stopped && y <= RETURN_AT && far - y >= TURNED;
+      return y <= 1 || back ? 0 : 1;
+    }
     return y - Math.max(0, far) > LEAVE_AT ? 1 : 0;
   }
+  const check = (stopped: boolean) => {
+    const to = wanted(stopped);
+    if (to !== goal) go(to);
+  };
+  let stopping = 0;
   window.addEventListener(
     "scroll",
     () => {
-      const to = wanted();
-      if (to !== goal) go(to);
+      window.clearTimeout(stopping);
+      check(false);
+      if (goal && window.scrollY <= RETURN_AT)
+        stopping = window.setTimeout(check, STOPPED_MS, true);
     },
     { passive: true },
   );
+  document.addEventListener("jump:start", () => check(false));
+  document.addEventListener("jump:end", () => {
+    // Stopped before it got away from the top, the title goes back.
+    far = Infinity;
+    check(true);
+  });
   // Only a new width moves the words. A phone's own bars also resize the window as they
   // come and go, in the middle of nearly every flight.
   window.addEventListener("resize", () => {
@@ -384,5 +453,5 @@ export function startFlight(
   document.addEventListener("title:change", () => {
     if (copies.length) finish();
   });
-  go(wanted(), true);
+  go(wanted(false), true);
 }

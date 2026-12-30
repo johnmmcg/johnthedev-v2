@@ -32,11 +32,8 @@ import Base from "./Base.astro";
   import { startSections } from "../lib/sections";
   import { startSettle } from "../lib/settle";
 
-  const refresh = startSections();
-  startJumps(
-    document.querySelector<HTMLElement>("[data-first-screen]")!,
-    refresh,
-  );
+  startSections();
+  startJumps(document.querySelector<HTMLElement>("[data-first-screen]")!);
   startSettle();
 </script>
 

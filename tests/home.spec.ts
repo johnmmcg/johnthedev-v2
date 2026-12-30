@@ -154,6 +154,237 @@ test.describe("the title's flight to the header", () => {
   });
 });
 
+test.describe("a jump, frame by frame", () => {
+  test.use({ viewport: { width: 393, height: 740 } });
+
+  type Part = { left: number; top: number; height: number; shown: number };
+  type Frame = {
+    time: number;
+    /** What the header says. Two at once while one follows the other. */
+    names: string[];
+    /** The title's words, and everywhere each of them is drawn. */
+    words: Part[][];
+  };
+
+  /** Follows a link the way a click does, and looks at every frame until the page, the
+      title and the header are all still again. `stop` takes over on the way. */
+  const follow = (page: Page, href: string, stop?: "touchstart") =>
+    page.evaluate(
+      async ({ href, stop }) => {
+        const root = document.documentElement;
+        const bar = document.querySelector("[data-bar]")!;
+        const john = document.querySelector("[data-title-john]")!;
+        const marks = document.querySelectorAll(
+          `[data-scene="${root.dataset.title}"] .title-mark`,
+        );
+        const words = [john, ...marks].map((el) => el.textContent!.trim());
+
+        const shownOf = (el: Element | null) => {
+          let shown = 1;
+          for (; el && shown; el = el.parentElement) {
+            const { display, opacity } = getComputedStyle(el);
+            shown *= display === "none" ? 0 : Number(opacity);
+          }
+          return shown;
+        };
+        const partOf = (root: Element, word: string) => {
+          const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          while (texts.nextNode()) {
+            const text = texts.currentNode as Text;
+            const at = text.data.lastIndexOf(word);
+            if (at < 0) continue;
+            const range = document.createRange();
+            range.setStart(text, at);
+            range.setEnd(text, at + word.length);
+            const { left, top, height } = range.getBoundingClientRect();
+            const shown = shownOf(text.parentElement);
+            return shown > 0.01 ? [{ left, top, height, shown }] : [];
+          }
+          return [];
+        };
+
+        const look = (time: number) => {
+          const names = [...bar.querySelectorAll("[data-header-title] > *")]
+            .filter((name) => name.getClientRects().length)
+            .filter((name) => shownOf(name) > 0.01);
+          const drawn = [
+            john,
+            ...marks,
+            ...names,
+            ...document.querySelectorAll("body > div[aria-hidden] > span"),
+          ];
+          return {
+            time,
+            names: names.map((name) =>
+              name.textContent!.replace(/\s+/g, " ").trim(),
+            ),
+            words: words.map((word) => drawn.flatMap((el) => partOf(el, word))),
+          };
+        };
+
+        const frames = [];
+        const link = [
+          ...document.querySelectorAll<HTMLElement>(`a[href="${href}"]`),
+        ].find((el) => el.getClientRects().length)!;
+        link.click();
+        let still = 0;
+        let was = NaN;
+        while (still < 45) {
+          const time = await new Promise(requestAnimationFrame);
+          frames.push(look(time));
+          if (stop && scrollY > innerHeight * 0.8) {
+            dispatchEvent(new Event(stop));
+            stop = undefined;
+          }
+          const busy =
+            scrollY !== was ||
+            root.hasAttribute("data-flying") ||
+            bar.querySelector("[data-leaving]");
+          still = busy ? 0 : still + 1;
+          was = scrollY;
+        }
+        return frames;
+      },
+      { href, stop },
+    ) as Promise<Frame[]>;
+
+  const open = async (page: Page, address: string) => {
+    await page.goto(address);
+    await page.evaluate(() => document.fonts.ready);
+  };
+  const said = (frames: Frame[]) =>
+    [...new Set(frames.flatMap(({ names }) => names))].sort();
+
+  test("the header names where it's going, and nothing on the way", async ({
+    page,
+  }) => {
+    await open(page, "/?t=lead");
+    for (const [href, names] of [
+      // Past the résumé, both ways.
+      ["#lead", ["John the lead"]],
+      ["#top", ["John the lead"]],
+      ["#lead", ["John the lead"]],
+      // Past the dev and AI sections. This one fades.
+      ["#references", ["John the lead", "References"]],
+      // Past the AI section and what's under the hood.
+      ["#dev", ["References", "John the dev"]],
+      ["#top", ["John the dev", "John the lead"]],
+    ] as const)
+      expect(said(await follow(page, href)), href).toEqual([...names].sort());
+  });
+
+  test("the header goes back to following the page when you take over", async ({
+    page,
+  }) => {
+    await open(page, "/?t=lead");
+    await follow(page, "#lead", "touchstart");
+    await expect(page.locator("[data-open-sections]")).toContainText(
+      "The résumé",
+    );
+  });
+
+  test("a flick past several sections doesn't name them all", async ({
+    page,
+  }) => {
+    await open(page, "/?t=lead");
+    await follow(page, "#lead");
+    const changes = await page.evaluate(async () => {
+      const box = [...document.querySelectorAll("[data-header-title]")].find(
+        (el) => el.getClientRects().length,
+      )!;
+      const times: number[] = [];
+      const name = () => box.querySelector("[data-name]:not([hidden])");
+      let last = name();
+      new MutationObserver(() => {
+        if (name() === last) return;
+        last = name();
+        times.push(performance.now());
+      }).observe(box, { subtree: true, attributeFilter: ["hidden"] });
+      for (let speed = innerHeight / 9; speed > 1; speed *= 0.98) {
+        scrollBy({ top: speed, behavior: "instant" });
+        await new Promise(requestAnimationFrame);
+      }
+      return times;
+    });
+    expect(changes.length).toBeGreaterThan(0);
+    const apart = changes.slice(1).map((time, i) => time - changes[i]);
+    // One name takes 470ms to follow another.
+    expect(Math.min(Infinity, ...apart)).toBeGreaterThan(470);
+  });
+
+  /** The most of a word that is drawn, and the part that is. */
+  const main = (parts: Part[]) =>
+    parts.reduce((a, b) => (b.shown > a.shown ? b : a));
+
+  for (const [title, href] of [
+    ["lead", "#lead"],
+    ["puzzle", "#how-to-play"],
+  ] as const)
+    test(`the title of ${title} is in one piece, there and back`, async ({
+      page,
+    }) => {
+      await open(page, `/?t=${title}`);
+      const there = await follow(page, href);
+      const back = await follow(page, "#top");
+      const [first] = there;
+
+      for (const frames of [there, back])
+        frames.forEach(({ time, names, words }, i) => {
+          for (const parts of words) {
+            // The header has another name for this place, and the title gives way to it.
+            if (!parts.length) {
+              expect(names).toEqual(["Also John"]);
+              continue;
+            }
+            const solid = parts.filter(({ shown }) => shown > 0.6);
+            expect(solid.length, "drawn twice").toBeLessThan(2);
+            if (title === "lead")
+              expect(main(parts).shown, "missing").toBeGreaterThan(0.4);
+          }
+          const last = frames[i - 1];
+          if (!last) return;
+          words.forEach((parts, word) => {
+            if (!parts.length || !last.words[word].length) return;
+            const is = main(parts);
+            const was = main(last.words[word]);
+            // Nothing on this screen moves as fast as this.
+            const most = (time - last.time) * 2 + 6;
+            for (const side of ["left", "top", "height"] as const)
+              expect(Math.abs(is[side] - was[side]), side).toBeLessThan(most);
+          });
+          // Two words of a title keep the space between them.
+          if (words.length < 3 || !words[1].length || !words[2].length) return;
+          const space = (of: Part[][]) =>
+            (main(of[2]).left - main(of[1]).left) / main(of[1]).height;
+          expect(space(words)).toBeLessThan(space(first.words) * 1.08);
+        });
+
+      // It comes down to its place, and never goes past it.
+      const tops = back
+        .filter(({ words }) => words.every(({ length }) => length))
+        .map(({ words }) => main(words[0]).top);
+      const rest = tops.at(-1)!;
+      expect(rest).toBeCloseTo(main(first.words[0]).top, 0);
+      expect(Math.max(...tops)).toBeLessThan(rest + 1.5);
+    });
+
+  // Safari starts an animation over when a view transition ends, so the title jumped back to
+  // the header halfway. No frame measured in a test shows that, only a recording does.
+  test("a far jump isn't a view transition", async ({ page }) => {
+    await open(page, "/?t=puzzle");
+    await page.evaluate(() => {
+      document.startViewTransition = () => {
+        throw new Error("a view transition");
+      };
+    });
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await follow(page, "#how-to-play");
+    await follow(page, "#top");
+    expect(errors).toEqual([]);
+  });
+});
+
 test("a coffee tapped on the shelf trades places with the one on the table", async ({
   page,
 }) => {

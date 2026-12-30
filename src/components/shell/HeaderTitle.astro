@@ -38,14 +38,16 @@ const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 <style>
   .names {
     position: relative;
-    display: block;
+    display: grid;
     font-family: var(--font-display);
     font-size: 1.25rem;
     line-height: 1.4;
     letter-spacing: -0.012em;
     white-space: nowrap;
   }
+  /* All in one place, so one that isn't showing can be measured (lib/title-flight.ts). */
   .names > :not([hidden]) {
+    grid-area: 1 / 1;
     display: block;
   }
   .blank {
@@ -75,7 +77,7 @@ const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
   .names :global(.title-mark::after) {
     transition: clip-path var(--t2) var(--ease);
   }
-  :global(html[data-flying]) .names {
+  .names > [data-flown] {
     opacity: 0;
   }
   :global(html[data-flying])
