@@ -182,6 +182,40 @@ test.describe("the dialog", () => {
     await expect(foil).toHaveCSS("opacity", "0");
   });
 
+  test("the card tips on its own as it opens, to show its foil", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const share = page.locator("[data-first-screen] [data-share]");
+    /** The most it leans each way, from the press until it has been still a while. */
+    const lean = async () => {
+      await page.evaluate(() => {
+        const seen: number[] = [];
+        Object.assign(window, { seen });
+        const read = () => {
+          const card = document.querySelector<HTMLElement>("[data-share-lean]");
+          seen.push(Number(card?.style.getPropertyValue("--lean-x") ?? 0));
+          requestAnimationFrame(read);
+        };
+        read();
+      });
+      await open(page, share, "dev");
+      await page.waitForTimeout(3600);
+      const seen = await page.evaluate(
+        () => (window as unknown as { seen: number[] }).seen,
+      );
+      return [Math.min(...seen), Math.max(...seen), seen.at(-1)!];
+    };
+    const [left, right, end] = await lean();
+    expect(left).toBeLessThan(-0.8);
+    expect(right).toBeGreaterThan(0.8);
+    expect(end).toBeCloseTo(0, 2);
+
+    await page.reload();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await lean()).toEqual([0, 0, 0]);
+  });
+
   test("the card turns over, and its code grows and shrinks", async ({
     page,
   }) => {

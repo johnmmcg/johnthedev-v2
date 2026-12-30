@@ -12,10 +12,16 @@
      --light                            how far the card leans, 0 to 1
    and data-lean, which is "follow" for a mouse, "held" for a finger, "settle" on the way back.
 
+   It gives back `show`, which tips the card one way and the other on its own, once, so its
+   light is seen before anyone touches it, and `stop`. A pointer on the card takes over.
+
    On touch, give the card a touch-action of pan-y pinch-zoom or the page can't scroll. */
 import { motionQuery, reducedMotion } from "./motion";
 
 const CONTROLS = "button, a, input, select, textarea";
+/** The card waits for what it is in to arrive, then tips. */
+const SHOW_WAIT_MS = 260;
+const SHOW_MS = 2800;
 const clamp = (n: number) => Math.max(-1, Math.min(1, n));
 
 export function startLean(
@@ -24,6 +30,7 @@ export function startLean(
 ) {
   const still = card.parentElement!;
   let finger: number | null = null;
+  let frame = 0;
 
   const pose = (how: "follow" | "held" | "settle", x = 0, y = 0) => {
     card.dataset.lean = how;
@@ -33,6 +40,7 @@ export function startLean(
   };
   const toward = (event: PointerEvent, how: "follow" | "held") => {
     if (reducedMotion() || !may()) return;
+    cancelAnimationFrame(frame);
     const { left, top, width, height } = still.getBoundingClientRect();
     pose(
       how,
@@ -42,7 +50,28 @@ export function startLean(
   };
   const settle = () => {
     finger = null;
+    cancelAnimationFrame(frame);
     if (card.dataset.lean) pose("settle");
+  };
+
+  /** To the right, back through the middle, and to the left. It starts and ends at rest. */
+  const show = () => {
+    if (reducedMotion()) return;
+    let start = 0;
+    const step = (now: number) => {
+      start ||= now + SHOW_WAIT_MS;
+      const at = Math.max(0, Math.min(1, (now - start) / SHOW_MS));
+      const much = Math.sin(Math.PI * at);
+      const round = 2 * Math.PI * at;
+      pose(
+        "held",
+        1.2 * much * Math.sin(round),
+        -0.5 * much ** 2 * Math.cos(round),
+      );
+      if (at < 1) frame = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(step);
   };
 
   still.addEventListener("pointerdown", (event) => {
@@ -63,4 +92,5 @@ export function startLean(
   // A finger leaves when something around the card takes over its drag.
   still.addEventListener("pointerleave", settle);
   motionQuery.addEventListener("change", settle);
+  return { show, stop: settle };
 }

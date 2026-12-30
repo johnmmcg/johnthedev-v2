@@ -12,30 +12,6 @@ import { startToy } from "./toys";
 const SWIPE = 44;
 const CHANGE_MS = 1000;
 
-const SHINE_MS = 1500;
-
-/** The foil lights up as a card turns over, slides across it, and fades on the side that
-    lands. */
-function shine(side: HTMLElement, way: 1 | -1) {
-  for (const [selector, rest] of [
-    [".face", 0],
-    [".rays", 0.4],
-  ] as const) {
-    side.querySelector(selector)!.animate(
-      {
-        translate: [`${-14 * way}% -6%`, `${14 * way}% 6%`],
-        opacity: [rest, 1, 1, rest],
-        offset: [0, 0.25, 0.5, 1],
-      },
-      {
-        duration: SHINE_MS,
-        easing: "cubic-bezier(.3, .2, .3, 1)",
-        pseudoElement: "::before",
-      },
-    );
-  }
-}
-
 const over = (animations: Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
 
@@ -97,7 +73,6 @@ export function startDeck(root: HTMLElement) {
     showLabel(button, turned ? "back" : "why");
     if (reducedMotion()) return;
     const [leaving, arriving] = turned ? [front, back] : [back, front];
-    for (const side of [leaving, arriving]) shine(side, turned ? 1 : -1);
     await over(
       turnSides(leaving, arriving, {
         back: !turned,

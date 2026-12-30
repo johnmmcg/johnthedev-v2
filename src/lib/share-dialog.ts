@@ -5,7 +5,7 @@
    button that opened it. On a phone it can be dragged down to close too
    (lib/sheet-drag.ts).
 
-   The card in it leans (lib/lean.ts), turns over on a press or on "Turn it over", and on
+   The card in it tips once as it opens, to show its foil, leans (lib/lean.ts), turns over on a press or on "Turn it over", and on
    its back the code grows when pressed, so a phone across a table can read it. */
 import styles from "../styles/share.css?url";
 import { startLean } from "./lean";
@@ -19,7 +19,12 @@ const DRAG_PX = 10;
 /* How long to wait for the drawing before showing the card without it. */
 const DRAWING_MS = 1500;
 
-const sheets = new Map<string, Promise<HTMLDialogElement>>();
+interface Sheet {
+  dialog: HTMLDialogElement;
+  /** Shows off the card. */
+  show: () => void;
+}
+const sheets = new Map<string, Promise<Sheet>>();
 
 /* The styles come with the first card, as a file of their own: imported here as styles,
    they would be on the home page from the start. */
@@ -40,7 +45,7 @@ async function fetchSheet(id: string) {
   holder.innerHTML = await response.text();
   const sheet = holder.content.querySelector("dialog")!;
   document.body.append(sheet);
-  wire(sheet);
+  const show = wire(sheet);
   const drawing = sheet.querySelector<HTMLImageElement>(
     "[data-share-art] img, [data-share-picture]",
   );
@@ -48,13 +53,13 @@ async function fetchSheet(id: string) {
     drawing?.decode().catch(() => {}),
     new Promise((done) => setTimeout(done, DRAWING_MS)),
   ]);
-  return sheet;
+  return { dialog: sheet, show };
 }
 
 /** Opens the dialog for a card. `opener` gets the focus back when it closes. */
 export async function openShare(id: string, opener: HTMLElement) {
   if (!sheets.has(id)) sheets.set(id, fetchSheet(id));
-  let sheet: HTMLDialogElement;
+  let sheet: Sheet;
   try {
     sheet = await sheets.get(id)!;
   } catch (error) {
@@ -62,18 +67,20 @@ export async function openShare(id: string, opener: HTMLElement) {
     sheets.delete(id);
     throw error;
   }
-  if (sheet.open || document.querySelector("dialog[open]")) return;
+  const { dialog, show } = sheet;
+  if (dialog.open || document.querySelector("dialog[open]")) return;
   // The ring comes back only for a keyboard. Not every browser takes focusVisible yet.
   const back = {
     preventScroll: true,
     focusVisible: opener.matches(":focus-visible"),
   };
-  sheet.addEventListener("close", () => opener.focus(back), { once: true });
-  sheet.showModal();
+  dialog.addEventListener("close", () => opener.focus(back), { once: true });
+  dialog.showModal();
+  show();
 }
 
-/* The card: it leans, turns over, and its code grows. Gives back what puts it right for
-   the next time the dialog opens. */
+/* The card: it leans, turns over, and its code grows. Gives back what shows it off as
+   the dialog opens, and what puts it right for the next time. */
 function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   const find = <T extends HTMLElement>(selector: string) =>
     sheet.querySelector<T>(selector)!;
@@ -84,7 +91,7 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   const turnButton = find("[data-share-turn]");
   let turning = false;
 
-  startLean(find("[data-share-lean]"), { may: () => !turning });
+  const lean = startLean(find("[data-share-lean]"), { may: () => !turning });
 
   // ---------- the code ----------
   const grown = () => code.getAttribute("aria-pressed") === "true";
@@ -106,6 +113,7 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   }
   function turnOver() {
     if (turning) return;
+    lean.stop();
     const toBack = back.inert;
     grow(false);
     if (!toBack && back.contains(document.activeElement)) turnButton.focus();
@@ -139,7 +147,8 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   turnButton.addEventListener("click", turnOver);
 
   // Next time it opens on the front again.
-  return () => {
+  const reset = () => {
+    lean.stop();
     for (const part of parts) {
       part.getAnimations().forEach((move) => move.cancel());
     }
@@ -147,6 +156,7 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
     grow(false);
     show("front");
   };
+  return { show: lean.show, reset };
 }
 
 function wire(sheet: HTMLDialogElement) {
@@ -155,7 +165,7 @@ function wire(sheet: HTMLDialogElement) {
   const status = find("[data-share-status]");
   /* The coffee nerd's dialog has a picture and no card. */
   const card = sheet.querySelector<HTMLElement>("[data-share-card]");
-  const reset = card ? wireCard(sheet, card) : () => {};
+  const wired = card && wireCard(sheet, card);
 
   // ---------- copy, share ----------
   const copy = find("[data-share-copy]");
@@ -201,10 +211,11 @@ function wire(sheet: HTMLDialogElement) {
     if (outside && event.target === sheet) void leave();
   });
   sheet.addEventListener("close", () => {
-    reset();
+    wired?.reset();
     window.clearTimeout(copied);
     copy.removeAttribute("data-share-copied");
     status.textContent = "";
   });
   keepScroll(sheet);
+  return () => wired?.show();
 }

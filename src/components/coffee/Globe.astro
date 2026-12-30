@@ -64,12 +64,13 @@ const steps = [
           <div class="name" data-name={coffee.id}>
             <div class="who">
               <p class="place">
-                {[coffee.farm, coffee.region].filter(Boolean).map((part) => (
-                  <Fragment>
-                    <span>{part},</span>{" "}
-                  </Fragment>
-                ))}
-                <span>
+                <span
+                  class="local"
+                  set:text={[coffee.farm, coffee.region]
+                    .filter(Boolean)
+                    .join(", ")}
+                />
+                <span class="country">
                   {coffee.country}&nbsp;
                   <Flag country={coffee.country} />
                 </span>
@@ -519,34 +520,48 @@ const steps = [
   .names h3 {
     margin-top: 0.75rem;
   }
-  /* On a phone the place stands across from who grew it, a part to a line, and the two rest
-     on one line. */
   .who {
     align-self: end;
   }
-  .place span {
-    display: inline-block;
+  .local::after {
+    content: ",";
   }
-  @media (min-width: 40rem) and (max-width: 59.99rem) {
-    .names .who {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
+  .country {
+    white-space: nowrap;
   }
-  @media (min-width: 23rem) and (max-width: 59.99rem) {
+  /* Beside the globe the place is one line over who grew it. Under it, the country stands
+     across from who grew it, and the farm and region are a line of their own below them.
+     The narrowest phones have no room across, so all of it goes below. */
+  @media (max-width: 59.99rem) {
     .who {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) fit-content(38%);
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: last baseline;
       column-gap: 0.75rem;
     }
-    .names .place {
-      order: 1;
-      font-size: 0.8125rem;
-      text-align: right;
-    }
     .names h2 {
-      margin-top: 0;
-      font-size: clamp(1.25rem, 4.6vw, 2rem);
+      grid-area: 1 / 1;
+      margin: 0;
+      font-size: clamp(1.25rem, 5.4vw, 2rem);
+    }
+    .place {
+      grid-area: 2 / 1 / auto / -1;
+      margin: 0.125rem 0 0.5rem;
+    }
+  }
+  @media (min-width: 22rem) and (max-width: 59.99rem) {
+    .place {
+      display: contents;
+    }
+    .country {
+      grid-area: 1 / 2;
+    }
+    .local {
+      grid-area: 2 / 1 / auto / -1;
+      margin: 0.125rem 0 0.5rem;
+    }
+    .local::after {
+      content: none;
     }
   }
 
@@ -653,9 +668,6 @@ const steps = [
       --tile-pad: 1rem 0.25rem 0.5rem;
       --tile-text: 0.875rem;
       --drawing: 3.5rem;
-    }
-    .names .place {
-      font-size: var(--text-1);
     }
     .names h2 {
       margin-block: 0.375rem 0.75rem;

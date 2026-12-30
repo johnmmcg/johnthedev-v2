@@ -235,27 +235,6 @@ const marks = {
         var(--red)
       );
     }
-    /* The foil on the border, which shows as the card turns over (deck.ts). */
-    .face::before {
-      --a: color-mix(in srgb, var(--red) 55%, white);
-      --b: color-mix(in srgb, var(--blue) 55%, white);
-      --c: color-mix(in srgb, var(--yellow) 55%, white);
-      content: "";
-      position: absolute;
-      inset: -20% -60%;
-      z-index: -1;
-      background: linear-gradient(
-        105deg,
-        var(--a),
-        var(--b) 18%,
-        var(--c) 36%,
-        var(--a) 54%,
-        var(--b) 72%,
-        var(--c) 90%,
-        var(--a)
-      );
-      opacity: 0;
-    }
     .face::after {
       content: "";
       position: absolute;
@@ -293,7 +272,7 @@ const marks = {
         ),
         var(--surface);
     }
-    /* Thin rays from the middle. Bands of color slide across them as the card turns over. */
+    /* Thin rays of color from the middle. */
     .rays {
       position: absolute;
       inset: 0;
