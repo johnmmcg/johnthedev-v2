@@ -111,12 +111,17 @@ export function makeGlobe(
   let radius = 0;
   let lon = spots[0].lon;
   let active = 0;
-  /* Where it is headed, and how fast it is turning, in degrees a second. */
+  /* Where it is headed, the point on the way there that it follows, and how fast it is
+     turning, in degrees a second. */
   let goal: number | null = null;
+  let aim = lon;
   let speed = 0;
   let frame = 0;
   let last = 0;
   let onScreen = false;
+  /* How much each country's outline is thickened: 1 for the one on show. */
+  const bold: Record<string, number> = {};
+  const boldTo = (name: string) => Number(name === spots[active].country);
 
   function draw() {
     if (!width) return;
@@ -166,7 +171,7 @@ export function makeGlobe(
     edge("ink", 1.25);
     for (const [name, home] of own) {
       fill(home, name);
-      edge("ink", name === spots[active].country ? 2.5 : 1.25);
+      edge("ink", 1.25 + 1.25 * (bold[name] ??= boldTo(name)));
     }
     ctx.restore();
 
@@ -183,7 +188,7 @@ export function makeGlobe(
     spots.forEach((spot, i) => {
       const [px, py, front] = place(spot);
       const pin = pins[i];
-      pin.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+      pin.style.transform = `translate(${px.toFixed(2)}px, ${py.toFixed(2)}px)`;
       pin.style.opacity = Math.min(1, Math.max(0, (front - 0.1) / 0.2)).toFixed(
         2,
       );
@@ -206,28 +211,40 @@ export function makeGlobe(
     ] as const;
   }
 
-  /* It is drawn to its goal like a weight on a spring that never overshoots, so a new goal
-     in the middle of a turn bends the turn and doesn't restart it. */
+  /* It is drawn along like a weight on a spring that never overshoots, and what draws it
+     sets off for the goal just ahead of it. So it starts as gently as it stops, and a new
+     goal in the middle of a turn bends the turn and doesn't restart it. */
+  const LEAD = 9;
+  const PULL = 9;
   function step(now: number) {
     frame = 0;
     if (goal === null) return;
     const dt = Math.min(0.048, (now - last) / 1000 || 0.016);
     last = now;
-    const pull = 9;
-    const off = wrap(lon - goal);
-    const pace = speed + pull * off;
-    const fade = Math.exp(-pull * dt);
+    const left = wrap(goal - aim) * Math.exp(-LEAD * dt);
+    aim = wrap(goal - left);
+    const off = wrap(lon - aim);
+    const pace = speed + PULL * off;
+    const fade = Math.exp(-PULL * dt);
     const next = (off + pace * dt) * fade;
-    speed = (speed - pull * pace * dt) * fade;
-    if (Math.abs(next) < 0.02 && Math.abs(speed) < 0.5) {
-      lon = goal;
-      goal = null;
-      speed = 0;
-    } else {
-      lon = wrap(goal + next);
-      wake();
+    speed = (speed - PULL * pace * dt) * fade;
+    lon = wrap(aim + next);
+    let still = Math.abs(wrap(goal - lon)) < 0.02 && Math.abs(speed) < 0.5;
+    for (const name in bold) {
+      const short = (boldTo(name) - bold[name]) * Math.exp(-LEAD * dt);
+      bold[name] = boldTo(name) - short;
+      if (Math.abs(short) > 0.02) still = false;
     }
+    if (still) rest(goal);
+    else wake();
     draw();
+  }
+  /** Stops it at a longitude. */
+  function rest(at: number) {
+    lon = at;
+    goal = null;
+    speed = 0;
+    for (const name in bold) bold[name] = boldTo(name);
   }
   function wake() {
     if (!frame && onScreen) frame = requestAnimationFrame(step);
@@ -238,14 +255,13 @@ export function makeGlobe(
     active = index;
     pins[active].setAttribute("data-on", "");
     if (turn && onScreen && !reducedMotion()) {
+      if (goal === null) {
+        aim = lon;
+        last = performance.now();
+      }
       goal = spots[index].lon;
-      last = performance.now();
       wake();
-    } else {
-      goal = null;
-      speed = 0;
-      lon = spots[index].lon;
-    }
+    } else rest(spots[index].lon);
     draw();
   }
 

@@ -57,7 +57,7 @@ const faces = [
           <h4>{claim}</h4>
           <ul role="list">
             {skills.map(({ name, does, open, seen }) => (
-              <li>
+              <li id={`about-${name}`}>
                 <span
                   class="tile"
                   style={`background: var(--field-${colors[name].tile}); --mark: var(--field-${colors[name].mark})`}
@@ -115,13 +115,19 @@ const faces = [
           {id === "verify" && (
             <>
               <Turn who="me">
-                does checkout work, or do the tests just pass?
+                the tests pass. now go through checkout like a real customer
+                would
               </Turn>
               <Turn who="claude">
                 <p>
-                  It works. I bought a plan with a test card on a phone-size
-                  screen. The receipt went out, and the order is in the
-                  database.
+                  I bought a plan on a phone-size screen, start to finish. I
+                  mistyped my card on purpose, fixed it, and paid. The receipt
+                  went out, and the order is in the database.
+                </p>
+                <p>
+                  One thing no test was looking for: the keyboard covered the
+                  card error, so it looked like nothing happened. I moved the
+                  error up next to the card number.
                 </p>
                 <p>The following are screenshots from the local build:</p>
                 <ol class="shots in-light" role="list">
@@ -430,6 +436,10 @@ const faces = [
     display: grid;
     grid-template-columns: 3rem minmax(0, 1fr);
     gap: 0.875rem;
+    scroll-margin-top: calc(var(--bar-h) + 1.5rem);
+  }
+  .about li:focus {
+    outline: none;
   }
   .tile {
     display: grid;
@@ -660,6 +670,10 @@ const faces = [
     }
     h4 {
       font-size: var(--text-3);
+    }
+    /* A link to the second skill keeps the first one and the tabs in view. */
+    .about li + li {
+      scroll-margin-top: calc(var(--bar-h) + 29rem);
     }
     .chat {
       padding-top: 0;

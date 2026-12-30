@@ -32,8 +32,13 @@ import TeamCall from "./TeamCall.astro";
         <dd>
           I've encouraged and enabled them to lean into the technical side. They
           can make updates to PRs in review with AI agents, through my custom
-          <a href="/#skill-verify">figjam-review</a> skill. Some code changes
+          <span class="skill">figjam-review</span> skill. Some code changes
           start straight from their FigJam comments.
+        </dd>
+        <dd>
+          Check out how it works in the example
+          <span class="under">right below.</span>
+          <span class="beside">on the right.</span>
         </dd>
       </div>
     </dl>
@@ -70,13 +75,14 @@ import TeamCall from "./TeamCall.astro";
     line-height: 1.4;
     text-wrap: pretty;
   }
-  dd a {
+  .skill {
     white-space: nowrap;
   }
   dd + dd {
     margin-top: 0.5rem;
   }
-  .wire {
+  .wire,
+  .beside {
     display: none;
   }
   @media (min-width: 44rem) and (max-width: 79.99rem) {
@@ -91,6 +97,12 @@ import TeamCall from "./TeamCall.astro";
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
       gap: clamp(2rem, 4vw, 3.5rem);
       align-items: center;
+    }
+    .under {
+      display: none;
+    }
+    .beside {
+      display: inline;
     }
     :global(html[data-js]) .wire {
       position: absolute;

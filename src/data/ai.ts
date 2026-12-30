@@ -142,7 +142,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
     skills: [
       {
         name: "verify",
-        does: "Runs the change in a real browser and hands back screenshots, or a report for each test. It generates full test data for every scenario, then gives me links to each environment so I can see the changes and test them myself.",
+        does: "Unit and feature tests are code that checks code, and they only catch what someone thought to test. With verify, an agent pretends to be a person: it goes through the whole flow in a real browser, then hands back screenshots or a report. It generates full test data for every scenario, then gives me links to each environment so I can see the changes and test them myself.",
       },
       {
         name: "figjam-review",

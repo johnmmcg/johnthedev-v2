@@ -102,7 +102,7 @@ test("a process and a variety say what they mean, one at a time", async ({
   page,
 }) => {
   await page.goto("/coffee#c21");
-  const brew = page.locator("[data-name][data-on] [data-brew]");
+  const brew = page.locator("[data-name][data-on] [data-means]").first();
   const [process, variety] = [
     brew.getByRole("button", { name: "Process: Washed" }),
     brew.getByRole("button", { name: "Variety: Ethiopian Landrace" }),
@@ -123,6 +123,20 @@ test("a process and a variety say what they mean, one at a time", async ({
   await expect(
     page.getByText("The producer takes the fruit off").locator("visible=true"),
   ).toHaveCount(0);
+});
+
+test("tasting notes say they are flavors it reminded John of, with sources", async ({
+  page,
+}) => {
+  await page.goto("/coffee#c21");
+  const tasted = page.locator("[data-name][data-on] h3");
+  const words = tasted.getByText("not ingredients");
+  await expect(words).toBeHidden();
+  await tasted.getByRole("button", { name: "Tasting notes" }).click();
+  await expect(words).toBeVisible();
+  await expect(tasted.getByRole("link")).toHaveCount(2);
+  await page.keyboard.press("Escape");
+  await expect(words).toBeHidden();
 });
 
 test("the index is kept on a reload, and sorts", async ({ page }) => {
@@ -184,7 +198,7 @@ for (const theme of ["light", "dark"]) {
       await page.locator("[data-globe] summary").click();
       await audit(page, "/coffee#c21");
       await page
-        .locator("[data-name][data-on] [data-brew] button")
+        .locator("[data-name][data-on] [data-means] button")
         .first()
         .click();
       await audit(page, "/coffee#c21, what washed means");

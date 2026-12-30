@@ -1,8 +1,10 @@
 ---
-import { placeOf, route } from "../../data/coffee";
+import { route } from "../../data/coffee";
+import { tasted } from "../../data/makeup";
 import { coffeeStyle, countryColors } from "../../data/notes";
 import Brew from "./Brew.astro";
 import Flag from "./Flag.astro";
+import Means from "./Means.astro";
 import RoastedBy from "./RoastedBy.astro";
 import Tastes from "./Tastes.astro";
 
@@ -62,13 +64,34 @@ const steps = [
           <div class="name" data-name={coffee.id}>
             <div class="who">
               <p class="place">
-                {placeOf(coffee)}&nbsp;
-                <Flag country={coffee.country} />
+                {[coffee.farm, coffee.region].filter(Boolean).map((part) => (
+                  <Fragment>
+                    <span>{part},</span>{" "}
+                  </Fragment>
+                ))}
+                <span>
+                  {coffee.country}&nbsp;
+                  <Flag country={coffee.country} />
+                </span>
               </p>
               <h2>{coffee.producer}</h2>
             </div>
             <Brew coffee={coffee} />
-            <h3 class="sr-only">Tasting notes</h3>
+            <h3>
+              <Means
+                parts={[
+                  {
+                    key: `t${coffee.id}`,
+                    name: "Tasting notes",
+                    words: tasted.words,
+                    star: true,
+                  },
+                ]}
+              >
+                More on <a href={tasted.memory}>taste and memory</a> and on
+                <a href={tasted.culture}>taste and culture</a>.
+              </Means>
+            </h3>
             <Tastes notes={coffee.notes} row />
             <div class="roaster">
               <RoastedBy coffee={coffee} />
@@ -239,7 +262,7 @@ const steps = [
   }
   .stage {
     position: relative;
-    height: clamp(8.25rem, 100svh - var(--bar-h) - 27.25rem, 17rem);
+    height: clamp(8.25rem, 100svh - var(--bar-h) - 28.5rem, 17rem);
     overflow: clip;
     border-bottom: 1.5px solid var(--c-rule);
     cursor: grab;
@@ -263,30 +286,44 @@ const steps = [
     left: 0;
     pointer-events: none;
   }
-  .pin::before {
+  .pin::before,
+  .pin::after {
     content: "";
     position: absolute;
     top: 0;
     left: 0;
-    width: 0.75rem;
-    height: 0.75rem;
     border: 2px solid var(--unfurl-ink);
     border-radius: 50%;
-    background: var(--unfurl-cream);
     translate: -50% -50%;
-    transition:
-      width var(--t1) var(--ease),
-      height var(--t1) var(--ease);
   }
-  .pin[data-on] {
-    z-index: 2;
+  .pin::before {
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--unfurl-cream);
   }
-  .pin[data-on]::before {
+  /* The one on show opens out of its dot as the globe brings it round, and the last one
+     closes back into its own. */
+  .pin::after {
     width: 1.875rem;
     height: 1.875rem;
     border-width: 3px;
     background: var(--pour);
     box-shadow: 0 0 0 2.5px var(--unfurl-cream);
+    opacity: 0;
+    transform: scale(0.3);
+    transition:
+      transform var(--t2) var(--ease),
+      opacity var(--t1) var(--ease) 80ms;
+  }
+  .pin[data-on] {
+    z-index: 2;
+  }
+  .pin[data-on]::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform var(--t3) var(--ease) 120ms,
+      opacity var(--t1) var(--ease) 120ms;
   }
   /* The coffee under the needle is the one on show. */
   .needle {
@@ -431,7 +468,7 @@ const steps = [
      and so does everything under it. */
   .names {
     display: grid;
-    grid-template-rows: repeat(4, auto);
+    grid-template-rows: repeat(5, auto);
     padding: 0.75rem var(--pad) 0;
   }
   .name {
@@ -466,7 +503,7 @@ const steps = [
     display: inline-block;
     vertical-align: -0.2em;
   }
-  .names :global(.brew) {
+  .names :global(.terms) {
     font-size: clamp(1rem, 4.25vw, 1.0625rem);
     line-height: 1.5;
   }
@@ -479,9 +516,38 @@ const steps = [
     font-size: 0.875rem;
     line-height: 1.45;
   }
-  /* A short name rests on the line under it. */
+  .names h3 {
+    margin-top: 0.75rem;
+  }
+  /* On a phone the place stands across from who grew it, a part to a line, and the two rest
+     on one line. */
   .who {
     align-self: end;
+  }
+  .place span {
+    display: inline-block;
+  }
+  @media (min-width: 40rem) and (max-width: 59.99rem) {
+    .names .who {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  @media (min-width: 23rem) and (max-width: 59.99rem) {
+    .who {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) fit-content(38%);
+      align-items: last baseline;
+      column-gap: 0.75rem;
+    }
+    .names .place {
+      order: 1;
+      font-size: 0.8125rem;
+      text-align: right;
+    }
+    .names h2 {
+      margin-top: 0;
+      font-size: clamp(1.25rem, 4.6vw, 2rem);
+    }
   }
 
   .dial {
