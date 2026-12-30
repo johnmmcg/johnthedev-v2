@@ -3,13 +3,14 @@ export function dismissable(
   root: HTMLElement,
   options: { isOpen: () => boolean; close: () => void; opener: HTMLElement },
 ) {
-  const { isOpen, close, opener } = options;
+  const { isOpen, close } = options;
 
   document.addEventListener("pointerdown", (event) => {
     if (isOpen() && !root.contains(event.target as Node)) close();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !isOpen()) return;
+    const { opener } = options;
     close();
     opener.focus();
   });

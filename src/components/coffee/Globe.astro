@@ -1,15 +1,18 @@
 ---
 import { placeOf, route } from "../../data/coffee";
 import { coffeeStyle, countryColors } from "../../data/notes";
-import Arrow from "../ui/Arrow.astro";
+import Brew from "./Brew.astro";
 import Flag from "./Flag.astro";
-import Makeup from "./Makeup.astro";
 import RoastedBy from "./RoastedBy.astro";
 import Tastes from "./Tastes.astro";
 
-/* The coffees on a globe that turns west to east and stops on one at a time, by the dial
-   under it or by hand. The one under the needle is set large beside it, with how it
-   tasted, and what I said of it is below. */
+/* The coffees on a globe that turns west to east and stops on one at a time, by the
+   arrows at its sides, the dial under it, or by hand. The one under the needle is set large beside it, with how it
+   tasted and who roasted it, and what I said of it is below. */
+const steps = [
+  { by: -1, name: "Previous coffee, to the west", path: "M15 4L7 12l8 8" },
+  { by: 1, name: "Next coffee, to the east", path: "M9 4l8 8-8 8" },
+];
 ---
 
 <div class="globe" data-globe data-homes={JSON.stringify(countryColors)}>
@@ -29,6 +32,15 @@ import Tastes from "./Tastes.astro";
           ))}
           <span class="needle"></span>
         </div>
+        {steps.map(({ by, name, path }) => (
+          <button type="button" class="step" data-step={by}>
+            <span class="sr-only">{name}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="halo" d={path}></path>
+              <path d={path}></path>
+            </svg>
+          </button>
+        ))}
         <details class="about">
           <summary>
             <span class="sr-only">About the globe</span>
@@ -38,14 +50,15 @@ import Tastes from "./Tastes.astro";
             </svg>
           </summary>
           <p class="on-raise">
-            The lit band is the coffee belt, where coffee grows. Drag the globe,
-            or turn the dial, west to east.
+            The lit band is the coffee belt, where coffee grows. Each mark on
+            the dial is a coffee, in its country’s color. Turn the dial or drag
+            the globe to go west to east.
           </p>
         </details>
       </div>
       <div class="names">
         {route.map((coffee) => (
-          <div class="name" data-name>
+          <div class="name" data-name={coffee.id}>
             <div class="who">
               <p class="place">
                 {placeOf(coffee)}&nbsp;
@@ -53,23 +66,17 @@ import Tastes from "./Tastes.astro";
               </p>
               <h2>{coffee.producer}</h2>
             </div>
-            <Makeup coffee={coffee} />
+            <Brew coffee={coffee} />
             <h3 class="sr-only">Tasting notes</h3>
             <Tastes notes={coffee.notes} row />
+            <div class="roaster">
+              <RoastedBy coffee={coffee} />
+            </div>
           </div>
         ))}
       </div>
       <div class="dial">
-        <button type="button" class="step stamp" data-step="-1">
-          <span class="sr-only">Previous coffee, to the west</span>
-          <Arrow to="left" />
-        </button>
-        <div class="scale">
-          <span class="ticks" aria-hidden="true">
-            {route.map(({ country }, i) => (
-              <i class:list={{ first: route[i - 1]?.country !== country }} />
-            ))}
-          </span>
+        <div class="scale" data-scale>
           <input
             type="range"
             min="0"
@@ -77,26 +84,26 @@ import Tastes from "./Tastes.astro";
             value="0"
             aria-label="Turn the globe to a coffee, west to east"
           />
+          <span class="ticks" aria-hidden="true">
+            {route.map(({ country }) => (
+              <i style={`background: ${countryColors[country]}`} />
+            ))}
+            <b></b>
+          </span>
         </div>
-        <button type="button" class="step stamp" data-step="1">
-          <span class="sr-only">Next coffee, to the east</span>
-          <Arrow to="right" />
-        </button>
       </div>
     </div>
   </div>
   <p class="sr-only" role="status" data-said></p>
-  {route.map((coffee) => (
-    <div class="cup" data-cup={coffee.id} hidden>
-      {coffee.said && (
-        <div>
+  {route.map(
+    ({ id, said }) =>
+      said && (
+        <div class="cup" data-cup={id} hidden>
           <h3>My notes</h3>
-          <blockquote>“{coffee.said}”</blockquote>
+          <blockquote>“{said}”</blockquote>
         </div>
-      )}
-      <RoastedBy coffee={coffee} />
-    </div>
-  ))}
+      ),
+  )}
 </div>
 
 <script>
@@ -110,6 +117,7 @@ import Tastes from "./Tastes.astro";
   const names = all("[data-name]");
   const cups = all("[data-cup]");
   const dial = root.querySelector("input")!;
+  const scale = root.querySelector<HTMLElement>("[data-scale]")!;
   const pins = all(".pin");
   const status = root.querySelector("[data-said]")!;
 
@@ -133,14 +141,14 @@ import Tastes from "./Tastes.astro";
 
   let at = -1;
   function show(index: number, turn = true) {
-    for (const list of [names, cups]) {
-      list[at]?.removeAttribute("data-on");
-      list[index].setAttribute("data-on", "");
+    names[at]?.removeAttribute("data-on");
+    names[index].setAttribute("data-on", "");
+    for (const cup of cups) {
+      cup.hidden = cup.dataset.cup !== names[index].dataset.name;
     }
-    if (cups[at]) cups[at].hidden = true;
-    cups[index].hidden = false;
     at = index;
     dial.value = String(index);
+    scale.style.setProperty("--at", String(index / (names.length - 1)));
     dial.setAttribute("aria-valuetext", titleOf(index));
     globe.show(index, turn);
   }
@@ -156,13 +164,31 @@ import Tastes from "./Tastes.astro";
     show(index);
     clearTimeout(resting);
     resting = window.setTimeout(() => {
-      history.replaceState(history.state, "", `#c${cups[index].dataset.cup}`);
+      history.replaceState(history.state, "", `#c${names[index].dataset.name}`);
     }, 300);
   }
   dial.addEventListener("input", () => go(Number(dial.value)));
+
+  /* A finger can land anywhere on the dial: on an iPhone the browser's own slider moves only
+     when it is caught by the thumb. */
+  const ticks = scale.querySelector(".ticks")!;
+  const follow = (event: PointerEvent) => {
+    const { left, width } = ticks.getBoundingClientRect();
+    const share = Math.min(1, Math.max(0, (event.clientX - left) / width));
+    const index = Math.round(share * (names.length - 1));
+    if (index !== at) go(index);
+  };
+  scale.addEventListener("pointerdown", (event) => {
+    if (event.button) return;
+    scale.setPointerCapture(event.pointerId);
+    follow(event);
+  });
+  scale.addEventListener("pointermove", (event) => {
+    if (scale.hasPointerCapture(event.pointerId)) follow(event);
+  });
   for (const button of all("[data-step]")) {
     button.addEventListener("click", () => {
-      const { length } = cups;
+      const { length } = names;
       go((at + Number(button.dataset.step) + length) % length);
       status.textContent = titleOf(at);
     });
@@ -171,7 +197,7 @@ import Tastes from "./Tastes.astro";
   /* The coffee in the address, or a first view full of them: Colombia. */
   const asked = () => {
     const id = location.hash.match(/^#c(\d+)$/)?.[1];
-    return cups.findIndex(({ dataset }) => dataset.cup === id);
+    return names.findIndex(({ dataset }) => dataset.name === id);
   };
   const start = pins.findIndex(({ dataset }) => dataset.country === "Colombia");
   const first = asked();
@@ -196,7 +222,7 @@ import Tastes from "./Tastes.astro";
   .in {
     display: grid;
     overflow-x: clip;
-    padding-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
   }
   .map {
     position: relative;
@@ -204,7 +230,7 @@ import Tastes from "./Tastes.astro";
   }
   .stage {
     position: relative;
-    height: clamp(8.25rem, 100svh - var(--bar-h) - 28.25rem, 17rem);
+    height: clamp(8.25rem, 100svh - var(--bar-h) - 27.25rem, 17rem);
     overflow: clip;
     border-bottom: 1.5px solid var(--c-rule);
     cursor: grab;
@@ -279,18 +305,72 @@ import Tastes from "./Tastes.astro";
     border-bottom-color: var(--needle);
   }
 
-  .about {
+  /* One coffee at a time, from the middle of each side, just inside the globe's edge. */
+  .step {
+    --inset: max(0px, 50% - var(--radius, 47%) + 0.375rem);
     position: absolute;
-    z-index: 3;
-    top: 0.375rem;
-    right: calc(var(--pad) - 0.625rem);
-  }
-  summary {
+    z-index: 2;
+    top: 50%;
+    left: var(--inset);
     display: grid;
     place-items: center;
     width: 2.75rem;
+    height: 4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--unfurl-cream);
+    translate: 0 -50%;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .step[data-step="1"] {
+    right: var(--inset);
+    left: auto;
+  }
+  .step svg {
+    width: 1.625rem;
+    height: 1.625rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: scale var(--t1) var(--ease);
+  }
+  /* Keeps it clear of the coast and the globe's own edge. */
+  .step .halo {
+    stroke: var(--unfurl-ink);
+    stroke-width: 8;
+  }
+  .step:active svg {
+    scale: 0.85;
+  }
+  @media (hover: hover) {
+    .step:hover {
+      color: var(--field-product);
+    }
+  }
+  .step:focus-visible {
+    border-radius: 0.5rem;
+    outline-offset: -4px;
+  }
+
+  /* Its circle sits as far from the top as from the side. */
+  .about {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+  }
+  summary {
+    display: grid;
+    place-items: start end;
+    width: 2.75rem;
     height: 2.75rem;
     margin-left: auto;
+    padding: 0.5rem;
     border-radius: 50%;
     list-style: none;
     cursor: pointer;
@@ -321,7 +401,7 @@ import Tastes from "./Tastes.astro";
   .about p {
     position: absolute;
     top: 100%;
-    right: 0.625rem;
+    right: 0.5rem;
     width: min(17rem, 100vw - 2 * var(--pad));
     margin: 0;
     padding: 0.75rem 0.875rem;
@@ -342,7 +422,7 @@ import Tastes from "./Tastes.astro";
      and so does everything under it. */
   .names {
     display: grid;
-    grid-template-rows: repeat(3, auto);
+    grid-template-rows: repeat(4, auto);
     padding: 0.75rem var(--pad) 0;
   }
   .name {
@@ -364,7 +444,7 @@ import Tastes from "./Tastes.astro";
     line-height: 1.35;
   }
   .names h2 {
-    margin: 0.125rem 0 0.75rem;
+    margin: 0.125rem 0 0.5rem;
     font-family: var(--font-display);
     text-wrap: balance;
     /* Small enough on a phone that nearly every name is one line. */
@@ -377,115 +457,79 @@ import Tastes from "./Tastes.astro";
     display: inline-block;
     vertical-align: -0.2em;
   }
-  /* The lines inside the box are dashed like the edges of the lit band. */
-  .names {
-    --dash-x: linear-gradient(90deg, currentColor 3.5px, transparent 0) 0 100% /
+  .names :global(.brew) {
+    font-size: clamp(1rem, 4.25vw, 1.0625rem);
+    line-height: 1.5;
+  }
+  /* The line under the tasting notes is dashed like the edges of the lit band. */
+  .roaster {
+    margin-top: 0.375rem;
+    padding-top: 0.75rem;
+    background: linear-gradient(90deg, currentColor 3.5px, transparent 0) 0 0 /
       9px 1.5px repeat-x;
-    --dash-y: linear-gradient(currentColor 3.5px, transparent 0) 0 0 / 1.5px 9px
-      repeat-y;
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
-  .names :global(dl) {
-    border-bottom: 0;
-    background: var(--dash-x);
-  }
-  .names :global(dl > div + div) {
-    border-left: 0;
-    background: var(--dash-y);
-  }
-  .names :global(dd) {
-    font-size: 0.9375rem;
-  }
-  /* A short name rests on the box under it. */
+  /* A short name rests on the line under it. */
   .who {
     align-self: end;
   }
 
   .dial {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 0.75rem calc(var(--pad) + 4px) 0 var(--pad);
+    padding: 0.25rem var(--pad) 0;
   }
-  .step {
-    --face: var(--field-product);
-    --reach: var(--unfurl-cream);
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    color: var(--on-field);
-  }
-  /* One tick for each coffee, a longer one where a new country starts. */
+  /* One tick for each coffee, in the color its country has on the globe. It takes a finger
+     well above and below them. */
   .scale {
     position: relative;
-    flex: 1;
-    min-width: 0;
     height: 2.75rem;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
   }
   .ticks {
     position: absolute;
-    inset: 0 0.6875rem;
+    inset: 0 0.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     pointer-events: none;
   }
   .ticks i {
-    width: 2px;
-    height: 0.5rem;
-    margin-inline: -1px;
-    border-radius: 1px;
-    background: var(--c-mute);
+    width: 4px;
+    height: 0.625rem;
+    margin-inline: -2px;
+    border-radius: 2px;
   }
-  .ticks .first {
-    height: 1.5rem;
-    background: var(--unfurl-cream);
+  .ticks b {
+    position: absolute;
+    left: calc(var(--at, 0) * 100%);
+    width: 0.375rem;
+    height: 1.25rem;
+    margin-left: -0.1875rem;
+    border-radius: 0.1875rem;
+    background: var(--field-product);
+    box-shadow: 0 0 0 3px var(--unfurl-ink);
+    transition: left var(--t1) var(--ease);
   }
+  /* The slider is there for the keyboard and screen readers. The dial is what shows. */
   input {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     margin: 0;
-    background: none;
-    appearance: none;
-    cursor: pointer;
-    touch-action: pan-y;
+    opacity: 0;
+    pointer-events: none;
   }
-  input::-webkit-slider-runnable-track {
-    height: 2.75rem;
-  }
-  input::-moz-range-track {
-    height: 2.75rem;
-  }
-  input::-webkit-slider-thumb {
-    box-sizing: border-box;
-    width: 1.375rem;
-    height: 2.5rem;
-    margin-top: 0.125rem;
-    border: 2px solid var(--unfurl-ink);
+  .scale:has(:focus-visible) {
     border-radius: 0.5rem;
-    background: var(--field-product);
-    box-shadow: 0 0 0 2px var(--unfurl-cream);
-    appearance: none;
-  }
-  input::-moz-range-thumb {
-    box-sizing: border-box;
-    width: 1.375rem;
-    height: 2.5rem;
-    border: 2px solid var(--unfurl-ink);
-    border-radius: 0.5rem;
-    background: var(--field-product);
-    box-shadow: 0 0 0 2px var(--unfurl-cream);
-  }
-  input:focus-visible {
-    border-radius: 0.5rem;
+    outline: 3px solid var(--unfurl-cream);
+    outline-offset: 2px;
   }
 
   .cup {
-    display: grid;
-    gap: 1.25rem;
     padding: 1.5rem var(--column) 0;
     animation: about var(--t2) var(--ease);
   }
@@ -513,15 +557,12 @@ import Tastes from "./Tastes.astro";
   @media (min-width: 60rem) {
     .in {
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      padding: 0 var(--column) 1.5rem;
+      padding: 0 var(--column) 0.75rem;
     }
     .stage {
       height: 100%;
       min-height: 24rem;
       border-bottom: 0;
-    }
-    .about {
-      right: -0.625rem;
     }
     .names {
       align-content: center;
@@ -536,13 +577,13 @@ import Tastes from "./Tastes.astro";
       font-size: var(--text-1);
     }
     .names h2 {
-      margin-block: 0.375rem 1rem;
+      margin-block: 0.375rem 0.75rem;
       font-size: 2.5rem;
     }
     .dial {
       position: relative;
       grid-column: 1 / -1;
-      padding: 1.25rem 4px 0 0;
+      padding: 0.75rem 0 0;
     }
     /* The globe goes down behind this line, across the whole band. */
     .dial::before {

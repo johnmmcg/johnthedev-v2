@@ -4,7 +4,7 @@
     "country": "Burundi",
     "name": "Heza",
     "notes": ["Raspberry", "Apricot", "Black Tea"],
-    "process": "Wet",
+    "process": "Washed",
     "producer": "Long Miles Coffee Project",
     "farm": "Heza",
     "region": "Nkonge Hill",
@@ -111,24 +111,6 @@
     "elevation": "1,200 - 1,400",
     "lat": 19.85,
     "lon": 99.6
-  },
-  {
-    "id": 7,
-    "country": "Papua New Guinea",
-    "name": "Kivirinka Arusha",
-    "notes": ["Toasted Praline", "Golden Raisin", "Molasses"],
-    "process": "Washed",
-    "producer": "Kivirinka Village Farmers",
-    "region": "Eastern Highlands",
-    "roaster": {
-      "name": "Huckleberry Roasters",
-      "location": "Denver, Colorado, USA",
-      "url": "https://huckleberryroasters.com/"
-    },
-    "variety": "Typica",
-    "elevation": "1,750 - 1,900",
-    "lat": -6.2,
-    "lon": 145.6
   },
   {
     "id": 8,

@@ -14,6 +14,7 @@ export default defineConfig({
         `/coffee#c${i + 1}`,
       ]),
     ),
+    "/coffee/7": "/coffee",
   },
   // Keep the spaces between inline elements that Astro 7 drops by default.
   compressHTML: true,

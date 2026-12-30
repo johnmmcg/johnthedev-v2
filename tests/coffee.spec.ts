@@ -22,7 +22,12 @@ test("the dial goes through every coffee and around again", async ({
   for (let i = 0; i < coffees.length; i++) {
     await button(page, next).click();
     await expect(on(page)).toHaveCount(1);
-    await expect(page.locator("[data-cup]:visible")).toHaveCount(1);
+    const id = Number(
+      await page.locator("[data-name][data-on]").getAttribute("data-name"),
+    );
+    const { said } = coffees.find((c) => c.id === id)!;
+    const notes = page.locator("[data-cup]:visible blockquote");
+    await expect(notes).toHaveText(said ? [`“${said}”`] : []);
   }
   await expect(on(page)).toHaveText(first!);
   await expect(dial(page)).toHaveValue(start);
@@ -30,6 +35,30 @@ test("the dial goes through every coffee and around again", async ({
   await dial(page).fill("0");
   await button(page, previous).click();
   await expect(dial(page)).toHaveValue(String(coffees.length - 1));
+});
+
+test("a press anywhere on the dial goes to the coffee there, and a slide follows", async ({
+  page,
+}) => {
+  await page.goto("/coffee");
+  const box = (await page.locator("[data-scale]").boundingBox())!;
+  const y = box.y + 4;
+  await page.mouse.move(box.x + 1, y);
+  await page.mouse.down();
+  await expect(dial(page)).toHaveValue("0");
+  await page.mouse.move(box.x + box.width / 2 + 2, y, { steps: 4 });
+  await expect(dial(page)).toHaveValue(
+    String(Math.round((coffees.length - 1) / 2)),
+  );
+  await page.mouse.move(box.x + box.width + 40, y + 60, { steps: 4 });
+  await page.mouse.up();
+  await expect(dial(page)).toHaveValue(String(coffees.length - 1));
+  await page.mouse.move(box.x, y);
+  await expect(dial(page)).toHaveValue(String(coffees.length - 1));
+
+  await dial(page).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(dial(page)).toHaveValue(String(coffees.length - 2));
 });
 
 test("the address follows the dial, and opens the coffee in it", async ({
@@ -67,6 +96,31 @@ test("the globe says what its lit band is, and Escape puts that away", async ({
   await expect(about).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(about).toBeHidden();
+});
+
+test("a process and a variety say what they mean, one at a time", async ({
+  page,
+}) => {
+  await page.goto("/coffee#c21");
+  const brew = page.locator("[data-name][data-on] [data-brew]");
+  const [process, variety] = [
+    brew.getByRole("button", { name: "Process: Washed" }),
+    brew.getByRole("button", { name: "Variety: Ethiopian Heirloom" }),
+  ];
+  await process.click();
+  await expect(brew.getByText("The fruit is washed off")).toBeVisible();
+  await variety.click();
+  await expect(brew.getByText("The fruit is washed off")).toBeHidden();
+  await expect(brew.getByText("A catch-all name")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(brew.getByText("A catch-all name")).toBeHidden();
+  await expect(variety).toBeFocused();
+
+  await process.click();
+  await button(page, next).click();
+  await expect(
+    page.getByText("The fruit is washed off").locator("visible=true"),
+  ).toHaveCount(0);
 });
 
 test("the index is kept on a reload, and sorts", async ({ page }) => {
@@ -127,6 +181,11 @@ for (const theme of ["light", "dark"]) {
       await page.goto("/coffee#c21");
       await page.locator("[data-globe] summary").click();
       await audit(page, "/coffee#c21");
+      await page
+        .locator("[data-name][data-on] [data-brew] button")
+        .first()
+        .click();
+      await audit(page, "/coffee#c21, what washed means");
       await button(page, "Index").click();
       await audit(page, "/coffee, the index");
     });

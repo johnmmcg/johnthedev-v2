@@ -99,17 +99,6 @@ const flags: Record<string, string> = {
     box(0, 11, 15, 11, blue) +
     star(8, 6.3, 3.2, blue) +
     star(22, 16, 3.2, red),
-  "Papua New Guinea":
-    box(0, 0, 30, 22, red) +
-    shape("M0 0L30 22H0z", black) +
-    shape(
-      "M17 6.5Q20 7.5 21.5 5Q22.5 7 25.5 5.5Q24.5 9 22.5 9.5Q23.5 12 21 13Q21 10 19.5 9.5Q17.5 9 17 6.5z",
-      yellow,
-    ) +
-    star(8.5, 11, 1.7, white) +
-    star(8.5, 18.3, 1.7, white) +
-    star(5, 14.5, 1.7, white) +
-    star(12, 14.8, 1.7, white),
   Tanzania:
     box(0, 0, 30, 22, green) +
     shape("M30 0V22H0z", blue) +

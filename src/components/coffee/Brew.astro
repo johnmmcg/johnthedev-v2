@@ -1,0 +1,130 @@
+---
+import type { Coffee } from "../../data/coffee";
+import { processes, varieties } from "../../data/makeup";
+
+/* How the fruit was handled and what the plant is, said the way you would order it: "Washed
+   Gesha". Each says what it means when you press it. */
+interface Props {
+  coffee: Coffee;
+}
+const { id, process, variety } = Astro.props.coffee;
+const parts = [
+  { key: `p${id}`, label: "Process", name: process, words: processes[process] },
+  { key: `v${id}`, label: "Variety", name: variety, words: varieties[variety] },
+];
+---
+
+<div class="brew" data-brew>
+  <p>
+    {parts.map(({ key, label, name }) => (
+      <Fragment>
+        <button type="button" aria-expanded="false" aria-controls={key}>
+          <span class="sr-only">{label}: </span>
+          <span class="word">{name}</span>
+        </button>{" "}
+      </Fragment>
+    ))}
+  </p>
+  {parts.map(({ key, label, name, words }) => (
+    <div class="means on-raise" id={key} hidden>
+      <strong>
+        {label}: {name}
+      </strong>
+      <p>{words}</p>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { dismissable } from "../../lib/dismiss";
+
+  for (const brew of document.querySelectorAll<HTMLElement>("[data-brew]")) {
+    const buttons = [...brew.querySelectorAll("button")];
+    const open = (which?: HTMLButtonElement) => {
+      for (const button of buttons) {
+        const on = button === which;
+        button.setAttribute("aria-expanded", String(on));
+        document.getElementById(button.getAttribute("aria-controls")!)!.hidden =
+          !on;
+      }
+    };
+    const isOpen = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-expanded") === "true";
+    for (const button of buttons) {
+      button.addEventListener("click", () =>
+        open(isOpen(button) ? undefined : button),
+      );
+    }
+    dismissable(brew, {
+      isOpen: () => buttons.some(isOpen),
+      close: () => open(),
+      get opener() {
+        return buttons.find(isOpen) ?? buttons[0];
+      },
+    });
+  }
+</script>
+
+<style>
+  .brew {
+    position: relative;
+  }
+  button {
+    position: relative;
+    max-width: 100%;
+    margin-right: 0.3125rem;
+    font: inherit;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Room for a finger around small words. */
+  button::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem -0.125rem;
+  }
+  .word {
+    text-decoration: underline dashed 1.5px;
+    text-underline-offset: 0.3em;
+    text-decoration-skip-ink: none;
+    transition: color var(--t1) var(--ease);
+  }
+  [aria-expanded="true"] .word {
+    color: var(--field-product);
+    text-decoration-style: solid;
+  }
+  @media (hover: hover) {
+    button:hover .word {
+      color: var(--field-product);
+    }
+  }
+  button:focus-visible {
+    border-radius: 0.25rem;
+  }
+  .means {
+    position: absolute;
+    z-index: 4;
+    top: calc(100% + 0.625rem);
+    left: 0;
+    width: min(26rem, 100%);
+    padding: 0.75rem 0.875rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.875rem;
+    background: var(--raise);
+    font-size: var(--text-0);
+    line-height: 1.4;
+    animation: means var(--t1) var(--ease);
+  }
+  .means[hidden] {
+    display: none;
+  }
+  .means p {
+    margin: 0.125rem 0 0;
+  }
+  @keyframes means {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
