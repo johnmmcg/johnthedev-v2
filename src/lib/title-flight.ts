@@ -340,10 +340,22 @@ export function startFlight(
     bar.inert = !goal;
     root.toggleAttribute("data-docked", goal === 1);
     onLeave(goal ? "header" : "first screen");
-    const gone = john.getBoundingClientRect().bottom < -window.innerHeight / 2;
-    if (instant || reducedMotion() || gone) finish();
+    const landing = !settled && far > window.innerHeight / 2;
+    if (instant || reducedMotion() || landing) finish();
     else fly();
   }
+
+  /** The page has loaded. Until then a link to the middle of it, or a reload there, may
+      still move it a long way. Nobody scrolled, so the title is simply in the header. */
+  let settled = false;
+  const settle = () =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        settled = true;
+      }),
+    );
+  if (document.readyState === "complete") settle();
+  else window.addEventListener("load", settle, { once: true });
 
   /** The furthest the page has been the other way since the title last set off. */
   let far = 0;

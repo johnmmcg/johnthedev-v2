@@ -111,6 +111,9 @@ test.describe("the title's flight to the header", () => {
         for (const [y, end] of [
           [60, landed],
           [0, home],
+          // All at once, as the End key or a link far down the page goes.
+          [3000, landed],
+          [0, home],
         ] as const) {
           const { words, gap } = await closest(page, y);
           expect(words).toBe(title === "lead" ? 2 : 3);
