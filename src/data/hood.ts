@@ -25,8 +25,7 @@ export const parts: {
     facts: [
       "A small puzzle for every morning. Tap a node, watch the chain unfurl, and turn the whole board one color.",
       `I came up with it in 2024, after a lesson on recursion in ThePrimeagen’s <a href="https://frontendmasters.com/courses/algorithms/">algorithms course</a> on Frontend Masters. I worked out the mechanics and the design, coded it all by hand, and launched it as node_shift.`,
-      "In late 2026 I came back to it and relaunched it as unfurl, all built with Claude and T3 Code. Tests check every release.",
-      "The board is plain TypeScript with no UI framework. Scripts load only from the game’s own domain, and each inline one is allowed by its hash.",
+      "In late 2026 I came back to it and relaunched it as unfurl, all built using agents through T3 Code.",
       `One day my own score showed up late. The slowest requests, the cold starts, took 5 to 6 seconds. After the fix, the worst one in three days took 2.04. <a href="/unfurl/cold-start">How it got faster</a>`,
       "For the math, I sent agents to look for proofs and discoveries in the mechanics I invented. Six of them are on these cards.",
     ],
