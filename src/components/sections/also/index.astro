@@ -360,6 +360,7 @@ const nodes = [..."yyyrybyybybryryb"];
   .room {
     display: grid;
     grid-template-rows: 0fr;
+    overflow: clip;
     margin-top: calc(-1 * var(--gap));
     border-radius: 0 0 var(--round) var(--round);
     background: var(--field);
@@ -378,7 +379,6 @@ const nodes = [..."yyyrybyybybryryb"];
   .clip {
     min-width: 0;
     min-height: 0;
-    overflow: clip;
   }
   .inside {
     --card-in: 1.125rem;

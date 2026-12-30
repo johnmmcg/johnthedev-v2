@@ -94,8 +94,11 @@ const { id, label } = Astro.props;
     --node-turn: 270deg;
   }
   .room {
+    /* The clip is here and not on what's inside: part way, the row is shorter than the
+       room, and the words would stop short of its edge. */
     display: grid;
     grid-template-rows: 0fr;
+    overflow: clip;
     transition: grid-template-rows var(--t3) var(--ease);
   }
   .room[data-open],
@@ -111,7 +114,6 @@ const { id, label } = Astro.props;
   .clip {
     min-width: 0;
     min-height: 0;
-    overflow: clip;
   }
   .inside {
     display: grid;

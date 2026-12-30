@@ -154,11 +154,15 @@ const marks = {
                             {what}
                           </label>
                         </h5>
-                        <ul class="points" role="list">
-                          {points.map((point) => (
-                            <li set:html={point} />
-                          ))}
-                        </ul>
+                        <div class="fold">
+                          <div>
+                            <ul class="points" role="list">
+                              {points.map((point) => (
+                                <li set:html={point} />
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -511,8 +515,8 @@ const marks = {
       border-width: 0 2px 2px 0;
       rotate: 45deg;
       transition:
-        rotate var(--t2) var(--ease),
-        margin var(--t2) var(--ease);
+        rotate var(--t3) var(--ease),
+        margin var(--t3) var(--ease);
     }
     .turned > li:has(input:checked) label::after {
       margin-top: 0.25rem;
@@ -526,8 +530,24 @@ const marks = {
     .points {
       padding-bottom: 0.75rem;
     }
-    .turned > li:not(:has(input:checked)) .points {
-      display: none;
+    /* One closes as another opens, on the same clock, so together they never outgrow
+       the panel. */
+    .fold {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: clip;
+      visibility: hidden;
+      transition:
+        grid-template-rows var(--t3) var(--ease),
+        visibility 0s var(--t3);
+    }
+    .fold > div {
+      min-height: 0;
+    }
+    .turned > li:has(input:checked) .fold {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition-delay: 0s;
     }
     /* With all three closed, John's duck pops up in the room they leave. */
     .duck {
@@ -552,7 +572,7 @@ const marks = {
     .turned:not(:has(:checked)) + .duck > :global(button) {
       pointer-events: auto;
       translate: 0;
-      transition: translate 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 80ms;
+      transition: translate 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 160ms;
     }
   }
   /* On a phone its words come first, and the panel takes the room they leave. */

@@ -114,6 +114,7 @@ const list = new Intl.ListFormat("en");
     :global(html[data-js]) .room {
       display: grid;
       grid-template-rows: 0fr;
+      overflow: clip;
       margin-top: 0;
       transition: grid-template-rows var(--t3) var(--ease);
     }
@@ -125,7 +126,6 @@ const list = new Intl.ListFormat("en");
     }
     :global(html[data-js]) .room ul {
       min-height: 0;
-      overflow: clip;
       border-top: 0;
     }
   }

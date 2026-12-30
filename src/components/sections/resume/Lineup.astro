@@ -272,6 +272,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
   .fold {
     display: grid;
     grid-template-rows: 0fr;
+    overflow: clip;
     visibility: hidden;
     transition:
       grid-template-rows var(--grow),
@@ -286,7 +287,6 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
   .open {
     display: grid;
     min-height: 0;
-    overflow: hidden;
     padding-inline: var(--side) calc(var(--side) + var(--him));
   }
   .about {

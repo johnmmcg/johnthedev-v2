@@ -69,6 +69,9 @@ const words = ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
     :global(html[data-js]) .room {
       display: grid;
       grid-template-rows: 0fr;
+      overflow: clip;
+      /* Room for the bullets' edges. */
+      overflow-clip-margin: 2px;
       transition: grid-template-rows var(--t3) var(--ease);
     }
     :global(html[data-js]) .room[data-open] {
@@ -82,9 +85,6 @@ const words = ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
     }
     :global(html[data-js]) .clip {
       min-height: 0;
-      overflow: clip;
-      /* Room for the bullets' edges. */
-      overflow-clip-margin: 2px;
     }
   }
   :global(html:not([data-js])) more-duties :global(.button) {

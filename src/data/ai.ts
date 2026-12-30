@@ -23,8 +23,8 @@ export const run = {
       what: "A longer timeout for slow scores",
       points: [
         "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
-        "I shifted focus to the root causes: cold starts and queued requests.",
-        "In my tests, load times fell 72% for returning players and 47% for first visits on slow phones.",
+        "I fixed the root causes instead: cold starts and queued requests.",
+        "Performance tests proved it. Load times fell 72% for returning players, and follow-up fixes cut first visits on slow phones by 47%.",
         `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
       ],
     },
@@ -32,10 +32,9 @@ export const run = {
       what: "A copy of my game",
       points: [
         "An agent built a copy of the board for this page.",
-        `I had both projects edited to embed <a href="/#puzzle">the real game</a> in an iframe.`,
-        "We also locked down unfurl to allow only johnthedev.com as an approved iframe embedder.",
-        "Updates show up here on their own.",
-        "170 KB of game assets stay out of this page’s bundle.",
+        `I edited both projects to embed <a href="/#puzzle">the real game</a> in an iframe.`,
+        "I also locked down unfurl to allow only johnthedev.com as an approved iframe embedder.",
+        "Updates show up here on their own, and 170 KB of game assets stay out of this page’s bundle.",
       ],
     },
     {
