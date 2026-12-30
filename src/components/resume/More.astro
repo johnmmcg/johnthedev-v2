@@ -8,7 +8,8 @@ interface Props {
   count: number;
 }
 const { id, count } = Astro.props;
-const words = ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
+const words = ["two", "three", "four", "five", "six", "seven", "eight"];
+const label = `Show ${words[count - 2]} more`;
 ---
 
 <more-duties>
@@ -22,9 +23,9 @@ const words = ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight"];
     small
     aria-expanded="false"
     aria-controls={id}
-    data-more={`${words[count - 2]} more`}
+    data-more={label}
   >
-    {words[count - 2]} more
+    {label}
   </Button>
 </more-duties>
 

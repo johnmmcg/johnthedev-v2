@@ -1,0 +1,74 @@
+---
+/* What says "this opens, right here": underlined words that ask you to press, and a plus
+   that becomes a minus once it is open. An arrow means you're going somewhere, and this
+   isn't that. It goes inside the button, or in a card with data-open. */
+interface Props {
+  words: string;
+  /** The words once it is open, if they change. */
+  opened?: string;
+  small?: boolean;
+  /** Only for the eye, when the button has a name of its own. */
+  quiet?: boolean;
+}
+const { words, opened, small, quiet } = Astro.props;
+---
+
+<span class:list={["cue", { small }]} aria-hidden={quiet && "true"}>
+  <span>
+    <span class:list={["stamp-line", opened && "shut"]}>{words}</span>
+    {opened && <span class="stamp-line opened">{opened}</span>}
+  </span>
+  <svg class="sign" viewBox="-10 -10 20 20" aria-hidden="true">
+    <path d="M-4.500 0h9"></path>
+    <path class="up" d="M0 -4.500v9"></path>
+  </svg>
+</span>
+
+<style>
+  .cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .sign {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--c-ink);
+    fill: none;
+    stroke: var(--sign, var(--c-paper));
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .small {
+    gap: 0.5rem;
+    font-size: var(--text-0);
+  }
+  .small .sign {
+    width: 1.375rem;
+    height: 1.375rem;
+    stroke-width: 2.6;
+  }
+  .up {
+    transition: scale var(--t2) var(--ease);
+  }
+  .opened {
+    display: none;
+  }
+  :global(:is([aria-expanded="true"], [data-card][data-open])) .up {
+    scale: 1 0;
+  }
+  :global(:is([aria-expanded="true"], [data-card][data-open])) .shut {
+    display: none;
+  }
+  :global(:is([aria-expanded="true"], [data-card][data-open])) .opened {
+    display: inline;
+  }
+  :global(html:not([data-js])) .cue {
+    display: none;
+  }
+</style>
