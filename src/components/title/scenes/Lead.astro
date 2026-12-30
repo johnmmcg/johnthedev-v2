@@ -337,6 +337,20 @@ const mine = "Technical Lead";
     /* On a tall phone the desk is bigger, and this keeps a corner of it in view. */
     left: max(var(--x) * var(--u), 59.4cqw - 50vw + 8vw - var(--w) * var(--u));
   }
+  /* A phone shows only the end of the screen, so the check on it would float there alone.
+     This covers it with more of the screen. */
+  @media (max-width: 47.99rem) {
+    .laptop::after {
+      content: "";
+      position: absolute;
+      top: 21.1%;
+      left: 49%;
+      width: 17%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgb(33 36 44);
+    }
+  }
   .duck {
     --x: 744;
     --foot: 747;
