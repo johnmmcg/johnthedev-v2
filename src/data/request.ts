@@ -3,7 +3,8 @@
    is made up. */
 export const steps = [
   {
-    reason: '"Can we add a help chat to sign-up?"',
+    // The hidden mark keeps the hyphen from ending a line.
+    reason: '"Can we add a help chat to sign-\u2060up?"',
     build: "A help chat.",
     end: "People use the chat to say they’re stuck. They’re still stuck.",
   },

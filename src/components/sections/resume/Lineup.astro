@@ -48,7 +48,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
           data-open={stop.key === "now" ? "" : undefined}
         >
           <h3>
-            <button type="button" aria-expanded={stop.key === "now"}>
+            <button type="button" aria-expanded={stop.key === "now"} data-loose>
               <span class="year">{stop.year}</span>
               <span class="place">
                 <span class="sr-only">, </span>
@@ -299,7 +299,6 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
   }
   .line {
     margin-top: 0.375rem;
-    text-wrap: pretty;
   }
   @media (max-width: 59.99rem) {
     /* The row above it already says both. */

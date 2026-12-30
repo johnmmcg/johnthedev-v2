@@ -121,7 +121,8 @@ export type TestStep = keyof typeof testSteps;
 export const fixes = {
   dedupe: "Cut the repeated calls",
   defer: "Load the library script later",
-  lazy: "Lazy load below-fold images",
+  // The hidden mark keeps the hyphen from ending a line.
+  lazy: "Lazy load below-\u2060fold images",
   cache: "Cache and compress",
 };
 export type Fix = keyof typeof fixes;

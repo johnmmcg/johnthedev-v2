@@ -13,9 +13,37 @@ body {
   color: var(--ink);
   font: 400 var(--text-1) / 1.5 var(--font-text);
   -webkit-font-smoothing: antialiased;
+  text-wrap: var(--copy-wrap);
 }
-:where(dd) {
-  text-wrap: pretty;
+/* Copy fills its lines and never ends on one short word. Chrome's pretty does just that.
+   Safari's evens out every line, which leaves a wide gap at the right of short copy, so
+   there the lines simply fill, and lib/typeset.ts keeps the last two words together. Only
+   Safari knows hanging-punctuation. */
+:root {
+  --copy-wrap: pretty;
+}
+@supports (hanging-punctuation: first) {
+  :root {
+    --copy-wrap: wrap;
+  }
+}
+/* Headings, labels, and the line under a demo that says what just happened are short, so
+   their lines come out even. */
+:where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  dt,
+  legend,
+  button,
+  [data-say],
+  [data-why],
+  [data-builds]
+) {
+  text-wrap: balance;
 }
 :where(
   h1,
@@ -120,11 +148,10 @@ a[data-found="on"]:not([data-stamp], .stamp) {
   max-width: 33rem;
   font-size: var(--text-1);
   line-height: 1.45;
-  text-wrap: pretty;
 }
 @media (min-width: 60rem) {
   .proof {
-    max-width: 36rem;
+    max-width: 40rem;
     font-size: 1.375rem;
     line-height: 1.4;
   }

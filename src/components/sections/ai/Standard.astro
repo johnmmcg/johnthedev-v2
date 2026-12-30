@@ -13,7 +13,8 @@ const sides = [
       "Bringing peers and designers in before the build",
       "Settling the big requirements first",
       "Trying every screen change the way a user would",
-      "Approving each other's high-risk changes",
+      // The hidden mark keeps the hyphen from ending a line.
+      "Approving each other's high-\u2060risk changes",
       "Owning what ships, even when AI wrote it",
     ],
   },
@@ -134,7 +135,6 @@ const sides = [
     font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
     line-height: 1.12;
     letter-spacing: -0.02em;
-    text-wrap: balance;
   }
   ol {
     display: grid;
@@ -172,7 +172,6 @@ const sides = [
   p,
   ul li {
     line-height: 1.4;
-    text-wrap: pretty;
   }
   .sides {
     display: grid;
