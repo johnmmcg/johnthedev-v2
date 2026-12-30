@@ -1,21 +1,43 @@
-/* A link in the middle of a page can take you somewhere else, and a button at the foot of the
-   window takes you back to it (components/shell/WayBack.astro). It stays until you take it,
-   press Escape, or get back to the link on your own. If you follow another link from there,
-   it takes you back one link at a time. It folds into a round button in the corner, which opens
-   it again, and it's whole for the next link. The browser's own Back works as well.
+/* A link in the middle of a page can take you somewhere else, and a button in the corner of
+   the window takes you back to it (components/shell/WayBack.astro). It names the place, from
+   the nearest data-back-to around the link. It stays until you take it, press Escape, or get
+   back to the link on your own. If you follow another link from there, it takes you back one
+   link at a time. Once you read on it folds to its arrow, which opens it again, and it's
+   whole for the next link. The browser's own Back works as well.
 
    A page of its own has a way back in its header. When that leads somewhere other than the
    link you came from, the button shows there too. */
 
 interface Way {
   go: () => void;
+  /** What the button calls the place. */
+  name: string;
+  /** Where the link is, if it's on this page, and which way it is from here. */
   link?: Element;
+  to?: "up" | "down";
 }
 const ways: Way[] = [];
 let watch: IntersectionObserver | undefined;
 const pill = () => document.querySelector<HTMLElement>("[data-way-back]");
 
-/** Folds the button into the corner, or opens it again. */
+export const nameOf = (link: Element) =>
+  link.closest<HTMLElement>("[data-back-to]")?.dataset.backTo ??
+  "where you were";
+
+// ---------- folding ----------
+/** How far you read before it folds, and how long the page is still before that counts. */
+const READ = 96;
+const STILL = 300;
+/** Where the page came to rest. Nothing while a jump is still moving it. */
+let rest: number | undefined;
+let stillness = 0;
+
+function settle() {
+  window.clearTimeout(stillness);
+  stillness = window.setTimeout(() => (rest ??= window.scrollY), STILL);
+}
+
+/** Folds the button to its arrow, or opens it again. */
 function fold(el: HTMLElement, on: boolean) {
   const go = el.querySelector<HTMLElement>("[data-go]")!;
   el.toggleAttribute("data-folded", on);
@@ -23,12 +45,39 @@ function fold(el: HTMLElement, on: boolean) {
   else go.removeAttribute("aria-label");
 }
 
+/** The arrow keeps pointing at the link as you go past it. */
+function point(el: HTMLElement) {
+  const way = ways.at(-1);
+  if (!way) return;
+  if (way.link) {
+    const { top, bottom } = way.link.getBoundingClientRect();
+    if (bottom < 0) way.to = "up";
+    else if (top > window.innerHeight) way.to = "down";
+  }
+  el.dataset.to = way.to ?? "left";
+}
+
+function onScroll() {
+  const el = pill();
+  if (!el || !ways.length) return;
+  if (rest === undefined) return settle();
+  point(el);
+  if (el.hasAttribute("data-folded")) return;
+  if (Math.abs(window.scrollY - rest) > READ) fold(el, true);
+}
+
 /** Shows the button for the last link followed, or puts it away if there is none. */
 function show() {
   watch?.disconnect();
-  const link = ways.at(-1)?.link;
-  pill()?.toggleAttribute("data-shown", ways.length > 0);
-  if (!link) return;
+  const way = ways.at(-1);
+  const el = pill();
+  el?.toggleAttribute("data-shown", ways.length > 0);
+  if (!way) return;
+  if (el) {
+    el.querySelector("[data-place-name]")!.textContent = way.name;
+    point(el);
+  }
+  if (!way.link) return;
   let left = false;
   watch = new IntersectionObserver(([{ isIntersecting }]) => {
     if (!isIntersecting) left = true;
@@ -37,7 +86,7 @@ function show() {
       show();
     }
   });
-  watch.observe(link);
+  watch.observe(way.link);
 }
 
 export function hideWayBack() {
@@ -45,14 +94,24 @@ export function hideWayBack() {
   show();
 }
 
-/** `link` is where `go` goes, if it's on this page. */
-export function offerWayBack(go: () => void, link?: Element) {
-  ways.push({ go, link });
+export function offerWayBack(way: Way) {
+  ways.push(way);
   const el = pill();
   if (el) fold(el, false);
-  // Lets that land first, so it rises in the middle and not from the corner.
+  // Lets that land first, so it comes up whole.
   if (el && !el.hasAttribute("data-shown")) el.getBoundingClientRect();
+  rest = undefined;
+  settle();
   show();
+}
+
+/** Fills the link for a moment once you're back at it, so you find the exact spot. */
+export function markFound(link: Element) {
+  link.setAttribute("data-found", "");
+  link.getBoundingClientRect();
+  link.setAttribute("data-found", "on");
+  window.setTimeout(() => link.setAttribute("data-found", ""), 1500);
+  window.setTimeout(() => link.removeAttribute("data-found"), 2000);
 }
 
 // ---------- from one page to another ----------
@@ -62,6 +121,7 @@ interface Left {
   /** The page the link goes to, and the one it's on. */
   to: string;
   from: string;
+  name: string;
   /** Which of the links to that page it is, and how far down the window it was. */
   nth: number;
   top: number;
@@ -85,6 +145,7 @@ function remember(event: MouseEvent) {
   const left: Left = {
     to: link.pathname,
     from: location.pathname,
+    name: nameOf(link),
     nth: linksTo(link.pathname).indexOf(link),
     top: link.getBoundingClientRect().top,
     inside,
@@ -92,15 +153,27 @@ function remember(event: MouseEvent) {
   sessionStorage.setItem(KEY, JSON.stringify(left));
 }
 
+const lastLeft = () =>
+  JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Left | null;
+
+/** The link you left this page by, now that you're back on it. */
+function leftHere() {
+  const left = lastLeft();
+  if (left?.from !== location.pathname) return;
+  sessionStorage.removeItem(KEY);
+  return left;
+}
+
 function arrive() {
-  const left = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Left | null;
+  const left = lastLeft();
   if (!left) return;
 
   if (left.to === location.pathname) {
     const up = document.querySelector<HTMLAnchorElement>("[data-up] a");
     const there =
       up?.pathname === left.from && left.inside.includes(up.hash.slice(1));
-    if (up?.hash && !there) offerWayBack(() => history.back());
+    if (up?.hash && !there)
+      offerWayBack({ go: () => history.back(), name: left.name });
     return;
   }
 
@@ -108,8 +181,7 @@ function arrive() {
   // whatever the link was in opens, and the link goes back to its place.
   const [entry] = performance.getEntriesByType("navigation");
   const { type } = entry as PerformanceNavigationTiming;
-  if (left.from !== location.pathname || type !== "back_forward") return;
-  sessionStorage.removeItem(KEY);
+  if (type !== "back_forward" || !leftHere()) return;
   const link = linksTo(left.to)[left.nth];
   if (!link) return;
   const place = () => {
@@ -117,6 +189,7 @@ function arrive() {
       new CustomEvent("reveal", { bubbles: true, detail: { open: true } }),
     );
     link.focus({ preventScroll: true });
+    markFound(link);
     // On a slow load the browser can still scroll to the address's own spot after this, so
     // the link is held there for a moment. A scroll of your own always wins.
     const until = performance.now() + HOLD;
@@ -146,6 +219,7 @@ export function startWayBack() {
   go.addEventListener("click", () => {
     if (el.hasAttribute("data-folded")) {
       fold(el, false);
+      rest = window.scrollY;
       // Safari doesn't focus a button you click.
       go.focus({ preventScroll: true });
       return;
@@ -154,14 +228,22 @@ export function startWayBack() {
     show();
     way?.go();
   });
-  el.querySelector("[data-fold]")!.addEventListener("click", () => {
-    fold(el, true);
-    go.focus({ preventScroll: true });
-  });
   document.addEventListener("keydown", ({ key }) => {
     if (key === "Escape") hideWayBack();
   });
   window.addEventListener("popstate", hideWayBack);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  // A scroll of your own counts from where it starts, even if the page was still moving.
+  for (const type of ["wheel", "touchstart"])
+    window.addEventListener(type, () => (rest ??= window.scrollY), {
+      passive: true,
+    });
+  // The browser kept the page as it was.
+  window.addEventListener("pageshow", ({ persisted }) => {
+    const left = persisted && leftHere();
+    const link = left && linksTo(left.to)[left.nth];
+    if (link) markFound(link);
+  });
   document.addEventListener("click", remember);
   arrive();
 }

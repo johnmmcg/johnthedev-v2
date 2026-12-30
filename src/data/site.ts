@@ -36,12 +36,14 @@ export function isTitleId(value: unknown): value is TitleId {
 
 /* The homepage sections, top to bottom. The id is the address: /#lead.
    `title` marks a "John the" section. `under` is for a section the menu does not list:
-   the menu shows the one named there while it is on screen. */
+   the menu shows the one named there while it is on screen. `back` is for a name that
+   doesn't read well after "Back to". */
 export type SectionInfo = {
   id: string;
   name: string;
   title?: TitleId;
   under?: string;
+  back?: string;
 };
 
 export const sections: readonly SectionInfo[] = [
@@ -49,8 +51,8 @@ export const sections: readonly SectionInfo[] = [
   { id: "lead", name: "lead", title: "lead" },
   { id: "dev", name: "dev", title: "dev" },
   { id: "hood", name: "under the hood", under: "dev" },
-  { id: "ai", name: "AI" },
-  { id: "references", name: "references" },
+  { id: "ai", name: "AI", back: "John the AI dev" },
+  { id: "references", name: "references", back: "the references" },
   { id: "principles", name: "the principles" },
   { id: "also", name: "also John" },
   { id: "hi", name: "say hi" },
@@ -68,6 +70,12 @@ export function sectionInfo(id: string): SectionInfo {
   const found = sections.find((section) => section.id === id);
   if (!found) throw new Error(`No section "${id}" in data/site.ts`);
   return found;
+}
+
+/** What the way back calls a section: "Back to John the lead". */
+export function placeName(id: string): string {
+  const { name, title, back } = sectionInfo(id);
+  return back ?? (title ? `John the ${name}` : name);
 }
 
 /* The sections the header and its menu list. */

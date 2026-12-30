@@ -21,6 +21,10 @@
 [data-stamp]:is([data-tapped], :focus-visible, :has(:focus-visible)) {
   --on: 1;
 }
+/* You just came back to it (lib/way-back.ts). */
+:is(.stamp, [data-stamp])[data-found="on"] {
+  --on: 1;
+}
 .stamp:active {
   --press: 1;
 }

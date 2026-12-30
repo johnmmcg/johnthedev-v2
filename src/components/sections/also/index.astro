@@ -151,6 +151,7 @@ const nodes = [..."yyyrybyybybryryb"];
           aria-label={`John the ${titleNames[title]}`}
           style={`--field: var(--field-${title}); --card-accent: var(--accent-${title})${title === "product" || title === "puzzle" ? "; --c-stamp: var(--field-dev)" : ""}`}
           data-room={id}
+          data-back-to={`John the ${titleNames[title]}`}
         >
           <div class="clip">
             <div class="inside">

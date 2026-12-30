@@ -70,6 +70,16 @@ body {
   outline: 3px solid var(--c-ink);
   outline-offset: 3px;
 }
+/* A link in a sentence that you just came back to (lib/way-back.ts). */
+a[data-found]:not([data-stamp], .stamp) {
+  transition:
+    background-color var(--t2) var(--ease),
+    color var(--t2) var(--ease);
+}
+a[data-found="on"]:not([data-stamp], .stamp) {
+  background-color: var(--c-stamp);
+  color: var(--on-field);
+}
 /* Going back up with the keyboard, what takes focus stops below the bar, and below the
    tabs that stick under it. */
 :where(main :focus-visible) {

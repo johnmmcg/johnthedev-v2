@@ -1,23 +1,20 @@
 ---
-/* The way back to the link you just followed, and a button that folds it into the corner,
-   where only its arrow stays. A tap on that opens it again.
-   lib/way-back.ts shows it and takes it away. */
+/* The way back to the link you just followed: "Back to John the lead". It stands in the
+   corner, and once you read on it folds to its arrow, which points toward the place. A tap
+   on that opens it again. lib/way-back.ts runs it. */
 ---
 
 <div class="way-back" role="status">
-  <div class="pill on-raise" data-way-back>
-    <button type="button" class="go" data-go>
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M2.200 2.200V6.200H6.200M2.600 6.200A6 6 0 1 1 2.300 10"></path>
+  <div class="rise" data-way-back>
+    <button type="button" class="stamp" data-go>
+      <svg viewBox="-10 -10 20 20" aria-hidden="true">
+        <path d="M-5 0H5M1.200 -4L5 0 1.200 4"></path>
       </svg>
       <span class="words">
-        <span>Back to where you were</span>
+        <span>
+          Back to <b data-place-name></b>
+        </span>
       </span>
-    </button>
-    <button type="button" class="fold" data-fold aria-label="Make it smaller">
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M13.500 2.500L9.500 6.500M9.500 3V6.500H13M2.500 13.500L6.500 9.500M3 9.500H6.500V13"></path>
-      </svg>
     </button>
   </div>
 </div>
@@ -32,85 +29,45 @@
   .way-back {
     position: fixed;
     z-index: 19;
-    inset: auto 0 calc(1rem + env(safe-area-inset-bottom));
-    height: 3rem;
+    right: calc(max(1rem, env(safe-area-inset-right)) + 4px);
+    bottom: calc(1rem + 4px + env(safe-area-inset-bottom));
     pointer-events: none;
   }
-  /* In the middle, and folded, in the right corner. */
-  .pill {
-    position: absolute;
-    right: 50%;
-    display: flex;
-    width: max-content;
-    height: 100%;
-    border: 1.5px solid var(--ink);
-    border-radius: 99px;
-    background: var(--raise);
-    color: var(--ink);
+  .rise {
     visibility: hidden;
-    --across: 50%;
-    --down: calc(100% + 2rem);
-    transform: translate(var(--across), var(--down));
+    transform: translateY(calc(100% + 2.5rem));
     transition:
-      right var(--t2) var(--ease),
       transform var(--t2) var(--ease),
       visibility 0s var(--t2);
   }
-  .pill[data-shown] {
+  .rise[data-shown] {
     visibility: visible;
     pointer-events: auto;
-    --down: 0%;
+    transform: none;
     transition-delay: 0s;
-  }
-  /* Whole again while it's out of sight, so it comes up in the middle. */
-  .pill:not([data-shown], [data-folded]) {
-    transition:
-      transform var(--t2) var(--ease),
-      visibility 0s var(--t2);
-  }
-  .pill[data-folded] {
-    right: max(1rem, env(safe-area-inset-right));
-    --across: 0%;
   }
 
-  button {
+  .stamp {
+    --face: var(--raise);
+    --reach: var(--c-stamp);
     display: flex;
     align-items: center;
-    justify-content: center;
-    border-radius: 99px;
-    font-size: var(--text-1);
-    font-weight: 650;
+    height: 2.75rem;
+    padding-inline: 0.625rem 0.875rem;
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--ink)
+    );
+    font-size: var(--text-0);
+    line-height: 1;
     white-space: nowrap;
-  }
-  .go {
-    min-width: 2.75rem;
-    padding-inline: 1rem 0.25rem;
-    transition: padding var(--t2) var(--ease);
-  }
-  .fold {
-    width: 2.75rem;
-    padding-right: 0.375rem;
-    overflow: clip;
     transition:
-      width var(--t2) var(--ease),
-      padding var(--t2) var(--ease),
-      opacity var(--t1) var(--ease),
-      visibility 0s var(--t2);
+      var(--stamp-moves),
+      padding var(--t2) var(--ease);
   }
-  .pill:not([data-folded]) .fold {
-    transition-delay: 0s;
-  }
-  [data-folded] .go {
-    padding-inline: calc((3rem - 3px - 1rem) / 2);
-  }
-  [data-folded] .fold {
-    width: 0;
-    padding-right: 0;
-    opacity: 0;
-    visibility: hidden;
-  }
-  button:focus-visible {
-    outline-offset: -0.375rem;
+  b {
+    font-weight: 750;
   }
   /* The words fold away sideways. */
   .words {
@@ -123,32 +80,40 @@
   }
   .words > span {
     min-width: 0;
-    padding-left: 0.625rem;
+    padding: 0.25rem 0 0.25rem 0.375rem;
     transition: padding var(--t2) var(--ease);
   }
-  [data-folded] .words > span {
-    padding-left: 0;
+  [data-folded] .stamp {
+    padding-inline: calc((2.75rem - 4px - 1.5rem) / 2);
   }
   [data-folded] .words {
     grid-template-columns: 0fr;
     opacity: 0;
   }
+  [data-folded] .words > span {
+    padding-left: 0;
+  }
+  /* Whole again while it's out of sight, so it comes up whole. */
+  .rise:not([data-shown]) :is(.stamp, .words, .words > span) {
+    transition: none;
+  }
 
+  /* Left is back. It leans up or down to a place on this page. */
   svg {
     flex: none;
-    width: 1rem;
+    width: 1.5rem;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    rotate: 180deg;
+    transition: rotate var(--t2) var(--ease);
   }
-  .fold svg {
-    width: 0.9375rem;
+  [data-to="up"] svg {
+    rotate: 225deg;
   }
-  @media (hover: hover) {
-    button:hover {
-      background: color-mix(in srgb, var(--ink) 10%, transparent);
-    }
+  [data-to="down"] svg {
+    rotate: 135deg;
   }
 </style>

@@ -588,7 +588,7 @@ test("a link to elsewhere on the page offers the way back to it", async ({
   page,
 }) => {
   await arriveAt(page, "/#ai-more");
-  const back = page.getByRole("button", { name: "Back to where you were" });
+  const back = page.getByRole("button", { name: "Back to John the AI dev" });
   await expect(back).toBeHidden();
   const demo = page.locator("conductor-demo");
   for (let i = 0; i < 5; i++) await demo.locator("[data-main]").click();
@@ -604,23 +604,29 @@ test("a link to elsewhere on the page offers the way back to it", async ({
   await expect.poll(async () => Math.abs((await top()) - was)).toBeLessThan(3);
   await expect(back).toBeHidden();
 
-  // It folds into one button in the corner that opens it again, and it's whole for the next link.
+  // Reading on folds it to one button that opens it again, and it's whole for the next link.
   await link.click();
-  await page.getByRole("button", { name: "Make it smaller" }).click();
+  await expect(page.locator("[data-way-back]")).toHaveAttribute(
+    "data-to",
+    "down",
+  );
   const width = async () =>
     (await page.locator("[data-way-back]").boundingBox())!.width;
-  await expect.poll(width).toBeLessThan(50);
-  await expect(page.locator("[data-way-back] button:visible")).toHaveCount(1);
+  await expect.poll(width).toBeGreaterThan(90);
+  await page.waitForTimeout(1500);
+  await expect(back).toBeVisible();
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, -160);
   const small = page.getByRole("button", { name: "Show the way back" });
-  await expect(small).toBeFocused();
-  await small.click();
-  await expect.poll(width).toBeGreaterThan(200);
-  await expect(back).toBeFocused();
-  await page.getByRole("button", { name: "Make it smaller" }).click();
   await expect(small).toBeVisible();
+  await expect.poll(width).toBeLessThan(50);
+  await small.click();
+  await expect.poll(width).toBeGreaterThan(90);
+  await expect(back).toBeFocused();
   await page.keyboard.press("Escape");
+  await expect(back).toBeHidden();
   await link.click();
-  await expect.poll(width).toBeGreaterThan(200);
+  await expect.poll(width).toBeGreaterThan(90);
 
   // Getting back to the link on your own puts it away, once the page has stopped moving.
   await expect(link).not.toBeInViewport();
@@ -645,7 +651,7 @@ test("a link to elsewhere on the page offers the way back to it", async ({
 
 test("a link to another page offers the way back to it", async ({ page }) => {
   await arriveAt(page, "/#ai-more");
-  const back = page.getByRole("button", { name: "Back to where you were" });
+  const back = page.getByRole("button", { name: "Back to John the AI dev" });
   const demo = page.locator("conductor-demo");
   for (let i = 0; i < 5; i++) await demo.locator("[data-main]").click();
   await demo.getByText("A longer timeout for slow scores").click();
