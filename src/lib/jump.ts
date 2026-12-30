@@ -8,6 +8,7 @@
    opens first. On a direct load of /#id the browser does that itself. */
 import { reducedMotion } from "./motion";
 import { sectionElements } from "./sections";
+import { hideWayBack, offerWayBack } from "./way-back";
 
 const NEAR_STOPS = 2;
 const NEAR_SCREENS = 4;
@@ -42,24 +43,53 @@ const stopGlide = () => {
   frame = 0;
 };
 
-function glide(el: Element) {
+function glide(to: () => number) {
   const from = window.scrollY;
-  const ms = 480 + (160 * Math.abs(goal(el) - from)) / window.innerHeight;
+  const ms = 480 + (160 * Math.abs(to() - from)) / window.innerHeight;
   let start = 0;
   const step = (now: number) => {
     start ||= now;
     const p = Math.min(1, (now - start) / ms);
     const eased = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
     // The goal is read every frame, so a late picture can't throw it off.
-    place(from + (goal(el) - from) * eased);
+    place(from + (to() - from) * eased);
     frame = p < 1 ? requestAnimationFrame(step) : 0;
   };
   frame = requestAnimationFrame(step);
 }
 
-function land(el: Element) {
-  place(goal(el));
+function land(to: () => number) {
+  place(to());
   refreshSections();
+}
+
+/** `to` is where the page should end up, for something inside `el`. */
+function travel(el: Element, to: () => number) {
+  const near =
+    Math.abs(stopOf(el) - stopHere()) <= NEAR_STOPS &&
+    Math.abs(to() - window.scrollY) <= window.innerHeight * NEAR_SCREENS;
+  if (reducedMotion()) land(to);
+  else if (near) glide(to);
+  else if (document.startViewTransition) {
+    // `ready` rejects when the browser skips the fade. The jump has still happened.
+    document.startViewTransition(() => land(to)).ready.catch(() => {});
+  } else land(to);
+}
+
+/** Remembers where a link is in the window, so the page can come back to it. */
+function wayBackTo(link: HTMLAnchorElement) {
+  const { top } = link.getBoundingClientRect();
+  const url = location.href;
+  return () => {
+    stopGlide();
+    history.replaceState(null, "", url);
+    travel(link, () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY + link.getBoundingClientRect().top - top;
+      return Math.max(0, Math.min(y, max));
+    });
+    link.focus({ preventScroll: true });
+  };
 }
 
 function loadPictures(el: Element) {
@@ -91,15 +121,7 @@ export function goTo(id: string, open = false) {
     history.pushState(null, "", location.pathname + location.search + hash);
   }
 
-  const near =
-    Math.abs(stopOf(el) - stopHere()) <= NEAR_STOPS &&
-    Math.abs(goal(el) - window.scrollY) <= window.innerHeight * NEAR_SCREENS;
-  if (reducedMotion()) land(el);
-  else if (near) glide(el);
-  else if (document.startViewTransition) {
-    // `ready` rejects when the browser skips the fade. The jump has still happened.
-    document.startViewTransition(() => land(el)).ready.catch(() => {});
-  } else land(el);
+  travel(el, () => goal(el));
 
   // The keyboard carries on from the target, as it does with a plain link.
   if (el.tabIndex < 0) el.tabIndex = -1;
@@ -131,8 +153,17 @@ export function startJumps(first: HTMLElement, refresh: () => void) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     const el = targetOf(event);
-    if (el && goTo(el.id, linkOf(event)!.hasAttribute("data-opens")))
-      event.preventDefault();
+    if (!el) return;
+    const link = linkOf(event)!;
+    const back = wayBackTo(link);
+    const up =
+      link.getBoundingClientRect().top < el.getBoundingClientRect().top;
+    if (!goTo(el.id, link.hasAttribute("data-opens"))) return;
+    event.preventDefault();
+    // A link in the middle of something offers the way back to it. The first screen's links
+    // and the header's are only the way in.
+    if (link.closest("main") && stopOf(link) > 0) offerWayBack(back, up);
+    else hideWayBack();
   });
 
   // Pointing at a link is enough to start on the pictures it leads to.

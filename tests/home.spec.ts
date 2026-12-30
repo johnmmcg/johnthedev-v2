@@ -380,7 +380,7 @@ test.describe("the folds", () => {
   test("a link from outside to something inside opens it", async ({ page }) => {
     await page.goto("/");
     const inside = await folds(page).evaluateAll((all) =>
-      all.map((fold) => (fold.querySelector("[id]") ?? fold).id),
+      all.map((fold) => (fold.querySelector("[id]:not(svg *)") ?? fold).id),
     );
     expect(inside.length).toBeGreaterThan(0);
     for (const id of inside) {
@@ -569,9 +569,12 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
         await expect(demo.getByText(points[0])).toBeVisible();
         expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
       }
+      // Its corner of the panel is just above the button.
+      await next.scrollIntoViewIfNeeded();
       await expect(duck).not.toBeInViewport();
       await demo.getByText(first.what).click();
       await expect(demo.locator(".points:visible")).toHaveCount(0);
+      await next.scrollIntoViewIfNeeded();
       await expect(duck).toBeInViewport({ ratio: 0.9 });
       expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
     }
@@ -579,6 +582,34 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
     await next.click();
     await expectStep(0);
   }
+});
+
+test("a link to elsewhere on the page offers the way back to it", async ({
+  page,
+}) => {
+  await arriveAt(page, "/#ai-more");
+  const back = page.getByRole("button", { name: "Back to where you were" });
+  await expect(back).toBeHidden();
+  const demo = page.locator("conductor-demo");
+  for (let i = 0; i < 5; i++) await demo.locator("[data-main]").click();
+  const link = demo.getByRole("link", { name: "the notes" });
+  await link.scrollIntoViewIfNeeded();
+  const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
+  const was = await top();
+
+  await link.click();
+  await expect(page).toHaveURL(/#ai$/);
+  await back.click();
+  await expect(link).toBeFocused();
+  await expect.poll(async () => Math.abs((await top()) - was)).toBeLessThan(3);
+  await expect(back).toBeHidden();
+
+  // The header's own links are only a way to get around.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("[data-to='dev']")!.click();
+  });
+  await expect(page).toHaveURL(/#dev$/);
+  await expect(back).toBeHidden();
 });
 
 test("dark mode sticks across a reload and on other pages", async ({

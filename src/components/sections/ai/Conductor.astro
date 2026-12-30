@@ -37,9 +37,9 @@ const acts: Partial<
   Record<Name, { agent: number; state: string; mark: "tick" | "alert" }>
 > = {
   build: { agent: 0, state: "Built", mark: "tick" },
-  review: { agent: 1, state: "Found 7 problems", mark: "alert" },
-  fix: { agent: 0, state: "Fixed all 7", mark: "tick" },
-  scenes: { agent: 2, state: "Built all six", mark: "tick" },
+  review: { agent: 1, state: "Found 1 problem", mark: "alert" },
+  fix: { agent: 0, state: "Fixed", mark: "tick" },
+  scenes: { agent: 2, state: "Drew all six", mark: "tick" },
 };
 const poses: Partial<Record<Name, { src: ImageMetadata; alt: string }>> = {
   ask: { src: cue, alt: "John, in drawing form, giving the cue with a baton." },
@@ -92,7 +92,7 @@ const marks = {
             {act && (
               <>
                 <p class="who">
-                  <b>Agent {act.agent + 1}</b>
+                  <b>{run.agents[act.agent].name}</b>
                   <span class="state">
                     <svg viewBox="0 0 16 16" aria-hidden="true">
                       <path d={marks[act.mark]} />
@@ -101,7 +101,13 @@ const marks = {
                   </span>
                 </p>
                 <div class="player">
-                  <Agent player={act.agent} glad={id === "fix"} working />
+                  <Agent
+                    by={run.agents[act.agent].by}
+                    where={id}
+                    player={act.agent}
+                    glad={id === "fix"}
+                    working
+                  />
                 </div>
               </>
             )}
@@ -179,11 +185,11 @@ const marks = {
               )}
               {(id === "ask" || id === "result") && (
                 <ul class="cast" role="list">
-                  {run.agents.map(({ job, did }, player) => (
+                  {run.agents.map(({ by, name, job, did }, player) => (
                     <li data-who={player + 1}>
-                      <Agent player={player} glad={id === "result"} />
+                      <Agent {by} where={id} {player} glad={id === "result"} />
                       <p>
-                        <b>Agent {player + 1}</b> {id === "ask" ? job : did}
+                        <b>{name}</b> {id === "ask" ? job : did}
                       </p>
                     </li>
                   ))}
@@ -193,7 +199,7 @@ const marks = {
           </div>
 
           <p class="line" data-say>
-            {line.replace(/Agent (\d)/, "Agent\u00a0$1")}
+            {line}
           </p>
           <p class="source">
             {link && <TextLink href={link.href}>{link.text}</TextLink>}
@@ -601,7 +607,7 @@ const marks = {
       min-height: 0;
     }
     .turned {
-      min-height: 26.5rem;
+      min-height: 27rem;
     }
     .turned label {
       min-height: 2.5rem;
@@ -647,10 +653,10 @@ const marks = {
       padding: 0.125rem;
     }
     .turned label {
-      min-height: 2.125rem;
+      min-height: 2rem;
     }
     .turned {
-      min-height: 19rem;
+      min-height: 19.375rem;
       font-size: 0.78125rem;
       line-height: 1.2;
     }

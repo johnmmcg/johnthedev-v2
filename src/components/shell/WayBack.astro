@@ -1,0 +1,69 @@
+---
+/* The way back to the link you just followed. lib/way-back.ts shows it and takes it away. */
+---
+
+<div class="way-back" role="status">
+  <button type="button" class="on-raise" data-way-back>
+    <svg viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M6 11V1.500M1.500 6L6 1.500 10.500 6"></path>
+    </svg>
+    Back to where you were
+  </button>
+</div>
+
+<script>
+  import { startWayBack } from "../../lib/way-back";
+
+  startWayBack();
+</script>
+
+<style>
+  .way-back {
+    position: fixed;
+    z-index: 19;
+    inset: auto 0 calc(1rem + env(safe-area-inset-bottom));
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 99px;
+    background: var(--raise);
+    color: var(--ink);
+    font-size: var(--text-1);
+    font-weight: 650;
+    white-space: nowrap;
+    visibility: hidden;
+    translate: 0 calc(100% + 2rem);
+    transition:
+      translate var(--t2) var(--ease),
+      visibility 0s var(--t2);
+  }
+  button[data-shown] {
+    visibility: visible;
+    pointer-events: auto;
+    translate: 0;
+    transition-delay: 0s;
+  }
+  button:hover {
+    background: var(--ink);
+    color: var(--raise);
+  }
+  svg {
+    width: 0.8125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-down] svg {
+    rotate: 180deg;
+  }
+</style>

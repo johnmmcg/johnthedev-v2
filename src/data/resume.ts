@@ -126,10 +126,10 @@ export const stops: Stop[] = [
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
       org: "Rhino, now Greenlight Rent",
-      line: "I was technical lead on a renters insurance launch, and lead front-end engineer on the org's shared component library.",
+      line: "I was technical lead on new insurance products: renters insurance and the two latest versions of Greenlight Guarantee, all still live today. I also led front-end work on the shared component library.",
     },
     unlocked: [
-      "Technical lead on product launch",
+      "Technical lead on product launches",
       "Component library lead",
       "Presenting AI tools",
     ],
@@ -143,7 +143,7 @@ export const stops: Stop[] = [
     ],
     professional: [
       "Brought five years of front-end work back to Rails.",
-      "Technical lead on a renters insurance launch in 2024.",
+      "Technical lead on renters insurance in 2024 and the two latest versions of Greenlight Guarantee, all still live today.",
       "Lead front-end engineer on the org's shared component library.",
       "Held its components to accessibility and design standards.",
       "Worked with design, product, and compliance on what shipped.",

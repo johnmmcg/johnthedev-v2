@@ -1,4 +1,5 @@
 /* The words of the AI section's demo and skill lists. */
+import type { AgentKey } from "../components/share/art";
 
 export const jstack = "https://github.com/johnmmcg/jstack";
 const tstack = "https://github.com/t3dotgg/tstack";
@@ -7,16 +8,21 @@ export const skillPage = (name: string) => `${jstack}/tree/main/skills/${name}`;
 const commit = (sha: string) =>
   `https://github.com/johnmmcg/johnthedev-v2/commit/${sha}`;
 
-/** The run in the AI section's demo, from December 24, 2026, one step at a time. The
-    commits hold what was built, what was fixed, and when, so check them before a
-    rewrite. It was one part of a bigger night, with other agents building other
-    sections. */
+/** The run in the AI section's demo, one step at a time. It's real: Claude built the title
+    and the scenes on December 24, 2026, from drawings John made with Gemini, and an OpenAI
+    agent reviewed the title's flight on December 29. The commits hold what was built and
+    fixed, and when, so check them before a rewrite. */
 export const run = {
   agents: [
-    { job: "Title and header", did: "Built, then fixed" },
-    { job: "Review", did: "Found 7 problems" },
-    { job: "Title scenes", did: "Built all six" },
-  ],
+    {
+      by: "claude",
+      name: "Claude",
+      job: "Code",
+      did: "Built, then fixed",
+    },
+    { by: "openai", name: "OpenAI", job: "Review", did: "Found 1 problem" },
+    { by: "gemini", name: "Gemini", job: "Drawings", did: "Drew all six" },
+  ] satisfies { by: AgentKey; name: string; job: string; did: string }[],
   /** Work John turned down on his puzzle game and this page. Each point is HTML. */
   turnedDown: [
     {
@@ -56,24 +62,24 @@ export const run = {
     },
     build: {
       name: "The build",
-      line: "Agent 1 went first. It built the title and the header.",
+      line: "Claude went first. It built the title and the header.",
       link: { text: "See the code on GitHub", href: commit("6307178") },
       next: "Get it reviewed",
     },
     review: {
       name: "The review",
-      line: "Agent 2 tried to break it. On a quick scroll, the title snapped into the header instead of flying.",
+      line: "An OpenAI agent tried to break it. On one big jump down the page, the title skipped its flight.",
       next: "Send it back",
     },
     fix: {
       name: "The fix",
-      line: "Agent 1 fixed all seven problems before anything was merged. Now the title flies.",
-      link: { text: "See the fix on GitHub", href: commit("30cb36a") },
-      next: "Build the scenes",
+      line: "Claude fixed it, and added a test for it. Now the title flies.",
+      link: { text: "See the fix on GitHub", href: commit("c83f493") },
+      next: "Draw the scenes",
     },
     scenes: {
       name: "The scenes",
-      line: "Then Agent 3 built a scene for each of the six titles.",
+      line: "Gemini drew all six scenes with me, and Claude built them.",
       link: { text: "See the scenes on GitHub", href: commit("a9f682e") },
       next: "See what I turned down",
     },
@@ -85,7 +91,7 @@ export const run = {
     result: {
       name: "The result",
       line: "It's the first screen at the top of this page.",
-      link: { text: "Go to the first screen", href: "/?t=lead" },
+      link: { text: "Go to the first screen", href: "/#top" },
       next: "Start over",
     },
   },

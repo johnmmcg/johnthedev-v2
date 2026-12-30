@@ -1,27 +1,62 @@
 ---
-/* An agent, drawn as a little Claude block in the orchestra. They look the same and are
-   told apart by what they play: a violin, a trumpet or a drum. One that is `working`
-   plays for a moment when the [data-now] around it is set. */
+import { agentHead, type AgentKey } from "../../share/art";
+
+/* An agent in the orchestra: Claude as a little block with eyes, OpenAI and Gemini as
+   their marks with a face. Each plays a violin, a trumpet or a drum. One that is `working` plays for a
+   moment when the [data-now] around it is set. */
 interface Props {
+  by?: AgentKey;
+  /** Sets the ids in its drawing apart from those of the others on the page. */
+  where?: string;
   /** Left out, it has nothing to play: it is only talking. */
   player?: number;
   working?: boolean;
   glad?: boolean;
 }
-const { player, working = false, glad = false } = Astro.props;
+const {
+  by = "claude",
+  where = "",
+  player,
+  working = false,
+  glad = false,
+} = Astro.props;
 ---
 
 <svg class:list={["agent", { working }]} viewBox="0 0 66 64" aria-hidden="true">
   <g class="body">
-    <path
-      fill="#d98a68"
-      d="M12 9h40v13h7v10h-7v19h-3v8h-7v-8H22v8h-7v-8h-3V32H5V22h7z"
-    ></path>
-    <g class="eyes" transform="translate(0 -9)">
-      <path
-        d={glad ? "M23 32l3-4 3 4M35 32l3-4 3 4" : "M26 27v7M38 27v7"}
-      ></path>
-    </g>
+    {by === "claude" ? (
+      <>
+        <path
+          fill="#d98a68"
+          d="M12 9h40v13h7v10h-7v19h-3v8h-7v-8H22v8h-7v-8h-3V32H5V22h7z"
+        />
+        <g class="eyes" transform="translate(0 -9)">
+          <path
+            d={glad ? "M23 32l3-4 3 4M35 32l3-4 3 4" : "M26 27v7M38 27v7"}
+          />
+        </g>
+      </>
+    ) : (
+      <>
+        <Fragment set:html={agentHead(by, 31, 20, 48, where)} />
+        {/* The knot has lines where a face goes, so its middle opens up for one. */}
+        {by === "openai" && (
+          <path
+            fill="#fffdf8"
+            stroke-width="2"
+            d="M31 9l9.500 5.500v11L31 31l-9.500-5.500v-11z"
+          />
+        )}
+        <path
+          class="face"
+          d={
+            glad
+              ? "M24.200 21.500l2.200-3.200 2.200 3.200M33.400 21.500l2.200-3.200 2.200 3.200"
+              : "M26.400 16.700v6.600M35.600 16.700v6.600"
+          }
+        />
+      </>
+    )}
     {player === 0 && (
       <>
         <g transform="rotate(-32 38 46)">
@@ -72,6 +107,9 @@ const { player, working = false, glad = false } = Astro.props;
   }
   .eyes {
     stroke-width: 3.2;
+  }
+  .face {
+    stroke-width: 3;
   }
 
   /* They play softly, and stop where they started. */
