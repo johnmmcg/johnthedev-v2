@@ -5,8 +5,16 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://www.johnthedev.com",
   trailingSlash: "never",
-  // An old page that people may still have a link to.
-  redirects: { "/playground": "/" },
+  // Old pages that people may still have a link to. The first eleven coffees each had one.
+  redirects: {
+    "/playground": "/",
+    ...Object.fromEntries(
+      Array.from({ length: 11 }, (_, i) => [
+        `/coffee/${i + 1}`,
+        `/coffee#c${i + 1}`,
+      ]),
+    ),
+  },
   // Keep the spaces between inline elements that Astro 7 drops by default.
   compressHTML: true,
   build: { format: "file" },

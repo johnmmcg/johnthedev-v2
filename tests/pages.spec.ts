@@ -1,6 +1,14 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, folds, groups, openerOf, pages, seeAll, test } from "./site";
+import {
+  audit,
+  expect,
+  folds,
+  groups,
+  openerOf,
+  pages,
+  seeAll,
+  test,
+} from "./site";
 
 for (const [group, addresses] of groups) {
   test(`${group} loads clean and fits at 1440, 390, and 320`, async ({
@@ -138,14 +146,4 @@ for (const theme of ["light", "dark"]) {
       }
     });
   });
-}
-
-async function audit(page: Page, name: string, part?: string) {
-  const axe = new AxeBuilder({ page });
-  if (part) axe.include(part);
-  const { violations } = await axe.analyze();
-  const found = violations.flatMap(({ id, nodes }) =>
-    nodes.map((node) => `${id} at ${node.target}: ${node.failureSummary}`),
-  );
-  expect.soft(found, name).toEqual([]);
 }

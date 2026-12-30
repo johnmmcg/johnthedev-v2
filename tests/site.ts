@@ -1,5 +1,11 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
-import { test as base, type Locator, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
@@ -24,7 +30,7 @@ export const pages = globSync("**/*.html", { cwd: DIST })
   .map((file) => `/${file.replace(/(^index)?\.html$/, "")}`)
   .sort();
 
-/** The pages by the first part of their address: /coffee, /coffee/1, and so on. */
+/** The pages by the first part of their address: /unfurl, /unfurl/cold-start, and so on. */
 export const groups = Map.groupBy(pages, (page) => `/${page.split("/")[1]}`);
 
 /** The parts of the homepage that open in place. */
@@ -55,6 +61,17 @@ export async function seeAll(page: Page) {
     window.scrollTo({ top: 0, behavior: "instant" });
     await frame();
   });
+}
+
+/** What axe finds wrong on the page, or in one part of it. */
+export async function audit(page: Page, name: string, part?: string) {
+  const axe = new AxeBuilder({ page });
+  if (part) axe.include(part);
+  const { violations } = await axe.analyze();
+  const found = violations.flatMap(({ id, nodes }) =>
+    nodes.map((node) => `${id} at ${node.target}: ${node.failureSummary}`),
+  );
+  expect.soft(found, name).toEqual([]);
 }
 
 /** Other sites (the Apple Music players) answer with an empty page, so their bad days

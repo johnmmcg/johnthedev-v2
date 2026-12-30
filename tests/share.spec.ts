@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import {
   shareCard,
@@ -9,7 +8,7 @@ import {
   type ShareId,
 } from "../src/data/share";
 import { titleNames } from "../src/data/site";
-import { arriveAt, expect, folds, openerOf, test } from "./site";
+import { arriveAt, audit, expect, folds, openerOf, test } from "./site";
 
 /* The share cards: the dialog a Share button opens, and each card's short address. */
 
@@ -130,7 +129,7 @@ test.describe("the dialog", () => {
       "data-copied",
       shareUrl("coffee"),
     );
-    await audit(page, "coffee");
+    await auditSheet(page, "coffee");
     await page.keyboard.press("Escape");
     await expectClosed(page, first);
   });
@@ -277,10 +276,10 @@ test.describe("the dialog", () => {
       for (const id of ["lead", "ai"] as const) {
         const opener = page.locator(`#${id} [data-share]`);
         await open(page, opener, id);
-        await audit(page, `${id}, front`);
+        await auditSheet(page, `${id}, front`);
         await sheet(page).locator("[data-share-turn]").click();
         await expect(side(page, "back")).toBeVisible();
-        await audit(page, `${id}, back`);
+        await auditSheet(page, `${id}, back`);
         await page.keyboard.press("Escape");
         await expectClosed(page, opener);
       }
@@ -297,15 +296,9 @@ const settled = (page: Page) =>
       .every((move) => move.playState !== "running"),
   );
 
-async function audit(page: Page, name: string) {
+async function auditSheet(page: Page, name: string) {
   await settled(page);
-  const { violations } = await new AxeBuilder({ page })
-    .include("dialog[open]")
-    .analyze();
-  const found = violations.flatMap(({ id, nodes }) =>
-    nodes.map((node) => `${id} at ${node.target}: ${node.failureSummary}`),
-  );
-  expect.soft(found, name).toEqual([]);
+  await audit(page, name, "dialog[open]");
 }
 
 test.describe("a card's short address", () => {

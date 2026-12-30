@@ -8,7 +8,7 @@ export const favorites = [5, 8, 9].map((id) => {
   const list = words.join(", ");
   return {
     id: String(id),
-    name: coffee.name,
+    name: coffee.name!,
     country: coffee.country,
     words,
     line: list[0].toUpperCase() + list.slice(1),

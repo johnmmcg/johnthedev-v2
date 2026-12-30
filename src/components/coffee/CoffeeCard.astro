@@ -1,110 +1,131 @@
 ---
-import { shortCountry, type Coffee } from "../../data/coffee";
-import { coffeeMoves, coffeeStyle } from "../../data/notes";
+import { placeOf, places, type Coffee } from "../../data/coffee";
+import { coffeeStyle } from "../../data/notes";
+import Flag from "./Flag.astro";
+import Makeup from "./Makeup.astro";
+import RoastedBy from "./RoastedBy.astro";
+import Tastes from "./Tastes.astro";
 
-/* One coffee on the list: its country in big letters on the color of its notes, and the
-   flag in the corner. The card grows into the coffee's own page. */
+/* One coffee in the index: everything about it, on the color it tastes like. Where it grew
+   goes to it on the globe. */
 interface Props {
   coffee: Coffee;
 }
 const { coffee } = Astro.props;
-const { id, name, country, flag_emoji, producer, roaster } = coffee;
+const { id, producer, country, notes, said } = coffee;
+const order = Object.fromEntries(
+  Object.entries(places).map(([way, at]) => [way, at.get(id)]),
+);
 ---
 
-<a
-  class="card stamp on-field"
-  data-move="card"
-  href={`/coffee/${id}`}
-  style={`${coffeeStyle(coffee)}; ${coffeeMoves(coffee)}`}
+<li
+  id={`c${id}`}
+  class="card on-field"
+  style={coffeeStyle(coffee)}
+  data-order={JSON.stringify(order)}
 >
-  <span class="flag" data-move="flag" aria-hidden="true">
-    {flag_emoji}
+  <span class="corner">
+    <Flag country={country} />
   </span>
-  <span class="code" data-move="code" aria-hidden="true">
-    {shortCountry(coffee)}
-  </span>
-  <h2>
-    <span class="stamp-line" data-move="name">
-      {name}
-    </span>
-  </h2>
-  <p>{country}</p>
-  <p class="by">{producer}</p>
-  <p>{roaster.name}</p>
-</a>
+  <div class="who">
+    <p class="place">
+      <a href={`#c${id}`} data-find={id}>
+        {placeOf(coffee)}
+        <span class="sr-only">, on the globe</span>
+      </a>
+    </p>
+    <h2>{producer}</h2>
+  </div>
+  <Makeup coffee={coffee} />
+  <div class="taste">
+    <Tastes notes={notes} />
+    {said && <blockquote>“{said}”</blockquote>}
+    <RoastedBy coffee={coffee} />
+  </div>
+</li>
 
 <style>
   .card {
-    --face: var(--pour);
-    --reach: color-mix(in srgb, var(--pour) 55%, var(--on-field-paper));
-    --ring: 2px;
-    /* It stands on the page, not on its own color. */
-    --edge-ink: var(--ink);
-    --c-stamp: var(--on-field-paper);
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 17rem;
-    padding: 1rem 1.25rem 1.125rem;
-    border-radius: 1.375rem 0 1.375rem 1.375rem;
-    text-decoration: none;
-  }
-  /* The ring is around the card, on the page's own color. */
-  .card:focus-visible {
-    outline-color: var(--ink);
-  }
-  /* Its notes, drawn as a pattern that fades out before the words. The words
-     lie on top of it. */
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: currentColor;
-    opacity: 0.26;
-    mask:
-      linear-gradient(105deg, transparent 50%, #000 86%),
-      var(--notes) 100% 100%;
-    mask-composite: intersect;
-    pointer-events: none;
-  }
-  .card > * {
+    --in: 1.125rem;
+    --cell: 0.5rem 0.625rem 0.625rem var(--in);
+    --tile-gap: 0.5rem;
+    --tile-pad: 0.625rem 0.25rem 0.5625rem;
+    --tile-text: 0.875rem;
+    --drawing: 3rem;
+    --c-rule: var(--on-field);
     position: relative;
+    display: grid;
+    /* The ruled box lines up across a row of cards. */
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    margin: 0 4px 1.5rem 0;
+    border: 2px solid var(--ink);
+    border-radius: 1.375rem 0 1.375rem 1.375rem;
+    background: var(--pour);
+    background-clip: padding-box;
+    box-shadow: 4px 4px 0 var(--ink);
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
   }
-  .card > .flag {
+  .corner {
+    --flag: 1.625rem;
     position: absolute;
-    top: calc(var(--ring) * -1);
-    right: calc(var(--ring) * -1);
+    top: -2px;
+    right: -2px;
     display: grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border: var(--ring) solid var(--edge-ink);
-    border-bottom-left-radius: 1.125rem;
+    width: 2.75rem;
+    height: 2.5rem;
+    border: 2px solid var(--ink);
+    border-bottom-left-radius: 1rem;
     background: var(--paper);
-    font-size: 1.375rem;
-    line-height: 1;
+    color: var(--ink);
   }
-  .code {
-    font-family: var(--font-display);
-    font-size: 5rem;
-    line-height: 1;
-    letter-spacing: -0.03em;
+  .who {
+    padding: 0.875rem var(--in) 1rem;
+  }
+  .card .place {
+    margin: 0;
+    padding-right: 2.75rem;
+    font-size: var(--text-0);
+    line-height: 1.35;
   }
   .card h2 {
-    margin: 0.5rem 0 0;
-    font-size: var(--text-3);
-    line-height: 1.3;
+    margin-top: 0.4375rem;
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
   }
-  .card p {
-    margin: 0;
-    line-height: 1.45;
+  .place a {
+    position: relative;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
   }
-  .card h2 + p {
-    margin-top: 0.375rem;
+  .place a:hover {
+    text-decoration-thickness: 3px;
   }
-  .card .by {
+  /* Room for a finger around small words. */
+  .place a::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem;
+  }
+  .taste {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem var(--in);
+  }
+  blockquote {
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .taste > :global(p) {
     margin-top: auto;
-    padding-top: 1.5rem;
+    font-size: var(--text-0);
+    line-height: 1.45;
   }
 </style>

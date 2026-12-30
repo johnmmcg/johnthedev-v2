@@ -1,0 +1,558 @@
+---
+import { placeOf, route } from "../../data/coffee";
+import { coffeeStyle, countryColors } from "../../data/notes";
+import Arrow from "../ui/Arrow.astro";
+import Flag from "./Flag.astro";
+import Makeup from "./Makeup.astro";
+import RoastedBy from "./RoastedBy.astro";
+import Tastes from "./Tastes.astro";
+
+/* The coffees on a globe that turns west to east and stops on one at a time, by the dial
+   under it or by hand. The one under the needle is set large beside it, with how it
+   tasted, and what I said of it is below. */
+---
+
+<div class="globe" data-globe data-homes={JSON.stringify(countryColors)}>
+  <div class="band on-band">
+    <div class="in">
+      <div class="map">
+        <div class="stage" data-stage aria-hidden="true">
+          <canvas></canvas>
+          {route.map((coffee) => (
+            <i
+              class="pin"
+              style={coffeeStyle(coffee)}
+              data-lat={coffee.lat}
+              data-lon={coffee.lon}
+              data-country={coffee.country}
+            />
+          ))}
+          <span class="needle"></span>
+        </div>
+        <details class="about">
+          <summary>
+            <span class="sr-only">About the globe</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 11v5.500M12 7.500v.01"></path>
+            </svg>
+          </summary>
+          <p class="on-raise">
+            The lit band is the coffee belt, where coffee grows. Drag the globe,
+            or turn the dial, west to east.
+          </p>
+        </details>
+      </div>
+      <div class="names">
+        {route.map((coffee) => (
+          <div class="name" data-name>
+            <div class="who">
+              <p class="place">
+                {placeOf(coffee)}&nbsp;
+                <Flag country={coffee.country} />
+              </p>
+              <h2>{coffee.producer}</h2>
+            </div>
+            <Makeup coffee={coffee} />
+            <h3 class="sr-only">Tasting notes</h3>
+            <Tastes notes={coffee.notes} row />
+          </div>
+        ))}
+      </div>
+      <div class="dial">
+        <button type="button" class="step stamp" data-step="-1">
+          <span class="sr-only">Previous coffee, to the west</span>
+          <Arrow to="left" />
+        </button>
+        <div class="scale">
+          <span class="ticks" aria-hidden="true">
+            {route.map(({ country }, i) => (
+              <i class:list={{ first: route[i - 1]?.country !== country }} />
+            ))}
+          </span>
+          <input
+            type="range"
+            min="0"
+            max={route.length - 1}
+            value="0"
+            aria-label="Turn the globe to a coffee, west to east"
+          />
+        </div>
+        <button type="button" class="step stamp" data-step="1">
+          <span class="sr-only">Next coffee, to the east</span>
+          <Arrow to="right" />
+        </button>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-said></p>
+  {route.map((coffee) => (
+    <div class="cup" data-cup={coffee.id} hidden>
+      {coffee.said && (
+        <div>
+          <h3>My notes</h3>
+          <blockquote>“{coffee.said}”</blockquote>
+        </div>
+      )}
+      <RoastedBy coffee={coffee} />
+    </div>
+  ))}
+</div>
+
+<script>
+  import { dismissable } from "../../lib/dismiss";
+  import { makeGlobe } from "../../lib/globe";
+
+  const root = document.querySelector<HTMLElement>("[data-globe]")!;
+  const all = (selector: string) => [
+    ...root.querySelectorAll<HTMLElement>(selector),
+  ];
+  const names = all("[data-name]");
+  const cups = all("[data-cup]");
+  const dial = root.querySelector("input")!;
+  const pins = all(".pin");
+  const status = root.querySelector("[data-said]")!;
+
+  const about = root.querySelector("details")!;
+  dismissable(about, {
+    isOpen: () => about.open,
+    close: () => (about.open = false),
+    opener: about.querySelector("summary")!,
+  });
+
+  const globe = makeGlobe(root.querySelector("[data-stage]")!, {
+    spots: pins.map(({ dataset }) => ({
+      lat: Number(dataset.lat),
+      lon: Number(dataset.lon),
+      country: dataset.country!,
+    })),
+    pins,
+    homes: JSON.parse(root.dataset.homes!),
+    onPick: (index) => go(index),
+  });
+
+  let at = -1;
+  function show(index: number, turn = true) {
+    for (const list of [names, cups]) {
+      list[at]?.removeAttribute("data-on");
+      list[index].setAttribute("data-on", "");
+    }
+    if (cups[at]) cups[at].hidden = true;
+    cups[index].hidden = false;
+    at = index;
+    dial.value = String(index);
+    dial.setAttribute("aria-valuetext", titleOf(index));
+    globe.show(index, turn);
+  }
+  const titleOf = (index: number) =>
+    [".place", "h2"]
+      .map((part) => names[index].querySelector(part)!.textContent!.trim())
+      .toReversed()
+      .join(", ");
+
+  /* The address follows the dial once it rests: Safari allows only so many changes. */
+  let resting = 0;
+  function go(index: number) {
+    show(index);
+    clearTimeout(resting);
+    resting = window.setTimeout(() => {
+      history.replaceState(history.state, "", `#c${cups[index].dataset.cup}`);
+    }, 300);
+  }
+  dial.addEventListener("input", () => go(Number(dial.value)));
+  for (const button of all("[data-step]")) {
+    button.addEventListener("click", () => {
+      const { length } = cups;
+      go((at + Number(button.dataset.step) + length) % length);
+      status.textContent = titleOf(at);
+    });
+  }
+
+  /* The coffee in the address, or a first view full of them: Colombia. */
+  const asked = () => {
+    const id = location.hash.match(/^#c(\d+)$/)?.[1];
+    return cups.findIndex(({ dataset }) => dataset.cup === id);
+  };
+  const start = pins.findIndex(({ dataset }) => dataset.country === "Colombia");
+  const first = asked();
+  show(first < 0 ? start : first, false);
+  document.addEventListener("coffee", () => {
+    clearTimeout(resting);
+    if (asked() >= 0) show(asked(), false);
+  });
+</script>
+
+<style>
+  .globe {
+    --column: max(var(--pad), calc(50% - 32rem));
+  }
+  .band {
+    background: var(--unfurl-ink);
+  }
+  /* In the dark theme the page is nearly as dark as the band. */
+  :global([data-theme="dark"]) .band {
+    border-block: 1px solid var(--rule);
+  }
+  .in {
+    display: grid;
+    overflow-x: clip;
+    padding-bottom: 1.25rem;
+  }
+  .map {
+    position: relative;
+    min-width: 0;
+  }
+  .stage {
+    position: relative;
+    height: clamp(8.25rem, 100svh - var(--bar-h) - 28.25rem, 17rem);
+    overflow: clip;
+    border-bottom: 1.5px solid var(--c-rule);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .stage[data-dragging] {
+    cursor: grabbing;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  .pin::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--unfurl-ink);
+    border-radius: 50%;
+    background: var(--unfurl-cream);
+    translate: -50% -50%;
+    transition:
+      width var(--t1) var(--ease),
+      height var(--t1) var(--ease);
+  }
+  .pin[data-on] {
+    z-index: 2;
+  }
+  .pin[data-on]::before {
+    width: 1.875rem;
+    height: 1.875rem;
+    border-width: 3px;
+    background: var(--pour);
+    box-shadow: 0 0 0 2.5px var(--unfurl-cream);
+  }
+  /* The coffee under the needle is the one on show. */
+  .needle {
+    --needle: var(--field-product);
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--needle);
+    pointer-events: none;
+  }
+  .needle::before,
+  .needle::after {
+    content: "";
+    position: absolute;
+    left: -6px;
+    border: 7px solid transparent;
+  }
+  .needle::before {
+    top: 0;
+    border-top-color: var(--needle);
+  }
+  .needle::after {
+    bottom: 0;
+    border-bottom-color: var(--needle);
+  }
+
+  .about {
+    position: absolute;
+    z-index: 3;
+    top: 0.375rem;
+    right: calc(var(--pad) - 0.625rem);
+  }
+  summary {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: auto;
+    border-radius: 50%;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    width: 1.625rem;
+    height: 1.625rem;
+    fill: var(--unfurl-ink);
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: fill var(--t1) var(--ease);
+  }
+  summary:hover svg,
+  .about[open] svg {
+    fill: var(--unfurl-cream);
+  }
+  summary:hover path,
+  .about[open] path {
+    stroke: var(--unfurl-ink);
+  }
+  summary:focus-visible {
+    outline-offset: -2px;
+  }
+  .about p {
+    position: absolute;
+    top: 100%;
+    right: 0.625rem;
+    width: min(17rem, 100vw - 2 * var(--pad));
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.875rem;
+    background: var(--raise);
+    font-size: var(--text-0);
+    line-height: 1.4;
+    animation: about var(--t1) var(--ease);
+  }
+  @keyframes about {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* All of them share one place and its rows, so each part holds still as the dial turns,
+     and so does everything under it. */
+  .names {
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    padding: 0.75rem var(--pad) 0;
+  }
+  .name {
+    --tile-pad: 0.75rem 0.125rem 0.5rem;
+    --tile-text: 0.8125rem;
+    --drawing: 2.5rem;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-area: 1 / 1 / -1 / -1;
+    min-width: 0;
+    visibility: hidden;
+  }
+  .name[data-on] {
+    visibility: visible;
+    animation: about var(--t2) var(--ease);
+  }
+  .names .place {
+    font-size: var(--text-0);
+    line-height: 1.35;
+  }
+  .names h2 {
+    margin: 0.125rem 0 0.75rem;
+    font-family: var(--font-display);
+    text-wrap: balance;
+    /* Small enough on a phone that nearly every name is one line. */
+    font-size: clamp(1.375rem, 6.6vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+  .names .place :global(svg) {
+    --flag: 1.375rem;
+    display: inline-block;
+    vertical-align: -0.2em;
+  }
+  /* The lines inside the box are dashed like the edges of the lit band. */
+  .names {
+    --dash-x: linear-gradient(90deg, currentColor 3.5px, transparent 0) 0 100% /
+      9px 1.5px repeat-x;
+    --dash-y: linear-gradient(currentColor 3.5px, transparent 0) 0 0 / 1.5px 9px
+      repeat-y;
+  }
+  .names :global(dl) {
+    border-bottom: 0;
+    background: var(--dash-x);
+  }
+  .names :global(dl > div + div) {
+    border-left: 0;
+    background: var(--dash-y);
+  }
+  .names :global(dd) {
+    font-size: 0.9375rem;
+  }
+  /* A short name rests on the box under it. */
+  .who {
+    align-self: end;
+  }
+
+  .dial {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem calc(var(--pad) + 4px) 0 var(--pad);
+  }
+  .step {
+    --face: var(--field-product);
+    --reach: var(--unfurl-cream);
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--on-field);
+  }
+  /* One tick for each coffee, a longer one where a new country starts. */
+  .scale {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+  }
+  .ticks {
+    position: absolute;
+    inset: 0 0.6875rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .ticks i {
+    width: 2px;
+    height: 0.5rem;
+    margin-inline: -1px;
+    border-radius: 1px;
+    background: var(--c-mute);
+  }
+  .ticks .first {
+    height: 1.5rem;
+    background: var(--unfurl-cream);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 2.75rem;
+  }
+  input::-moz-range-track {
+    height: 2.75rem;
+  }
+  input::-webkit-slider-thumb {
+    box-sizing: border-box;
+    width: 1.375rem;
+    height: 2.5rem;
+    margin-top: 0.125rem;
+    border: 2px solid var(--unfurl-ink);
+    border-radius: 0.5rem;
+    background: var(--field-product);
+    box-shadow: 0 0 0 2px var(--unfurl-cream);
+    appearance: none;
+  }
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.375rem;
+    height: 2.5rem;
+    border: 2px solid var(--unfurl-ink);
+    border-radius: 0.5rem;
+    background: var(--field-product);
+    box-shadow: 0 0 0 2px var(--unfurl-cream);
+  }
+  input:focus-visible {
+    border-radius: 0.5rem;
+  }
+
+  .cup {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.5rem var(--column) 0;
+    animation: about var(--t2) var(--ease);
+  }
+  .cup[hidden] {
+    display: none;
+  }
+  .cup h3 {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-2);
+    line-height: 1.2;
+  }
+  blockquote {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 22.99rem) {
+    .name {
+      --tile-text: 0.75rem;
+    }
+  }
+  @media (min-width: 60rem) {
+    .in {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      padding: 0 var(--column) 1.5rem;
+    }
+    .stage {
+      height: 100%;
+      min-height: 24rem;
+      border-bottom: 0;
+    }
+    .about {
+      right: -0.625rem;
+    }
+    .names {
+      align-content: center;
+      padding: 1.5rem 0 1.5rem 3rem;
+    }
+    .name {
+      --tile-pad: 1rem 0.25rem 0.5rem;
+      --tile-text: 0.875rem;
+      --drawing: 3.5rem;
+    }
+    .names .place {
+      font-size: var(--text-1);
+    }
+    .names h2 {
+      margin-block: 0.375rem 1rem;
+      font-size: 2.5rem;
+    }
+    .dial {
+      position: relative;
+      grid-column: 1 / -1;
+      padding: 1.25rem 4px 0 0;
+    }
+    /* The globe goes down behind this line, across the whole band. */
+    .dial::before {
+      content: "";
+      position: absolute;
+      inset: 0 -50vw auto;
+      border-top: 1.5px solid var(--c-rule);
+    }
+    .cup {
+      padding-top: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import type { Coffee } from "../../data/coffee";
+
+interface Props {
+  coffee: Coffee;
+}
+const { roaster, name } = Astro.props.coffee;
+---
+
+<p>
+  Roasted by <a href={roaster.url}>{roaster.name}</a> in {roaster.location}.{" "}
+  {name && (
+    <Fragment>
+      On the bag: <strong>{name}</strong>.
+    </Fragment>
+  )}
+</p>

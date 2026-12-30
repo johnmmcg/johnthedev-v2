@@ -2,7 +2,6 @@
   {
     "id": 1,
     "country": "Burundi",
-    "flag_emoji": "🇧🇮",
     "name": "Heza",
     "notes": ["Raspberry", "Apricot", "Black Tea"],
     "process": "Wet",
@@ -10,18 +9,17 @@
     "farm": "Heza",
     "region": "Nkonge Hill",
     "roaster": {
-      "location": "Lancaster, Pennsylvania, USA",
       "name": "Passenger Coffee Roasters",
+      "location": "Lancaster, Pennsylvania, USA",
       "url": "https://www.passengercoffee.com/"
     },
     "variety": "Red Bourbon, Mibirizi",
-    "harvest_year": "2018"
+    "lat": -3.02,
+    "lon": 29.57
   },
   {
     "id": 2,
     "country": "Ethiopia",
-    "flag_emoji": "🇪🇹",
-    "elevation": "2,000 - 2,200",
     "name": "Alaka Okologisk",
     "notes": ["Peach", "Orange", "Bergamot", "Creamy"],
     "process": "Washed",
@@ -29,18 +27,18 @@
     "farm": "Alaka",
     "region": "Benti Nenqu, Guji",
     "roaster": {
-      "location": "Copenhagen, Denmark",
       "name": "The Coffee Collective",
+      "location": "Copenhagen, Denmark",
       "url": "https://coffeecollective.dk/"
     },
     "variety": "Ethiopian Heirloom",
-    "harvest_year": "2018"
+    "elevation": "2,000 - 2,200",
+    "lat": 5.86,
+    "lon": 38.5
   },
   {
     "id": 3,
     "country": "Mexico",
-    "flag_emoji": "🇲🇽",
-    "elevation": "1,200",
     "name": "Paredón Natural",
     "notes": ["Red Fruits", "Currant", "Muscat Grape"],
     "process": "Natural and Honey",
@@ -48,18 +46,18 @@
     "farm": "Finca el Paredón",
     "region": "Huitzilan de Serdán, Puebla",
     "roaster": {
-      "location": "Guadalajara, Mexico",
       "name": "Cafe Estelar",
+      "location": "Guadalajara, Mexico",
       "url": "https://www.estelar.coffee/"
     },
     "variety": "Bourbon and Typica",
-    "harvest_year": "2022"
+    "elevation": "1,200",
+    "lat": 19.97,
+    "lon": -97.69
   },
   {
     "id": 4,
     "country": "Colombia",
-    "flag_emoji": "🇨🇴",
-    "elevation": "1,950",
     "name": "Sakai Geisha",
     "notes": ["Rose", "Black Cherry", "Musk"],
     "process": "Natural",
@@ -67,18 +65,18 @@
     "farm": "Laderas del Tapias",
     "region": "Neira, Caldas",
     "roaster": {
-      "location": "Montreal, Canada",
       "name": "Cantook Micro Torréfacteur",
+      "location": "Montreal, Canada",
       "url": "https://cantookcafe.com/"
     },
-    "variety": "Geisha",
-    "harvest_year": "2021"
+    "variety": "Gesha",
+    "elevation": "1,950",
+    "lat": 5.17,
+    "lon": -75.52
   },
   {
     "id": 5,
     "country": "Colombia",
-    "flag_emoji": "🇨🇴",
-    "elevation": "1,960",
     "name": "Letty Bermudez",
     "notes": ["Haribo Peach", "Milky Oolong", "Mango"],
     "process": "Double Fermentation Thermal Shock",
@@ -86,18 +84,18 @@
     "farm": "Finca el Paraiso",
     "region": "Piendamó, Cauca",
     "roaster": {
-      "location": "Rotterdam, Netherlands",
       "name": "Manhattan Coffee Roasters",
+      "location": "Rotterdam, Netherlands",
       "url": "https://manhattancoffeeroasters.com/"
     },
-    "variety": "Geisha",
-    "harvest_year": "2022"
+    "variety": "Gesha",
+    "elevation": "1,960",
+    "lat": 2.64,
+    "lon": -76.53
   },
   {
     "id": 6,
     "country": "Thailand",
-    "flag_emoji": "🇹🇭",
-    "elevation": "1,200 - 1,400",
     "name": "Chiang Rai Natural",
     "notes": ["Raspberry", "Pineapple", "Red Grape", "Violet"],
     "process": "Ma Family Special Natural",
@@ -105,36 +103,36 @@
     "farm": "The Ma Family Estate",
     "region": "Chiang Rai",
     "roaster": {
-      "location": "Edmonton, Alberta, Canada",
       "name": "Rogue Wave Coffee Roasters",
+      "location": "Edmonton, Alberta, Canada",
       "url": "https://www.roguewavecoffee.ca/"
     },
     "variety": "Catimor",
-    "harvest_year": "2023"
+    "elevation": "1,200 - 1,400",
+    "lat": 19.85,
+    "lon": 99.6
   },
   {
     "id": 7,
     "country": "Papua New Guinea",
-    "flag_emoji": "🇵🇬",
-    "elevation": "1,750 - 1,900",
     "name": "Kivirinka Arusha",
     "notes": ["Toasted Praline", "Golden Raisin", "Molasses"],
     "process": "Washed",
     "producer": "Kivirinka Village Farmers",
     "region": "Eastern Highlands",
     "roaster": {
-      "location": "Denver, Colorado, USA",
       "name": "Huckleberry Roasters",
+      "location": "Denver, Colorado, USA",
       "url": "https://huckleberryroasters.com/"
     },
     "variety": "Typica",
-    "harvest_year": "2019"
+    "elevation": "1,750 - 1,900",
+    "lat": -6.2,
+    "lon": 145.6
   },
   {
     "id": 8,
     "country": "Panama",
-    "flag_emoji": "🇵🇦",
-    "elevation": "1,600 - 1,750",
     "name": "El Burro Natural ASD",
     "notes": ["Lavender", "Jackfruit", "Maple Syrup"],
     "process": "Anaerobic Slow Dry",
@@ -142,18 +140,18 @@
     "farm": "El Burro Estate",
     "region": "Boquete",
     "roaster": {
-      "location": "Sugar Land, Texas, USA",
       "name": "Blendin Coffee Club",
+      "location": "Sugar Land, Texas, USA",
       "url": "https://blendincoffeeclub.com/"
     },
-    "variety": "Geisha",
-    "harvest_year": "2021"
+    "variety": "Gesha",
+    "elevation": "1,600 - 1,750",
+    "lat": 8.78,
+    "lon": -82.44
   },
   {
     "id": 9,
     "country": "Ethiopia",
-    "flag_emoji": "🇪🇹",
-    "elevation": "2,200",
     "name": "Danche",
     "notes": ["Watermelon", "Peach", "Floral"],
     "process": "Washed",
@@ -161,17 +159,18 @@
     "farm": "Danche",
     "region": "Worka Chelbessa",
     "roaster": {
-      "location": "Brooklyn, New York, USA",
       "name": "Sey Coffee",
+      "location": "Brooklyn, New York, USA",
       "url": "https://www.seycoffee.com/"
     },
     "variety": "Ethiopian Landrace",
-    "harvest_year": "2022"
+    "elevation": "2,200",
+    "lat": 5.93,
+    "lon": 38.25
   },
   {
     "id": 10,
     "country": "Guatemala",
-    "flag_emoji": "🇬🇹",
     "name": "San Antonio de Esquipulas",
     "notes": ["Dark Caramel", "Black Tea", "Lemon", "Cherry"],
     "process": "Washed",
@@ -179,18 +178,17 @@
     "farm": "San Antonio de Esquipulas",
     "region": "Huehuetenango",
     "roaster": {
-      "location": "Reykjavik, Iceland",
       "name": "Reykjavik Roasters",
+      "location": "Reykjavik, Iceland",
       "url": "https://reykjavikroasters.is/"
     },
     "variety": "Bourbon and Caturra",
-    "harvest_year": "2022"
+    "lat": 15.55,
+    "lon": -91.6
   },
   {
     "id": 11,
     "country": "Myanmar",
-    "flag_emoji": "🇲🇲",
-    "elevation": "1,000",
     "name": "Delicate SL34",
     "notes": ["Chrysanthemum", "Ripe Red Apples", "Persimmon"],
     "process": "Natural",
@@ -198,11 +196,306 @@
     "farm": "Ngu Shwe Li Estate",
     "region": "Pyin Oo Lwin, Mandalay",
     "roaster": {
-      "location": "London, UK",
       "name": "Taylor St Coffee",
+      "location": "London, UK",
       "url": "https://taylor.st/"
     },
     "variety": "SL34",
-    "harvest_year": "2018"
+    "elevation": "1,000",
+    "lat": 22.03,
+    "lon": 96.46
+  },
+  {
+    "id": 12,
+    "country": "Kenya",
+    "notes": ["Mandarin Orange", "Blood Orange", "Lilies"],
+    "process": "Washed",
+    "producer": "Rungeto Farmers Cooperative Society",
+    "farm": "Kii",
+    "region": "Kirinyaga",
+    "roaster": {
+      "name": "Walnuts Coffee",
+      "location": "Tokyo",
+      "url": "https://walnutscoffee.com"
+    },
+    "variety": "SL28, SL34, Batian, Ruiru 11",
+    "lat": -0.42,
+    "lon": 37.38
+  },
+  {
+    "id": 13,
+    "country": "Ethiopia",
+    "notes": ["Nectarine", "Pink Lemonade", "White Tea", "Sparkling"],
+    "process": "Washed",
+    "producer": "Tagel Alemayehu",
+    "region": "Hambela, Guji",
+    "roaster": {
+      "name": "Tandem Coffee Roasters",
+      "location": "Portland, Maine",
+      "url": "https://www.tandemcoffee.com"
+    },
+    "variety": "Kurume, Dega",
+    "lat": 5.9,
+    "lon": 38.42
+  },
+  {
+    "id": 14,
+    "country": "Kenya",
+    "notes": ["Sweet Blackberry", "Orange", "Thyme"],
+    "said": "Juicy, bright, balanced.",
+    "process": "Washed",
+    "producer": "New Tekangu Farmers Cooperative Society",
+    "farm": "Karogoto",
+    "region": "Nyeri",
+    "roaster": {
+      "name": "Exposure Therapy Coffee",
+      "location": "Singapore",
+      "url": "https://www.exposuretherapycoffee.com"
+    },
+    "variety": "SL28, SL34, Batian, Ruiru 11",
+    "lat": -0.47,
+    "lon": 37.1
+  },
+  {
+    "id": 15,
+    "country": "Burundi",
+    "notes": ["Sweet Lime Juice", "Clementine", "Violet"],
+    "process": "Washed",
+    "producer": "Gahahe Washing Station",
+    "region": "Kayanza",
+    "roaster": {
+      "name": "Ceto Coffee Roasters",
+      "location": "Keyport, New Jersey",
+      "url": "https://ceto.coffee"
+    },
+    "variety": "Red Bourbon",
+    "lat": -2.93,
+    "lon": 29.65
+  },
+  {
+    "id": 16,
+    "country": "Ecuador",
+    "notes": ["Lemonade", "Lilac", "Cranberry"],
+    "said": "Intense lemonade sweetness and acidity. Juicy, sweet, sparkling.",
+    "process": "Nebula Washed",
+    "producer": "Pepe Jijón",
+    "farm": "Finca Soledad",
+    "region": "Intag",
+    "roaster": {
+      "name": "Thankfully Coffee",
+      "location": "Auburn, Alabama",
+      "url": "https://thankfullycoffee.com"
+    },
+    "variety": "Mejorado",
+    "lat": 0.33,
+    "lon": -78.55
+  },
+  {
+    "id": 17,
+    "country": "Tanzania",
+    "notes": ["Sugarcane", "Peach Candy", "Tangerine", "Jasmine", "White Tea"],
+    "said": "Cherished every sip.",
+    "process": "Washed",
+    "producer": "Acacia Hills",
+    "region": "Arusha",
+    "roaster": {
+      "name": "Homeground Coffee Roasters",
+      "location": "Singapore",
+      "url": "https://homegroundcoffeeroasters.com"
+    },
+    "variety": "Gesha",
+    "lat": -3.3,
+    "lon": 35.65
+  },
+  {
+    "id": 18,
+    "country": "Ecuador",
+    "notes": ["Orange Blossom", "Honey", "Clementine"],
+    "said": "Beautifully pure.",
+    "process": "Washed",
+    "producer": "José Jijón",
+    "farm": "San Pedro",
+    "region": "Loja",
+    "roaster": {
+      "name": "Thankfully Coffee",
+      "location": "Auburn, Alabama",
+      "url": "https://thankfullycoffee.com"
+    },
+    "variety": "Mejorado",
+    "lat": -4.2,
+    "lon": -79.25
+  },
+  {
+    "id": 19,
+    "country": "Colombia",
+    "notes": ["Sweet Chamomile Tea", "Honey", "Lemon"],
+    "said": "Favorite flavor profile. My kind of coffee.",
+    "process": "Washed",
+    "producer": "Eduardo Fernández",
+    "region": "Concordia, Antioquia",
+    "roaster": {
+      "name": "Desarrolladores de Café",
+      "location": "Medellín",
+      "url": "https://www.desarrolladores.cafe"
+    },
+    "variety": "Gesha",
+    "lat": 6.05,
+    "lon": -75.91
+  },
+  {
+    "id": 20,
+    "country": "Honduras",
+    "notes": ["Orange Blossom", "Yuzu", "Melon", "Lemongrass"],
+    "said": "Intense, complex, exciting, pure. Such quality and care.",
+    "process": "Washed",
+    "producer": "Ángel Arturo Paz",
+    "farm": "El Itacayo",
+    "region": "Santa Bárbara",
+    "roaster": {
+      "name": "Aviary",
+      "location": "Cleveland, Ohio",
+      "url": "https://aviary.coffee"
+    },
+    "variety": "Gesha",
+    "lat": 14.9,
+    "lon": -88.15
+  },
+  {
+    "id": 21,
+    "country": "Ethiopia",
+    "notes": ["Peach", "Sugary Black Tea", "Bergamot", "Jasmine"],
+    "said": "One of the best, most aromatic pour-overs of my life. Knocked my socks off.",
+    "process": "Washed",
+    "producer": "Shonora Coffee",
+    "farm": "Gerba Dogo",
+    "region": "Guji",
+    "roaster": {
+      "name": "Datura",
+      "location": "Paris",
+      "url": "https://daturacoffee.com"
+    },
+    "variety": "Ethiopian Heirloom",
+    "lat": 5.72,
+    "lon": 38.95
+  },
+  {
+    "id": 22,
+    "country": "Ethiopia",
+    "notes": ["Peach", "Oolong", "Lemon"],
+    "said": "Elegant.",
+    "process": "Washed",
+    "producer": "Testi Coffee",
+    "farm": "Bishan Wate",
+    "region": "Hambela, Guji",
+    "roaster": {
+      "name": "Exposure Therapy Coffee",
+      "location": "Singapore",
+      "url": "https://www.exposuretherapycoffee.com"
+    },
+    "variety": "Ethiopian Landrace",
+    "lat": 5.95,
+    "lon": 38.5
+  },
+  {
+    "id": 23,
+    "country": "Ecuador",
+    "notes": ["Lemon-Lime Gatorade", "Violet"],
+    "said": "So sweet!",
+    "process": "Washed",
+    "producer": "Abel Salinas",
+    "farm": "Arashi",
+    "region": "Loja",
+    "roaster": {
+      "name": "H&S Coffee Roasters",
+      "location": "Laramie, Wyoming",
+      "url": "https://hscoffeeroasters.com"
+    },
+    "variety": "Mejorado",
+    "lat": -4.05,
+    "lon": -79.35
+  },
+  {
+    "id": 24,
+    "country": "Ethiopia",
+    "notes": ["Honeysuckle", "Lime", "Black Tea"],
+    "process": "Washed",
+    "producer": "Ture Waji",
+    "farm": "Tima",
+    "region": "Guji",
+    "roaster": {
+      "name": "Hex Coffee Roasters",
+      "location": "Charlotte, North Carolina",
+      "url": "https://hex.coffee"
+    },
+    "variety": "74110, 74112",
+    "lat": 5.6,
+    "lon": 39.05
+  },
+  {
+    "id": 25,
+    "country": "Kenya",
+    "notes": ["Apple Juice", "Hibiscus", "Honeydew"],
+    "process": "Washed",
+    "producer": "Kamagogo",
+    "region": "Murang’a",
+    "roaster": {
+      "name": "Thankfully Coffee",
+      "location": "Auburn, Alabama",
+      "url": "https://thankfullycoffee.com"
+    },
+    "variety": "SL28, SL34, Ruiru 11, Batian",
+    "lat": -0.68,
+    "lon": 37
+  },
+  {
+    "id": 26,
+    "country": "Ecuador",
+    "notes": ["Lime", "Peach", "White Tea"],
+    "said": "Delectable and smooth. So much clarity.",
+    "process": "Washed",
+    "producer": "José Jijón",
+    "farm": "Putushio",
+    "region": "Loja",
+    "roaster": {
+      "name": "Hydrangea Coffee Roasters",
+      "location": "Berkeley, California",
+      "url": "https://hydrangea.coffee"
+    },
+    "variety": "Mejorado",
+    "lat": -3.85,
+    "lon": -79.2
+  },
+  {
+    "id": 27,
+    "country": "Mexico",
+    "notes": ["Dandelion", "Apricot", "Lime Juice"],
+    "process": "Washed",
+    "producer": "Leonides Castro García",
+    "region": "Oaxaca",
+    "roaster": {
+      "name": "Shoebox Coffee Roasters",
+      "location": "Chicago, Illinois",
+      "url": "https://shoebox.coffee"
+    },
+    "variety": "Caturra, Catuai, Bourbon",
+    "lat": 16.4,
+    "lon": -96.7
+  },
+  {
+    "id": 28,
+    "country": "Colombia",
+    "notes": ["Sugary Fruity Cereal", "Tangerine", "Juniper"],
+    "process": "White Honey",
+    "producer": "Sebastián Ramírez",
+    "farm": "El Placer",
+    "region": "Quindío",
+    "roaster": {
+      "name": "Preface Coffee",
+      "location": "New York",
+      "url": "https://prefacecoffee.net"
+    },
+    "variety": "Gesha",
+    "lat": 4.5,
+    "lon": -75.65
   }
 ]
