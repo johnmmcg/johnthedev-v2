@@ -622,8 +622,16 @@ test("a link to elsewhere on the page offers the way back to it", async ({
   await link.click();
   await expect.poll(width).toBeGreaterThan(200);
 
-  // Getting back to the link on your own puts it away.
+  // Getting back to the link on your own puts it away, once the page has stopped moving.
   await expect(link).not.toBeInViewport();
+  let last = NaN;
+  await expect
+    .poll(async () => {
+      const before = last;
+      last = await top();
+      return last - before;
+    })
+    .toBe(0);
   await link.scrollIntoViewIfNeeded();
   await expect(back).toBeHidden();
 

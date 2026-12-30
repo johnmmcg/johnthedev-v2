@@ -1,4 +1,4 @@
-/* "Simplify it": a made-up enrollment. The renter and every detail are invented. */
+/* "Simplify it": a made-up enrollment. The renter and every detail are invented, and a price is only ever dollar signs. */
 
 /* The questions on each screen. One that was on an earlier screen is a repeat. */
 const screenQuestions = [
@@ -21,7 +21,7 @@ export const details: Detail[] = [
   { name: "Phone", value: "303 555 0134" },
   { name: "Address", value: "12 Elm St, Apt 4" },
   { name: "Move-in", value: "March 1", then: "March 15" },
-  { name: "Rent", value: "$1,850" },
+  { name: "Rent", value: "$$" },
   { name: "Card", value: "Not added", then: "Added" },
 ];
 

@@ -4,29 +4,32 @@ import Combobox from "./Combobox.astro";
 import Decision from "./Decision.astro";
 import OnCall from "./OnCall.astro";
 import MathDeck from "./math/index.astro";
-import Staging from "./Staging.astro";
 import { masks } from "./math/shapes";
 import Tab from "../../ui/Tab.astro";
 import { parts, type PartId } from "../../../data/hood";
 
-/* "Under the hood" for the closer look in dev: his own game, four models and one
+/* "Under the hood" for the closer look in dev: his own game, a few models and one
    decision behind tabs, with a claim each. The tabs stay under the header while you read.
    Without script they all show, one under another. */
-const models: Record<PartId, typeof Checkout> = {
+const models: Partial<Record<PartId, typeof Checkout>> = {
   analytics: Decision,
   checkout: Checkout,
   "on-call": OnCall,
-  staging: Staging,
   "design-system": Combobox,
   unfurl: MathDeck,
 };
+/* The staging tool isn't ready to show. PUBLIC_STAGING_DEMO=on bun run dev brings it back. */
+if (import.meta.env.PUBLIC_STAGING_DEMO === "on") {
+  models.staging = (await import("./Staging.astro")).default;
+}
+const shown = parts.filter(({ id }) => models[id]);
 ---
 
 <dev-models>
   <span class="over" data-over></span>
   <div class="strip" data-strip>
     <div class="tabs" role="tablist" aria-label="Under the hood" data-tabs>
-      {parts.map(({ id, tab, more }, i) => (
+      {shown.map(({ id, tab, more }, i) => (
         <Tab id={`model-tab-${id}`} controls={`model-${id}`} selected={i === 0}>
           <span>
             {tab}
@@ -36,8 +39,8 @@ const models: Record<PartId, typeof Checkout> = {
       ))}
     </div>
   </div>
-  {parts.map(({ id, tone, claim, facts }, i) => {
-    const Model = models[id];
+  {shown.map(({ id, tone, claim, facts }, i) => {
+    const Model = models[id]!;
     return (
       <div
         class:list={["part", { nodes: id === "unfurl" }]}
