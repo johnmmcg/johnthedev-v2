@@ -142,8 +142,9 @@ const marks = {
               {id === "call" && (
                 <>
                   <ul class="turned" role="list">
-                    {run.turnedDown.map(({ what, points }, i) => (
+                    {run.turnedDown.map(({ note, what, points }, i) => (
                       <li>
+                        {note && <p class="aside">{note}</p>}
                         <h5>
                           <label>
                             <input
@@ -441,6 +442,11 @@ const marks = {
   h5 {
     font-weight: 700;
   }
+  .aside {
+    margin-bottom: 0.25rem;
+    font-size: 0.9375em;
+    line-height: inherit;
+  }
   .points {
     display: grid;
     gap: 0.25rem;
@@ -529,6 +535,9 @@ const marks = {
     }
     .points {
       padding-bottom: 0.75rem;
+    }
+    .aside {
+      margin-block: 0.625rem 0;
     }
     /* One closes as another opens, on the same clock, so together they never outgrow
        the panel. */
@@ -619,9 +628,12 @@ const marks = {
     }
     .turned {
       padding: 0 0.625rem;
-      min-height: 20.5rem;
+      min-height: 21.75rem;
       font-size: 0.875rem;
       line-height: 1.25;
+    }
+    .aside {
+      margin-top: 0.375rem;
     }
     .points {
       gap: 0.0625rem;
@@ -638,7 +650,7 @@ const marks = {
       min-height: 2.125rem;
     }
     .turned {
-      min-height: 18.5rem;
+      min-height: 19rem;
       font-size: 0.78125rem;
       line-height: 1.2;
     }

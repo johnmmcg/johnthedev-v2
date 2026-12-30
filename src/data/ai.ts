@@ -20,12 +20,12 @@ export const run = {
   /** Work John turned down on his puzzle game and this page. Each point is HTML. */
   turnedDown: [
     {
-      what: "A longer timeout for slow scores",
+      what: "Music that ran out of sync",
       points: [
-        "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
-        "I fixed the root causes instead: cold starts and queued requests.",
-        "Performance tests proved it. Load times fell 72% for returning players, and follow-up fixes cut first visits on slow phones by 47%.",
-        `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
+        "An agent ran the sound and the notes on screen on separate timers.",
+        "On my headphones, each note bounced before I heard it, so I sent it back.",
+        `I tied <a href="/#ai">the notes</a> to the audio clock, adjusted for the headphones’ delay.`,
+        "In tests, the gap fell from about 230 milliseconds to 21 at most.",
       ],
     },
     {
@@ -38,16 +38,16 @@ export const run = {
       ],
     },
     {
-      what: "A crash fix with no room to spare",
+      note: "And here's another example from my daily puzzle, unfurl:",
+      what: "A longer timeout for slow scores",
       points: [
-        "Testing by hand on my phone, I hit a Safari crash simulators missed.",
-        "An agent just froze the animated cards. I wanted headroom.",
-        "Now cards draw at display size and pause off screen.",
-        "Essential scripts run inline, and the rest wait until after first load.",
-        "Half the code of the agents’ first approach and 80% less memory, with room for rich, high frame rate animations.",
+        "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
+        "I fixed the root causes instead: cold starts and queued requests.",
+        "Performance tests proved it. Load times fell 72% for returning players, and follow-up fixes cut first visits on slow phones by 47%.",
+        `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
       ],
     },
-  ],
+  ] as { note?: string; what: string; points: string[] }[],
   steps: {
     ask: {
       name: "The ask",
