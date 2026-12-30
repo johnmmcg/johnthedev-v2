@@ -367,8 +367,9 @@ const marks = {
     align-self: end;
   }
 
+  /* The tiles keep their words on one line, and John gives up the room. */
   [data-who="john"] .stage {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 7.5rem) minmax(max-content, 1fr);
     gap: 0 0.625rem;
   }
   .me ~ .show {
@@ -394,7 +395,8 @@ const marks = {
   }
   .cast li {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-columns: 2rem auto;
+    justify-content: start;
     align-items: center;
     gap: 0.5rem;
     min-height: 3.75rem;
@@ -404,6 +406,7 @@ const marks = {
     box-shadow: 0 0 0 1.5px var(--on-field);
     font-size: var(--text-0);
     line-height: 1.25;
+    white-space: nowrap;
   }
   .cast b {
     display: block;
@@ -691,7 +694,7 @@ const marks = {
     flex: 1;
   }
 
-  @media (max-width: 22.49rem) {
+  @media (max-width: 24.49rem) {
     .actions > :global(*) {
       min-width: 0;
       padding-inline: 0.75rem;
@@ -732,11 +735,11 @@ const marks = {
       margin-bottom: -0.625rem;
     }
     [data-who="john"] .stage {
-      grid-template-columns: 4.75rem minmax(0, 1fr);
+      grid-template-columns: minmax(0, 4.75rem) minmax(max-content, 1fr);
       gap: 0.5rem;
     }
     .cast li {
-      grid-template-columns: 1.625rem minmax(0, 1fr);
+      grid-template-columns: 1.625rem auto;
       gap: 0.5rem;
       min-height: 3.25rem;
       padding: 0.375rem 0.5rem;
@@ -789,7 +792,7 @@ const marks = {
       gap: 0.75rem;
     }
     .cast li {
-      grid-template-columns: 2.75rem minmax(0, 1fr);
+      grid-template-columns: 2.75rem auto;
       gap: 0.75rem;
       padding: 0.75rem 1rem;
       font-size: var(--text-1);

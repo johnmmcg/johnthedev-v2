@@ -6,12 +6,14 @@ import { readBoard, readMoves, tap } from "../sections/hood/math/board";
 import { outlines } from "../sections/hood/math/shapes";
 import { at, n, rim, type Where } from "./art";
 
+/** The box its name is drawn in (assets/drawings/title/unfurl-wordmark.svg). */
+export const WORDMARK = { w: 247.3, h: 78 };
 /** The game's name, `w` wide with its top left corner at x and y. */
 export const nameMark = (x: number, y: number, w: number, color = "#1f1a17") =>
   at(
     x,
     y,
-    w / 272.08,
+    w / WORDMARK.w,
     `<g transform="translate(0 75)">${wordmark
       .replace(/^[^>]*>|<\/svg>\s*$/g, "")
       .replace(/fill="[^"]*"/g, `fill="${color}"`)}</g>`,
@@ -159,15 +161,21 @@ export function tagline(
   }
   return row;
 }
-/** The tagline as a column, 100 to the em, and the box it fills. */
-const LINE = 132;
+/** The tagline as a column, 100 to the em: the shapes in a line of their own down the left,
+    then the words. And the box it fills, from the shapes' left edge to the last letter. */
+const [LINE, INDENT, SHAPE] = [140, 74, 54];
 export const tagColumn = (look: Look = "day") =>
-  [0, 1, 2].map((i) => tagWord(i, 0, i * LINE, 100, look)).join("");
-export const tagColumnBox = `4 -72 ${n(wordWide(2) * 100 - 4)} ${2 * LINE + 73}`;
+  [0, 1, 2]
+    .map(
+      (i) =>
+        `<path transform="translate(0 ${i * LINE - 26 - SHAPE / 2}) scale(${SHAPE / 100})" fill="${LOOKS[look][i + 1]}" d="${outlines[i]}"/><path transform="translate(${INDENT} ${i * LINE})" fill="${LOOKS[look][0]}" d="${WORDS[i]}"/>`,
+    )
+    .join("");
+export const tagColumnBox = `0 -70 ${INDENT + 327} ${2 * LINE + 72}`;
 // ---------- the back of the card ----------
 /* The seal and the name in one row, and the tagline under them, on paper, in the same edge
    the front has. */
-const [mark, wide, apart] = [128, 411.6, 30];
+const [mark, wide, apart] = [128, 374, 30];
 const left = 420 - (mark + apart + wide) / 2;
 const [size, gap] = [58, 0.7];
 const name = (foil: boolean) =>

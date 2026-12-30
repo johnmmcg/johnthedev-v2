@@ -1,6 +1,11 @@
 ---
 import puzzle from "../../../assets/drawings/title/puzzle-night.webp";
-import { nameMark, tagColumn, tagColumnBox } from "../../share/unfurl";
+import {
+  nameMark,
+  tagColumn,
+  tagColumnBox,
+  WORDMARK,
+} from "../../share/unfurl";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
@@ -28,10 +33,10 @@ const nodes = [1, 2, 3, 4];
     >
       <svg
         class="wordmark"
-        viewBox="0 0 272.08 78"
+        viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`}
         role="img"
         aria-label="unfurl"
-        set:html={nameMark(0, 0, 272.08, "currentColor")}
+        set:html={nameMark(0, 0, WORDMARK.w, "currentColor")}
       />
       <span class="mark" data-mark-nodes>
         {nodes.map((number, i) => (
@@ -90,19 +95,27 @@ const nodes = [1, 2, 3, 4];
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     width: 28.882%;
     height: 75.478%;
-    padding-block: 3.6cqw 4cqw;
     color: var(--night-ink);
     --c-ink: var(--night-ink);
+    --across: 69%;
   }
 
+  /* The name, the seal, and the tagline share a left edge and a right one. The seal's discs
+     stop 2.08% short of its box on each side, so its box is wider. */
+  .wordmark,
+  .tagline {
+    flex: none;
+    width: var(--across);
+  }
   /* The boxes, the arrows and the color are the game's. */
   .mark {
     position: relative;
     flex: none;
-    width: 72%;
+    width: calc(var(--across) / 0.95833);
+    margin-block: 14% 15%;
     aspect-ratio: 1;
   }
   .node {
@@ -151,16 +164,6 @@ const nodes = [1, 2, 3, 4];
     .node:hover .disc {
       scale: 1.1;
     }
-  }
-
-  /* The small TM is not part of the word, so the word is centered without it. */
-  .wordmark {
-    width: 82%;
-    translate: 4.5% 0;
-  }
-  .tagline {
-    width: 62%;
-    overflow: visible;
   }
 
   @container stage (min-width: 56rem) {

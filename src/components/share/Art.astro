@@ -13,7 +13,7 @@ import Drawing from "../ui/Drawing.astro";
 import { QUATREFOIL } from "./art";
 import { lidFoil, phoneFoil } from "./foil";
 import Foil from "./Foil.astro";
-import { board, nameMark } from "./unfurl";
+import { board, nameMark, WORDMARK } from "./unfurl";
 
 /* John on a share card or a link picture: the drawing its part of the site uses, with
    the two things the site draws on top of one. The product mind and the UX designer have
@@ -48,14 +48,10 @@ const screen = {
   h: 0.75478 * 1400,
 };
 const size = 0.84 * screen.w;
-const word = { w: 0.76 * screen.w, h: (0.76 * screen.w * 78) / 272.08 };
+const wide = 0.7 * screen.w;
+const word = { w: wide, h: (wide * WORDMARK.h) / WORDMARK.w };
 const top = screen.y + (screen.h - (word.h + 56 + size)) / 2;
-/* The ™ hangs past the end, so the letters sit in the middle and not the whole mark. */
-const name = [
-  screen.x + (screen.w - word.w) / 2 + 0.045 * word.w,
-  top,
-  word.w,
-] as const;
+const name = [screen.x + (screen.w - word.w) / 2, top, word.w] as const;
 ---
 
 <span

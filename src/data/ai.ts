@@ -3,7 +3,13 @@ import type { AgentKey } from "../components/share/art";
 
 export const jstack = "https://github.com/johnmmcg/jstack";
 const tstack = "https://github.com/t3dotgg/tstack";
-export const skillPage = (name: string) => `${jstack}/tree/main/skills/${name}`;
+/* These come with scripts, so their link opens the folder. The rest are one file each, and
+   the link goes straight to it. */
+const folders = ["dream", "character-art"];
+export const skillPage = (name: string) =>
+  folders.includes(name)
+    ? `${jstack}/tree/main/skills/${name}`
+    : `${jstack}/blob/main/skills/${name}/SKILL.md`;
 
 const commit = (sha: string) =>
   `https://github.com/johnmmcg/johnthedev-v2/commit/${sha}`;
@@ -18,10 +24,15 @@ export const run = {
       by: "claude",
       name: "Claude",
       job: "Code",
-      did: "Built, then fixed",
+      did: "Built and refined",
     },
-    { by: "openai", name: "OpenAI", job: "Review", did: "Found 1 problem" },
-    { by: "gemini", name: "Gemini", job: "Drawings", did: "Drew all six" },
+    {
+      by: "openai",
+      name: "OpenAI",
+      job: "Review",
+      did: "Reviewed and flagged",
+    },
+    { by: "gemini", name: "Gemini", job: "Drawings", did: "Drew the visuals" },
   ] satisfies { by: AgentKey; name: string; job: string; did: string }[],
   /** Work John turned down on his puzzle game and this page. Each point is HTML. */
   turnedDown: [
@@ -194,10 +205,13 @@ export const borrowed = [
   {
     name: "catch-up",
     from: [
-      { by: "Theo Browne", href: `${tstack}/tree/main/skills/catch-up` },
+      {
+        by: "Theo Browne",
+        href: `${tstack}/blob/main/skills/catch-up/SKILL.md`,
+      },
       {
         by: "Lauren Tan",
-        href: "https://github.com/cursor/plugins/tree/main/pstack",
+        href: "https://github.com/cursor/plugins/blob/main/pstack/skills/ketchup/SKILL.md",
       },
     ],
     does: "Says where a piece of work stands, in 15 seconds.",
@@ -205,7 +219,12 @@ export const borrowed = [
   },
   {
     name: "council",
-    from: [{ by: "Theo Browne", href: `${tstack}/tree/main/skills/council` }],
+    from: [
+      {
+        by: "Theo Browne",
+        href: `${tstack}/blob/main/skills/council/SKILL.md`,
+      },
+    ],
     does: "Three models review a change in rounds until they all pass it.",
     mine: "Mine gives each model its own job. It runs on Claude by default, and you can set it up with whatever agents you like.",
   },
@@ -214,7 +233,7 @@ export const borrowed = [
     from: [
       {
         by: "Matt Pocock",
-        href: "https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review",
+        href: "https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md",
       },
     ],
     does: "Reads a diff twice: once against the repo's standards, once against the spec.",
@@ -225,7 +244,7 @@ export const borrowed = [
     from: [
       {
         by: "Matt Pocock",
-        href: "https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling",
+        href: "https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md",
       },
     ],
     does: "Questions a plan until it holds up.",
@@ -236,7 +255,7 @@ export const borrowed = [
     from: [
       {
         by: "Lauren Tan",
-        href: "https://github.com/cursor/plugins/tree/main/pstack/skills/unslop",
+        href: "https://github.com/cursor/plugins/blob/main/pstack/skills/unslop/SKILL.md",
       },
     ],
     does: "Takes the AI habits out of writing.",

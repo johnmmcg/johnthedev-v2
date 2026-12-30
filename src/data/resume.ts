@@ -95,7 +95,7 @@ export const stops: Stop[] = [
     professional: [
       "Led engineering for the new version of Greenlight Guarantee, an insurance product that stands in for a guarantor, so renters don't need a co-signer to move in. I designed its enrollment side, and built the part that matches each renter to underwriting rules the risk team sets.",
       "Unified how renters get their enrollment link, after pushing hard for it. Renters invited by hand and renters synced from a property's system became one kind of renter, with nearly the same screens. It made enrollment simpler to manage, and to teach.",
-      "Authored my department's Human in the Loop standard, to align everyone on where people should stay involved in the SDLC and where AI agents should take over. The CTO signed off.",
+      "Authored my department's Human in the Loop standard, to get everyone aligned on where people should stay involved in the SDLC and where AI agents should take over. The CTO signed off.",
       "Led a performance project that made a checkout page load much faster on phones, mostly by doing less work before it appears. Also fixed a timing bug that kept a phone wallet from opening, and sped up a slow list page that property managers use.",
       "Manage a staff engineer and two senior engineers, and lead a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
     ],
