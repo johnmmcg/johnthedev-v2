@@ -159,6 +159,11 @@ export function tagline(
   }
   return row;
 }
+/** The tagline as a column, 100 to the em, and the box it fills. */
+const LINE = 132;
+export const tagColumn = (look: Look = "day") =>
+  [0, 1, 2].map((i) => tagWord(i, 0, i * LINE, 100, look)).join("");
+export const tagColumnBox = `4 -72 ${n(wordWide(2) * 100 - 4)} ${2 * LINE + 73}`;
 // ---------- the back of the card ----------
 /* The seal and the name in one row, and the tagline under them, on paper, in the same edge
    the front has. */

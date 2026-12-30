@@ -1,6 +1,6 @@
 ---
 import puzzle from "../../../assets/drawings/title/puzzle-night.webp";
-import { nameMark, tagline, tagWide } from "../../share/unfurl";
+import { nameMark, tagColumn, tagColumnBox } from "../../share/unfurl";
 import Drawing from "../../ui/Drawing.astro";
 import SceneFigure from "../SceneFigure.astro";
 import TitleScene from "../TitleScene.astro";
@@ -8,8 +8,6 @@ import TitleScene from "../TitleScene.astro";
 /* Clockwise from the top left, the order puzzle-mark.ts counts on. They move round the
    ring as the mark turns, so their names are numbers and not places. */
 const nodes = [1, 2, 3, 4];
-/** Between the words of the tagline, in ems. */
-const GAP = 0.45;
 ---
 
 <TitleScene
@@ -28,6 +26,13 @@ const GAP = 0.45;
       role="group"
       aria-label="The unfurl mark. Tap a node to start the chain."
     >
+      <svg
+        class="wordmark"
+        viewBox="0 0 272.08 78"
+        role="img"
+        aria-label="unfurl"
+        set:html={nameMark(0, 0, 272.08, "currentColor")}
+      />
       <span class="mark" data-mark-nodes>
         {nodes.map((number, i) => (
           <button class="node" type="button" aria-label={`Turn node ${number}`}>
@@ -44,18 +49,11 @@ const GAP = 0.45;
         ))}
       </span>
       <svg
-        class="wordmark"
-        viewBox="0 0 272.08 78"
-        role="img"
-        aria-label="unfurl"
-        set:html={nameMark(0, 0, 272.08, "currentColor")}
-      />
-      <svg
         class="tagline"
-        viewBox={`3 -75 ${tagWide(GAP) * 100 - 6} 96`}
+        viewBox={tagColumnBox}
         role="img"
         aria-label="Tap, turn, solve."
-        set:html={tagline(0, 0, 100, GAP, "night")}
+        set:html={tagColumn("night")}
       />
     </div>
   </SceneFigure>
@@ -92,11 +90,10 @@ const GAP = 0.45;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 2.4cqw;
+    justify-content: space-between;
     width: 28.882%;
     height: 75.478%;
-    padding-bottom: 1.5cqw;
+    padding-block: 3.6cqw 4cqw;
     color: var(--night-ink);
     --c-ink: var(--night-ink);
   }
@@ -162,8 +159,7 @@ const GAP = 0.45;
     translate: 4.5% 0;
   }
   .tagline {
-    width: 88%;
-    margin-top: -0.4cqw;
+    width: 62%;
     overflow: visible;
   }
 
