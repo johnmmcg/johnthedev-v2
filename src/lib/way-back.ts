@@ -49,6 +49,7 @@ export function offerWayBack(go: () => void, link?: Element) {
 
 // ---------- from one page to another ----------
 const KEY = "way-back";
+const HOLD = 1500;
 interface Left {
   /** The page the link goes to, and the one it's on. */
   to: string;
@@ -108,10 +109,24 @@ function arrive() {
       new CustomEvent("reveal", { bubbles: true, detail: { open: true } }),
     );
     link.focus({ preventScroll: true });
-    window.scrollBy({
-      top: link.getBoundingClientRect().top - left.top,
-      behavior: "instant",
-    });
+    // On a slow load the browser can still scroll to the address's own spot after this, so
+    // the link is held there for a moment. A scroll of your own always wins.
+    const until = performance.now() + HOLD;
+    const yours = new AbortController();
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
+      window.addEventListener(type, () => yours.abort(), {
+        passive: true,
+        signal: yours.signal,
+      });
+    const hold = () => {
+      if (yours.signal.aborted) return;
+      const off = link.getBoundingClientRect().top - left.top;
+      if (Math.abs(off) >= 1)
+        window.scrollBy({ top: off, behavior: "instant" });
+      if (performance.now() < until) requestAnimationFrame(hold);
+      else yours.abort();
+    };
+    hold();
   };
   if (document.readyState === "complete") place();
   else window.addEventListener("load", () => setTimeout(place), { once: true });
