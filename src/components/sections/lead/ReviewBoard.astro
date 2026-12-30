@@ -177,13 +177,22 @@ const after: Shape[][] = [
     ))}
   </ol>
   <div class="pages" data-pages>
-    <span class="dots" aria-hidden="true">
-      {steps.map((_, i) => (
-        <i data-on={i === 0 || undefined} />
+    <div class="dots">
+      {steps.map(({ name }, i) => (
+        <button
+          type="button"
+          aria-label={`Step ${i + 1}, ${name}`}
+          aria-controls="review-steps"
+          aria-current={i === 0 ? "step" : undefined}
+          data-dot
+        >
+          <i />
+        </button>
       ))}
-    </span>
+    </div>
     <span class="sr-only" role="status" data-said></span>
     <button
+      class="turn"
       type="button"
       aria-label="Previous step"
       aria-controls="review-steps"
@@ -191,7 +200,12 @@ const after: Shape[][] = [
     >
       <Arrow to="left" />
     </button>
-    <button type="button" aria-label="Next step" aria-controls="review-steps">
+    <button
+      class="turn"
+      type="button"
+      aria-label="Next step"
+      aria-controls="review-steps"
+    >
       <Arrow />
     </button>
   </div>
@@ -224,10 +238,12 @@ const after: Shape[][] = [
     "[data-review-board]",
   )) {
     const steps = board.querySelector<HTMLElement>("[data-steps]")!;
-    const [back, next] = board.querySelectorAll("button");
+    const [back, next] = board.querySelectorAll(".turn");
     const said = board.querySelector("[data-said]")!;
-    const dots = board.querySelectorAll<HTMLElement>("[data-pages] i");
+    const dots = board.querySelectorAll<HTMLElement>("[data-dot]");
     let at = 0;
+    let bound = 0;
+    let still: ReturnType<typeof setTimeout>;
 
     const read = () => {
       const pages = steps.scrollWidth > steps.clientWidth + 1;
@@ -237,13 +253,14 @@ const after: Shape[][] = [
       at = pages
         ? Math.round((steps.scrollLeft / most) * (dots.length - 1))
         : 0;
-      dots.forEach((dot, i) => dot.toggleAttribute("data-on", i === at));
+      dots.forEach((dot, i) => (dot.ariaCurrent = i === at ? "step" : null));
       back.ariaDisabled = String(at === 0);
       next.ariaDisabled = String(at === dots.length - 1);
     };
     const go = (to: number) => {
       if (to < 0 || to >= dots.length) return;
       const name = steps.children[to].querySelector("b")!.textContent;
+      bound = to;
       said.textContent = `Step ${to + 1} of ${dots.length}, ${name}`;
       const most = steps.scrollWidth - steps.clientWidth;
       steps.scrollTo({
@@ -251,9 +268,20 @@ const after: Shape[][] = [
         behavior: reducedMotion() ? "instant" : "smooth",
       });
     };
-    back.addEventListener("click", () => go(at - 1));
-    next.addEventListener("click", () => go(at + 1));
-    steps.addEventListener("scroll", read, { passive: true });
+    back.addEventListener("click", () => go(bound - 1));
+    next.addEventListener("click", () => go(bound + 1));
+    dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
+    /* Quick presses count from the step you are headed to. Once the board is still, or moved by
+       hand, they count from the one you see. */
+    steps.addEventListener(
+      "scroll",
+      () => {
+        read();
+        clearTimeout(still);
+        still = setTimeout(() => (bound = at), 150);
+      },
+      { passive: true },
+    );
     new ResizeObserver(read).observe(steps);
   }
 </script>
@@ -565,10 +593,11 @@ const after: Shape[][] = [
       grid-auto-flow: column;
       grid-auto-columns: calc(100% - 0.625rem);
       gap: 0.75rem;
-      padding: 0.75rem;
+      padding: 0.75rem 1rem 1rem;
       overflow: auto hidden;
       overscroll-behavior-x: contain;
-      scroll-padding-inline: 0.75rem;
+      scroll-padding-inline: 1rem;
+      background-position: 0 100%;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
     }
@@ -591,36 +620,46 @@ const after: Shape[][] = [
     }
     :global(html[data-js]) .pages {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0 0.75rem 0.75rem;
+      height: 4rem;
+      padding-left: 0.5rem;
     }
+    /* The board's dots are 1rem apart, in the middle of their squares. Every control sits on
+       one: a circle each two dots, and buttons three squares wide with one square between. */
     .dots {
       display: flex;
-      gap: 0.5rem;
-      margin-right: auto;
+      width: calc(round(100% + 0.5rem, 1rem) - 8.5rem);
     }
-    .dots i {
-      width: 0.625rem;
-      height: 0.625rem;
-      border: var(--line);
-      border-radius: 50%;
-      transition: background-color var(--t2) var(--ease);
-    }
-    .dots i[data-on] {
-      background: var(--ink);
-    }
-    button {
+    .dots button {
       display: grid;
       place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
+      width: 2rem;
+      height: 3rem;
+    }
+    .dots i {
+      width: 1rem;
+      height: 1rem;
+      border: var(--line);
+      border-radius: 50%;
+      background: var(--raise);
+      transition: background-color var(--t2) var(--ease);
+    }
+    .dots [aria-current] i {
+      background: var(--ink);
+    }
+    .turn {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
       border: var(--line);
       border-radius: 0.875rem;
       background: var(--raise);
       font-size: 1.375rem;
     }
-    button[aria-disabled="true"] {
+    .turn + .turn {
+      margin-left: 1rem;
+    }
+    .turn[aria-disabled="true"] {
       cursor: default;
       border-color: color-mix(in srgb, var(--ink) 35%, var(--raise));
       color: color-mix(in srgb, var(--ink) 35%, var(--raise));
@@ -639,7 +678,7 @@ const after: Shape[][] = [
     }
   }
   @media (forced-colors: active) {
-    .dots i[data-on] {
+    .dots [aria-current] i {
       background: CanvasText;
       forced-color-adjust: none;
     }

@@ -41,7 +41,7 @@ const marks = {
 >
   <div class="flip">
     <div class="side" data-side>
-      <div class="face lean">
+      <div class="face">
         <div class="inside">
           <i class="rays" aria-hidden="true"></i>
           <div class="top plate">
@@ -87,7 +87,7 @@ const marks = {
     </div>
     {claim && (
       <div class="side back" data-side>
-        <div class="face lean">
+        <div class="face">
           <div class="inside">
             <i class="rays" aria-hidden="true" />
             <div class="plate reason">
@@ -235,7 +235,7 @@ const marks = {
         var(--red)
       );
     }
-    /* The foil on the border, which shows as the card leans. */
+    /* The foil on the border, which shows as the card turns over (deck.ts). */
     .face::before {
       --a: color-mix(in srgb, var(--red) 55%, white);
       --b: color-mix(in srgb, var(--blue) 55%, white);
@@ -254,11 +254,7 @@ const marks = {
         var(--c) 90%,
         var(--a)
       );
-      translate: calc(var(--lean-x) * 10%) calc(var(--lean-y) * 5%);
-      opacity: calc(var(--light) * 0.62);
-      transition:
-        translate var(--lean-time),
-        opacity var(--lean-time);
+      opacity: 0;
     }
     .face::after {
       content: "";
@@ -297,7 +293,7 @@ const marks = {
         ),
         var(--surface);
     }
-    /* Thin rays from the middle, with bands of color that slide across them. */
+    /* Thin rays from the middle. Bands of color slide across them as the card turns over. */
     .rays {
       position: absolute;
       inset: 0;
@@ -332,11 +328,7 @@ const marks = {
         color-mix(in srgb, var(--yellow) 60%, black) 26%,
         var(--a) 40%
       );
-      translate: calc(var(--lean-x) * 12%) calc(var(--lean-y) * 8%);
-      opacity: calc(0.4 + var(--light) * 0.6);
-      transition:
-        translate var(--light-time),
-        opacity var(--light-time);
+      opacity: 0.4;
     }
 
     .inside > :not(.rays) {

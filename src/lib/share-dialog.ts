@@ -63,9 +63,12 @@ export async function openShare(id: string, opener: HTMLElement) {
     throw error;
   }
   if (sheet.open || document.querySelector("dialog[open]")) return;
-  sheet.addEventListener("close", () => opener.focus({ preventScroll: true }), {
-    once: true,
-  });
+  // The ring comes back only for a keyboard. Not every browser takes focusVisible yet.
+  const back = {
+    preventScroll: true,
+    focusVisible: opener.matches(":focus-visible"),
+  };
+  sheet.addEventListener("close", () => opener.focus(back), { once: true });
   sheet.showModal();
 }
 

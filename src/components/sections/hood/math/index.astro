@@ -7,10 +7,9 @@ import TextLink from "../../../ui/TextLink.astro";
 import Card from "./Card.astro";
 import Controls from "./Controls.astro";
 import { masks } from "./shapes";
-import "../../../../styles/lean.css";
 
 /* unfurl's mathematics cards, the same ones as on its own site: a deck to page through,
-   cards that lean and turn over, and boards to play on. The script loads when the deck is
+   cards that turn over, and boards to play on. The script loads when the deck is
    close to being seen.
 
    Where the controls can't stand beside the card, as on a phone, the page has a cover with
@@ -357,7 +356,7 @@ const title = "The math, on seven cards";
     /* The room it no longer needs. */
     margin-bottom: calc((var(--fit, 1) - 1) * var(--tall, 0px));
   }
-  /* Only then does it clip, so a card that leans is never cut off. */
+  /* Only then does it clip, so a card is never cut off as it turns. */
   .sheet .cards[data-scrolls] {
     overflow: hidden auto;
     overscroll-behavior: contain;

@@ -804,3 +804,24 @@ test("the header lights no section until the page is in one", async ({
   await page.getByRole("link", { name: "Back to top", exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test.describe("the design review on a phone", () => {
+  test.use({ viewport: { width: 393, height: 740 } });
+  test("a dot goes to its step, and the arrows go on from there", async ({
+    page,
+  }) => {
+    await arriveAt(page, "/#design-review");
+    const board = page.locator("#design-review");
+    const step = (name: string) => board.getByRole("button", { name });
+    await step("Step 3, I send in agents").click();
+    await expect(step("Step 3")).toHaveAttribute("aria-current", "step");
+    await expect(board.getByRole("status")).toHaveText(/Step 3 of 4/);
+    await step("Next step").click();
+    await expect(step("Step 4")).toHaveAttribute("aria-current", "step");
+    await expect(step("Next step")).toHaveAttribute("aria-disabled", "true");
+    await step("Step 1").click();
+    await expect(step("Step 1")).toHaveAttribute("aria-current", "step");
+    await step("Next step").dblclick();
+    await expect(step("Step 3")).toHaveAttribute("aria-current", "step");
+  });
+});

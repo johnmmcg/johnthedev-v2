@@ -192,8 +192,10 @@
   .share-sheet[open]::backdrop {
     animation: ss-veil var(--t2) var(--ease) both;
   }
-  .share-sheet[open] .ss-panel {
-    animation: ss-in var(--t2) var(--ease) both;
+  /* The dialog moves, not the panel in it: a panel pushed down makes the dialog scroll to
+     it, and it lands too high, then drops. */
+  .share-sheet[open] {
+    animation: ss-in var(--t2) var(--ease);
   }
 }
 @keyframes ss-veil {
@@ -205,5 +207,12 @@
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+@media (max-width: 39.99rem) {
+  @keyframes ss-in {
+    from {
+      transform: translateY(100%);
+    }
   }
 }

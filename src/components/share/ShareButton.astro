@@ -64,6 +64,8 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
     --ring-shadow: 0px;
     border: 0;
     box-shadow: none;
+    /* With no shadow to stand on, it stays put. */
+    translate: none;
   }
   .icon :global(svg) {
     width: 1.25rem;
@@ -74,15 +76,10 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
   }
   .corner.corner {
     position: absolute;
-    top: 0.4375rem;
-    right: calc(var(--pad) - 0.75rem);
+    /* Its focus ring reaches out 7px, and has 7px more to both edges. */
+    top: 0.875rem;
+    right: 0.875rem;
     z-index: 1;
-  }
-  @media (min-width: 48rem) {
-    .corner.corner {
-      top: 0.625rem;
-      right: 0.75rem;
-    }
   }
   :global(html:not([data-js])) .share {
     display: none;
