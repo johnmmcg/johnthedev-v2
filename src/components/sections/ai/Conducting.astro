@@ -59,6 +59,7 @@ import Drawing from "../../ui/Drawing.astro";
   @media (max-width: 47.99rem) {
     .score {
       --hop: -24px;
+      --tip: 18.7deg;
     }
   }
   /* A note as it sounds: a small hop that lands with a little give. */
@@ -66,11 +67,23 @@ import Drawing from "../../ui/Drawing.astro";
     .score :global([data-note][data-lit]) {
       animation: bounce 380ms both;
     }
+    /* Two under a beam keep their stems on it: the note hops, its head alone grows, and
+       that end of the beam goes up with it. */
+    .score :global([data-pair][data-lit]) {
+      animation-name: note-hop;
+    }
+    .score :global([data-pair][data-lit] > g) {
+      animation: note-swell 380ms both;
+    }
+    .score :global([data-pair][data-lit]:first-child ~ [data-tip]) {
+      animation: note-tip 380ms both;
+    }
+    .score :global([data-pair][data-lit] + [data-tip] > g) {
+      --way: -1;
+      animation: note-tip 380ms both;
+    }
   }
   @keyframes bounce {
-    0% {
-      animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
-    }
     30% {
       transform: translateY(var(--hop, -13px)) scale(1.2);
       animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
@@ -83,9 +96,51 @@ import Drawing from "../../ui/Drawing.astro";
       transform: none;
     }
   }
+  /* The same hop in parts. The notes of a pair are 71 apart, so the beam's turn is the hop
+     over 71. */
+  @keyframes note-hop {
+    30% {
+      transform: translateY(var(--hop, -13px));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: translateY(2px);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes note-swell {
+    30% {
+      transform: scale(1.2);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: scale(1.05, 0.93);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes note-tip {
+    30% {
+      transform: skewY(calc(var(--way, 1) * var(--tip, 10.4deg)));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: skewY(calc(var(--way, 1) * -1.6deg));
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
   /* Without motion it only grows while it sounds. */
   @media (prefers-reduced-motion: reduce) {
-    .score :global([data-note][data-lit]) {
+    .score :global([data-note]:not([data-pair])[data-lit]),
+    .score :global([data-pair][data-lit] > g) {
       transform: scale(1.2);
     }
   }

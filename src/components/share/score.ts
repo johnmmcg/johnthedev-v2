@@ -110,17 +110,17 @@ function engrave(layout: Layout) {
     const notes = beat.map((note, k) => ({ ...note, x: middle + k * step }));
     const beatsLong = beat[0].held ? 2 : 1;
     middle += Math.max(beat.length, beatsLong) * step;
-    const heads = notes.map(({ at, by, x }) => {
-      const half = by ? MARK : HEAD / 2;
-      /* Middle C stands on a short line of its own, under the staff. */
-      if (at === -2) {
-        const reach = (half + 0.4) * GAP;
-        out += bold(`M${n(x - reach)} ${n(y(at))}H${n(x + reach)}`, 0.16);
-      }
-      return by
-        ? agentHead(by, x, y(at), 2 * MARK * GAP, `r${count++}${by}`)
-        : glyph("black", x - half * GAP, at);
+    /* Middle C stands on a short line of its own, under the staff. */
+    const ledgers = notes.map(({ at, by, x }) => {
+      if (at !== -2) return "";
+      const reach = ((by ? MARK : HEAD / 2) + 0.4) * GAP;
+      return bold(`M${n(x - reach)} ${n(y(at))}H${n(x + reach)}`, 0.16);
     });
+    const heads = notes.map(({ at, by, x }) =>
+      by
+        ? agentHead(by, x, y(at), 2 * MARK * GAP, `r${count++}${by}`)
+        : glyph("black", x - (HEAD / 2) * GAP, at),
+    );
     /* The note farthest from the middle line says which way the stems go. */
     const far = notes.reduce((a, b) =>
       Math.abs(b.at - 4) > Math.abs(a.at - 4) ? b : a,
@@ -136,28 +136,41 @@ function engrave(layout: Layout) {
       const side = by ? SIDE[by] * MARK : (HEAD - THIN) / 2;
       return x - way * side * GAP;
     });
-    notes.forEach(({ at, by, x }, k) => {
+    const half = (THIN / 2) * GAP;
+    const joined =
+      stems.length > 1
+        ? `<path d="M${n(stems[0] - half)} ${n(end)}H${n(stems[1] + half)}v${n(-way * 0.5 * GAP)}H${n(stems[0] - half)}z"/>`
+        : "";
+    const whole = notes.map(({ at, by }, k) => {
       const stem = bold(
         `M${n(stems[k])} ${n(y(at) + way * (by ? 0 : 0.17) * GAP)}V${n(end)}`,
         THIN,
       );
-      if (!plays) {
-        out += stem;
-        if (by) marks += heads[k];
-        else out += heads[k];
-        return;
-      }
-      /* A note under a beam leaves its stem behind when it bounces. */
-      const alone = notes.length === 1;
-      if (!alone) out += stem;
-      const when = beats + k / notes.length;
-      marks += `<g fill="${INK}" style="transform-origin:${n(x)}px ${n(y(at))}px" data-note="${pitch(at)}" data-beat="${when}" data-loud="${loud(beats, k > 0)}">${alone ? stem : ""}${heads[k]}</g>`;
+      return { behind: ledgers[k] + stem, head: heads[k], by };
     });
-    beats += beatsLong;
-    if (stems.length > 1) {
-      const half = (THIN / 2) * GAP;
-      out += `<path d="M${n(stems[0] - half)} ${n(end)}H${n(stems[1] + half)}v${n(-way * 0.5 * GAP)}H${n(stems[0] - half)}z"/>`;
+    if (plays) {
+      /* The whole note bounces, with its stem and its short line. Two under a beam bounce
+         one at a time, and the beam tips up at that one's end, from the other's stem. */
+      const from = (x: number, y: number) =>
+        `transform-origin:${n(x)}px ${n(y)}px`;
+      const pair = joined && " data-pair";
+      const parts = notes.map((note, k) => {
+        const middle = from(note.x, y(note.at));
+        return `<g${pair} style="${middle}" data-note="${pitch(note.at)}" data-beat="${beats + k / notes.length}" data-loud="${loud(beats, k > 0)}">${whole[k].behind}<g style="${middle}">${heads[k]}</g></g>`;
+      });
+      const tips =
+        joined &&
+        `<g data-tip="0" style="${from(stems[1], end)}"><g data-tip="1" style="${from(stems[0], end)}">${joined}</g></g>`;
+      marks += `<g fill="${INK}">${parts.join("")}${tips}</g>`;
+    } else {
+      for (const { behind, head, by } of whole) {
+        out += behind;
+        if (by) marks += head;
+        else out += head;
+      }
+      out += joined;
     }
+    beats += beatsLong;
   }
   for (const [i, bar] of bars.entries()) {
     bar.forEach(beam);

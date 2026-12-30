@@ -370,7 +370,6 @@
   transform-origin: 0 0;
   opacity: calc(min(1, var(--light) * 1.7) * var(--sc-foil-most));
   mask: var(--sc-foil) 0 0 / 100% 100% no-repeat;
-  mask-mode: luminance;
   transition: opacity var(--light-time);
   pointer-events: none;
 }

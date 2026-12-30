@@ -5,15 +5,15 @@ import TeamAvatar from "../../title/scenes/TeamAvatar.astro";
 import Drawing from "../../ui/Drawing.astro";
 
 /* The team lined up as they are on the lead title's video call, John in the middle. */
-const [staff, senior, otherSenior, designer] = team;
+const [staff, designer, senior, otherSenior] = team;
 ---
 
 <div
   class="call"
   role="img"
-  aria-label="My team on a video call: a staff engineer, two senior engineers, a designer, and me in the middle with a thumbs up."
+  aria-label="My team on a video call: a staff engineer, a designer, me in the middle with a thumbs up, and two senior engineers."
 >
-  {[staff, senior].map(({ avatar }) => (
+  {[staff, designer].map(({ avatar }) => (
     <span class="tile">
       <TeamAvatar {...avatar} />
     </span>
@@ -21,7 +21,7 @@ const [staff, senior, otherSenior, designer] = team;
   <span class="tile me">
     <Drawing src={john} alt="" sizes="120px" widths={[120, 240, 360]} />
   </span>
-  {[otherSenior, designer].map(({ avatar }) => (
+  {[senior, otherSenior].map(({ avatar }) => (
     <span class="tile">
       <TeamAvatar {...avatar} />
     </span>

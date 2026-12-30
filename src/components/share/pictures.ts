@@ -15,7 +15,7 @@ export const drawn = async () => ({
   hands: [await hand(thumbDown), await hand(thumbUp)] as const,
   pointing: (await getImage({ src: pointing, width: 1260, format: "webp" }))
     .src,
-  /* The stripes on two of the sleeves, in white on black (foil.ts). */
+  /* The stripes on two of the sleeves, and clear around them (foil.ts). */
   stripes: stripes.src,
 });
 export type Drawn = Awaited<ReturnType<typeof drawn>>;

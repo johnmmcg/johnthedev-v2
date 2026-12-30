@@ -1,7 +1,8 @@
 /* The foil on a share card: a few things on each side that shine like a holographic sticker
    while the card leans, and are as they were drawn when it rests. What shines is white here
-   and the rest is black, with a gray for a larger thing that keeps some of its own color,
-   and styles/share-card.css lays the foil through it as a mask.
+   and the rest is black, with a gray for a larger thing that keeps some of its own color.
+   styles/share-card.css lays the foil through it as a mask, so black is made clear first:
+   on an iPhone, a mask on something that moves only counts what is see-through.
 
    The title shines too, and needs no mask. */
 import type { ShareId } from "../../data/share";
@@ -27,7 +28,7 @@ export type Foil = { mask: string; deep?: boolean; tiles?: Tile[] };
 
 const foil = (w: number, h: number, inner: string, deep = false): Foil => ({
   mask: `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${inner}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><mask id="m" maskUnits="userSpaceOnUse" width="${w}" height="${h}">${inner}</mask><path fill="#fff" d="M0 0H${w}V${h}H0z" mask="url(#m)"/></svg>`,
   )}")`,
   deep,
 });

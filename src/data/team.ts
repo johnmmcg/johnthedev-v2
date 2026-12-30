@@ -10,6 +10,15 @@ export const team = [
     },
   },
   {
+    role: "Designer",
+    avatar: {
+      field: "#62b88f",
+      shirt: "#231b14",
+      back: `<circle fill="#1c1814" cx="24" cy="6.5" r="4.5"/>`,
+      hair: `<path fill="#1c1814" d="M15.3 23C13.5 13 18 9.5 24 9.5S34.5 13 32.7 23c-.5-4-2.5-7-8.7-8.5-6.2 1.5-8.2 4.5-8.7 8.5z"/>`,
+    },
+  },
+  {
     role: "Senior engineer",
     avatar: {
       field: "#f4cf5b",
@@ -24,15 +33,6 @@ export const team = [
       field: "#f4a6a0",
       shirt: "#fffdf8",
       hair: `<path fill="#1c1814" d="M15.5 20c-1.5-8 3-12.5 9-12.5 6.5 0 9.5 5 8 12.5-1-3-3-5-5-5.5-4 1.5-9 1.5-12 5.5z"/><path fill="none" stroke-width="2.4" d="M13.5 21C12 9 17 4.5 24 4.5S36 9 34.5 21"/><rect fill="#62b88f" x="11" y="19" width="5" height="9" rx="2.2"/><rect fill="#62b88f" x="32" y="19" width="5" height="9" rx="2.2"/>`,
-    },
-  },
-  {
-    role: "Designer",
-    avatar: {
-      field: "#62b88f",
-      shirt: "#231b14",
-      back: `<circle fill="#1c1814" cx="24" cy="6.5" r="4.5"/>`,
-      hair: `<path fill="#1c1814" d="M15.3 23C13.5 13 18 9.5 24 9.5S34.5 13 32.7 23c-.5-4-2.5-7-8.7-8.5-6.2 1.5-8.2 4.5-8.7 8.5z"/>`,
     },
   },
 ];
