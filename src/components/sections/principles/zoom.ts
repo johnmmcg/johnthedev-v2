@@ -60,7 +60,7 @@ export function startZoom(section: HTMLElement) {
   const big = {
     wall: find("dialog [data-wall]"),
     top: find("dialog [data-top]"),
-    pager: find("dialog [data-pager]"),
+    pager: find("dialog [data-turner]"),
     prints: all("dialog [data-print]"),
     words: all("dialog [data-words]"),
   };

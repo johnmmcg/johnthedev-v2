@@ -3,6 +3,7 @@
    the deck is about to be seen. */
 import { showLabel } from "../../../../lib/demo";
 import { reducedMotion } from "../../../../lib/motion";
+import { startPager } from "../../../../lib/pager";
 import { turnSides } from "../../../../lib/turn";
 import { drawField } from "./field";
 import { startToy } from "./toys";
@@ -64,7 +65,6 @@ export function startDeck(root: HTMLElement) {
   ];
   const [stage] = all("stage");
   const [status] = all("status");
-  const dots = all("dot");
   const controls = all("for");
   const cards = all("card").map((card, i) => {
     const [front, back = null] =
@@ -118,10 +118,7 @@ export function startDeck(root: HTMLElement) {
     controls.forEach((panel, i) =>
       panel.toggleAttribute("data-current", i === to),
     );
-    dots.forEach((dot, i) => {
-      if (i === to) dot.setAttribute("aria-current", "true");
-      else dot.removeAttribute("aria-current");
-    });
+    pager.mark(to);
     status.textContent = `Card ${to + 1} of ${cards.length}, ${into.card.dataset.name}`;
     if (!reducedMotion()) {
       const easing = "cubic-bezier(.37, 0, .63, 1)";
@@ -152,8 +149,10 @@ export function startDeck(root: HTMLElement) {
     if (moving) next = () => go(to, way);
     else if (to !== at) void animate(() => change(to, way));
   };
-  const step = (way: 1 | -1) =>
-    go((at + way + cards.length) % cards.length, way);
+  const step = (way: 1 | -1) => {
+    if (cards[at + way]) go(at + way);
+  };
+  const pager = startPager(root, (to) => go(to));
   const turnOver = () => {
     if (moving || !cards[at].back) return;
     void animate(turn);
@@ -178,14 +177,11 @@ export function startDeck(root: HTMLElement) {
       uncover(cards[at].card);
     }),
   );
-  all("previous")[0].addEventListener("click", () => step(-1));
-  all("next")[0].addEventListener("click", () => step(1));
   // This button goes away with its card, so the deck takes the focus.
   all("onward")[0].addEventListener("click", () => {
     root.focus({ preventScroll: true });
     step(1);
   });
-  dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
 
   root.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)

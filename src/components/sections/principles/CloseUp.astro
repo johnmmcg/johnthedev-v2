@@ -1,6 +1,7 @@
 ---
 import "./wall.css";
 import { principles } from "../../../data/principles";
+import Pager from "../../ui/Pager.astro";
 import Print from "../../ui/Print.astro";
 import TextLink from "../../ui/TextLink.astro";
 
@@ -8,7 +9,7 @@ import TextLink from "../../ui/TextLink.astro";
    whole of /principles, and what the homepage's wall zooms into.
 
    Four in a row on a laptop, two by two on a tablet. On a phone it is one at a time: a
-   swipe, the arrow keys, or a small letter below. `level` is the level of its heading. */
+   swipe, the arrow keys, or the circles and arrows below. `level` is the level of its heading. */
 interface Props {
   level?: 1 | 2;
   headingId: string;
@@ -43,18 +44,9 @@ const Name = `h${level + 1}` as "h2" | "h3";
       </li>
     ))}
   </ul>
-  <nav class="pager" aria-label="Principles" data-pager>
-    {principles.map(({ id, title, field }) => (
-      <a
-        class="small"
-        href={`#${id}`}
-        aria-label={title}
-        style={`--print: var(--field-${field})`}
-      >
-        <span aria-hidden="true">{title[0]}</span>
-      </a>
-    ))}
-  </nav>
+  <div class="turner" data-turner>
+    <Pager pages={principles.map(({ title }) => title)} one="principle" />
+  </div>
 </div>
 
 <style>
@@ -138,13 +130,9 @@ const Name = `h${level + 1}` as "h2" | "h3";
     .words {
       min-height: 12.25rem;
     }
-    /* The small letters hang clear of the baseboard. */
-    .pager {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.875rem;
-      height: 4.25rem;
+    /* Clear of the baseboard. */
+    .turner {
+      padding: 0.625rem var(--pad);
       margin-bottom: calc(var(--ledge) + clamp(0.625rem, 100svh - 35rem, 1rem));
     }
   }
@@ -167,51 +155,9 @@ const Name = `h${level + 1}` as "h2" | "h3";
     }
   }
 
-  .small {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    aspect-ratio: 50 / 65;
-    border: 2.5px solid var(--on-field);
-    background: var(--on-field-paper);
-    text-decoration: none;
-    scale: 0.82;
-    transition: scale var(--t2) var(--ease);
-  }
-  .small::before {
-    content: "";
-    position: absolute;
-    inset: 0.25rem;
-    background: var(--print);
-    opacity: 0;
-    transition: opacity var(--t2) var(--ease);
-  }
-  /* A finger gets the space around it too. */
-  .small::after {
-    content: "";
-    position: absolute;
-    inset: -0.375rem -0.5rem;
-  }
-  .small span {
-    position: relative;
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    line-height: 1;
-  }
-  .small[aria-current] {
-    scale: 1.12;
-  }
-  .small[aria-current]::before {
-    opacity: 1;
-  }
-  .small:active {
-    scale: 0.78;
-  }
-
   /* Tablet: two by two. */
   @media (min-width: 44rem) {
-    .pager {
+    .turner {
       display: none;
     }
     .row {

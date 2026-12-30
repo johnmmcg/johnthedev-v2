@@ -5,6 +5,7 @@ import TeamAvatar from "../../title/scenes/TeamAvatar.astro";
 import Arrow from "../../ui/Arrow.astro";
 import Drawing from "../../ui/Drawing.astro";
 import Figma from "../../ui/Figma.astro";
+import Pager from "../../ui/Pager.astro";
 import Agent from "../ai/Agent.astro";
 
 /* One pass of the figjam-review skill, as the board it happens on: the same three screens in
@@ -176,38 +177,13 @@ const after: Shape[][] = [
       </li>
     ))}
   </ol>
-  <div class="pages" data-pages>
-    <div class="dots">
-      {steps.map(({ name }, i) => (
-        <button
-          type="button"
-          aria-label={`Step ${i + 1}, ${name}`}
-          aria-controls="review-steps"
-          aria-current={i === 0 ? "step" : undefined}
-          data-dot
-        >
-          <i />
-        </button>
-      ))}
-    </div>
+  <div class="pages on-raise">
+    <Pager
+      pages={steps.map(({ name }, i) => `Step ${i + 1}, ${name}`)}
+      one="step"
+      controls="review-steps"
+    />
     <span class="sr-only" role="status" data-said></span>
-    <button
-      class="turn"
-      type="button"
-      aria-label="Previous step"
-      aria-controls="review-steps"
-      aria-disabled="true"
-    >
-      <Arrow to="left" />
-    </button>
-    <button
-      class="turn"
-      type="button"
-      aria-label="Next step"
-      aria-controls="review-steps"
-    >
-      <Arrow />
-    </button>
   </div>
   <p class="next">
     <span class="reviewers" aria-hidden="true">
@@ -233,55 +209,50 @@ const after: Shape[][] = [
 
 <script>
   import { reducedMotion } from "../../../lib/motion";
+  import { startPager } from "../../../lib/pager";
 
   for (const board of document.querySelectorAll<HTMLElement>(
     "[data-review-board]",
   )) {
     const steps = board.querySelector<HTMLElement>("[data-steps]")!;
-    const [back, next] = board.querySelectorAll(".turn");
     const said = board.querySelector("[data-said]")!;
-    const dots = board.querySelectorAll<HTMLElement>("[data-dot]");
-    let at = 0;
-    let bound = 0;
+    const last = steps.children.length - 1;
+    const most = () => steps.scrollWidth - steps.clientWidth;
+    /** Where a press is scrolling to. The steps it passes don't count. */
+    let target: number | null = null;
     let still: ReturnType<typeof setTimeout>;
 
-    const read = () => {
-      const pages = steps.scrollWidth > steps.clientWidth + 1;
-      if (pages) steps.tabIndex = 0;
-      else steps.removeAttribute("tabindex");
-      const most = steps.scrollWidth - steps.clientWidth;
-      at = pages
-        ? Math.round((steps.scrollLeft / most) * (dots.length - 1))
-        : 0;
-      dots.forEach((dot, i) => (dot.ariaCurrent = i === at ? "step" : null));
-      back.ariaDisabled = String(at === 0);
-      next.ariaDisabled = String(at === dots.length - 1);
-    };
-    const go = (to: number) => {
-      if (to < 0 || to >= dots.length) return;
+    const pager = startPager(board, (to) => {
       const name = steps.children[to].querySelector("b")!.textContent;
-      bound = to;
-      said.textContent = `Step ${to + 1} of ${dots.length}, ${name}`;
-      const most = steps.scrollWidth - steps.clientWidth;
+      said.textContent = `Step ${to + 1} of ${last + 1}, ${name}`;
+      target = to;
+      pager.mark(to);
       steps.scrollTo({
-        left: (most * to) / (dots.length - 1),
+        left: (most() * to) / last,
         behavior: reducedMotion() ? "instant" : "smooth",
       });
+    });
+    const read = () => {
+      const pages = most() > 1;
+      if (pages) steps.tabIndex = 0;
+      else steps.removeAttribute("tabindex");
+      if (target === null)
+        pager.mark(pages ? Math.round((steps.scrollLeft / most()) * last) : 0);
     };
-    back.addEventListener("click", () => go(bound - 1));
-    next.addEventListener("click", () => go(bound + 1));
-    dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
-    /* Quick presses count from the step you are headed to. Once the board is still, or moved by
-       hand, they count from the one you see. */
+    const settle = () => {
+      target = null;
+      read();
+    };
     steps.addEventListener(
       "scroll",
       () => {
         read();
         clearTimeout(still);
-        still = setTimeout(() => (bound = at), 150);
+        still = setTimeout(settle, 150);
       },
       { passive: true },
     );
+    steps.addEventListener("pointerdown", () => (target = null));
     new ResizeObserver(read).observe(steps);
   }
 </script>
@@ -619,50 +590,13 @@ const after: Shape[][] = [
       margin: 0 0.25rem 0.375rem;
     }
     :global(html[data-js]) .pages {
-      display: flex;
-      height: 4rem;
-      padding-left: 0.5rem;
+      display: block;
+      padding: 0 0 1rem 1rem;
     }
-    /* The board's dots are 1rem apart, in the middle of their squares. Every control sits on
-       one: a circle each two dots, and buttons three squares wide with one square between. */
-    .dots {
-      display: flex;
-      width: calc(round(100% + 0.5rem, 1rem) - 8.5rem);
-    }
-    .dots button {
-      display: grid;
-      place-items: center;
-      width: 2rem;
-      height: 3rem;
-    }
-    .dots i {
-      width: 1rem;
-      height: 1rem;
-      border: var(--line);
-      border-radius: 50%;
-      background: var(--raise);
-      transition: background-color var(--t2) var(--ease);
-    }
-    .dots [aria-current] i {
-      background: var(--ink);
-    }
-    .turn {
-      display: grid;
-      place-items: center;
-      width: 3rem;
-      height: 3rem;
-      border: var(--line);
-      border-radius: 0.875rem;
-      background: var(--raise);
-      font-size: 1.375rem;
-    }
-    .turn + .turn {
-      margin-left: 1rem;
-    }
-    .turn[aria-disabled="true"] {
-      cursor: default;
-      border-color: color-mix(in srgb, var(--ink) 35%, var(--raise));
-      color: color-mix(in srgb, var(--ink) 35%, var(--raise));
+    /* The board's dots are 1rem apart, in the middle of their squares. As wide as a whole
+       number of squares, every circle and arrow sits on one. */
+    .pages :global([data-pager]) {
+      width: calc(round(100% + 1rem, 1rem) - 2rem);
     }
   }
   @media (max-width: 22.99rem) {

@@ -1,5 +1,7 @@
 /* Turns the quotes into pages, and opens one to its full length. "quote:change" fires on
    document each time a page turns or a quote opens. */
+import { startPager } from "../../../lib/pager";
+
 declare global {
   interface DocumentEventMap {
     "quote:change": Event;
@@ -17,10 +19,6 @@ class QuoteDeck extends HTMLElement {
       this.querySelector<T>(`[data-${name}]`)!;
     const list = find("list");
     const pages = [...this.querySelectorAll<HTMLElement>("[data-page]")];
-    const dots = [...this.querySelectorAll<HTMLElement>("[data-dot]")];
-    const previous = find("previous");
-    const next = find("next");
-    const end = pages.length - 1;
 
     let swiped = false;
 
@@ -46,19 +44,12 @@ class QuoteDeck extends HTMLElement {
       delete from.dataset.current;
       into.dataset.current = "";
 
-      dots.forEach((dot, i) => {
-        if (i === to) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
+      pager.mark(to);
       // A quote left open would leave its extra height behind on the next page.
       from
         .querySelectorAll<HTMLElement>("[data-full]")
         .forEach((quote) => setOpen(quote, false));
-      const where = `${to + 1} of ${pages.length}`;
-      previous.setAttribute("aria-disabled", String(to === 0));
-      next.setAttribute("aria-disabled", String(to === end));
-      find("count").textContent = where;
-      find("status").textContent = `Page ${where}`;
+      find("status").textContent = `Page ${to + 1} of ${pages.length}`;
       document.dispatchEvent(new Event("quote:change"));
     };
     const forward = () => show(this.#at + 1);
@@ -66,17 +57,12 @@ class QuoteDeck extends HTMLElement {
 
     /** Closing long quotes shortens the page, so scroll by as much. The button that was
         pressed stays under the finger. */
-    const inPlace = (button: HTMLElement, turn: () => void) => {
-      button.addEventListener("click", () => {
-        const { top } = button.getBoundingClientRect();
-        turn();
-        const moved = button.getBoundingClientRect().top - top;
-        if (moved) window.scrollBy({ top: moved, behavior: "instant" });
-      });
-    };
-    inPlace(next, forward);
-    inPlace(previous, back);
-    dots.forEach((dot, i) => inPlace(dot, () => show(i)));
+    const pager = startPager(this, (to) => {
+      const { bottom } = list.getBoundingClientRect();
+      show(to);
+      const moved = list.getBoundingClientRect().bottom - bottom;
+      if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+    });
     this.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return;

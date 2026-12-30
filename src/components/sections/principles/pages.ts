@@ -1,13 +1,14 @@
 /* Turning the pages of the close-up on a phone, where it shows one principle at a time.
    Wider than that all four are in view, and this only remembers which one you came for. */
 import { reducedMotion } from "../../../lib/motion";
+import { startPager } from "../../../lib/pager";
 
 export type Pages = ReturnType<typeof startPages>;
 
 export function startPages(root: HTMLElement) {
   const row = root.querySelector<HTMLElement>("[data-row]")!;
   const ones = [...root.querySelectorAll<HTMLElement>("[data-one]")];
-  const links = [...root.querySelectorAll<HTMLElement>("[data-pager] a")];
+  const pager = startPager(root, (i) => turn(i));
   const dialog = root.closest("dialog");
   let at = 0;
   /** Where a tap or a key is scrolling to. The pages it passes don't count. */
@@ -26,10 +27,7 @@ export function startPages(root: HTMLElement) {
   function mark(i: number) {
     at = i;
     ones.forEach((one, k) => one.toggleAttribute("data-current", k === i));
-    links.forEach((link, k) => {
-      if (k === i) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    });
+    pager.mark(i);
   }
   /** Go straight to one, without scrolling past the others. */
   function show(i: number) {
@@ -67,12 +65,6 @@ export function startPages(root: HTMLElement) {
     { passive: true },
   );
   row.addEventListener("pointerdown", () => (target = null));
-  links.forEach((link, i) =>
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      turn(i);
-    }),
-  );
   (dialog ?? document).addEventListener("keydown", (event) => {
     const { key, altKey, ctrlKey, metaKey } = event as KeyboardEvent;
     const step = key === "ArrowRight" ? 1 : key === "ArrowLeft" ? -1 : 0;

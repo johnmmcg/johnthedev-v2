@@ -1,15 +1,12 @@
 ---
 import { quotes } from "../../../data/quotes";
-import Arrow from "../../ui/Arrow.astro";
-import Button from "../../ui/Button.astro";
 import Node from "../../ui/Node.astro";
+import Pager from "../../ui/Pager.astro";
 
 /* The best line of each quote, on two pages: the three long ones, then the four short. Press one to read all of it. Pages turn
-   with the arrows, a swipe, the arrow keys, or a dot. Dots can be pressed from 48rem up,
-   where each has 44 pixels. On a phone they only show where you are. Without script every
-   quote is on the page in full. */
+   with the arrows, a swipe, the arrow keys, or a dot. Without script every quote is on the
+   page in full. */
 const pages = [quotes.slice(0, 3), quotes.slice(3)];
-const count = pages.length;
 const split = (text: string, strong: string) => {
   const at = text.indexOf(strong);
   if (at < 0) throw new Error(`Not in the quote: ${strong}`);
@@ -64,33 +61,10 @@ const split = (text: string, strong: string) => {
     ))}
   </div>
   <div class="controls">
-    <Button
-      look="quiet"
-      class="step"
-      aria-label="Previous references"
-      aria-disabled="true"
-      data-previous
-    >
-      <Arrow to="left" />
-    </Button>
-    <ol class="dots" role="list">
-      {pages.map((_, i) => (
-        <li class="dot">
-          <button
-            type="button"
-            aria-label={`Page ${i + 1} of ${count}`}
-            aria-current={i === 0 ? "true" : undefined}
-            data-dot
-          ></button>
-        </li>
-      ))}
-    </ol>
-    <Button look="quiet" class="step" aria-label="More references" data-next>
-      <Arrow />
-    </Button>
-    <span class="count" aria-hidden="true" data-count>
-      1 of {count}
-    </span>
+    <Pager
+      pages={pages.map((_, i) => `Page ${i + 1} of ${pages.length}`)}
+      one="references"
+    />
   </div>
   <span class="sr-only" role="status" data-status></span>
 </quote-deck>
@@ -230,69 +204,7 @@ const split = (text: string, strong: string) => {
   }
 
   .controls {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
     padding-top: 1.125rem;
-  }
-  :global(html:not([data-js])) .controls {
-    display: none;
-  }
-  .controls :global(.step) {
-    flex: none;
-    width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0;
-  }
-  .controls :global(.step .arrow) {
-    width: 1.375rem;
-    height: 1.375rem;
-    transform: translateX(calc(var(--on) * 3px));
-    transition: transform var(--t2) var(--ease);
-  }
-  .dots {
-    display: flex;
-  }
-  .dot {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: clamp(1.5rem, 6.6vw, 2.75rem);
-    height: 2.75rem;
-  }
-  .dot::before {
-    content: "";
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px var(--c-ink);
-    transition:
-      transform var(--t2) cubic-bezier(0.34, 1.5, 0.64, 1),
-      box-shadow var(--t2) var(--ease);
-  }
-  @media (hover: hover) {
-    .dot:hover::before {
-      transform: scale(1.3);
-    }
-  }
-  .dot:has([aria-current])::before {
-    box-shadow: inset 0 0 0 0.3125rem var(--c-ink);
-    transform: scale(1.5);
-  }
-  .dot button {
-    position: absolute;
-    inset: 0;
-    display: none;
-    border-radius: 50%;
-  }
-  .dot button:focus-visible {
-    outline-offset: -4px;
-  }
-  .count {
-    margin-left: 0.625rem;
-    color: var(--c-mute);
-    font-size: var(--text-0);
-    white-space: nowrap;
   }
   @media (min-width: 60rem) {
     .deck {
@@ -304,16 +216,6 @@ const split = (text: string, strong: string) => {
     blockquote p {
       font-size: clamp(1.375rem, min(0.75rem + 1.55vw, 3.65svh), 2.125rem);
       line-height: 1.3;
-    }
-  }
-  @media (max-width: 22.49rem) {
-    .count {
-      display: none;
-    }
-  }
-  @media (min-width: 48rem) {
-    .dot button {
-      display: block;
     }
   }
 </style>

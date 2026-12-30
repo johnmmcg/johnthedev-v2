@@ -1,8 +1,8 @@
 ---
 import { cardIds, cards } from "../../../../data/mathematics";
 import { links } from "../../../../data/site";
-import Arrow from "../../../ui/Arrow.astro";
 import Button from "../../../ui/Button.astro";
+import Pager from "../../../ui/Pager.astro";
 import TextLink from "../../../ui/TextLink.astro";
 import Card from "./Card.astro";
 import Controls from "./Controls.astro";
@@ -45,26 +45,12 @@ const title = "The math, on seven cards";
         ))}
       </ul>
       <div class="nav">
-        <button
-          type="button"
-          class="step"
-          aria-label="Previous card"
-          data-previous
-        >
-          <Arrow to="left" />
-        </button>
-        {cardIds.map((id, i) => (
-          <button
-            type="button"
-            class="dot"
-            aria-label={`Card ${i + 1} of ${cardIds.length}, ${cards[id].name}`}
-            aria-current={i === 0 ? "true" : undefined}
-            data-dot
-          />
-        ))}
-        <button type="button" class="step" aria-label="Next card" data-next>
-          <Arrow />
-        </button>
+        <Pager
+          pages={cardIds.map(
+            (id, i) => `Card ${i + 1} of ${cardIds.length}, ${cards[id].name}`,
+          )}
+          one="card"
+        />
         <button type="button" class="close" aria-label="Close" data-close>
           <svg viewBox="0 0 18 18" aria-hidden="true">
             <path d="M3 3l12 12M15 3L3 15"></path>
@@ -148,35 +134,11 @@ const title = "The math, on seven cards";
   }
   .nav {
     display: flex;
+    align-items: center;
   }
-  .nav button {
-    display: grid;
-    flex: 1 1 0;
-    place-items: center;
-    height: 2.75rem;
-    border-radius: 0.75rem;
-  }
-  .nav button:focus-visible {
-    outline-offset: -3px;
-  }
-  .nav .step {
-    flex: none;
-    width: 2.75rem;
-    font-size: 1.5rem;
-  }
-  .dot::before {
-    content: "";
-    width: 0.625rem;
-    height: 0.625rem;
-    border: 1.5px solid var(--c-ink);
-    border-radius: 50%;
-    transition:
-      scale var(--t2) var(--ease),
-      background-color var(--t2) var(--ease);
-  }
-  .dot[aria-current]::before {
-    background: var(--c-ink);
-    scale: 1.5;
+  .nav :global([data-pager]) {
+    flex: 1;
+    min-width: 0;
   }
   .beside {
     display: grid;
@@ -321,14 +283,22 @@ const title = "The math, on seven cards";
     display: contents;
   }
   .sheet .nav {
+    --turn: 2.75rem;
+    --turn-gap: 0.5rem;
     order: -1;
-    padding: 0.125rem 0.375rem 0;
+    padding: 0.375rem 0.375rem 0 1rem;
   }
   .sheet .nav .close {
     display: grid;
     flex: none;
+    place-items: center;
     width: 2.75rem;
-    margin-left: 0.375rem;
+    height: 2.75rem;
+    margin-left: 0.5rem;
+    border-radius: 0.75rem;
+  }
+  .close:focus-visible {
+    outline-offset: -3px;
   }
   .close svg {
     width: 1.125rem;
@@ -361,6 +331,15 @@ const title = "The math, on seven cards";
     overflow: hidden auto;
     overscroll-behavior: contain;
     touch-action: pan-y pinch-zoom;
+  }
+  @media (max-width: 22.99rem) {
+    .sheet .nav {
+      --turn-gap: 0.25rem;
+      padding-inline: 0.75rem 0.25rem;
+    }
+    .sheet .nav .close {
+      margin-left: 0.25rem;
+    }
   }
   .sheet .beside {
     padding: 0;
