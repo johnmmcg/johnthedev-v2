@@ -8,6 +8,8 @@
    A page of its own has a way back in its header. When that leads somewhere other than the
    link you came from, the button shows there too. */
 
+import { headingFor } from "./sections";
+
 interface Way {
   go: () => void;
   /** What the button calls the place. */
@@ -34,7 +36,10 @@ let stillness = 0;
 
 function settle() {
   window.clearTimeout(stillness);
-  stillness = window.setTimeout(() => (rest ??= window.scrollY), STILL);
+  stillness = window.setTimeout(() => {
+    // On a slow phone a jump can go this long between two frames.
+    if (!headingFor()) rest ??= window.scrollY;
+  }, STILL);
 }
 
 /** Folds the button to its arrow, or opens it again. */
@@ -233,6 +238,7 @@ export function startWayBack() {
   });
   window.addEventListener("popstate", hideWayBack);
   window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("jump:end", settle);
   // A scroll of your own counts from where it starts, even if the page was still moving.
   for (const type of ["wheel", "touchstart"])
     window.addEventListener(type, () => (rest ??= window.scrollY), {

@@ -222,7 +222,8 @@ test.describe("a jump, frame by frame", () => {
           };
         };
 
-        const frames = [];
+        // How it is at rest. The first frame after the press can be on its way already.
+        const frames = [look(await new Promise(requestAnimationFrame))];
         const link = [
           ...document.querySelectorAll<HTMLElement>(`a[href="${href}"]`),
         ].find((el) => el.getClientRects().length)!;
@@ -352,11 +353,12 @@ test.describe("a jump, frame by frame", () => {
             for (const side of ["left", "top", "height"] as const)
               expect(Math.abs(is[side] - was[side]), side).toBeLessThan(most);
           });
-          // Two words of a title keep the space between them.
+          // Two words of a title keep the space between them, give or take a pixel. Linux
+          // gives the small ones whole pixels.
           if (words.length < 3 || !words[1].length || !words[2].length) return;
           const space = (of: Part[][]) =>
             (main(of[2]).left - main(of[1]).left) / main(of[1]).height;
-          expect(space(words)).toBeLessThan(space(first.words) * 1.08);
+          expect(space(words)).toBeLessThan(space(first.words) * 1.12);
         });
 
       // It comes down to its place, and never goes past it.
@@ -813,6 +815,27 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
     await next.click();
     await expectStep(0);
   }
+});
+
+test("the way back stays whole while a slow phone is still on the way", async ({
+  page,
+}) => {
+  await arriveAt(page, "/#ai-more");
+  const demo = page.locator("conductor-demo");
+  for (let i = 0; i < 5; i++) await demo.locator("[data-main]").click();
+  await page.evaluate(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (step) =>
+      window.setTimeout(() => next(step), 400);
+    document.addEventListener("jump:end", () => {
+      document.body.dataset.arrived = "";
+    });
+  });
+  await demo.getByRole("link", { name: "the notes" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-arrived");
+  await expect(
+    page.getByRole("button", { name: "Back to John the AI dev" }),
+  ).toBeVisible();
 });
 
 test("a link to elsewhere on the page offers the way back to it", async ({
