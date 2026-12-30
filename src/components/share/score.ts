@@ -76,6 +76,8 @@ type Layout = {
   step: number;
   /** The extra room a bar line gets, if there are bar lines. */
   barRoom?: number;
+  /** The music is over: a thin line and a thick one, and the staff stops with them. */
+  ends?: boolean;
   /** Each note is its own group that says what to play (sections/ai/conducting.ts). */
   plays?: boolean;
 };
@@ -89,7 +91,8 @@ const pitch = (at: number) =>
   WHITE[(at + 2) % 7] + 12 * Math.floor((at + 2) / 7);
 
 function engrave(layout: Layout) {
-  const { bars, top, wide, clef, first, step, barRoom, foil, plays } = layout;
+  const { bars, top, wide, clef, first, step, barRoom, foil, plays, ends } =
+    layout;
   const ink = foil ? "#fff" : INK;
   const y = (at: number) => top + (4 - at / 2) * GAP;
   const glyph = (name: Glyph, x: number, at: number) =>
@@ -156,17 +159,26 @@ function engrave(layout: Layout) {
       out += `<path d="M${n(stems[0] - half)} ${n(end)}H${n(stems[1] + half)}v${n(-way * 0.5 * GAP)}H${n(stems[0] - half)}z"/>`;
     }
   }
-  for (const bar of bars) {
+  for (const [i, bar] of bars.entries()) {
     bar.forEach(beam);
-    if (barRoom === undefined) continue;
+    if (barRoom === undefined || (ends && i === bars.length - 1)) continue;
     const x = middle - step / 2 + barRoom / 2;
     out += bold(`M${n(x)} ${n(y(8))}V${n(y(0))}`, 0.16);
     middle += barRoom;
   }
 
+  if (ends) {
+    const line = (right: number, width: number) =>
+      bold(
+        `M${n(wide - (right + width / 2) * GAP)} ${n(y(8))}V${n(y(0))}`,
+        width,
+      );
+    out += line(0, 0.5) + line(0.9, 0.16);
+  }
+
   if (foil) return `<g fill="${ink}">${out}</g>${blacked(marks)}`;
   const lines = [0, 1, 2, 3, 4]
-    .map((i) => `M-10 ${top + i * GAP}H${wide + 10}`)
+    .map((i) => `M-10 ${top + i * GAP}H${ends ? wide : wide + 10}`)
     .join("");
   return `<path fill="none" stroke="${INK}" stroke-opacity=".42" stroke-width="${n(THIN * GAP)}" d="${lines}"/><g fill="${INK}">${out}</g>${marks}`;
 }
@@ -184,7 +196,7 @@ export const sheetMusic = (foil = false) =>
   });
 
 /** The AI section's: four bars. */
-export const SCORE = { wide: 1560, tall: 250 };
+export const SCORE = { wide: 1564, tall: 250 };
 export const longScore = () =>
   engrave({
     bars: TUNE,
@@ -194,5 +206,6 @@ export const longScore = () =>
     first: 168,
     step: 71,
     barRoom: 38,
+    ends: true,
     plays: true,
   });

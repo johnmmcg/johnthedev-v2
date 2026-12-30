@@ -117,7 +117,7 @@ export const stops: Stop[] = [
   },
   {
     key: "joined",
-    year: "2024",
+    year: "2023",
     field: "dev",
     org: "Rhino",
     role: "Senior Software Engineer II",
@@ -154,7 +154,7 @@ export const stops: Stop[] = [
     key: "gap",
     year: "2023",
     field: "designer",
-    org: "Six months to go deep",
+    org: "Five months to go deep",
     shortOrg: "Self study",
     role: "System design and full stack",
     when: "February to July 2023",
@@ -200,8 +200,8 @@ export const stops: Stop[] = [
     },
     unlocked: [
       "Working across departments",
-      "Coaching junior engineers 1:1",
-      "Shipping at global scale",
+      "Presenting research",
+      "Shipping to a shared codebase",
       "Iconography",
     ],
     tools: [
@@ -492,8 +492,8 @@ export const beyondCode: Thread[] = [
   {
     name: "Mentoring engineers",
     color: "var(--accent-product)",
-    used: ["spotify", "joined", "now"],
-    says: "1:1s with junior engineers at Spotify, regular 1:1s with my team now.",
+    used: ["joined", "now"],
+    says: "Since Rhino. Regular 1:1s with my team now.",
   },
   {
     name: "Product scoping",

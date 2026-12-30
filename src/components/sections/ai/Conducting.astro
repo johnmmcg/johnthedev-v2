@@ -4,8 +4,8 @@ import { longScore, SCORE } from "../../share/score";
 import Drawing from "../../ui/Drawing.astro";
 
 /* John conducting, under a line of music whose notes are, here and there, the agents he
-   works with (share/score.ts). The staff runs off both sides of the band, and on a laptop
-   it starts beside the words. All four bars show at once, on a phone too.
+   works with (share/score.ts). The staff comes in from the edge of the band, or beside the
+   words on a laptop, and stops at its final bar line. All four bars show at once, on a phone too.
 
    It plays (conducting.ts), and each note bounces as it sounds. */
 ---
@@ -48,7 +48,7 @@ import Drawing from "../../ui/Drawing.astro";
     position: relative;
   }
   .score {
-    margin-inline: calc(-1 * var(--in));
+    margin-left: calc(-1 * var(--in));
     overflow: clip;
   }
   .score svg {
