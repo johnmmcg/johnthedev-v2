@@ -53,10 +53,12 @@ export const varieties: Record<string, string> = {
     "Caturra, from Brazil, crossed with a hardy coffee from the island of Timor. It stands up to leaf rust, a disease that can wipe out a farm.",
 };
 
-/* What a tasting note is, with someone who says it well for each half of it. */
+/* What a tasting note is, with someone who says it well for each part of it. */
 export const tasted = {
   words:
-    "These are flavors the coffee reminded me of, not ingredients. Taste is always personal, shaped by where you’re from and what you’ve eaten, so you might find something else.",
+    "These are flavors the coffee reminded me of, not ingredients. They come from the coffee’s variety, its processing, and the local microbes that ferment it. Taste is always personal, shaped by where you’re from and what you’ve eaten, so you might find something else.",
+  microbes:
+    "https://www.baristamagazine.com/the-surprising-factor-behind-coffee-flavor-microbes/",
   memory: "https://braydenarmes.substack.com/p/tasting-notes",
   culture:
     "https://perfectdailygrind.com/2021/06/experiments-with-localised-coffee-flavour-wheels-in-taiwan-indonesia/",

@@ -134,7 +134,7 @@ test("tasting notes say they are flavors it reminded John of, with sources", asy
   await expect(words).toBeHidden();
   await tasted.getByRole("button", { name: "Tasting notes" }).click();
   await expect(words).toBeVisible();
-  await expect(tasted.getByRole("link")).toHaveCount(2);
+  await expect(tasted.getByRole("link")).toHaveCount(3);
   await page.keyboard.press("Escape");
   await expect(words).toBeHidden();
 });
