@@ -24,7 +24,8 @@ export const run = {
       points: [
         "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
         "I shifted focus to the root causes: cold starts and queued requests.",
-        `Load times all fell: 72% for returning players, 47% for first visits on slow phones, and <a href="/unfurl/cold-start">about 60%</a> at the slowest.`,
+        "In my tests, load times fell 72% for returning players and 47% for first visits on slow phones.",
+        `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
       ],
     },
     {

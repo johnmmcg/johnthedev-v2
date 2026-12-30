@@ -187,6 +187,16 @@ const models: Record<PartId, typeof Checkout> = {
     height: 2px;
     background: currentColor;
   }
+  /* A link in a point takes a whole fingertip, and the lines stay where they are. */
+  li :global(a) {
+    position: relative;
+    white-space: nowrap;
+  }
+  li :global(a)::after {
+    content: "";
+    position: absolute;
+    inset: calc((100% - 2.75rem) / 2) 0;
+  }
   /* unfurl's points are its own nodes, turned to face the words. */
   .nodes li {
     padding-left: 1.75rem;
