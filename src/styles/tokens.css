@@ -39,6 +39,10 @@
   --unfurl-blue: #30527d;
   --unfurl-cream: #f6f1e7;
   --unfurl-ink: #231b14;
+
+  /* The dark band the quotes are on. In dark it is lighter than the page, so it still
+     has an edge. */
+  --band: var(--unfurl-ink);
 }
 
 :root {
@@ -75,6 +79,7 @@
   --rule: #3b352d;
   --edge: #756c5f;
   --raise: #221e19;
+  --band: #35291f;
 
   --field-dev: #8db0e0;
   --field-lead: #4fa27b;
