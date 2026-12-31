@@ -56,8 +56,9 @@ import Base from "./Base.astro";
   }
 
   /* ---------- the first screen ----------
-     His name, title and company are part of it, whole, on every screen from
-     656px tall. A shorter one keeps the drawing readable and scrolls to them. */
+     His name, title and company are part of it, whole, on every screen from 656px tall,
+     and from 512px on a wide one, such as a laptop zoomed to 150%. A shorter one keeps
+     the drawing readable and scrolls to them. */
   main > [data-first-screen].first {
     height: clamp(41rem, 100svh, 60rem);
   }
@@ -98,6 +99,25 @@ import Base from "./Base.astro";
     }
     [data-first-screen] .by .who p {
       font-size: 1.25rem;
+    }
+  }
+
+  @media (min-width: 60rem) and (max-height: 40.99rem) {
+    main > [data-first-screen].first {
+      height: max(32rem, 100svh);
+    }
+    /* Higher up, so the link under the words stays off the edge of the lead's desk. */
+    [data-stage] .title-frame {
+      padding-top: 11cqh;
+    }
+  }
+  /* There, under the titles, his name and his title share a line. */
+  @media (min-width: 60rem) and (max-width: 75.99rem) and (max-height: 40.99rem) {
+    [data-first-screen] .by .who {
+      display: flex;
+    }
+    [data-first-screen] .by .who h1 {
+      font-size: 1.75rem;
     }
   }
 
