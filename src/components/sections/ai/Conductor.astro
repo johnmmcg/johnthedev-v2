@@ -431,6 +431,10 @@ const marks = {
     height: 100%;
     min-height: 0;
   }
+  /* They fill the room there is. Firefox would let them ask for more as the steps turn. */
+  :global(html[data-js]) .scenes > div {
+    contain: size;
+  }
   .scenes :global(img) {
     border-radius: 0.5rem;
     background: var(--on-field-paper);

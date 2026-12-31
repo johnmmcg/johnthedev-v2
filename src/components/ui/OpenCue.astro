@@ -14,7 +14,7 @@ const { words, opened, small, quiet } = Astro.props;
 ---
 
 <span class:list={["cue", { small }]} aria-hidden={quiet && "true"}>
-  <span>
+  <span class="words">
     <span class:list={["stamp-line", opened && "shut"]}>{words}</span>
     {opened && <span class="stamp-line opened">{opened}</span>}
   </span>
@@ -32,6 +32,14 @@ const { words, opened, small, quiet } = Astro.props;
     font-weight: 650;
     line-height: 1.4;
     text-align: left;
+  }
+  /* The underline's overhang is pulled in here, not on the words: with the margin on the
+     words, Firefox measures them too narrow and breaks the line. */
+  .words {
+    margin-inline: -0.12em;
+  }
+  .words .stamp-line {
+    margin-inline: 0;
   }
   .sign {
     flex: none;
