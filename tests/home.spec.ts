@@ -1228,11 +1228,15 @@ test("a name on the wall grows into its name up close, and back", async ({
         () => (window as unknown as { from: number[] }).from,
       );
       const start = await place(big);
-      for (const [at, value] of from.entries()) {
-        // Linux rounds each letter's width, which makes the scale a little off.
-        const off = Math.abs(start[at] - value);
-        expect(off, `${title} at ${width}`).toBeLessThan(1);
+      // The same middle and width. Linux rounds each letter to whole pixels, more so in
+      // small text, so there the same width can be a little shorter or taller.
+      const spot = ([x, y, w, h]: number[]) => [x + w / 2, y + h / 2, w];
+      for (const [at, value] of spot(from).entries()) {
+        expect(spot(start)[at], `${title} at ${width}`).toBeCloseTo(value, 0);
       }
+      const taller = start[3] / from[3];
+      expect(taller, `${title}'s height at ${width}`).toBeGreaterThan(0.85);
+      expect(taller, `${title}'s height at ${width}`).toBeLessThan(1.15);
       await page.evaluate(() => {
         const { held, animate } = window as unknown as {
           held: Animation[];
