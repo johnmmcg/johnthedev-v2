@@ -71,7 +71,7 @@ export const stops: Stop[] = [
       "Leading a team",
       "Launching new products",
       "Running A/B experiments",
-      "Working with legal and compliance",
+      "Working with legal & compliance",
       "Setting a department AI standard",
     ],
     tools: [
@@ -106,7 +106,7 @@ export const stops: Stop[] = [
       "One of four core members who built the design system Greenlight's apps share, including a Rails wrapper that gives every API response the same shape.",
       "Built a staging tool that lets teammates demo and test the core enrollment flow without affecting real renters.",
       "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, an agent skill that makes the document my team agrees on before a test starts. I shared the first sign-off and shipped the first experiment with it, then handed it to my team, and they've used it for every experiment since.",
-      "Plan and launch major new products with VPs and attorneys outside my department, across legal, compliance, and underwriting, from scoping to the staged rollout.",
+      "Plan and launch major new products with VPs and attorneys outside my department, across legal & compliance and underwriting, from scoping to the staged rollout.",
       "The staff engineer oversees claims with my support, while I focus on underwriting and enrollment. I plan features with the two senior engineers, then they own the work with my guidance. The designer ships some changes on their own with AI agents.",
       "Serve on call. I set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors. When emails fail, I resend them with scripts that start with a dry run.",
     ],
@@ -483,7 +483,7 @@ export const beyondCode: Thread[] = [
     name: "Cross-team launches",
     color: "var(--accent-dev)",
     used: ["musicchoice", "spotify", "joined", "now"],
-    says: "Since Music Choice. At Greenlight Rent it includes legal and underwriting.",
+    says: "Since Music Choice. At Greenlight Rent it includes legal & compliance and underwriting.",
   },
   {
     name: "System design",

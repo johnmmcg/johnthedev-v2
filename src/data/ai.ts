@@ -41,7 +41,7 @@ export const run = {
       points: [
         "An agent ran the sound and the notes on screen on separate timers.",
         "On my headphones, each note bounced before I heard it, so I sent it back.",
-        `I tied <a href="/#ai">the notes</a> to the audio clock, adjusted for the headphones’ delay.`,
+        `I instructed the agent to tie <a href="/#ai">the notes</a> to the audio clock, and adjust for the headphones’ delay.`,
         "In tests, the gap fell from about 230 milliseconds to 21 at most.",
       ],
     },
@@ -49,8 +49,8 @@ export const run = {
       what: "A copy of my game",
       points: [
         "An agent built a copy of the board for this page.",
-        `I edited both projects to embed <a href="/#puzzle">the real game</a> in an iframe.`,
-        "I also locked down unfurl to allow only johnthedev.com as an approved iframe embedder.",
+        `I turned the copy down, and instructed the agents to edit both projects and embed <a href="/#puzzle">the real game</a> in an iframe.`,
+        "I also had them lock down unfurl to allow only johnthedev.com as an approved iframe embedder.",
         "Updates show up here on their own, and 170 KB of game assets stay out of this page’s bundle.",
       ],
     },
@@ -59,7 +59,7 @@ export const run = {
       what: "A longer timeout for slow scores",
       points: [
         "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
-        "I fixed the root causes instead: cold starts and queued requests.",
+        "I turned that down, and instructed the agents to fix the root causes: cold starts and queued requests.",
         "Performance tests proved it. Load times fell 72% for returning players, and follow-up fixes cut first visits on slow phones by 47%.",
         `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
       ],
@@ -127,7 +127,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       {
         name: "conductor",
         open: true,
-        does: "Briefs a background agent for each pull request, in its own git worktree, with three building at most. A ledger file tracks every piece. Finished branches get merged into one tree and tested together, so what passed is what lands. If a branch changes after its checks, the checks run again. Its rule: a wrong stop costs one tap, and a wrong merge costs a revert.",
+        does: "Briefs a background agent for each pull request, with three building at most. A ledger file tracks every piece. Finished branches get merged into one tree and tested together, so what passed is what lands. If a branch changes after its checks, the checks run again. Its rule: a wrong stop costs one tap, and a wrong merge costs a revert.",
       },
       {
         name: "gavel",
@@ -248,7 +248,7 @@ export const borrowed = [
       },
     ],
     does: "Questions a plan until it holds up.",
-    mine: "My conductor runs it on anything big and foggy, before a build starts.",
+    mine: "I use it to take a whole plan apart. My own ask-first skill is the short version.",
   },
   {
     name: "unslop",
@@ -267,7 +267,7 @@ export const borrowed = [
       { by: "Paul Bakaus", href: "https://github.com/pbakaus/impeccable" },
     ],
     does: "Audits and polishes an interface.",
-    mine: "The lead agent in my design-agency works with it.",
+    mine: "I use it alongside my own design-agency skill.",
   },
 ];
 

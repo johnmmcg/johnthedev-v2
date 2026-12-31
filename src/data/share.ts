@@ -65,7 +65,7 @@ const cards: readonly ShareCard[] = [
     field: "#62b88f",
     claim: "I get everyone pointed the same way.",
     proof:
-      "I plan and launch major products with design, legal, and business leaders.",
+      "I plan and launch major products with design, legal & compliance, and business leaders.",
     alt: "John mid-sentence, both hands open.",
     to: "/?t=lead",
   },
