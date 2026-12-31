@@ -142,7 +142,7 @@ function remember(event: MouseEvent) {
   const link = (event.target as Element).closest<HTMLAnchorElement>(
     "main a[href]",
   );
-  if (!link || link.origin !== location.origin) return;
+  if (!link || link.download || link.origin !== location.origin) return;
   if (link.pathname === location.pathname) return;
   const inside: string[] = [];
   for (let el = link.parentElement; el; el = el.parentElement)

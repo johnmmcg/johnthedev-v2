@@ -38,8 +38,14 @@ const contact = [
         <h1>
           The <b>résumé</b>
         </h1>
-        <Button look="quiet" small data-print>
-          Print or PDF
+        <Button
+          look="quiet"
+          small
+          href="/John_McGuinness_Resume.pdf"
+          download
+          data-pdf
+        >
+          Download PDF
         </Button>
         <ShareButton card="resume" look="icon" />
       </div>
@@ -59,9 +65,6 @@ const contact = [
   import { startSettle } from "../lib/settle";
 
   startSettle();
-  document
-    .querySelector("[data-print]")!
-    .addEventListener("click", () => window.print());
 </script>
 
 <style>
@@ -81,12 +84,9 @@ const contact = [
     gap: 0.875rem;
     margin-bottom: 0.75rem;
   }
-  .top :global([data-print]) {
+  .top :global([data-pdf]) {
     margin-left: auto;
     padding-inline: 0.875rem;
-  }
-  :global(html:not([data-js])) .top :global([data-print]) {
-    display: none;
   }
   h1 {
     font-size: var(--text-2);
@@ -107,7 +107,7 @@ const contact = [
       font-size: var(--text-3);
     }
     /* Beside the name, not across the page from it. */
-    .top :global([data-print]) {
+    .top :global([data-pdf]) {
       margin-left: 1.25rem;
     }
   }

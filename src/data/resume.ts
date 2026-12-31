@@ -58,9 +58,9 @@ export const stops: Stop[] = [
     field: "lead",
     org: "Greenlight Rent",
     role: "Tech Lead Manager",
-    scope: "Enrollment, Underwriting, & Claims",
+    scope: "Enrollment, Underwriting, and Claims",
     when: "December 2025 to today",
-    note: "Tech Lead Manager since July 2026. Squad lead before that.",
+    note: "Squad lead from December 2025. Tech Lead Manager since July 2026.",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
       role: "Technical Lead",
@@ -76,6 +76,7 @@ export const stops: Stop[] = [
     ],
     tools: [
       "Claude Code",
+      "T3 Code",
       "Ruby on Rails",
       "Hotwire",
       "TypeScript",
@@ -83,6 +84,7 @@ export const stops: Stop[] = [
       "Tailwind CSS",
       "Astro",
       "PostgreSQL",
+      "Figma",
       "PostHog",
       "Datadog",
     ],
@@ -93,11 +95,11 @@ export const stops: Stop[] = [
       { title: "Tech Lead Manager", from: "2026" },
     ],
     professional: [
-      "Led engineering for the new version of Greenlight Guarantee, an insurance product that stands in for a guarantor, so renters don't need a co-signer to move in. I designed its enrollment side, and built the part that matches each renter to underwriting rules the risk team sets.",
+      "Led engineering for the latest version of Greenlight Guarantee, an insurance product that stands in for a guarantor, so renters don't need a co-signer to move in. I designed its enrollment side, and built the part that matches each renter to underwriting rules the risk team sets.",
       "Unified how renters get their enrollment link, after pushing hard for it. Renters invited by hand and renters synced from a property's system became one kind of renter, with nearly the same screens. It made enrollment simpler to manage, and to teach.",
       "Authored my department's Human in the Loop standard, to get everyone aligned on where people should stay involved in the SDLC and where AI agents should take over. The CTO signed off.",
       "Led a performance project that made a checkout page load much faster on phones, mostly by doing less work before it appears. Also fixed a timing bug that kept a phone wallet from opening, and sped up a slow list page that property managers use.",
-      "Manage a staff engineer and two senior engineers, and lead a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
+      "Lead a staff engineer and two senior engineers, and a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
     ],
     more: [
       "Designed one shared set of funnel events that works across two enrollment systems, each on its own stack. My team improved it, and built most of it.",
@@ -110,7 +112,7 @@ export const stops: Stop[] = [
     ],
     personal: [
       `Made <a href="${links.unfurl}">unfurl</a>, a small puzzle for every morning. Tap a node, watch the chain unfurl, and turn the whole board one color.`,
-      "Launched it in November 2026. I design it, and direct the AI agents that write most of the code.",
+      "Launched it in 2024 as node_shift, coded by hand, and relaunched it in November 2026. I design it, and direct the AI agents that write the code.",
       `Noticed my own score showing up late, questioned the first fix, and approved <a href="/unfurl/cold-start">a faster one</a>.`,
     ],
     ai: "Claude Code arrived in February 2025. It's my go-to today. I plan the work, hand each piece to its own agent, and get back only what needs my call.",

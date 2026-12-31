@@ -74,6 +74,14 @@ for (const width of [1440, 390]) {
   });
 }
 
+test("the résumé downloads as a PDF", async ({ page }) => {
+  await page.goto("/resume");
+  const link = page.getByRole("link", { name: "Download PDF" });
+  const file = await page.request.get((await link.getAttribute("href"))!);
+  expect(file.ok()).toBe(true);
+  expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
 test("it prints on exactly two pages", async ({
   page,
   browserName,

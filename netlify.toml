@@ -7,12 +7,6 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# The PDF is replaced by the web version.
-[[redirects]]
-  from = "/John_McGuinness_Resume.pdf"
-  to = "/resume"
-  status = 302
-
 # The old blog and music posts are gone. Each rule covers the list and every post in it.
 [[redirects]]
   from = "/blog/*"
