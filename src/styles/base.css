@@ -84,6 +84,15 @@ body {
 }
 :where(a) {
   color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+/* Every link in a sentence: its line gets thicker as you reach for it. A control and a
+   link on its own line are stamped instead (stamp.css). */
+@media (hover: hover) {
+  a:not([data-stamp], .stamp):hover {
+    text-decoration-thickness: 3px;
+  }
 }
 :where(button) {
   margin: 0;
