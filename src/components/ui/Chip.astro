@@ -44,8 +44,8 @@ const { class: className, ...input } = Astro.props;
     color: var(--on-field);
   }
   .chip:has(:disabled) {
-    color: var(--c-mute);
-    cursor: not-allowed;
+    color: var(--c-off);
+    cursor: default;
   }
   input {
     position: absolute;

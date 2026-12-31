@@ -120,6 +120,10 @@
   --c-stamp: var(--field-product);
   color: var(--c-ink);
 }
+/* What a control that is off is drawn in, edge and words. */
+:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
+  --c-off: color-mix(in srgb, var(--c-ink) 35%, var(--c-paper));
+}
 .on-band {
   --c-ink: var(--unfurl-cream);
   --c-paper: var(--unfurl-ink);

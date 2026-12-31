@@ -28,7 +28,7 @@
 .stamp:active {
   --press: 1;
 }
-.stamp:is(:disabled, [aria-disabled="true"], :has(:disabled)) {
+.stamp:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
   --on: 0;
   --press: 0;
 }
@@ -62,6 +62,16 @@
     translate var(--t1) var(--ease), color var(--t1) var(--ease),
     background-color var(--t1) var(--ease), box-shadow var(--t1) var(--ease);
   transition: var(--stamp-moves);
+}
+/* Off, it is a faint outline with no shadow, like a Pager's arrow at its last page. */
+.stamp:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
+  --d: var(--depth);
+  --ring-shadow: 0px;
+  border-color: var(--c-off);
+  background: var(--c-paper);
+  box-shadow: none;
+  color: var(--c-off);
+  cursor: default;
 }
 /* What the pointer can hit stays put while the control moves, so an edge never flickers
    and a press near a corner still counts. */

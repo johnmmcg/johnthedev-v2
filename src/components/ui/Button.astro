@@ -91,15 +91,9 @@ const Tag = href ? "a" : "button";
     color: var(--unfurl-red);
   }
 
-  /* Off, it has no edge and no shadow. */
+  /* Off, as every stamped control is (stamp.css). */
   .button:is(:disabled, [aria-disabled="true"]) {
-    --d: var(--depth);
-    --ring-shadow: 0px;
-    border-color: transparent;
-    background: color-mix(in srgb, var(--c-ink) 8%, transparent) border-box;
-    box-shadow: none;
-    color: var(--c-mute);
-    cursor: not-allowed;
+    color: var(--c-off);
   }
   .button:is(:disabled, [aria-disabled="true"]) :global([data-node]) {
     background: none;
