@@ -678,4 +678,11 @@ const faces = [
       border-left: 1px solid var(--rule);
     }
   }
+
+  /* On the smallest phone the picture gives the words room, so none is left alone. */
+  @media (max-width: 22rem) {
+    .about li {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+  }
 </style>
