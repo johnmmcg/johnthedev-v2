@@ -276,6 +276,16 @@ export function startZoom(section: HTMLElement) {
     dialog.toggleAttribute("data-tall", scrollHeight > clientHeight + 1);
   }
 
+  /** Brings one that is below the screen up under the bar. Only the dialog scrolls:
+      scrollIntoView would take the page behind it along. */
+  function reach(one: HTMLElement) {
+    const { top, bottom } = one.getBoundingClientRect();
+    if (bottom <= window.innerHeight) return;
+    const { rowGap } = getComputedStyle(one.parentElement!);
+    const bar = big.top.getBoundingClientRect().bottom;
+    dialog.scrollTop = Math.max(0, top - bar - (parseFloat(rowGap) || 0) / 2);
+  }
+
   const open = (i: number) =>
     move("near", () => {
       width = window.innerWidth;
@@ -285,7 +295,7 @@ export function startZoom(section: HTMLElement) {
       place();
       dialog.scrollTop = 0;
       pages.show(i);
-      pages.ones[i].scrollIntoView({ block: "nearest", behavior: "instant" });
+      reach(pages.ones[i]);
       focusName(i);
     });
 
@@ -352,9 +362,10 @@ export function startZoom(section: HTMLElement) {
     if (window.innerWidth !== width) moves[0]?.finish();
     if (dialog.open) place();
   });
-  // A tap on the clock still takes the page to the top. The close-up goes with it.
+  // A tap on the clock still takes the page to the top. The close-up goes with it. Safari
+  // also moves the page a little as a dialog opens on a phone held sideways.
   window.addEventListener("scroll", () => {
-    if (dialog.open && !moves.length) place();
+    if (dialog.open && goal === "near") place();
   });
   // A scroll in here is not a scroll of the page (lib/jump.ts and lib/settle.ts).
   for (const type of [

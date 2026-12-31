@@ -70,7 +70,12 @@ const Name = `h${level + 1}` as "h2" | "h3";
   .wall {
     --line: 3px;
   }
+  /* The way out stays in view where the wall is taller than the screen. */
   .top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--wall);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     gap: 0.75rem;

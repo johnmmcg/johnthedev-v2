@@ -291,6 +291,11 @@ import View from "./View.astro";
   [data-moving] dialog {
     overflow: hidden;
   }
+  /* The wall grows past both sides of the page. Chrome on Android makes room for that by
+     zooming out, and loses its place on the page. */
+  :global(main:has([data-moving])) {
+    overflow-x: clip;
+  }
   /* The bit of page above the wall moves up with it, over the section before. */
   .above {
     display: none;
