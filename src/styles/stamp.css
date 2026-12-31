@@ -88,11 +88,14 @@
 }
 
 .stamp-line {
-  padding-inline: 0.12em;
-  margin-inline: -0.12em;
-  background: linear-gradient(var(--c-stamp), var(--c-stamp)) 0 100% / 100%
-    calc(3px + var(--on) * 100%) no-repeat;
-  box-shadow: 0 2px var(--c-ink);
+  /* The ink line is the bottom 2px. It is painted, not cast as a shadow, because at 150%
+     zoom a shadow left a gray hairline down the left of the words. */
+  padding: 0 0.12em 2px;
+  margin: 0 -0.12em -2px;
+  background:
+    linear-gradient(var(--c-ink) 0 0) 0 100% / 100% 2px no-repeat,
+    linear-gradient(var(--c-stamp) 0 0) 0 calc(100% - 2px) / 100%
+      calc(3px + var(--on) * 100%) no-repeat;
   color: color-mix(
     in srgb,
     var(--on-field) calc(var(--on) * 100%),
