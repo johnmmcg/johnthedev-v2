@@ -69,6 +69,9 @@ const quiet = [
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.25rem;
+    /* Above the button under it on a phone, which would take the links' last 2px. */
+    position: relative;
+    z-index: 1;
   }
   ul a {
     display: inline-flex;

@@ -87,6 +87,16 @@ body {
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.2em;
 }
+/* A heading that is a link has room for a finger around it. */
+:is(h3, h4, h5, h6) > a {
+  position: relative;
+  display: inline-block;
+}
+:is(h3, h4, h5, h6) > a::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - 2.75rem) / 2) 0;
+}
 /* Every link in a sentence: its line gets thicker as you reach for it. A control and a
    link on its own line are stamped instead (stamp.css). */
 @media (hover: hover) {

@@ -532,6 +532,16 @@ const after: Shape[][] = [
     flex: 1 1 11rem;
     min-width: 0;
   }
+  /* Room for a finger, down to the frame, which would cut off any more. */
+  .next a {
+    position: relative;
+  }
+  .next a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.625rem;
+    height: 2.75rem;
+  }
   .reviewers {
     display: flex;
     flex: none;
