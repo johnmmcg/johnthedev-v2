@@ -50,6 +50,66 @@ const sideways = (page: Page) =>
     return scrollX;
   });
 
+/* What someone gets who sets their browser's text to double size, or one and a half. Only
+   Chromium lets a test set it. */
+for (const [width, size] of [
+  [390, 32],
+  [320, 24],
+]) {
+  test(`text at ${size}px wraps to a ${width}px phone`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== "chromium", "needs Chromium's font settings");
+    const settings = await page.context().newCDPSession(page);
+    await settings.send("Page.enable");
+    await settings.send("Page.setFontSizes", {
+      fontSizes: { standard: size, fixed: size },
+    });
+    await page.setViewportSize({ width, height: 800 });
+    for (const address of ["/", "/resume", "/license", "/principles", "/404"]) {
+      await page.goto(address);
+      expect(
+        await page.evaluate(
+          () => getComputedStyle(document.documentElement).fontSize,
+        ),
+      ).toBe(`${size}px`);
+      await seeAll(page);
+      expect.soft(await sideways(page), address).toBe(0);
+    }
+    await page.goto("/");
+    for (const fold of await folds(page).all()) {
+      const opener = await openerOf(fold);
+      await opener.click();
+      await expect(fold).toBeVisible();
+      const name = await fold.getAttribute("id");
+      expect.soft(await sideways(page), `${name} open`).toBe(0);
+    }
+  });
+}
+
+test("on a phone the footer's links are 44px to a fingertip", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  for (const link of await page.locator("footer a").all()) {
+    await link.scrollIntoViewIfNeeded();
+    const tall = await link.evaluate((el) => {
+      const { left, width, top, height } = el.getBoundingClientRect();
+      const [x, y] = [left + width / 2, top + height / 2];
+      const hit = (at: number) => el.contains(document.elementFromPoint(x, at));
+      let [from, to] = [y, y];
+      while (hit(from - 0.5)) from -= 0.5;
+      while (hit(to + 0.5)) to += 0.5;
+      return to - from;
+    });
+    expect
+      .soft(tall, (await link.textContent())!.trim())
+      .toBeGreaterThanOrEqual(43);
+  }
+});
+
 test("every link inside the site leads somewhere", async ({
   page,
   request,

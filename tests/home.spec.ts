@@ -1252,3 +1252,26 @@ test("a name on the wall grows into its name up close, and back", async ({
     }
   }
 });
+
+test("a laptop at 150% zoom shows the whole first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 526 });
+  for (const title of ["dev", "lead", "product"]) {
+    await arriveAt(page, `/?t=${title}`);
+    const first = page.locator("[data-first-screen]");
+    await expect(first.locator("h1")).toBeInViewport({ ratio: 1 });
+    await expect(
+      first.getByText("Technical Lead, Greenlight Rent"),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(first.locator("[data-live] .title")).toBeInViewport({
+      ratio: 1,
+    });
+  }
+});
+
+test("say hi is in the page, and the footer comes after it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("main #hi")).toHaveCount(1);
+  await expect(page.locator("footer #hi")).toHaveCount(0);
+});
