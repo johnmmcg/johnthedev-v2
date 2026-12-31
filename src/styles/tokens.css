@@ -69,6 +69,14 @@
   --t2: 340ms;
   --t3: 600ms;
 }
+/* A phone with large text: the browser's own text size turned up to 24px or 32px. A rem in
+   a media query is that size, so no phone at the usual size is ever this narrow, 320px
+   being 20rem. Every layout for it has this query. */
+@media (max-width: 19.99rem) {
+  :root {
+    --pad: 0.75rem;
+  }
+}
 
 :root[data-theme="dark"] {
   color-scheme: dark;

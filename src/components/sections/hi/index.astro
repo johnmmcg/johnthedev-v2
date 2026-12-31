@@ -241,6 +241,13 @@ const { resume = true } = Astro.props;
     line-height: 1.35;
   }
 
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .mail :global(.address) {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
   @media (min-width: 48rem) {
     .hi {
       grid-template-columns:

@@ -297,4 +297,22 @@ const numbers = [
       min-height: 9.5rem;
     }
   }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    figure {
+      padding: 0.75rem;
+    }
+    .groups {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .numbers {
+      justify-content: start;
+    }
+    .team {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .approved {
+      padding-inline: 0.5rem;
+    }
+  }
 </style>

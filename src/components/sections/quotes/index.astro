@@ -134,6 +134,19 @@ import Deck from "./Deck.astro";
     }
   }
 
+  /* A phone with large text (tokens.css): he stands under the heading, not beside it. */
+  @media (max-width: 19.99rem) {
+    .inside {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .john {
+      grid-area: 2 / 1;
+      justify-self: center;
+      width: 8rem;
+      margin-top: 1rem;
+    }
+  }
+
   /* The section stands in the window under the header, and the bottom edge cuts John where
      it has to. Quotes that need more room, as when one is open, still get it. */
   @media (min-width: 60rem) {

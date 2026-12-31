@@ -91,4 +91,11 @@ const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
       font-size: 1.0625rem;
     }
   }
+  /* A phone with large text (tokens.css): two lines, beside the menu. */
+  @media (max-width: 19.99rem) {
+    .names {
+      line-height: 1.1;
+      white-space: normal;
+    }
+  }
 </style>

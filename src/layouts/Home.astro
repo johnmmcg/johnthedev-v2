@@ -93,6 +93,16 @@ import Base from "./Base.astro";
     font-weight: 650;
     line-height: 1.3;
   }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    /* The words take more lines here, and the drawing keeps its room under them. */
+    main > [data-first-screen].first {
+      height: 45rem;
+    }
+    [data-first-screen] .by .who h1 {
+      font-size: 1.4375rem;
+    }
+  }
   @media (min-width: 60rem) {
     [data-first-screen] .by .who h1 {
       font-size: 2.25rem;

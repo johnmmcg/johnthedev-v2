@@ -115,6 +115,12 @@ import SectionNav from "./SectionNav.astro";
     transform: rotate(180deg);
   }
 
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .bar {
+      padding-right: calc(var(--side) + 2.75rem);
+    }
+  }
   @media (min-width: 73rem) {
     .bar {
       gap: 1.5rem;

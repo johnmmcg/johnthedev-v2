@@ -167,4 +167,28 @@ const { pages, letters, one, controls, class: className } = Astro.props;
     border-color: var(--c-off);
     color: var(--c-off);
   }
+  /* A phone with large text (tokens.css): the arrows are still a finger wide, and the
+     circles share what they leave. */
+  @media (max-width: 19.99rem) {
+    .dots button {
+      min-width: 0;
+    }
+    .dots i {
+      width: min(1rem, 70%);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .dots b {
+      width: min(1.875rem, 90%);
+      height: auto;
+      aspect-ratio: 10 / 13;
+    }
+    .turn {
+      width: max(44px, 2rem);
+      height: max(44px, 2rem);
+    }
+    .turn[data-next] {
+      margin-left: 0.5rem;
+    }
+  }
 </style>

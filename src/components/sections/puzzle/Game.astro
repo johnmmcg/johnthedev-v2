@@ -53,7 +53,7 @@ import TextLink from "../../ui/TextLink.astro";
 <style>
   .game {
     position: relative;
-    min-width: 300px;
+    min-width: min(100%, 300px);
     height: 640px;
     /* The color of the game's own page. */
     background: #f4eee3;
@@ -90,5 +90,11 @@ import TextLink from "../../ui/TextLink.astro";
   }
   [data-live] .still {
     visibility: hidden;
+  }
+  /* A phone with large text (tokens.css), where it reaches both edges of the card. */
+  @media (max-width: 19.99rem) {
+    .still :global(.play) {
+      margin-inline: 0.75rem;
+    }
   }
 </style>

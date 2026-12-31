@@ -78,4 +78,14 @@ import { weeks } from "./weeks";
       gap: 2.25rem;
     }
   }
+  /* A phone with large text (tokens.css): each icon goes over its words. */
+  @media (max-width: 19.99rem) {
+    :global(.weeks.window) {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.75rem;
+    }
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 </style>

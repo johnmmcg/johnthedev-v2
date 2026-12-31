@@ -334,6 +334,36 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     }
   }
 
+  /* A phone with large text (tokens.css): the year goes over the place, and the open stop
+     has him and his bubbles under its words. */
+  @media (max-width: 19.99rem) {
+    .stop {
+      --him: 5.5rem;
+    }
+    h3 button {
+      grid-template-columns: minmax(0, 1fr) 3rem;
+      padding-block: 0.5rem;
+    }
+    .year,
+    .place {
+      grid-column: 1;
+    }
+    .open {
+      padding-right: var(--side);
+    }
+    .about {
+      padding-bottom: calc(var(--him) * 1.4);
+    }
+    .stop:has(.talk) .about {
+      min-height: 0;
+    }
+    .talk.phone {
+      right: calc(var(--side) + var(--him) - 0.5rem);
+      bottom: 0.75rem;
+      width: 4.5rem;
+    }
+  }
+
   @media (min-width: 48rem) {
     .row {
       margin-top: 2rem;

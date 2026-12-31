@@ -148,6 +148,23 @@ const title = "Simplify it";
     display: grid;
   }
 
+  /* A phone with large text (tokens.css): what is on the drawn phone is part of the
+     drawing, so it only grows as far as the display. */
+  @media (max-width: 19.99rem) {
+    .screen {
+      --z: 0.6;
+      zoom: var(--z);
+      width: calc(var(--phone) * 0.5536 / var(--z));
+      height: calc(var(--phone) * 1.1973 / var(--z));
+      margin-top: calc(var(--phone) * 0.0452 / var(--z));
+    }
+  }
+  @media (min-width: 13rem) and (max-width: 19.99rem) {
+    .screen {
+      --z: 0.66;
+    }
+  }
+
   @media (min-width: 60rem) {
     .devices {
       height: calc(var(--phone) * 1.34);

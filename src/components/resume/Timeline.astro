@@ -288,9 +288,32 @@ import Skills from "./Skills.astro";
     color: var(--name, inherit);
   }
 
+  /* A phone with large text (tokens.css) keeps the plain list, because the band would take
+     half of its screen. Everything has the full width. */
+  @media (max-width: 19.99rem) {
+    .stop {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .face {
+      grid-column: 1;
+      width: 5.5rem;
+      margin-bottom: 0.75rem;
+    }
+    header {
+      grid-row: 2;
+    }
+    .titles {
+      grid-auto-flow: row;
+    }
+    .titles li:nth-child(n) {
+      min-height: 0;
+      border-radius: 0.5rem;
+    }
+  }
+
   /* With script, on a screen. The stops give up their own boxes, so every portrait can
      stick for the length of the whole list. Three rows a stop, after the band's row. */
-  @media screen {
+  @media screen and (min-width: 20rem) {
     :global(html[data-js]) .timeline {
       --band: 11.5rem;
       /* timeline.ts sets --small, from 0 at the top of the list to 1 once this much of
@@ -460,7 +483,7 @@ import Skills from "./Skills.astro";
       transform: translateX(-4px);
     }
   }
-  @media (max-width: 47.99rem) {
+  @media (min-width: 20rem) and (max-width: 47.99rem) {
     /* The band right above says all this for the first stop. */
     :global(html[data-js]) .stop:first-child header :is(h2, .role, .scope) {
       position: absolute;

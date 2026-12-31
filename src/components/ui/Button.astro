@@ -64,6 +64,18 @@ const Tag = href ? "a" : "button";
     padding-right: 0.5rem;
   }
 
+  /* A phone with large text (tokens.css) is the one place its words take two lines. */
+  @media (max-width: 19.99rem) {
+    :is(a, button):where(.button) {
+      padding-block: 0.375rem;
+      line-height: 1.15;
+      white-space: normal;
+    }
+    :is(a, button):where(.has-node) {
+      padding-left: 0.75rem;
+    }
+  }
+
   .button {
     --face: var(--c-stamp);
     --reach: var(--c-stamp);

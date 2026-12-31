@@ -201,4 +201,19 @@ const reactions = [
     object-fit: cover;
     object-position: 50% 20%;
   }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .post {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: 0.75rem;
+    }
+    .day {
+      margin-inline: 0.75rem;
+    }
+    .day time {
+      border-radius: 1rem;
+      text-align: center;
+      white-space: normal;
+    }
+  }
 </style>

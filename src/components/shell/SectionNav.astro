@@ -118,6 +118,17 @@ const onChip = (section: SectionInfo) =>
       display: none;
     }
   }
+  /* A phone with large text (tokens.css): a list that scrolls. */
+  @media (max-width: 19.99rem) {
+    .nav {
+      max-height: calc(100svh - var(--bar-h));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
   @media (min-width: 40rem) and (max-width: 72.99rem) {
     ol {
       grid-template-columns: repeat(4, minmax(0, 1fr));

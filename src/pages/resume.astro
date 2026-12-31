@@ -96,6 +96,19 @@ const contact = [
   b {
     font-weight: 750;
   }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .top {
+      flex-wrap: wrap;
+    }
+    h1 {
+      flex: 1;
+    }
+    .top :global([data-pdf]) {
+      order: 1;
+      margin-left: 0;
+    }
+  }
   @media (min-width: 60rem) {
     /* The same larger reading size the homepage sections have. */
     .resume {

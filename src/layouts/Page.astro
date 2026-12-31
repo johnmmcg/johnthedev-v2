@@ -90,4 +90,10 @@ const {
   .page :global(iframe) {
     margin-top: 1rem;
   }
+  /* A phone with large text (tokens.css): the way back stops short of the menu. */
+  @media (max-width: 19.99rem) {
+    .bar {
+      padding-right: calc(var(--side) + 2.75rem);
+    }
+  }
 </style>

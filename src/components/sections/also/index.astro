@@ -410,6 +410,28 @@ const nodes = [..."yyyrybyybybryryb"];
       translate: none;
     }
   }
+  /* A phone with large text (tokens.css): the drawing goes under the words. */
+  @media (max-width: 19.99rem) {
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .art {
+      order: 1;
+      justify-self: center;
+      width: 7.5rem;
+      height: 7.5rem;
+      border-radius: 0;
+    }
+    .words {
+      min-height: 0;
+    }
+    .inside {
+      --card-in: 0.75rem;
+    }
+    .end {
+      flex-wrap: wrap;
+    }
+  }
   @media (min-width: 48rem) {
     also-cards {
       --gap: 1.25rem;

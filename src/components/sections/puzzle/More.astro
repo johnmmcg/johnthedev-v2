@@ -93,4 +93,16 @@ import { links } from "../../../data/site";
       width: 23.5rem;
     }
   }
+  /* A phone with large text (tokens.css): the game needs the whole width of the card. */
+  @media (max-width: 19.99rem) {
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .game {
+      width: auto;
+      margin-inline: calc(-1 * var(--card-in));
+      border-inline: 0;
+      border-radius: 0;
+    }
+  }
 </style>
