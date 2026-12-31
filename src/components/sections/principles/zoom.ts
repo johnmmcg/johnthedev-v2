@@ -3,7 +3,8 @@
    There is one camera move. The wall, the doorway and the "My principles" link are the
    real ones on the homepage, and they move as the camera would see them. The letters are
    the big ones of the close-up from the first frame, starting at the size and place of the
-   small ones, so a letter is never drawn twice and nothing shows through it. At the end
+   small ones, so a letter is never drawn twice and nothing shows through it. Its name does
+   the same, from the name on the homepage's wall. At the end
    the close-up's own wall, which looks the same, takes over.
 
    Every piece of a move has the same length on the clock (a delay, the motion, a rest), so
@@ -52,6 +53,7 @@ export function startZoom(section: HTMLElement) {
   ];
   const dialog = find("[data-zoomed]") as HTMLDialogElement;
   const frames = all("[data-frame]");
+  const names = all("[data-word]");
   const small = {
     wall: find("[data-wall]"),
     top: find("[data-top]"),
@@ -63,6 +65,8 @@ export function startZoom(section: HTMLElement) {
     pager: find("dialog [data-turner]"),
     prints: all("dialog [data-print]"),
     words: all("dialog [data-words]"),
+    names: all("dialog [data-name-of]"),
+    lines: all("dialog [data-lines]"),
   };
   const pages = startPages(find("dialog [data-close-up]"));
 
@@ -128,6 +132,20 @@ export function startZoom(section: HTMLElement) {
     add(small.top, { transform: STAY }, { transform: onto(top, seen(top)) });
     fade(small.top);
 
+    // The details fill in after the move.
+    const lower = "translateY(0.875rem)";
+    function fill(el: Element, start: number, transform = lower) {
+      add(
+        el,
+        { opacity: 0, transform },
+        { opacity: 1, transform: "none" },
+        {
+          in: { start, length: 380, easing: FILL },
+          out: { start: 0, length: 160 },
+        },
+      );
+    }
+
     big.prints.forEach((print, i) => {
       const box = prints[i];
       // Beside the one you picked, in both places: it stays beside it. A letter that hangs
@@ -149,8 +167,17 @@ export function startZoom(section: HTMLElement) {
           },
           { transform: STAY, ...edge(print) },
         );
+        // Its name too, and then the lines under it.
+        const name = big.names[i];
+        add(
+          name,
+          { transform: onto(boxOf(name), boxOf(names[i])) },
+          { transform: STAY },
+        );
+        fill(big.lines[i], 430 + i * 50);
         return;
       }
+      fill(big.words[i], 430 + i * 50);
       const away = seen(letters[i]);
       if (letters[i].x > from.x + 1) away.x = Math.max(away.x, innerWidth + 16);
       else if (letters[i].x < from.x - 1) away.x = Math.min(away.x, -away.w);
@@ -170,20 +197,6 @@ export function startZoom(section: HTMLElement) {
       if (box.w) fill(print, 480);
     });
 
-    // Then the details fill in.
-    const lower = "translateY(0.875rem)";
-    function fill(el: Element, start: number, transform = lower) {
-      add(
-        el,
-        { opacity: 0, transform },
-        { opacity: 1, transform: "none" },
-        {
-          in: { start, length: 380, easing: FILL },
-          out: { start: 0, length: 160 },
-        },
-      );
-    }
-    big.words.forEach((words, i) => fill(words, 430 + i * 50));
     fill(big.top, 430, "none");
     fill(big.pager, 430);
 

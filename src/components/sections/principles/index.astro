@@ -33,15 +33,18 @@ import View from "./View.astro";
       aria-label="My principles, one by one"
       data-frames
     >
-      {principles.map(({ id, title, field }) => (
+      {principles.map(({ id, title, field }, i) => (
         <a
           class="frame"
           href={`/principles#${id}`}
-          aria-label={title}
+          style={`--i: ${i}; --c: ${i % 2}; --r: ${Math.floor(i / 2)}`}
           data-frame
           data-zoom={id}
         >
           <Print letter={title[0]} field={field} />
+          <span class="word" data-word>
+            {title}
+          </span>
         </a>
       ))}
     </div>
@@ -110,12 +113,21 @@ import View from "./View.astro";
     padding-block: 1.75rem 1.25rem;
   }
   .frames {
+    --gap: 0.75rem;
+    --list: 0.75rem;
+    --row: 1.3em;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: var(--gap);
     align-self: start;
+    font-size: var(--text-0);
+    /* Room for the four names under the frames, clear of the baseboard. */
+    padding-bottom: calc(
+      var(--list) + 4 * var(--row) + var(--ledge) + 0.625rem
+    );
   }
   .frame {
+    position: relative;
     display: block;
     text-decoration: none;
     transition: scale var(--t2) var(--ease);
@@ -138,6 +150,23 @@ import View from "./View.astro";
   }
   [data-waiting] .frame:nth-child(3) :global(.print) {
     rotate: 5deg;
+  }
+  /* Each value's name, set like its name up close, which is what it grows into (zoom.ts).
+     The frames are too narrow for a name on a phone, so there the four are a list under
+     them, each one still part of its own link. */
+  .word {
+    position: absolute;
+    top: calc(
+      (2 - var(--r)) * 100% + (1 - var(--r)) * var(--gap) + var(--list) +
+        var(--i) * var(--row)
+    );
+    left: calc(var(--c) * (-100% - var(--gap)));
+    width: max-content;
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    color: var(--on-field);
   }
 
   .door {
@@ -222,9 +251,15 @@ import View from "./View.astro";
     .frames {
       grid-area: 2 / 1;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
+      --gap: 1rem;
       max-width: calc(var(--m) * 3.4);
       margin-top: calc(var(--m) * 0.22);
+      padding-bottom: 0;
+      font-size: clamp(1rem, var(--m) * 0.085, 1.375rem);
+    }
+    .word {
+      top: calc(100% + 0.625rem);
+      left: 0;
     }
     .door {
       grid-area: 1 / 2 / 3;
@@ -236,7 +271,7 @@ import View from "./View.astro";
       column-gap: 3.5rem;
     }
     .frames {
-      gap: 1.5rem;
+      --gap: 1.5rem;
     }
   }
 

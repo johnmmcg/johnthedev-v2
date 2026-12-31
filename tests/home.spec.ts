@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { run } from "../src/data/ai";
+import { principles } from "../src/data/principles";
 import { titleIds, titleNames, type TitleId } from "../src/data/site";
 import { arriveAt, expect, folds, openerOf, seeAll, test } from "./site";
 
@@ -1143,5 +1144,111 @@ test.describe("the HOME wall on a phone", () => {
         await expect(wall.locator("[data-leave]")).toBeInViewport({ ratio: 1 });
       });
     });
+  }
+});
+
+test("each frame on the wall has its value's name, on one line and clear of the rest", async ({
+  page,
+}) => {
+  const wall = page.locator("#principles");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await arriveAt(page, "/#principles");
+    const door = (await wall.locator("[data-door]").boundingBox())!;
+    const boxes = [];
+    for (const [i, { title }] of principles.entries()) {
+      const frame = wall.locator("[data-frame]").nth(i);
+      await expect(frame).toHaveAccessibleName(title);
+      const word = frame.locator("[data-word]");
+      await expect(word).toHaveText(title);
+      await expect(word).toBeInViewport({ ratio: 1 });
+      const size = await word.evaluate((el) =>
+        parseFloat(getComputedStyle(el).fontSize),
+      );
+      expect(size, `${title} at ${width}`).toBeGreaterThanOrEqual(15);
+      const box = (await word.boundingBox())!;
+      expect(box.height, `${title} on one line`).toBeLessThan(size * 1.5);
+      expect(box.x + box.width, `${title} clear of the doorway`).toBeLessThan(
+        door.x - 8,
+      );
+      boxes.push(box);
+    }
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) {
+        const apart =
+          a.x + a.width + 8 <= b.x ||
+          b.x + b.width + 8 <= a.x ||
+          a.y + a.height <= b.y ||
+          b.y + b.height <= a.y;
+        expect(apart, `names apart at ${width}`).toBe(true);
+      }
+    }
+  }
+});
+
+test("a name on the wall grows into its name up close, and back", async ({
+  page,
+}) => {
+  const wall = page.locator("#principles");
+  const dialog = wall.locator("dialog");
+  const place = async (el: Locator) => {
+    const { x, y, width, height } = (await el.boundingBox())!;
+    return [x, y, width, height];
+  };
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await arriveAt(page, "/#principles");
+    for (const [i, { id, title }] of principles.entries()) {
+      const frame = wall.locator("[data-frame]").nth(i);
+      const small = frame.locator("[data-word]");
+      const big = dialog.getByRole("heading", { name: title });
+      const from = await place(small);
+      // Hold the move at its first moment, however slow the machine.
+      await page.evaluate(() => {
+        const animate = Element.prototype.animate;
+        const held: Animation[] = [];
+        Object.assign(window, { held, animate });
+        Element.prototype.animate = function (...args) {
+          const animation = animate.apply(this, args);
+          animation.pause();
+          held.push(animation);
+          return animation;
+        };
+      });
+      await frame.click();
+      await expect(wall).toHaveAttribute("data-moving", "");
+      // One name is drawn, where the small one was.
+      await expect(small).toBeHidden();
+      const start = await place(big);
+      for (const [at, value] of from.entries()) {
+        expect(start[at], `${title} at ${width}`).toBeCloseTo(value, 0);
+      }
+      await page.evaluate(() => {
+        const { held, animate } = window as unknown as {
+          held: Animation[];
+          animate: typeof Element.prototype.animate;
+        };
+        Element.prototype.animate = animate;
+        for (const animation of held) animation.play();
+      });
+      await expect(wall).not.toHaveAttribute("data-moving");
+      await expect(page).toHaveURL(`/principles#${id}`);
+      await expect(big).toBeInViewport({ ratio: 1 });
+      await expect(big).toBeFocused();
+
+      await page.goBack();
+      await expect(dialog).toBeHidden();
+      await expect(wall).not.toHaveAttribute("data-moving");
+      await expect(small).toBeVisible();
+      await expect(frame).toBeFocused();
+    }
   }
 });
