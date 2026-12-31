@@ -39,10 +39,12 @@ function goal(el: Element) {
   return Math.max(0, Math.min(top, max));
 }
 
-/** It is on the page less than half a screen from here. */
-const beside = (el: Element) =>
-  el.getBoundingClientRect().height > 0 &&
-  Math.abs(goal(el) - window.scrollY) < window.innerHeight / 2;
+/** They are less than half a screen apart on the page, wherever it is scrolled to. */
+const beside = (link: Element, el: Element) => {
+  const { top, height } = el.getBoundingClientRect();
+  const apart = Math.abs(top - link.getBoundingClientRect().top);
+  return height > 0 && apart < window.innerHeight / 2;
+};
 
 const place = (top: number) => window.scrollTo({ top, behavior: "instant" });
 
@@ -192,7 +194,7 @@ export function startJumps(first: HTMLElement) {
     if (!el) return;
     const link = linkOf(event)!;
     const back = wayBackTo(link);
-    const near = beside(el);
+    const near = beside(link, el);
     if (!goTo(el.id, link.hasAttribute("data-opens"))) return;
     event.preventDefault();
     // A link in the middle of something offers the way back to it. The first screen's links

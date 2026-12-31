@@ -1319,10 +1319,20 @@ test("the repeats can still go one at a time", async ({ page }) => {
 test("a link above the real run opens what John turned down", async ({
   page,
 }) => {
-  await arriveAt(page, "/#ai-more");
-  await page.getByRole("link", { name: "three things I turned down" }).click();
-  await expect(page.locator("#turned-down")).toBeVisible();
-  await expect(page.locator("#turned-down")).toBeInViewport();
-  // It's right below, so nothing offers the way back over the demo's button.
-  await expect(page.locator("[data-way-back]")).toBeHidden();
+  // Wherever the link is on the screen.
+  for (const block of ["start", "center", "end"] as const) {
+    await arriveAt(page, "/#ai-more");
+    const link = page.getByRole("link", { name: "three things I turned down" });
+    await link.evaluate(
+      (el, block) => el.scrollIntoView({ block, behavior: "instant" }),
+      block,
+    );
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#turned-down$/);
+    await expect(page.locator("#turned-down")).toBeInViewport();
+    // It's right below, so nothing offers the way back over the demo's button.
+    await page.waitForTimeout(1000);
+    await expect(page.locator("[data-way-back]")).toBeHidden();
+  }
 });

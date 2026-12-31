@@ -1,5 +1,4 @@
 ---
-import plant from "../../../assets/drawings/title/lead-plant.webp";
 import desk from "../../../assets/drawings/principles/desk.webp";
 import { principles } from "../../../data/principles";
 import Drawing from "../../ui/Drawing.astro";
@@ -8,10 +7,11 @@ import Section from "../../ui/Section.astro";
 import Steam from "../../ui/Steam.astro";
 import TextLink from "../../ui/TextLink.astro";
 import CloseUp from "./CloseUp.astro";
+import SideTable from "./SideTable.astro";
 import View from "./View.astro";
 
 /* HOME on a wall, one framed letter per principle, and John at work through the doorway.
-   A phone has no room for the doorway: there it is a window and a plant on a side table.
+   A phone has no room for the doorway: there it is a plant on a side table.
    Every link here goes to /principles. With script it zooms into the wall instead
    (zoom.ts), and the address is the same. */
 ---
@@ -66,23 +66,7 @@ import View from "./View.astro";
             size={1.7}
           />
         </span>
-        <span class="table">
-          <Drawing
-            src={plant}
-            alt="A leafy plant in a pink pot, trailing over a side table with books on its shelf."
-            sizes="104px"
-            widths={[110, 220, 330]}
-          />
-          <svg viewBox="0 0 100 104" aria-hidden="true">
-            <path class="wood" d="M13 8h6v95h-6zM81 8h6v95h-6z"></path>
-            <path class="a" d="M25 46h10v29H25z"></path>
-            <path class="b" d="M35 40h8v35h-8z"></path>
-            <path class="c" d="M43 49h11v26H43z"></path>
-            <path class="d" d="m56.5 46.5 8-2.500 8.500 28.500-8 2.500z"></path>
-            <path class="wood" d="M13 75h74v6H13z"></path>
-            <path class="wood" d="M4 2h92v8H4z"></path>
-          </svg>
-        </span>
+        <SideTable />
       </div>
     </div>
   </div>
@@ -183,43 +167,6 @@ import View from "./View.astro";
     position: relative;
     height: 100%;
   }
-  .table {
-    position: absolute;
-    inset: auto 0 0;
-  }
-  /* The pot stands on the table, and the leaves hang over its edge. */
-  .table :global(picture) {
-    position: relative;
-    z-index: 1;
-    display: block;
-    margin-bottom: -9%;
-  }
-  .table :global(img) {
-    width: 100%;
-  }
-  .table svg {
-    width: 100%;
-  }
-  .table path {
-    stroke: var(--on-field);
-    stroke-width: 2;
-    stroke-linejoin: round;
-  }
-  .wood {
-    fill: var(--wood);
-  }
-  .a {
-    fill: var(--field-dev);
-  }
-  .b {
-    fill: var(--on-field-paper);
-  }
-  .c {
-    fill: var(--field-lead);
-  }
-  .d {
-    fill: var(--field-product);
-  }
   .john {
     display: none;
     position: absolute;
@@ -231,34 +178,7 @@ import View from "./View.astro";
     width: 100%;
   }
   .window {
-    --mat: 0.25rem;
-    position: absolute;
-    inset: 0 0 auto;
-    aspect-ratio: 5 / 6;
-    padding: var(--mat);
-    border: 2.5px solid var(--on-field);
-    background: var(--unfurl-cream);
-  }
-  /* The bar between the panes, and the sill. */
-  .window::before,
-  .window::after {
-    content: "";
-    position: absolute;
-    border: solid var(--on-field);
-    background: var(--unfurl-cream);
-  }
-  .window::before {
-    inset-block: var(--mat);
-    left: 50%;
-    width: 0.4375rem;
-    border-width: 0 2px;
-    translate: -50%;
-  }
-  .window::after {
-    inset-inline: -5%;
-    top: 100%;
-    height: 0.5rem;
-    border-width: 2.5px;
+    display: none;
   }
 
   /* A phone with its text doubled: the frames need all of it. */
@@ -298,25 +218,46 @@ import View from "./View.astro";
         var(--field-dev) 0
       );
     }
-    .table {
+    .next-room :global(.table) {
       display: none;
     }
     .john {
       display: block;
     }
     .window {
-      --mat: calc(var(--m) * 0.03);
-      inset: 8% 10% auto;
+      display: block;
+      position: absolute;
+      top: 8%;
+      left: 10%;
+      width: 80%;
       aspect-ratio: 900 / 660;
+      padding: calc(var(--m) * 0.03);
+      border: 2.5px solid var(--on-field);
+      background: var(--unfurl-cream);
+    }
+    /* The bar between the panes, and the sill. */
+    .window::before,
+    .window::after {
+      content: "";
+      position: absolute;
+      border: solid var(--on-field);
+      background: var(--unfurl-cream);
     }
     .window::before {
+      inset-block: calc(var(--m) * 0.03);
       left: 28%;
       width: max(0.4375rem, var(--m) * 0.04);
+      border-width: 0 2px;
+      translate: -50%;
     }
     .window::after {
+      inset-inline: -5%;
+      top: 100%;
       height: calc(var(--m) * 0.045);
+      border-width: 2.5px;
     }
   }
+
   @media (min-width: 48rem) {
     .room {
       --m: clamp(10rem, 21vw, 17.5rem);

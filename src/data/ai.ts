@@ -146,6 +146,7 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
       },
       {
         name: "figjam-review",
+        open: true,
         does: "Puts screenshots from local and staging on a FigJam board, reads the designer's comments where they're pinned, makes the changes, and shoots the screens again.",
         seen: {
           text: "Check out a <span>/figjam-review</span> example",
