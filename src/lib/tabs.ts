@@ -33,7 +33,7 @@ export function startTabs(root: HTMLElement, onPick?: () => void) {
     );
   };
   root.addEventListener("reveal", (event) => reveal(event.target as Element));
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = location.hash.slice(1);
   if (id) reveal(document.getElementById(id));
 
   tabs.forEach((tab, i) => {

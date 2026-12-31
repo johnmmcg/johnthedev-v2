@@ -212,6 +212,11 @@ test("the search takes any words, in any order, without accents", async ({
     ["murang'a", (c) => c.region === "Murang’a"],
     ["finca soledad", (c) => c.farm === "Finca Soledad"],
     ["sl-34", (c) => c.variety.includes("SL34")],
+    ["kenyan", (c) => c.country === "Kenya"],
+    [
+      "colombian washed",
+      (c) => c.country === "Colombia" && c.process === "Washed",
+    ],
     ["geisha honduras", (c) => c.country === "Honduras"],
     ["violet", (c) => c.notes.includes("Violet")],
     ["thankfully", (c) => c.roaster.name.startsWith("Thankfully")],
@@ -445,3 +450,47 @@ for (const theme of ["light", "dark"]) {
     });
   });
 }
+
+test("with the browser's storage blocked, the globe and the index still switch", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    for (const name of ["localStorage", "sessionStorage"])
+      Object.defineProperty(window, name, {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
+  });
+  await page.goto("/coffee");
+  const globe = page.locator("[data-view='globe']");
+  const index = page.locator("[data-view='index']");
+  await expect(globe).toBeVisible();
+  await expect(index).toBeHidden();
+  await page.getByRole("button", { name: "Index" }).click();
+  await expect(index).toBeVisible();
+  await expect(globe).toBeHidden();
+});
+
+test("on a phone a tap on the mark at either end of the dial goes to that coffee", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await page.goto("/coffee");
+  const dial = page.locator("[data-globe] input");
+  const marks = page.locator(".ticks i");
+  const last = (await marks.count()) - 1;
+  for (const at of [0, last]) {
+    await dial.fill("10");
+    const { x, y, width, height } = (await marks.nth(at).boundingBox())!;
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await expect(dial).toHaveValue(String(at));
+  }
+  await page.close();
+});

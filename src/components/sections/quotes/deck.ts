@@ -75,7 +75,7 @@ class QuoteDeck extends HTMLElement {
     this.querySelectorAll<HTMLElement>("[data-open]").forEach((button) => {
       const quote = button.closest<HTMLElement>("[data-quote]")!;
       const words = quote.querySelector<HTMLElement>("[data-words]")!;
-      button.addEventListener("click", () => {
+      button.addEventListener("click", (event) => {
         if (swiped) return;
         const open = !quote.hasAttribute("data-full");
         const from = words.offsetHeight;
@@ -85,6 +85,11 @@ class QuoteDeck extends HTMLElement {
             { height: [`${from}px`, `${words.offsetHeight}px`] },
             { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
           );
+        // From the keyboard, the button has to stay where you can see it's in focus.
+        if (!event.detail)
+          Promise.allSettled(
+            words.getAnimations().map((move) => move.finished),
+          ).then(() => button.scrollIntoView({ block: "nearest" }));
         if (open) document.dispatchEvent(new Event("quote:change"));
       });
     });

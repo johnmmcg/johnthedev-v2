@@ -8,7 +8,9 @@ const { roaster, name } = Astro.props.coffee;
 ---
 
 <p>
-  Roasted by <a href={roaster.url}>{roaster.name}</a> in {roaster.location}.{" "}
+  Roasted by{" "}
+  {roaster.url ? <a href={roaster.url}>{roaster.name}</a> : roaster.name} in{" "}
+  {roaster.location}.{" "}
   {name && (
     <span>
       On the bag: <strong>{name}</strong>.

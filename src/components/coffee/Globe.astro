@@ -228,6 +228,9 @@ const steps = [
     scale.setPointerCapture(event.pointerId);
     follow(event);
   });
+  /* A phone gives a tap to the nearest thing that listens for a click. Without this, a tap on
+     the mark at either end pressed the arrow beside it. */
+  scale.addEventListener("click", () => {});
   scale.addEventListener("pointermove", (event) => {
     if (scale.hasPointerCapture(event.pointerId)) follow(event);
   });

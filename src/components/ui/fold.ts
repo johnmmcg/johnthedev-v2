@@ -71,7 +71,7 @@ export function openFor(root: HTMLElement, open: (target: Element) => void) {
     if (event.target === section && (event as CustomEvent).detail.open)
       open(section);
   });
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = location.hash.slice(1);
   const target = id && document.getElementById(id);
   if (!target || !(root.contains(target) || target === section)) return;
   open(target);

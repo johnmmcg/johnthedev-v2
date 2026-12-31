@@ -494,6 +494,14 @@ const faces = [
     box-shadow: none;
     color: var(--on-field);
   }
+  /* High contrast mode paints over the fill. */
+  @media (forced-colors: active) {
+    .answers .pick {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 
   .shots,
   .ideas {

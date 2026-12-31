@@ -9,6 +9,7 @@
    link you came from, the button shows there too. */
 
 import { headingFor } from "./sections";
+import { drop, keep, kept } from "./session";
 
 interface Way {
   go: () => void;
@@ -142,7 +143,9 @@ function remember(event: MouseEvent) {
   const link = (event.target as Element).closest<HTMLAnchorElement>(
     "main a[href]",
   );
-  if (!link || link.download || link.origin !== location.origin) return;
+  if (!link || link.origin !== location.origin) return;
+  /* A download or a new tab leaves this page where it is. */
+  if (link.download || link.target) return;
   if (link.pathname === location.pathname) return;
   const inside: string[] = [];
   for (let el = link.parentElement; el; el = el.parentElement)
@@ -155,17 +158,16 @@ function remember(event: MouseEvent) {
     top: link.getBoundingClientRect().top,
     inside,
   };
-  sessionStorage.setItem(KEY, JSON.stringify(left));
+  keep(KEY, JSON.stringify(left));
 }
 
-const lastLeft = () =>
-  JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Left | null;
+const lastLeft = () => JSON.parse(kept(KEY) ?? "null") as Left | null;
 
 /** The link you left this page by, now that you're back on it. */
 function leftHere() {
   const left = lastLeft();
   if (left?.from !== location.pathname) return;
-  sessionStorage.removeItem(KEY);
+  drop(KEY);
   return left;
 }
 

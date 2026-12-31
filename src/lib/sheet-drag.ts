@@ -11,6 +11,7 @@ const SPEED_MS = 100;
 /* A finger that moves less than this is a press. */
 const SLOP_PX = 8;
 const SLIDE_MS = 240;
+const FADE_MS = 180;
 
 const phone = window.matchMedia("(max-width: 39.99rem)");
 
@@ -30,7 +31,8 @@ export function keepScroll(sheet: HTMLDialogElement) {
   }
 }
 
-/** Gives back `leave`, which closes the sheet: down off the screen on a phone. */
+/** Gives back `leave`, which closes the sheet: down off the screen on a phone, and with a
+    fade anywhere else. */
 export function startSheetDrag(sheet: HTMLDialogElement, panel: HTMLElement) {
   let down: PointerEvent | null = null;
   let dragging = false;
@@ -44,16 +46,15 @@ export function startSheetDrag(sheet: HTMLDialogElement, panel: HTMLElement) {
     panel.style.translate = y ? `0 ${y}px` : "";
     sheet.style.setProperty("--veil", String(1 - y / panel.offsetHeight));
   }
-  function slide(to: number) {
-    const from = low;
+  function move(ms: number, to: (part: number) => void) {
     const start = performance.now();
     sliding = true;
     return new Promise<void>((done) => {
       const step = (now: number) => {
         const part = reducedMotion()
           ? 1
-          : Math.min(1, Math.max(0, (now - start) / SLIDE_MS));
-        place(from + (to - from) * (1 - (1 - part) ** 3));
+          : Math.min(1, Math.max(0, (now - start) / ms));
+        to(1 - (1 - part) ** 3);
         if (part < 1 && sheet.open) return requestAnimationFrame(step);
         sliding = false;
         done();
@@ -61,11 +62,26 @@ export function startSheetDrag(sheet: HTMLDialogElement, panel: HTMLElement) {
       requestAnimationFrame(step);
     });
   }
+  function slide(to: number) {
+    const from = low;
+    return move(SLIDE_MS, (part) => place(from + (to - from) * part));
+  }
+  const fade = () =>
+    move(FADE_MS, (part) => {
+      sheet.style.opacity = String(1 - part);
+      sheet.style.setProperty("--veil", String(1 - part));
+    });
   async function leave() {
     if (sliding) return;
-    if (phone.matches) await slide(panel.offsetHeight);
+    await (phone.matches ? slide(panel.offsetHeight) : fade());
     sheet.close();
   }
+  // Escape leaves the same way. A second press closes it at once.
+  sheet.addEventListener("cancel", (event) => {
+    if (sliding || event.target !== sheet) return;
+    event.preventDefault();
+    void leave();
+  });
 
   const measure = () =>
     sheet.toggleAttribute("data-tall", panel.offsetHeight > sheet.clientHeight);
@@ -118,6 +134,7 @@ export function startSheetDrag(sheet: HTMLDialogElement, panel: HTMLElement) {
     dragging = false;
     low = 0;
     panel.style.translate = "";
+    sheet.style.opacity = "";
     sheet.style.removeProperty("--veil");
   });
   return leave;

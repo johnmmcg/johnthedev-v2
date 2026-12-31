@@ -131,6 +131,39 @@ function wayBackTo(link: HTMLAnchorElement) {
   };
 }
 
+/* The browser's Back returns to the same distance down the page. When the jump opened
+   something further up, that is the wrong place now, so the link goes back to its own. */
+const BACK_MS = 300;
+const left = new Map<number, { link: Element; top: number }>();
+
+function leave(link: Element) {
+  const key = left.size + 1;
+  left.set(key, { link, top: link.getBoundingClientRect().top });
+  history.replaceState({ ...history.state, left: key }, "");
+}
+
+function backToLink({ state }: PopStateEvent) {
+  const from = left.get(state?.left);
+  if (!from) return;
+  stop();
+  // Only for this one time: after it the browser's own place is right.
+  history.replaceState({ ...state, left: undefined }, "");
+  // Safari scrolls to its own place after this runs, so the link is held for a moment.
+  const until = performance.now() + BACK_MS;
+  let frame = 0;
+  const hold = () => {
+    const { top, height } = from.link.getBoundingClientRect();
+    if (height && Math.abs(top - from.top) >= 1)
+      place(window.scrollY + top - from.top);
+    if (performance.now() < until) frame = requestAnimationFrame(hold);
+  };
+  stop = () => {
+    stop = () => {};
+    cancelAnimationFrame(frame);
+  };
+  hold();
+}
+
 function loadPictures(el: Element) {
   const [first] = stops[stopOf(el)] ?? [];
   for (const image of first?.querySelectorAll("img") ?? []) {
@@ -183,7 +216,7 @@ export function startJumps(first: HTMLElement) {
     const link = linkOf(event);
     if (!link || link.pathname !== location.pathname) return null;
     if (link.origin !== location.origin) return null;
-    return document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    return document.getElementById(link.hash.slice(1));
   };
 
   document.addEventListener("click", (event) => {
@@ -195,6 +228,7 @@ export function startJumps(first: HTMLElement) {
     const link = linkOf(event)!;
     const back = wayBackTo(link);
     const near = beside(link, el);
+    leave(link);
     if (!goTo(el.id, link.hasAttribute("data-opens"))) return;
     event.preventDefault();
     // A link in the middle of something offers the way back to it. The first screen's links
@@ -222,6 +256,8 @@ export function startJumps(first: HTMLElement) {
       { passive: true },
     );
   }
+
+  window.addEventListener("popstate", backToLink);
 
   // A scroll of your own always wins.
   for (const type of ["wheel", "touchstart", "keydown"] as const) {

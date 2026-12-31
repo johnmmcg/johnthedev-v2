@@ -25,6 +25,7 @@ export const details: Detail[] = [
   { name: "Card", value: "Not added", then: "Added" },
 ];
 
+/* \u2060 keeps "move-in" on one line. */
 /* The line under the picture, by step. The numbers are how many repeats are left. */
 export const says = {
   4: "Four questions are asked twice. Drop them all, or tap one at a time.",
@@ -33,7 +34,7 @@ export const says = {
   1: "One question is still asked twice.",
   0: "Each question is asked once. The property manager already has most of the answers.",
   check:
-    "Now the renter just checks the details. The move-in date is wrong, so fix it.",
+    "Now the renter just checks the details. The move-\u2060in date is wrong, so fix it.",
   card: "Everything is right. The card is the only thing left to ask for.",
   enrolled: "Enrolled in one step instead of five.",
 };

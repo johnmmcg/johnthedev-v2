@@ -187,6 +187,16 @@ for (const { org, shortOrg = org } of oldest) {
     text-align: right;
   }
 
+  /* High contrast mode paints the lines and dots the page's color. */
+  @media (forced-colors: active) {
+    .line::before,
+    .line span {
+      forced-color-adjust: none;
+      background: CanvasText;
+      box-shadow: none;
+    }
+  }
+
   /* A phone with large text (tokens.css): the words get the whole width. */
   @media (max-width: 19.99rem) {
     .year {

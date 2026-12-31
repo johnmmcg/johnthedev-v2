@@ -99,3 +99,20 @@ test("it prints on exactly two pages", async ({
   const sheets = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);
   expect(sheets).toHaveLength(2);
 });
+
+test("printed from dark mode, it is still dark ink on white", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/resume");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ media: "print" });
+  const ink = await page
+    .locator(".timeline")
+    .evaluate((el) => getComputedStyle(el).color);
+  const paper = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundColor,
+  );
+  expect(ink).toBe("rgb(0, 0, 0)");
+  expect(paper).toBe("rgb(255, 255, 255)");
+});

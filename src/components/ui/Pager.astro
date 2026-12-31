@@ -135,6 +135,15 @@ const { pages, letters, one, controls, class: className } = Astro.props;
   .dots [aria-current] b {
     background: var(--print);
   }
+  /* High contrast mode paints over the fill. */
+  @media (forced-colors: active) {
+    .dots [aria-current] :is(i, b) {
+      forced-color-adjust: none;
+      background: Highlight;
+      box-shadow: none;
+      color: HighlightText;
+    }
+  }
   .turn {
     /* On top, where the last circle's room would reach it. */
     position: relative;

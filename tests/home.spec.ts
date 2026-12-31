@@ -1342,3 +1342,65 @@ test("a link above the real run opens what John turned down", async ({
     await expect(page.locator("[data-way-back]")).toBeHidden();
   }
 });
+
+test("an address ending in something that isn't a place leaves the tabs working", async ({
+  page,
+}) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.goto("/#%");
+  await page.locator("button[aria-controls='dev-more']").click();
+  const tabs = page
+    .getByRole("tablist", { name: "Under the hood" })
+    .getByRole("tab");
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  expect(errors).toEqual([]);
+});
+
+test("a quote opened from the keyboard keeps its button on a short screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  await page.goto("/");
+  const button = page.locator("[data-quote] [data-open]").first();
+  await button.evaluate((el) => el.scrollIntoView({ block: "end" }));
+  await button.press("Enter");
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(button).toBeInViewport({ ratio: 1 });
+});
+
+test("the browser's Back returns to a link that opened something above it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await arriveAt(page, "/#puzzle-more");
+  const link = page.locator("#puzzle-more").getByRole("link", {
+    name: "How I built it",
+  });
+  await link.scrollIntoViewIfNeeded();
+  const top = () => link.evaluate((el) => el.getBoundingClientRect().top);
+  for (let i = 0; i < 2; i++) {
+    await page.waitForTimeout(700);
+    const was = await top();
+    await link.click();
+    await expect(page.locator("#dev-more")).toBeVisible();
+    await expect(link).not.toBeInViewport();
+    await page.waitForTimeout(1200);
+    await page.goBack();
+    await page.waitForTimeout(500);
+    expect(Math.abs((await top()) - was)).toBeLessThan(3);
+  }
+
+  // A scroll of your own after that is kept by the next Back and Forward.
+  await page.evaluate(() =>
+    window.scrollBy({ top: -500, behavior: "instant" }),
+  );
+  await page.waitForTimeout(300);
+  const own = await top();
+  await page.goForward();
+  await page.waitForTimeout(500);
+  await page.goBack();
+  await page.waitForTimeout(500);
+  expect(Math.abs((await top()) - own)).toBeLessThan(3);
+});

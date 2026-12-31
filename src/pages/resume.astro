@@ -10,12 +10,12 @@ import "../styles/resume-print.css";
 
 /* On paper it opens with a name and how to reach him instead. */
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
-const contact = [
-  "Denver, CO (remote)",
-  email,
-  bare(String(Astro.site)),
-  bare(links.linkedin),
-  bare(links.github),
+const contact: [string, string?][] = [
+  ["Denver, CO (remote)"],
+  [email, `mailto:${email}`],
+  [bare(String(Astro.site)), String(Astro.site)],
+  [bare(links.linkedin), links.linkedin],
+  [bare(links.github), links.github],
 ];
 ---
 
@@ -31,7 +31,14 @@ const contact = [
       <p>
         <b>John McGuinness</b>
       </p>
-      <p>{contact.join("  |  ")}</p>
+      <p>
+        {contact.map(([words, href], i) => (
+          <Fragment>
+            {i > 0 && " | "}
+            {href ? <a href={href}>{words}</a> : words}
+          </Fragment>
+        ))}
+      </p>
     </div>
     <div class="screen-head">
       <div class="top">
@@ -115,7 +122,7 @@ const contact = [
       margin-left: 0;
     }
   }
-  @media (min-width: 60rem) {
+  @media screen and (min-width: 60rem) {
     /* The same larger reading size the homepage sections have. */
     .resume {
       --text-0: 1rem;

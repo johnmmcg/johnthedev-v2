@@ -40,10 +40,12 @@ const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
   </div>
   {/* Before the page is first drawn: the globe, unless you left it on the index. */}
   <script is:inline>
-    document.documentElement.dataset.coffee =
-      (!/^#c\d+$/.test(location.hash) &&
-        sessionStorage.getItem("coffee-view")) ||
-      "globe";
+    document.documentElement.dataset.coffee = "globe";
+    try {
+      if (!/^#c\d+$/.test(location.hash))
+        document.documentElement.dataset.coffee =
+          sessionStorage.getItem("coffee-view") || "globe";
+    } catch (e) {}
   </script>
   <div data-view="globe">
     <Globe />
@@ -58,6 +60,8 @@ const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
 </Page>
 
 <script>
+  import { keep } from "../../lib/session";
+
   const root = document.documentElement;
   const buttons =
     document.querySelectorAll<HTMLButtonElement>("[data-view-to]");
@@ -65,7 +69,7 @@ const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
 
   function view(name: string) {
     root.dataset.coffee = name;
-    sessionStorage.setItem("coffee-view", name);
+    keep("coffee-view", name);
     for (const button of buttons) {
       button.setAttribute(
         "aria-pressed",

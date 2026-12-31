@@ -192,3 +192,48 @@ test("on a laptop, the controls never slide over the links under them", async ({
     );
   }
 });
+
+test("every quick press of the arrow counts", async ({ page }) => {
+  await openCard(page, "how");
+  await deck(page)
+    .locator("[data-next]")
+    .evaluate((next: HTMLElement) => {
+      next.click();
+      setTimeout(() => next.click(), 150);
+      setTimeout(() => next.click(), 300);
+    });
+  await expect(button(page, "Card 4 of")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(front(page)).toHaveCount(1);
+  await expect(front(page)).toHaveAttribute("data-card", cardIds[3]);
+});
+
+test("a card asked for and turned while another is moving does both", async ({
+  page,
+}) => {
+  await openCard(page, "how");
+  await deck(page)
+    .locator("[data-next]")
+    .evaluate((next: HTMLElement) => {
+      next.click();
+      next.click();
+      setTimeout(
+        () =>
+          document
+            .querySelector<HTMLElement>(
+              "math-deck [data-for][data-current] [data-turn]",
+            )!
+            .click(),
+        100,
+      );
+    });
+  await expect(button(page, "Card 3 of")).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(front(page)).toHaveCount(1);
+  await expect(front(page)).toHaveAttribute("data-card", cardIds[2]);
+  await expect(front(page)).toHaveAttribute("data-turned", "");
+});

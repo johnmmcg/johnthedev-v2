@@ -107,7 +107,7 @@ const cards: readonly ShareCard[] = [
     field: "#cc8f58",
     claim: "I brew by hand, and I take notes.",
     proof: "One cup in 2014 and I was hooked.",
-    alt: "John in headphones, eyes closed, smelling a cup of coffee, beside a shelf with four coffees on it.",
+    alt: "John in headphones, eyes closed, smelling a cup of coffee, beside a shelf with five coffees on it.",
     to: "/?t=coffee",
   },
   {

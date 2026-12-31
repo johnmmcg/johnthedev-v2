@@ -207,3 +207,65 @@ for (const theme of ["light", "dark"]) {
     });
   });
 }
+
+test("in high contrast what is chosen looks chosen, and the résumé's chart shows", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "needs Chromium's forced colors");
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+  const fill = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.goto("/");
+  for (const [chosen, other] of [
+    ["input:checked + .card", "input:not(:checked) + .card"],
+    ['.tab[aria-selected="true"]', '.tab[aria-selected="false"]'],
+    [
+      "[data-pager] [aria-current] i",
+      "[data-pager] .dots button:not([aria-current]) i",
+    ],
+    [".answers .pick", ".answers li:not(.pick)"],
+  ]) {
+    expect.soft(await fill(chosen), chosen).not.toBe(await fill(other));
+  }
+  await page.goto("/resume");
+  const [paper, dot] = [await fill("body"), await fill(".line span")];
+  expect(dot).not.toBe(paper);
+});
+
+test("with large text the principles' title is clear of the way back and the menu", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "needs Chromium's font settings");
+  const settings = await page.context().newCDPSession(page);
+  await settings.send("Page.enable");
+  for (const [width, size] of [
+    [320, 24],
+    [390, 24],
+    [390, 32],
+  ]) {
+    await settings.send("Page.setFontSizes", {
+      fontSizes: { standard: size, fixed: size },
+    });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/principles");
+    const box = async (selector: string) =>
+      (await page.locator(selector).first().boundingBox())!;
+    const [title, back, menu] = [
+      await box("h1"),
+      await box("[data-leave]"),
+      await box("[data-menu-button] summary"),
+    ];
+    const apart = (a: typeof title, b: typeof title) =>
+      a.x + a.width <= b.x ||
+      b.x + b.width <= a.x ||
+      a.y + a.height <= b.y ||
+      b.y + b.height <= a.y;
+    expect.soft(apart(title, back), `${width}/${size} way back`).toBe(true);
+    expect.soft(apart(title, menu), `${width}/${size} menu`).toBe(true);
+  }
+});

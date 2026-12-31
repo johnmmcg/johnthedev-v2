@@ -12,7 +12,8 @@ export type Coffee = {
   producer: string;
   farm?: string;
   region: string;
-  roaster: { location: string; name: string; url: string };
+  /** No url while a roaster's site is closed to visitors. */
+  roaster: { location: string; name: string; url?: string };
   variety: string;
   elevation?: string;
   /** Where it grew, to its town or its region. */

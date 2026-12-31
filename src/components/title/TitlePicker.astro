@@ -177,6 +177,14 @@ import { titleIds, titleNames } from "../../data/site";
   .marker[data-placed] ~ .option input:checked + .card {
     background: none;
   }
+  /* High contrast mode paints over the fill. */
+  @media (forced-colors: active) {
+    .marker[data-placed] ~ .option input:checked + .card {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 
   @media (max-width: 22.49rem) {
     .picker {

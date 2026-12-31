@@ -17,6 +17,15 @@
   to = "/"
   status = 301
 
+# Browsers take each file as the kind it says it is, and no other site can put this one in
+# a frame.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 # Built files have a hash of their contents in the name, so a changed file gets a new name
 # and browsers can keep the old one for good.
 [[headers]]

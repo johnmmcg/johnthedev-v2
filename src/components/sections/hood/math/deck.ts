@@ -51,18 +51,23 @@ export function startDeck(root: HTMLElement) {
   });
 
   let at = 0;
+  /** The card asked for last. It is ahead of `at` while quick presses wait their turn. */
+  let aim = 0;
   let turned = false;
   let moving = false;
   let changing = false;
-  let next: (() => void) | null = null;
+  /* Pressed while something moves: the card to go to next, and then whether to turn it. */
+  let wanted: number | undefined;
+  let turnNext = false;
 
   const animate = async (run: () => Promise<unknown>) => {
     moving = true;
     await run();
     moving = false;
-    const then = next;
-    next = null;
-    then?.();
+    const to = wanted;
+    wanted = undefined;
+    if (to !== undefined && to !== at) go(to);
+    else if (turnNext) turnOver();
   };
 
   /** Turns the front card over, or back. */
@@ -126,16 +131,23 @@ export function startDeck(root: HTMLElement) {
   };
 
   const go = (to: number, way: 1 | -1 = to > at ? 1 : -1) => {
-    if (moving) next = () => go(to, way);
-    else if (to !== at) void animate(() => change(to, way));
+    aim = to;
+    if (moving) {
+      wanted = to;
+      turnNext = false;
+    } else if (to !== at) void animate(() => change(to, way));
   };
   const step = (way: 1 | -1) => {
-    if (cards[at + way]) go(at + way);
+    if (cards[aim + way]) go(aim + way);
   };
-  const pager = startPager(root, (to) => go(to));
+  const pager = startPager(
+    root,
+    (to) => go(to),
+    () => aim,
+  );
   const turnOver = () => {
     // Pressed while the card is still arriving, it turns once it's there.
-    if (changing) next = turnOver;
+    turnNext = changing;
     if (moving || !cards[at].back) return;
     void animate(turn);
     const { title, why } = cards[at].card.dataset;

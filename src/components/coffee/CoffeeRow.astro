@@ -4,7 +4,7 @@ import { alsoCalled } from "../../data/makeup";
 import OpenCue from "../ui/OpenCue.astro";
 import TextLink from "../ui/TextLink.astro";
 import Brew from "./Brew.astro";
-import { plain } from "./find";
+import { from, plain } from "./find";
 import RoastedBy from "./RoastedBy.astro";
 import Tastes from "./Tastes.astro";
 
@@ -19,7 +19,15 @@ const { id, name, producer, country, process, variety, notes, said, roaster } =
 const room = `more-${id}`;
 
 /* What the search looks through: the words in the row, and the ones it only shows open. */
-const seen = [producer, placeOf(coffee), country, process, variety, ...notes];
+const seen = [
+  producer,
+  placeOf(coffee),
+  country,
+  from(country),
+  process,
+  variety,
+  ...notes,
+];
 const inside = [roaster.name, roaster.location, name ?? ""];
 ---
 

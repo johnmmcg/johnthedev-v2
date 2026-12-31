@@ -78,33 +78,36 @@
   }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+/* Only on a screen: a page printed from dark mode comes out dark on white. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
 
-  --paper: #171411;
-  --ink: #efe9dd;
-  --mute: #b5ab9b;
-  --rule: #3b352d;
-  --edge: #756c5f;
-  --raise: #221e19;
-  --band: #35291f;
+    --paper: #171411;
+    --ink: #efe9dd;
+    --mute: #b5ab9b;
+    --rule: #3b352d;
+    --edge: #756c5f;
+    --raise: #221e19;
+    --band: #35291f;
 
-  --field-dev: #8db0e0;
-  --field-lead: #4fa27b;
-  --field-product: #dfb845;
-  --field-designer: #e08e88;
-  --field-puzzle: #ddd1b6;
-  --field-coffee: #b97d47;
-  --chip-lead: #6fc49b;
-  --chip-puzzle: #ddd1b6;
-  --chip-coffee: #cc925f;
+    --field-dev: #8db0e0;
+    --field-lead: #4fa27b;
+    --field-product: #dfb845;
+    --field-designer: #e08e88;
+    --field-puzzle: #ddd1b6;
+    --field-coffee: #b97d47;
+    --chip-lead: #6fc49b;
+    --chip-puzzle: #ddd1b6;
+    --chip-coffee: #cc925f;
 
-  --accent-dev: #9dbbe6;
-  --accent-lead: #7cc9a4;
-  --accent-product: #dcb44f;
-  --accent-designer: #f58a94;
-  --accent-puzzle: #efe9dd;
-  --accent-coffee: #d9a273;
+    --accent-dev: #9dbbe6;
+    --accent-lead: #7cc9a4;
+    --accent-product: #dcb44f;
+    --accent-designer: #f58a94;
+    --accent-puzzle: #efe9dd;
+    --accent-coffee: #d9a273;
+  }
 }
 
 /* What controls and small text draw with. A control on a color field, on the dark

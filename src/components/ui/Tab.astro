@@ -57,4 +57,12 @@ const { id, controls, selected = false } = Astro.props;
   .tab[aria-selected="true"]::before {
     box-shadow: inset 0 0 0 0.3125rem currentColor;
   }
+  /* High contrast mode paints over the fill and the dot. */
+  @media (forced-colors: active) {
+    .tab[aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 </style>
