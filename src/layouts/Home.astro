@@ -7,7 +7,7 @@ import TitleStage from "../components/title/TitleStage.astro";
 import Hi from "../components/sections/hi/index.astro";
 import Base from "./Base.astro";
 
-/* The homepage's frame: the header, the menu, the first screen, and the footer. */
+/* The homepage's frame: the header, the menu, the first screen, "say hi", and the footer. */
 ---
 
 <Base
@@ -20,10 +20,11 @@ import Base from "./Base.astro";
   <main>
     <TitleStage />
     <slot />
+    <div class="last">
+      <Hi />
+    </div>
   </main>
-  <SiteFooter>
-    <Hi />
-  </SiteFooter>
+  <SiteFooter inset />
   <WayBack />
 </Base>
 
@@ -47,6 +48,11 @@ import Base from "./Base.astro";
   /* The space between two sections: 60px on a phone, 128px on a laptop. */
   html:root {
     --section-y: clamp(1.875rem, 4.6vw, 4rem);
+  }
+
+  /* The line over "say hi" is not part of it, so a jump there lands under the line. */
+  main > .last {
+    border-top: 1px solid var(--rule);
   }
 
   /* ---------- the first screen ----------

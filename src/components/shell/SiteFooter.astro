@@ -2,7 +2,12 @@
 import { links } from "../../data/site";
 import Button from "../ui/Button.astro";
 
-/* The end of every page. The homepage puts "say hi" in the slot, above the last row. */
+/* The end of every page. Its line runs across the window, or with `inset` only as far as
+   the words, for a page whose last section has a line of its own. */
+interface Props {
+  inset?: boolean;
+}
+const { inset = false } = Astro.props;
 const quiet = [
   { label: "coffee", href: "/coffee" },
   { label: "unfurl", href: links.unfurl },
@@ -11,8 +16,7 @@ const quiet = [
 ];
 ---
 
-<footer>
-  <slot />
+<footer class:list={{ inset }}>
   <div class="end">
     <p>
       <span>Working remotely from Denver, Colorado&nbsp;🏔️</span>
@@ -39,7 +43,8 @@ const quiet = [
 </footer>
 
 <style>
-  footer {
+  footer:not(.inset),
+  .inset .end {
     border-top: 1px solid var(--rule);
   }
   .end {
@@ -52,9 +57,6 @@ const quiet = [
     padding-block: 0.75rem;
     color: var(--mute);
     font-size: var(--text-0);
-  }
-  footer:has(> :global([data-section])) .end {
-    border-top: 1px solid var(--rule);
   }
   /* On a phone each half keeps its own line. */
   p {
