@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { run } from "../src/data/ai";
 import { titleIds, titleNames, type TitleId } from "../src/data/site";
-import { arriveAt, expect, folds, openerOf, test } from "./site";
+import { arriveAt, expect, folds, openerOf, seeAll, test } from "./site";
 
 const radio = (page: Page, title: TitleId) =>
   page.getByRole("radio", { name: titleNames[title] });
@@ -34,6 +34,22 @@ test.describe("the title picker", () => {
     }
     await page.keyboard.press("ArrowLeft");
     await expectTitle(page, titleIds.at(-2)!);
+  });
+
+  test("a pick made before the page is ready still counts", async ({
+    page,
+  }) => {
+    let ready = () => {};
+    const held = new Promise<void>((done) => (ready = done));
+    await page.route(/\.js(\?|$)/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    await page.locator("#pick-coffee").check({ force: true });
+    ready();
+    await expect(page.locator("html")).toHaveAttribute("data-title", "coffee");
+    await expect(page).toHaveURL(/t=coffee/);
   });
 
   test("a link to a title opens on it", async ({ page }) => {
@@ -1087,4 +1103,41 @@ test.describe("the design review on a phone", () => {
     await step("Next step").dblclick();
     await expect(step("Step 3")).toHaveAttribute("aria-current", "true");
   });
+});
+
+test.describe("the HOME wall on a phone", () => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+  ]) {
+    test.describe(`${viewport.width} by ${viewport.height}`, () => {
+      test.use({ viewport, isMobile: true, hasTouch: true });
+
+      test("a letter opens in place, with the way out on screen", async ({
+        page,
+      }) => {
+        await arriveAt(page, "/");
+        await seeAll(page);
+        const frame = page.locator("[data-frame]").first();
+        await frame.evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        const wall = page.locator("dialog[data-zoomed]");
+        const before = await page.evaluate(() => window.scrollY);
+        await expect(async () => {
+          await frame.tap();
+          await expect(wall).toBeVisible({ timeout: 500 });
+        }).toPass();
+        await page.waitForTimeout(1200);
+        const now = await page.evaluate(() => ({
+          y: window.scrollY,
+          wide: document.documentElement.scrollWidth - window.innerWidth,
+        }));
+        // Held sideways, WebKit nudges the page about 12px as any dialog opens.
+        expect(Math.abs(now.y - before)).toBeLessThanOrEqual(16);
+        expect(now.wide).toBeLessThanOrEqual(0);
+        await expect(wall.locator("[data-leave]")).toBeInViewport({ ratio: 1 });
+      });
+    });
+  }
 });

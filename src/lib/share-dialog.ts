@@ -1,8 +1,8 @@
 /* The share dialog: fetched the first time someone presses Share, then kept.
 
    It is a real <dialog>, so Escape closes it and the page behind it is out of reach. A
-   press outside the panel and the close button close it too, and focus goes back to the
-   button that opened it. On a phone it can be dragged down to close too
+   press outside the panel, the close button and the browser's Back (lib/sheet-history.ts)
+   close it too, and focus goes back to the button that opened it. On a phone it can be dragged down to close too
    (lib/sheet-drag.ts).
 
    The card in it tips once as it opens, to show its foil, leans (lib/lean.ts), turns over on a press or on "Turn it over", and on
@@ -11,6 +11,7 @@ import styles from "../styles/share.css?url";
 import { startLean } from "./lean";
 import { reducedMotion } from "./motion";
 import { keepScroll, startSheetDrag } from "./sheet-drag";
+import { closeOnBack } from "./sheet-history";
 import { TURN, turnSides } from "./turn";
 
 const COPIED_MS = 1600;
@@ -21,7 +22,7 @@ const DRAWING_MS = 1500;
 
 interface Sheet {
   dialog: HTMLDialogElement;
-  /** Shows off the card. */
+  /** Runs as it opens: the way back, and the card shown off. */
   show: () => void;
 }
 const sheets = new Map<string, Promise<Sheet>>();
@@ -217,5 +218,9 @@ function wire(sheet: HTMLDialogElement) {
     status.textContent = "";
   });
   keepScroll(sheet);
-  return () => wired?.show();
+  const opened = closeOnBack(sheet, leave);
+  return () => {
+    opened();
+    wired?.show();
+  };
 }

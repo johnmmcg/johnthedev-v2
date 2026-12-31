@@ -145,11 +145,12 @@ const toys: Partial<
   Record<CardId, (toy: Toy, root: HTMLElement) => void | (() => void)>
 > = { how, chain, spread, detour, loop, hardest };
 
-/** Wires a card's board to its controls. Gives back a way to put both at the start. */
+/** Wires a card's board to its controls. Gives back a way to put both at the start, and one
+    to hold the board still while it's out of sight. */
 export function startToy(card: HTMLElement, controls: HTMLElement) {
   const id = card.dataset.card as CardId;
   const start = toys[id];
-  if (!start) return () => {};
+  if (!start) return { reset: () => {}, hold: () => {} };
 
   const board = liveBoard(card.querySelector<HTMLElement>("[data-board]")!);
   const number = controls.querySelector<HTMLElement>("[data-count]")!;
@@ -182,5 +183,5 @@ export function startToy(card: HTMLElement, controls: HTMLElement) {
     say(says[id].start);
   };
   press("reset", reset);
-  return reset;
+  return { reset, hold: board.hold };
 }

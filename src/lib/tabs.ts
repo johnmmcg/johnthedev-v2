@@ -21,7 +21,16 @@ export function startTabs(root: HTMLElement, onPick?: () => void) {
   // A link to a panel, or to something in one, shows it.
   const reveal = (target: Element | null) => {
     const i = panels.findIndex((panel) => panel.contains(target));
-    if (target && i >= 0) pick(i);
+    if (!target || i < 0) return;
+    pick(i);
+    // The focus follows a link here. A ring around the whole panel is for the Tab key only.
+    if (target !== panels[i]) return;
+    panels[i].dataset.landed = "";
+    panels[i].addEventListener(
+      "blur",
+      () => panels[i].removeAttribute("data-landed"),
+      { once: true },
+    );
   };
   root.addEventListener("reveal", (event) => reveal(event.target as Element));
   const id = decodeURIComponent(location.hash.slice(1));

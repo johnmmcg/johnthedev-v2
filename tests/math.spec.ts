@@ -131,6 +131,50 @@ test("on a phone, closing the deck puts you back where you were", async ({
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
 });
 
+test("on a phone, Back closes the deck and stays on the page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openDeck(page);
+  await page.goBack();
+  await expect(deck(page).locator("[data-sheet]")).toBeHidden();
+  await expect(cover(page)).toBeInViewport();
+  expect(new URL(page.url()).hash).toBe("#model-unfurl");
+});
+
+test("a card asked to turn while the deck is moving turns once it stops", async ({
+  page,
+}) => {
+  await openCard(page, "how");
+  // Both in one go, so the second always comes while the first is still moving.
+  await deck(page).evaluate((el) => {
+    el.querySelector<HTMLElement>('[aria-label^="Card 2 of"]')!.click();
+    el.querySelector<HTMLElement>("[data-current] [data-turn]")!.click();
+  });
+  await expect(front(page)).toHaveCount(1);
+  await expect(front(page)).toHaveAttribute("data-card", cardIds[1]);
+  await expect(front(page)).toHaveAttribute("data-turned", "");
+});
+
+test("turned over midway, a chain waits, then runs to its end", async ({
+  page,
+}) => {
+  await openCard(page, "chain");
+  await controls(page).locator("[data-press=play]").click();
+  const count = controls(page).locator("[data-count]");
+  await expect(count).not.toHaveText("0");
+  const turn = controls(page).locator("[data-turn]");
+  await turn.click();
+  await page.waitForTimeout(400);
+  const held = await count.textContent();
+  await page.waitForTimeout(1200);
+  await expect(count).toHaveText(held!, { timeout: 1 });
+  await turn.click();
+  await expect(controls(page).getByRole("status")).toHaveText(says.chain.done, {
+    timeout: 30_000,
+  });
+});
+
 test("on a laptop, the controls never slide over the links under them", async ({
   page,
 }) => {

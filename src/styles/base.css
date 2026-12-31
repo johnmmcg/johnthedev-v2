@@ -118,6 +118,9 @@ a[data-found="on"]:not([data-stamp], .stamp) {
   outline-width: 2px;
   outline-offset: 0.5rem;
 }
+[role="tabpanel"][data-landed]:focus-visible {
+  outline: none;
+}
 /* A section takes focus after a jump so the keyboard carries on from there. */
 [data-section]:focus {
   outline: none;

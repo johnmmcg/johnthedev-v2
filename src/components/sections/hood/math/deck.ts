@@ -10,7 +10,7 @@ import { startToy } from "./toys";
 
 /** How far a finger has to travel to count as a swipe. */
 const SWIPE = 44;
-const CHANGE_MS = 1000;
+const CHANGE_MS = 600;
 
 const over = (animations: Animation[]) =>
   Promise.allSettled(animations.map(({ finished }) => finished));
@@ -46,13 +46,14 @@ export function startDeck(root: HTMLElement) {
     const [front, back = null] =
       card.querySelectorAll<HTMLElement>("[data-side]");
     const button = controls[i].querySelector<HTMLElement>("[data-turn]");
-    const reset = startToy(card, controls[i]);
-    return { card, front, back, button, reset };
+    const { reset, hold } = startToy(card, controls[i]);
+    return { card, front, back, button, reset, hold };
   });
 
   let at = 0;
   let turned = false;
   let moving = false;
+  let changing = false;
   let next: (() => void) | null = null;
 
   const animate = async (run: () => Promise<unknown>) => {
@@ -66,9 +67,11 @@ export function startDeck(root: HTMLElement) {
 
   /** Turns the front card over, or back. */
   const turn = async () => {
-    const { card, front, back, button } = cards[at];
+    const { card, front, back, button, hold } = cards[at];
     if (!back || !button) return;
     turned = !turned;
+    // The board plays on where it was once it is back in view.
+    hold(turned);
     card.toggleAttribute("data-turned", turned);
     showLabel(button, turned ? "back" : "why");
     if (reducedMotion()) return;
@@ -85,6 +88,7 @@ export function startDeck(root: HTMLElement) {
   /** The front card slides off to the left and goes under. Going back, the one before it
       comes out from under the same way. */
   const change = async (to: number, way: 1 | -1) => {
+    changing = true;
     if (turned) await turn();
     const [from, into] = [cards[at], cards[to]];
     at = to;
@@ -118,6 +122,7 @@ export function startDeck(root: HTMLElement) {
       ]);
     }
     from.card.removeAttribute("data-current");
+    changing = false;
   };
 
   const go = (to: number, way: 1 | -1 = to > at ? 1 : -1) => {
@@ -129,6 +134,8 @@ export function startDeck(root: HTMLElement) {
   };
   const pager = startPager(root, (to) => go(to));
   const turnOver = () => {
+    // Pressed while the card is still arriving, it turns once it's there.
+    if (changing) next = turnOver;
     if (moving || !cards[at].back) return;
     void animate(turn);
     const { title, why } = cards[at].card.dataset;

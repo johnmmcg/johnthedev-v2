@@ -285,6 +285,23 @@ test.describe("the dialog", () => {
     await expect(words).toBeVisible();
   });
 
+  test("Back closes it and stays on the page", async ({ page }) => {
+    const opener = page.locator("#lead [data-share]");
+    const before = page.url();
+    await open(page, opener, "lead");
+    await page.goBack();
+    await expectClosed(page, opener);
+    expect(page.url()).toBe(before);
+
+    // Closed another way, it leaves nothing for Back to step through.
+    await open(page, opener, "lead");
+    await inSheet(page, "Close").click();
+    await expectClosed(page, opener);
+    await expect
+      .poll(() => page.evaluate(() => history.state?.sheet))
+      .toBeUndefined();
+  });
+
   test("it closes by its button, Escape, and a press outside, and focus goes back", async ({
     page,
   }) => {

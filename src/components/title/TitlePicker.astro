@@ -73,6 +73,10 @@ import { titleIds, titleNames } from "../../data/site";
   document.addEventListener("title:change", (event) =>
     show(event.detail.title),
   );
+
+  // One picked on a slow line, before this was listening.
+  const { value } = picker.querySelector<HTMLInputElement>("input:checked")!;
+  if (isTitleId(value) && value !== currentTitle()) selectTitle(value);
 </script>
 
 <style>

@@ -14,7 +14,7 @@ const pages = [
   { value: "b", name: "Version B: the picture first, then the words" },
 ];
 const face = {
-  sizes: "(min-width: 56rem) 38vw, 60vw",
+  sizes: "(min-width: 56rem) 38vw, 80vw",
   widths: [360, 540, 780, 1300],
 };
 ---
@@ -244,9 +244,14 @@ const face = {
 </script>
 
 <style>
+  /* As tall as the space, up to 80cqw. Past 60cqw his far arm runs off the side, so the
+     small pages keep their room. */
   .faces {
-    --figure-width: min(100cqh * var(--ratio), 60cqw);
-    --figure-left: calc(100cqw - var(--figure-width) - var(--pad) * 0.35);
+    --figure-width: min(100cqh * var(--ratio), 80cqw);
+    --figure-left: calc(
+      100cqw - var(--figure-width) - var(--pad) * 0.35 +
+        max(0px, var(--figure-width) - 60cqw) * 0.8
+    );
   }
   .face {
     position: absolute;
@@ -261,9 +266,10 @@ const face = {
     visibility: hidden;
   }
 
+  /* Up beside his face, clear of his arm. */
   .beside {
     position: absolute;
-    top: 50%;
+    top: max(32%, min(50%, 6rem));
     left: var(--pad);
     z-index: 1;
     translate: 0 -50%;

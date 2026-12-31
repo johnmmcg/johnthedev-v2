@@ -1,6 +1,7 @@
 /* The deck's cover, where the page has no room for the deck: three cards in a fan, and a
    button that opens the deck over the whole screen. index.astro says when it shows. */
 import { keepScroll, startSheetDrag } from "../../../../lib/sheet-drag";
+import { closeOnBack } from "../../../../lib/sheet-history";
 
 /** The two behind, then the one in front. */
 const FANNED = [1, 2, 0];
@@ -28,6 +29,7 @@ export function startCover(root: HTMLElement, deck: HTMLElement) {
 
   const leave = startSheetDrag(sheet, deck);
   keepScroll(sheet);
+  const opened = closeOnBack(sheet, leave);
 
   /* On a short phone the cards are drawn a little smaller, so a whole one fits. Past that
      the words would be too small to read, and the card scrolls. */
@@ -49,6 +51,7 @@ export function startCover(root: HTMLElement, deck: HTMLElement) {
     if (sheet.open) return;
     sheet.append(deck);
     sheet.showModal();
+    opened();
     fit();
     deck.focus({ preventScroll: true });
   };

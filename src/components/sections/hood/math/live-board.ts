@@ -12,6 +12,9 @@ export function liveBoard(root: HTMLElement) {
   let clean = true;
   /** Goes up on every reset, so whatever was still playing knows to stop. */
   let run = 0;
+  /** Lets go of whatever is being held still. */
+  let release: (() => void) | null = null;
+  let held: Promise<void> | null = null;
 
   const paint = (i: number) => {
     nodes[i].dataset.shape = String(board[i].shape);
@@ -25,6 +28,7 @@ export function liveBoard(root: HTMLElement) {
   const wait = async (ms: number) => {
     const mine = run;
     await new Promise((done) => setTimeout(done, ms));
+    while (held) await held;
     return mine === run;
   };
   const reset = () => {
@@ -44,6 +48,14 @@ export function liveBoard(root: HTMLElement) {
     reset,
     shapeAt: (i: number) => board[i].shape,
     winner: () => winner(board),
+    /** Holds what is playing where it is, or lets it carry on. */
+    hold(on: boolean) {
+      if (on) held ??= new Promise((done) => (release = done));
+      else {
+        held = null;
+        release?.();
+      }
+    },
     /** Resets, and waits for the nodes to get back if any had moved. */
     async fresh() {
       const still = clean;
