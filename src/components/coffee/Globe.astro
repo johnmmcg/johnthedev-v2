@@ -1,7 +1,7 @@
 ---
 import { route } from "../../data/coffee";
 import { tasted } from "../../data/makeup";
-import { coffeeStyle, countryColors } from "../../data/notes";
+import { countryColors, homeStyle } from "../../data/notes";
 import Brew from "./Brew.astro";
 import Flag from "./Flag.astro";
 import Means from "./Means.astro";
@@ -26,7 +26,7 @@ const steps = [
           {route.map((coffee) => (
             <i
               class="pin"
-              style={coffeeStyle(coffee)}
+              style={homeStyle(coffee.country)}
               data-lat={coffee.lat}
               data-lon={coffee.lon}
               data-country={coffee.country}
@@ -120,7 +120,7 @@ const steps = [
           />
           <span class="ticks" aria-hidden="true">
             {route.map(({ country }) => (
-              <i style={`background: ${countryColors[country]}`} />
+              <i style={homeStyle(country)} />
             ))}
             <b></b>
           </span>
@@ -153,6 +153,7 @@ const steps = [
   const dial = root.querySelector("input")!;
   const scale = root.querySelector<HTMLElement>("[data-scale]")!;
   const pins = all(".pin");
+  const marks = all(".ticks i");
   const status = root.querySelector("[data-said]")!;
 
   const about = root.querySelector("details")!;
@@ -162,6 +163,8 @@ const steps = [
     opener: about.querySelector("summary")!,
   });
 
+  const homes = JSON.parse(root.dataset.homes!) as Record<string, string>;
+  const countryOf = (index: number) => pins[index].dataset.country!;
   const globe = makeGlobe(root.querySelector("[data-stage]")!, {
     spots: pins.map(({ dataset }) => ({
       lat: Number(dataset.lat),
@@ -169,7 +172,7 @@ const steps = [
       country: dataset.country!,
     })),
     pins,
-    homes: JSON.parse(root.dataset.homes!),
+    homes,
     onPick: (index) => go(index),
   });
 
@@ -183,6 +186,11 @@ const steps = [
     at = index;
     dial.value = String(index);
     scale.style.setProperty("--at", String(index / (names.length - 1)));
+    const country = countryOf(index);
+    scale.style.setProperty("--home", homes[country]);
+    marks.forEach((mark, i) =>
+      mark.toggleAttribute("data-on", countryOf(i) === country),
+    );
     dial.setAttribute("aria-valuetext", titleOf(index));
     globe.show(index, turn);
   }
@@ -194,13 +202,16 @@ const steps = [
 
   /* The address follows the dial once it rests: Safari allows only so many changes. */
   let resting = 0;
+  const address = () => {
+    if (document.documentElement.dataset.coffee !== "globe") return;
+    history.replaceState(history.state, "", `#c${names[at].dataset.name}`);
+  };
   function go(index: number) {
     show(index);
     clearTimeout(resting);
-    resting = window.setTimeout(() => {
-      history.replaceState(history.state, "", `#c${names[index].dataset.name}`);
-    }, 300);
+    resting = window.setTimeout(address, 300);
   }
+  document.addEventListener("globe", address);
   dial.addEventListener("input", () => go(Number(dial.value)));
 
   /* A finger can land anywhere on the dial: on an iPhone the browser's own slider moves only
@@ -243,9 +254,6 @@ const steps = [
 </script>
 
 <style>
-  .globe {
-    --column: max(var(--pad), calc(50% - 32rem));
-  }
   .band {
     background: var(--unfurl-ink);
   }
@@ -309,7 +317,7 @@ const steps = [
     width: 1.875rem;
     height: 1.875rem;
     border-width: 3px;
-    background: var(--pour);
+    background: var(--home);
     box-shadow: 0 0 0 2.5px var(--unfurl-cream);
     opacity: 0;
     transform: scale(0.3);
@@ -397,7 +405,17 @@ const steps = [
     left: auto;
   }
   .dial .step {
+    position: relative;
     width: 2.25rem;
+  }
+  /* A finger gets more of it than shows, on the side away from the marks. */
+  .dial .step::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -0.5rem;
+  }
+  .dial .step[data-step="1"]::after {
+    inset: 0 -0.5rem 0 0;
   }
   .dial .step svg {
     width: 1rem;
@@ -509,6 +527,10 @@ const steps = [
     font-size: clamp(1rem, 4.25vw, 1.0625rem);
     line-height: 1.5;
   }
+  /* The words over the tasting notes take their room for a finger from above. */
+  .who + :global(.terms) {
+    --term-reach: -1.125rem -0.25rem -0.1875rem;
+  }
   /* The line under the tasting notes is dashed like the edges of the lit band. */
   .roaster {
     margin-top: 0.375rem;
@@ -573,7 +595,8 @@ const steps = [
   .dial .step[data-step="1"] {
     order: 1;
   }
-  /* One tick for each coffee, in the color its country has on the globe. It takes a finger
+  /* One mark for each coffee, in the color its country has on the globe. The ones from the
+     country on show stand taller, so its run can be told without its color. It takes a finger
      well above and below them. */
   .scale {
     -webkit-tap-highlight-color: transparent;
@@ -598,16 +621,24 @@ const steps = [
     height: 0.625rem;
     margin-inline: -2px;
     border-radius: 2px;
+    background: var(--home);
   }
+  .ticks i[data-on] {
+    height: 0.9375rem;
+  }
+  /* The mark you are on, set like the one on the globe: its color inside a cream ring. */
   .ticks b {
     position: absolute;
     left: calc(var(--at, 0) * 100%);
     width: 0.375rem;
-    height: 1.25rem;
+    height: 1.125rem;
     margin-left: -0.1875rem;
-    border-radius: 0.1875rem;
-    background: var(--field-product);
-    box-shadow: 0 0 0 3px var(--unfurl-ink);
+    border-radius: 0.25rem;
+    background: var(--home);
+    box-shadow:
+      0 0 0 1.5px var(--unfurl-ink),
+      0 0 0 3.5px var(--unfurl-cream),
+      0 0 0 6px var(--unfurl-ink);
     transition: left var(--t1) var(--ease);
   }
   /* The slider is there for the keyboard and screen readers. The dial is what shows. */
@@ -627,7 +658,7 @@ const steps = [
   }
 
   .cup {
-    padding: 1.5rem var(--column) 0;
+    padding: 1.5rem var(--side) 0;
     animation: about var(--t2) var(--ease);
   }
   .cup[hidden] {
@@ -654,11 +685,11 @@ const steps = [
   @media (min-width: 60rem) {
     .in {
       grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      padding: 0 var(--column) 0.75rem;
+      padding: 0 var(--side) 0.75rem;
     }
     .stage {
       height: 100%;
-      min-height: 24rem;
+      min-height: 27rem;
       border-bottom: 0;
     }
     .names {
@@ -689,6 +720,54 @@ const steps = [
     }
     .cup {
       padding-top: 2rem;
+    }
+  }
+
+  /* In high contrast every part takes one of the visitor's own colors: text for what is
+     there, the highlight for what is chosen, and the background between them. */
+  @media (forced-colors: active) {
+    .pin,
+    .needle,
+    .ticks,
+    summary svg {
+      forced-color-adjust: none;
+    }
+    .pin::before {
+      border-color: Canvas;
+      background: CanvasText;
+      box-shadow: 0 0 0 1.5px CanvasText;
+    }
+    .pin::after {
+      border-color: Canvas;
+      /* The highlight can be see-through, so the background goes under it. */
+      background: linear-gradient(Highlight, Highlight) Canvas;
+      box-shadow: 0 0 0 2.5px CanvasText;
+    }
+    .needle {
+      --needle: Highlight;
+      box-shadow: 0 0 0 1.5px Canvas;
+    }
+    .ticks i {
+      background: CanvasText;
+    }
+    .ticks b {
+      background: Highlight;
+      box-shadow:
+        0 0 0 1.5px Canvas,
+        0 0 0 3.5px CanvasText,
+        0 0 0 6px Canvas;
+    }
+    summary svg,
+    .about[open] summary:hover svg {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+    summary:hover path,
+    .about[open] path {
+      stroke: CanvasText;
+    }
+    .roaster {
+      border-top: 1.5px dashed;
     }
   }
 </style>

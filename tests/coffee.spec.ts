@@ -6,7 +6,9 @@ import { arriveAt, audit, expect, test } from "./site";
 
 const on = (page: Page) => page.locator("[data-name][data-on] h2");
 const dial = (page: Page) => page.getByRole("slider");
-const card = (page: Page, id: number) => page.locator(`[data-cards] > #c${id}`);
+const row = (page: Page, id: number) => page.locator(`coffee-index #c${id}`);
+const rows = (page: Page) => page.locator("[data-row]:visible");
+const search = (page: Page) => page.getByRole("searchbox");
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const next = "Next coffee, to the east";
@@ -139,29 +141,253 @@ test("tasting notes say they are flavors it reminded John of, with sources", asy
   await expect(words).toBeHidden();
 });
 
-test("the index is kept on a reload, and sorts", async ({ page }) => {
+test("the index is kept on a reload, after the dial has turned too", async ({
+  page,
+}) => {
   await page.goto("/coffee");
+  await button(page, next).click();
+  await expect(page).toHaveURL(/#c\d+$/);
+  const shown = await on(page).textContent();
   await button(page, "Index").click();
-  await expect(card(page, 1)).toBeVisible();
+  await expect(page).not.toHaveURL(/#/);
   await page.reload();
   await expect(button(page, "Index")).toHaveAttribute("aria-pressed", "true");
+  await expect(row(page, 1)).toBeVisible();
 
-  await page.locator("fieldset label", { hasText: "Producer" }).click();
-  const names = await page.locator("[data-cards] h2").allTextContents();
-  expect(names).toHaveLength(coffees.length);
-  expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b)));
+  await button(page, "Globe").click();
+  await expect(page).toHaveURL(/#c\d+$/);
+  await button(page, next).click();
+  await expect(on(page)).toHaveText(shown!);
+  await button(page, "Index").click();
+  /* The dial's own change to the address comes a moment later, and must not bring the
+     coffee back into it. */
+  await page.waitForTimeout(500);
+  await expect(page).not.toHaveURL(/#/);
 });
 
-test("a place in the index goes to the globe, and Back returns to the card", async ({
+test("every coffee is under its country, by who grew it", async ({ page }) => {
+  await page.goto("/coffee");
+  await button(page, "Index").click();
+  const groups = await page
+    .locator("coffee-index section")
+    .evaluateAll((sections) =>
+      sections.map((section) => ({
+        country: section.querySelector("h2")!.textContent!.trim(),
+        growers: [...section.querySelectorAll("h3")].map((h3) =>
+          h3.textContent!.trim().replaceAll("\u00a0", " "),
+        ),
+      })),
+    );
+  const names = groups.map(({ country }) => country);
+  expect(names).toEqual(names.toSorted());
+  for (const { country, growers } of groups) {
+    expect(growers).toEqual(
+      coffees
+        .filter((coffee) => coffee.country === country)
+        .map(({ producer }) => producer)
+        .toSorted((a, b) => a.localeCompare(b, "en")),
+    );
+  }
+  expect(groups.flatMap(({ growers }) => growers)).toHaveLength(coffees.length);
+});
+
+test("the search takes any words, in any order, without accents", async ({
   page,
 }) => {
   await page.goto("/coffee");
   await button(page, "Index").click();
-  await card(page, 21).getByRole("link", { name: "on the globe" }).click();
+  const growers = (of: (coffee: (typeof coffees)[number]) => boolean) =>
+    coffees
+      .filter(of)
+      .map(({ producer }) => producer)
+      .sort();
+  const found = async () =>
+    (await rows(page).locator("h3").allTextContents())
+      .map((name) => name.trim().replaceAll("\u00a0", " "))
+      .sort();
+  for (const [words, of] of [
+    ["washed KENYA", (c) => c.country === "Kenya" && c.process === "Washed"],
+    ["  jijon ", (c) => c.producer.includes("Jijón")],
+    ["quindio", (c) => c.region === "Quindío"],
+    ["murang'a", (c) => c.region === "Murang’a"],
+    ["finca soledad", (c) => c.farm === "Finca Soledad"],
+    ["sl-34", (c) => c.variety.includes("SL34")],
+    ["geisha honduras", (c) => c.country === "Honduras"],
+    ["violet", (c) => c.notes.includes("Violet")],
+    ["thankfully", (c) => c.roaster.name.startsWith("Thankfully")],
+  ] as [string, (coffee: (typeof coffees)[number]) => boolean][]) {
+    await search(page).fill(words);
+    expect(await found(), words).toEqual(growers(of));
+  }
+  /* The last search was for a roaster, which a closed row doesn't show, so it says why. */
+  await expect(rows(page).first().locator("[data-found]")).toBeVisible();
+  await expect(page.locator("coffee-index [role=status]")).toHaveText(
+    "Found in Ecuador and Kenya.",
+  );
+});
+
+test("a search with no match says so, and the clear button brings all back", async ({
+  page,
+}) => {
+  await page.goto("/coffee");
+  await button(page, "Index").click();
+  const clear = button(page, "Clear the search");
+  await expect(clear).toBeHidden();
+  await search(page).fill("decaf");
+  await expect(rows(page)).toHaveCount(0);
+  const none = page.locator("[data-none]");
+  await expect(none).toContainText("“decaf”");
+  await expect(page.locator("coffee-index [role=status]")).toContainText(
+    "“decaf”",
+  );
+  await clear.click();
+  await expect(rows(page)).toHaveCount(coffees.length);
+  await expect(none).toBeHidden();
+  await expect(clear).toBeHidden();
+  await expect(search(page)).toBeFocused();
+});
+
+test("a row opens in place, and its words say what they mean", async ({
+  page,
+}) => {
+  await page.goto("/coffee");
+  await button(page, "Index").click();
+  const { said, producer } = coffees.find(({ id }) => id === 21)!;
+  const opener = row(page, 21).getByRole("button", { name: producer });
+  const quote = row(page, 21).getByText(said!);
+  await expect(quote).toBeHidden();
+  await opener.click();
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
+  await expect(quote).toBeVisible();
+  await opener.click();
+  await expect(quote).toBeHidden();
+
+  await row(page, 21).getByRole("button", { name: "Process: Washed" }).click();
+  await expect(
+    row(page, 21).getByText("The producer takes the fruit off"),
+  ).toBeVisible();
+});
+
+test("a row leads to the globe, and Back returns to the row", async ({
+  page,
+}) => {
+  await page.goto("/coffee");
+  await button(page, "Index").click();
+  await search(page).fill("guji");
+  await row(page, 21).locator("[data-more]").click();
+  await row(page, 21).getByRole("link", { name: "on the globe" }).click();
   await expect(on(page)).toHaveText(producerOf(21));
-  await expect(card(page, 21)).toBeHidden();
+  await expect(row(page, 21)).toBeHidden();
   await page.goBack();
-  await expect(card(page, 21)).toBeInViewport();
+  await expect(row(page, 21)).toBeInViewport();
+  await expect(search(page)).toHaveValue("guji");
+});
+
+test("the marks on the dial are the color of the country on the globe", async ({
+  page,
+}) => {
+  await page.goto("/coffee#c12");
+  const colors = await page.evaluate(() => {
+    const color = (element: Element, pseudo?: string) =>
+      getComputedStyle(element, pseudo).backgroundColor;
+    return [
+      color(document.querySelector(".pin[data-on]")!, "::after"),
+      color(document.querySelector(".ticks b")!),
+      ...[...document.querySelectorAll(".ticks i[data-on]")].map((mark) =>
+        color(mark),
+      ),
+    ];
+  });
+  const kenyan = coffees.filter(({ country }) => country === "Kenya");
+  expect(colors).toHaveLength(kenyan.length + 2);
+  expect(new Set(colors).size).toBe(1);
+});
+
+test("in high contrast the globe has land, marks and a chosen view", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "only Chromium can force its colors");
+  await page.goto("/coffee");
+  /* How many of the globe's points are the color of the text and of the background. */
+  const drawn = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>(
+        "[data-stage] canvas",
+      )!;
+      const { width, height } = canvas;
+      const { data } = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, width, height);
+      let black = 0;
+      let white = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 255) continue;
+        const sum = data[i] + data[i + 1] + data[i + 2];
+        if (sum < 30) black++;
+        if (sum > 735) white++;
+      }
+      const all = data.length / 4;
+      return { black: black / all, white: white / all };
+    });
+  expect((await drawn()).white).toBeLessThan(0.05);
+  for (const [colorScheme, sea, land] of [
+    ["light", "white", "black"],
+    ["dark", "black", "white"],
+  ] as const) {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    await expect
+      .poll(async () => (await drawn())[sea], colorScheme)
+      .toBeGreaterThan(0.4);
+    expect((await drawn())[land], colorScheme).toBeGreaterThan(0.01);
+    const fill = (locator: ReturnType<Page["locator"]>) =>
+      locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(await fill(button(page, "Globe"))).not.toBe(
+      await fill(button(page, "Index")),
+    );
+    const mark = await fill(page.locator(".ticks i").first());
+    expect(mark).toBe(land === "black" ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)");
+  }
+});
+
+test("with text twice as large nothing runs off the side, and the title is clear of the switch", async ({
+  playwright,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "only Chromium takes a text size at launch",
+  );
+  const browser = await playwright.chromium.launch({
+    args: ["--blink-settings=defaultFontSize=32"],
+  });
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+  });
+  await page.goto("/coffee");
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).fontSize,
+    ),
+  ).toBe("32px");
+  const spare = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+  expect(await spare()).toBeLessThanOrEqual(0);
+  await button(page, "Index").click();
+  expect(await spare()).toBeLessThanOrEqual(0);
+  const title = (await page.locator("h1").boundingBox())!;
+  const views = (await page
+    .getByRole("group", { name: "Show the coffees as" })
+    .boundingBox())!;
+  expect(
+    views.y >= title.y + title.height - 1 ||
+      views.x >= title.x + title.width - 1,
+  ).toBe(true);
+  await browser.close();
 });
 
 test("a coffee's old page leads to it on the globe", async ({ page }) => {
@@ -172,11 +398,18 @@ test("a coffee's old page leads to it on the globe", async ({ page }) => {
 
 test.describe("without script", () => {
   test.use({ javaScriptEnabled: false });
-  test("the index is all there is", async ({ page }) => {
+  test("the index is all there is, with every row open", async ({ page }) => {
     await page.goto("/coffee");
-    await expect(card(page, 1)).toBeVisible();
+    await expect(rows(page)).toHaveCount(coffees.length);
+    await expect(row(page, 21).getByText("Knocked my socks off")).toBeVisible();
+    await expect(
+      row(page, 21).getByRole("heading", { name: producerOf(21) }),
+    ).toBeVisible();
     await expect(page.locator("[data-globe]")).toBeHidden();
-    await expect(page.locator("fieldset")).toBeHidden();
+    await expect(search(page)).toBeHidden();
+    await expect(
+      row(page, 21).getByRole("link", { name: "on the globe" }),
+    ).toBeHidden();
   });
 });
 
@@ -204,6 +437,11 @@ for (const theme of ["light", "dark"]) {
       await audit(page, "/coffee#c21, what washed means");
       await button(page, "Index").click();
       await audit(page, "/coffee, the index");
+      await row(page, 21).locator("[data-more]").click();
+      await row(page, 21).locator("[data-means] button").first().click();
+      await audit(page, "/coffee, a row open");
+      await search(page).fill("decaf");
+      await audit(page, "/coffee, nothing found");
     });
   });
 }

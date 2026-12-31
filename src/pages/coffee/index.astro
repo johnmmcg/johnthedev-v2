@@ -1,16 +1,11 @@
 ---
 import Beans from "../../components/coffee/Beans.astro";
-import CoffeeCard from "../../components/coffee/CoffeeCard.astro";
 import Drawings from "../../components/coffee/Drawings.astro";
 import Globe from "../../components/coffee/Globe.astro";
-import Chip from "../../components/ui/Chip.astro";
-import coffees, { places, sorts } from "../../data/coffee";
+import Index from "../../components/coffee/Index.astro";
 import Page from "../../layouts/Page.astro";
 
 const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
-const byCountry = coffees.toSorted(
-  (a, b) => places.country.get(a.id)! - places.country.get(b.id)!,
-);
 ---
 
 <Page
@@ -21,8 +16,10 @@ const byCountry = coffees.toSorted(
 >
   <Drawings />
   <div class="top">
-    <Beans />
-    <h1>Coffee</h1>
+    <div class="title">
+      <Beans />
+      <h1>Coffee</h1>
+    </div>
     <p>My all-time favorites over the years</p>
     <div class="views" role="group" aria-label="Show the coffees as">
       <button type="button" data-view-to="globe">
@@ -52,21 +49,7 @@ const byCountry = coffees.toSorted(
     <Globe />
   </div>
   <div class="index" data-view="index">
-    <fieldset>
-      <legend>Sort by</legend>
-      <div class="chips">
-        {Object.entries(sorts).map(([way, label]) => (
-          <Chip name="sort" value={way} checked={way === "country"}>
-            {label}
-          </Chip>
-        ))}
-      </div>
-    </fieldset>
-    <ul role="list" data-cards>
-      {byCountry.map((coffee) => (
-        <CoffeeCard coffee={coffee} />
-      ))}
-    </ul>
+    <Index />
   </div>
   <p class="now">
     What I'm brewing now is on Instagram,{" "}
@@ -78,7 +61,7 @@ const byCountry = coffees.toSorted(
   const root = document.documentElement;
   const buttons =
     document.querySelectorAll<HTMLButtonElement>("[data-view-to]");
-  const cards = document.querySelector("[data-cards]")!;
+  const index = document.querySelector("[data-view='index']")!;
 
   function view(name: string) {
     root.dataset.coffee = name;
@@ -92,12 +75,19 @@ const byCountry = coffees.toSorted(
   }
   view(root.dataset.coffee!);
   for (const button of buttons) {
-    button.addEventListener("click", () => view(button.dataset.viewTo!));
+    button.addEventListener("click", () => {
+      const name = button.dataset.viewTo!;
+      view(name);
+      /* A coffee in the address opens the globe, so it leaves with the globe and comes
+         back with it. */
+      if (name === "globe") document.dispatchEvent(new Event("globe"));
+      else history.replaceState(null, "", location.pathname + location.search);
+    });
   }
 
-  /* A place in the index goes to its coffee on the globe, and the browser's own way back
-     returns to the card. */
-  cards.addEventListener("click", (event) => {
+  /* A row's link goes to its coffee on the globe, and the browser's own way back returns to
+     the row. */
+  index.addEventListener("click", (event) => {
     const link = (event.target as Element).closest<HTMLElement>("[data-find]");
     if (!link) return;
     event.preventDefault();
@@ -112,16 +102,13 @@ const byCountry = coffees.toSorted(
   });
   addEventListener("popstate", ({ state }) => {
     const y = state?.coffeeIndex;
-    view(y === undefined ? "globe" : "index");
-    if (y === undefined) document.dispatchEvent(new Event("coffee"));
-    else window.scrollTo({ top: y, behavior: "instant" });
-  });
-
-  document.querySelector("fieldset")!.addEventListener("change", (event) => {
-    const way = (event.target as HTMLInputElement).value;
-    const at = (card: Element) =>
-      JSON.parse((card as HTMLElement).dataset.order!)[way];
-    cards.append(...[...cards.children].sort((a, b) => at(a) - at(b)));
+    if (y !== undefined) {
+      view("index");
+      window.scrollTo({ top: y, behavior: "instant" });
+    } else if (/^#c\d+$/.test(location.hash)) {
+      view("globe");
+      document.dispatchEvent(new Event("coffee"));
+    }
   });
 </script>
 
@@ -129,18 +116,21 @@ const byCountry = coffees.toSorted(
   .top,
   .index,
   .now {
-    box-sizing: content-box;
-    max-width: 64rem;
-    margin-inline: auto;
-    padding-inline: var(--pad);
+    padding-inline: var(--side);
   }
+  /* The switch goes under the title when there is no room beside it. */
   .top {
     --badge: 1.875rem;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem 0.5rem;
     align-items: center;
     padding-block: 0.75rem;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   h1 {
     font-family: var(--font-display);
@@ -149,14 +139,15 @@ const byCountry = coffees.toSorted(
     letter-spacing: -0.018em;
   }
   .top p {
-    grid-area: 2 / 1 / 3 / -1;
+    flex: 1 0 100%;
+    order: 1;
     line-height: 1.35;
     text-wrap: balance;
   }
   /* The one that is on is filled with ink. */
   .views {
     display: flex;
-    grid-area: 1 / 3;
+    margin-left: auto;
     gap: 2px;
     padding: 2px;
     border: 2px solid var(--ink);
@@ -193,6 +184,13 @@ const byCountry = coffees.toSorted(
     background: var(--ink);
     color: var(--paper);
   }
+  @media (forced-colors: active) {
+    .views [aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
   .views button:focus-visible {
     outline-offset: 5px;
   }
@@ -207,33 +205,14 @@ const byCountry = coffees.toSorted(
   }
 
   /* Without script there is only the index. */
-  :global(html:not([data-coffee])) :is(.views, [data-view="globe"], fieldset),
+  :global(html:not([data-coffee])) :is(.views, [data-view="globe"]),
   :global([data-coffee="globe"]) [data-view="index"],
   :global([data-coffee="index"]) [data-view="globe"] {
     display: none;
   }
 
   .index {
-    padding-top: 0.75rem;
-  }
-  legend {
-    padding: 0;
-    font-weight: 700;
-  }
-  .chips {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 7rem));
-    gap: 0.625rem;
-    margin-top: 0.5rem;
-    padding-right: 4px;
-  }
-  .chips :global(.chip) {
-    padding-inline: 0.25rem;
-  }
-  ul {
-    display: grid;
-    column-gap: 1rem;
-    margin-top: 1.75rem;
+    padding-top: 0.5rem;
   }
   .now {
     margin-top: 2rem;
@@ -241,6 +220,7 @@ const byCountry = coffees.toSorted(
     line-height: 1.6;
   }
   .now a {
+    overflow-wrap: anywhere;
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.2em;
   }
@@ -248,15 +228,14 @@ const byCountry = coffees.toSorted(
     text-decoration-thickness: 3px;
   }
 
+  @media (max-width: 16.99rem) {
+    .views {
+      margin-left: 0;
+    }
+  }
   @media (max-width: 21.99rem) {
-    .chips {
-      grid-template-columns: 1fr 1fr;
-    }
-    .top > :global(.beans) {
+    .title > :global(.beans) {
       display: none;
-    }
-    h1 {
-      grid-column: 1 / 3;
     }
   }
   @media (min-width: 30rem) {
@@ -266,31 +245,15 @@ const byCountry = coffees.toSorted(
   }
   /* One line when there is room for it. */
   @media (min-width: 48rem) {
-    .top {
-      grid-template-columns: auto auto 1fr auto;
-    }
     h1,
     .top p {
       position: relative;
       top: 2px;
-      align-self: baseline;
     }
     .top p {
-      grid-area: 1 / 3;
+      flex: 1;
+      order: 0;
       padding-left: 0.5rem;
-    }
-    .views {
-      grid-column: 4;
-    }
-  }
-  @media (min-width: 40rem) {
-    ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 64rem) {
-    ul {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

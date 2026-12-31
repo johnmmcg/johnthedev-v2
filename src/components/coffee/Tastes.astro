@@ -9,6 +9,9 @@ interface Props {
   row?: boolean;
 }
 const { notes, row } = Astro.props;
+
+/* The one word wider than a small phone's tile says where it may break. */
+const soft = (note: string) => note.replace("santh", "san\u00adth");
 ---
 
 <ul
@@ -22,7 +25,7 @@ const { notes, row } = Astro.props;
       <svg aria-hidden="true">
         <use href={`#${noteId(note)}`}></use>
       </svg>
-      {note}
+      {soft(note)}
     </li>
   ))}
 </ul>
@@ -75,6 +78,12 @@ const { notes, row } = Astro.props;
     }
     .row[data-n="5"] {
       --tile-text: 0.75rem;
+    }
+  }
+  /* High contrast takes the shadow that draws a tile's edge. */
+  @media (forced-colors: active) {
+    .tastes:not(.row) li {
+      border: 1.5px solid;
     }
   }
   svg {

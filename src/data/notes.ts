@@ -1,5 +1,5 @@
 import paint from "../constants/note-paint.json";
-import coffees, { type Coffee } from "./coffee";
+import coffees from "./coffee";
 
 /* A line drawing for every tasting note on the coffee list, in the middle of a 32 by 32
    box. Its colors are in constants/note-paint.json, as shapes that go under the lines. */
@@ -196,41 +196,8 @@ const mix = (a: string, share: number, b: string) =>
   `color-mix(in srgb, ${a} ${share}%, ${b})`;
 const RED = "var(--unfurl-red)";
 
-/* Each coffee's color comes from how it tastes. */
-const colors: Record<number, string> = {
-  1: mix(RED, 42, field("dev")),
-  2: mix(field("product"), 62, RED),
-  3: mix(field("lead"), 46, field("product")),
-  4: field("designer"),
-  5: mix(field("designer"), 52, field("product")),
-  6: field("product"),
-  8: mix(field("dev"), 58, field("designer")),
-  9: mix(field("designer"), 80, RED),
-  10: mix(field("product"), 52, field("coffee")),
-  11: mix(field("designer"), 50, field("coffee")),
-  12: mix(field("product"), 56, RED),
-  13: mix(field("designer"), 78, field("product")),
-  14: mix(RED, 34, field("dev")),
-  15: mix(field("lead"), 38, field("product")),
-  16: mix(field("product"), 80, field("puzzle")),
-  17: mix(field("designer"), 58, field("product")),
-  18: mix(field("product"), 66, field("coffee")),
-  19: mix(field("product"), 56, field("puzzle")),
-  20: mix(field("lead"), 26, field("product")),
-  21: mix(field("designer"), 40, field("product")),
-  22: mix(field("designer"), 46, field("puzzle")),
-  23: mix(field("lead"), 54, field("product")),
-  24: mix(field("lead"), 44, field("puzzle")),
-  25: mix(field("designer"), 82, RED),
-  26: mix(field("lead"), 26, field("puzzle")),
-  27: mix(field("product"), 70, field("designer")),
-  28: mix(field("designer"), 64, field("dev")),
-};
-
-/** The coffee's color, as a custom property. */
-export const coffeeStyle = ({ id }: Coffee) => `--pour: ${colors[id]}`;
-
-/** One color per country on the globe. Neighbors differ. */
+/** One color for each country, on the globe, the dial and the index. Neighbors on the globe
+    and the dial also look different to someone who can't tell red from green. */
 export const countryColors: Record<string, string> = {
   Ethiopia: field("product"),
   Kenya: field("designer"),
@@ -240,11 +207,15 @@ export const countryColors: Record<string, string> = {
   Ecuador: field("dev"),
   Panama: mix(field("product"), 55, field("coffee")),
   Mexico: field("coffee"),
-  Guatemala: mix(field("lead"), 45, field("product")),
+  Guatemala: mix(field("lead"), 28, field("puzzle")),
   Honduras: mix(field("dev"), 55, field("designer")),
   Thailand: mix(field("designer"), 78, RED),
   Myanmar: field("puzzle"),
 };
+
+/** The country's color, as a custom property. */
+export const homeStyle = (country: string) =>
+  `--home: ${countryColors[country]}`;
 
 /** Every note once, A to Z. */
 export const allNotes = [

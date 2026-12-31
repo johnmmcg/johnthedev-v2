@@ -83,22 +83,44 @@ export function makeGlobe(
 
   /* Colors come from the site's tokens, so the globe follows the theme. */
   const tokens: Record<string, string> = {
-    ink: "var(--unfurl-ink)",
-    cream: "var(--unfurl-cream)",
+    line: "var(--unfurl-cream)",
     sea: cream(7),
     belt: "color-mix(in srgb, var(--field-dev) 34%, var(--unfurl-ink))",
     land: cream(16),
     coast: cream(60),
     beltLand: "color-mix(in srgb, var(--field-dev) 20%, var(--unfurl-ink))",
+    beltCoast: "var(--unfurl-ink)",
     grows: cream(46),
+    border: "var(--unfurl-ink)",
     ...homes,
+  };
+  /* In high contrast there are only the visitor's own few colors, so it is a line map: land
+     is an outline, the belt lies between two bold dashed lines, every country with a coffee
+     here is filled in, and the one on show has the color of what's selected. */
+  const forced = matchMedia("(forced-colors: active)");
+  const system: Record<string, string> = {
+    line: "CanvasText",
+    sea: "Canvas",
+    belt: "Canvas",
+    land: "Canvas",
+    coast: "CanvasText",
+    beltLand: "Canvas",
+    beltCoast: "CanvasText",
+    grows: "Canvas",
+    border: "CanvasText",
+    home: "CanvasText",
+    chosen: "Highlight",
+    cut: "Canvas",
   };
   const color: Record<string, string> = {};
   function readColors() {
     const probe = document.createElement("i");
     probe.hidden = true;
+    probe.style.setProperty("forced-color-adjust", "none");
     stage.append(probe);
-    for (const [name, value] of Object.entries(tokens)) {
+    for (const [name, value] of Object.entries(
+      forced.matches ? system : tokens,
+    )) {
       probe.style.color = value;
       color[name] = getComputedStyle(probe).color;
     }
@@ -166,24 +188,30 @@ export function makeGlobe(
     ctx.fillStyle = color.belt;
     ctx.fillRect(0, 0, width, height);
     fill(land, "beltLand");
-    edge("ink", 1.25);
+    edge("beltCoast", 1.25);
     fill(growers, "grows");
-    edge("ink", 1.25);
+    edge("border", 1.25);
     for (const [name, home] of own) {
-      fill(home, name);
-      edge("ink", 1.25 + 1.25 * (bold[name] ??= boldTo(name)));
+      const wide = 1.25 + 1.25 * (bold[name] ??= boldTo(name));
+      if (forced.matches) {
+        fill(home, name === spots[active].country ? "chosen" : "home");
+        edge("cut", wide);
+      } else {
+        fill(home, name);
+        edge("border", wide);
+      }
     }
     ctx.restore();
 
-    ctx.setLineDash([2, 7]);
+    ctx.setLineDash(forced.matches ? [8, 6] : [2, 7]);
     for (const line of lines) {
       trace(line);
-      edge("cream", 1.5);
+      edge("line", forced.matches ? 2.5 : 1.5);
     }
     ctx.setLineDash([]);
     ctx.restore();
     disc();
-    edge("cream", 2);
+    edge("line", 2);
 
     spots.forEach((spot, i) => {
       const [px, py, front] = place(spot);
@@ -350,10 +378,16 @@ export function makeGlobe(
     last = performance.now();
     if (onScreen) wake();
   }).observe(stage);
-  new MutationObserver(() => {
+  const repaint = () => {
     readColors();
     draw();
-  }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  };
+  new MutationObserver(repaint).observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
+  for (const query of [forced, matchMedia("(prefers-color-scheme: dark)")]) {
+    query.addEventListener("change", repaint);
+  }
   readColors();
   size();
 

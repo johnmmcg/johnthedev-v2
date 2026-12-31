@@ -1,6 +1,7 @@
 ---
-/* Words on the dark band with a dashed underline. Press one and a note under the line says
-   what it means. One is open at a time. What's in the slot goes at the end of every note. */
+/* Words with a dashed underline. Press one and a note under the line says what it means. One
+   is open at a time. What's in the slot goes at the end of every note. The words turn yellow
+   for the dark band. Set --term-on for another color. */
 interface Props {
   parts: {
     key: string;
@@ -70,10 +71,16 @@ const { parts } = Astro.props;
   .terms {
     position: relative;
   }
+  /* On two lines they are far enough apart for a finger. */
+  .terms > p {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 1.25rem;
+  }
   button {
     position: relative;
     max-width: 100%;
-    margin-right: 0.3125rem;
+    margin-right: 0.5625rem;
     font: inherit;
     font-weight: 650;
     text-align: left;
@@ -83,7 +90,7 @@ const { parts } = Astro.props;
   button::after {
     content: "";
     position: absolute;
-    inset: -0.625rem -0.125rem;
+    inset: var(--term-reach, -0.625rem -0.25rem);
   }
   .word {
     text-decoration: underline dashed 1.5px;
@@ -91,13 +98,16 @@ const { parts } = Astro.props;
     text-decoration-skip-ink: none;
     transition: color var(--t1) var(--ease);
   }
+  :global(html:not([data-js])) .word {
+    text-decoration: none;
+  }
   [aria-expanded="true"] .word {
-    color: var(--field-product);
+    color: var(--term-on, var(--field-product));
     text-decoration-style: solid;
   }
   @media (hover: hover) {
     button:hover .word {
-      color: var(--field-product);
+      color: var(--term-on, var(--field-product));
     }
   }
   button:focus-visible {

@@ -10,8 +10,15 @@ const { roaster, name } = Astro.props.coffee;
 <p>
   Roasted by <a href={roaster.url}>{roaster.name}</a> in {roaster.location}.{" "}
   {name && (
-    <Fragment>
+    <span>
       On the bag: <strong>{name}</strong>.
-    </Fragment>
+    </span>
   )}
 </p>
+
+<style>
+  /* It starts a new line sooner than it breaks across two. */
+  span {
+    display: inline-block;
+  }
+</style>

@@ -1,5 +1,5 @@
 import coffees from "./coffee";
-import { coffeeStyle, inSentence } from "./notes";
+import { inSentence } from "./notes";
 
 /* His three favorites: Letty Bermudez, El Burro and Danche. */
 export const favorites = [5, 8, 9].map((id) => {
@@ -12,7 +12,6 @@ export const favorites = [5, 8, 9].map((id) => {
     country: coffee.country,
     words,
     line: list[0].toUpperCase() + list.slice(1),
-    style: coffeeStyle(coffee),
   };
 });
 

@@ -53,6 +53,12 @@ export const varieties: Record<string, string> = {
     "Caturra, from Brazil, crossed with a hardy coffee from the island of Timor. It stands up to leaf rust, a disease that can wipe out a farm.",
 };
 
+/** Other words people know a variety by, so a search for them finds it. */
+export const alsoCalled: Record<string, string> = {
+  Gesha: "Geisha",
+  "Ethiopian Landrace": "heirloom",
+};
+
 /* What a tasting note is, with someone who says it well for each part of it. */
 export const tasted = {
   words:
