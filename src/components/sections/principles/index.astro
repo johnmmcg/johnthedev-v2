@@ -1,4 +1,5 @@
 ---
+import plant from "../../../assets/drawings/title/lead-plant.webp";
 import desk from "../../../assets/drawings/principles/desk.webp";
 import { principles } from "../../../data/principles";
 import Drawing from "../../ui/Drawing.astro";
@@ -10,6 +11,7 @@ import CloseUp from "./CloseUp.astro";
 import View from "./View.astro";
 
 /* HOME on a wall, one framed letter per principle, and John at work through the doorway.
+   A phone has no room for the doorway: there it is a window and a plant on a side table.
    Every link here goes to /principles. With script it zooms into the wall instead
    (zoom.ts), and the address is the same. */
 ---
@@ -34,13 +36,7 @@ import View from "./View.astro";
       data-frames
     >
       {principles.map(({ id, title, field }, i) => (
-        <a
-          class="frame"
-          href={`/principles#${id}`}
-          style={`--i: ${i}; --c: ${i % 2}; --r: ${Math.floor(i / 2)}`}
-          data-frame
-          data-zoom={id}
-        >
+        <a class="frame" href={`/principles#${id}`} data-frame data-zoom={id}>
           <Print letter={title[0]} field={field} />
           <span class="word" data-word>
             {title}
@@ -70,6 +66,23 @@ import View from "./View.astro";
             size={1.7}
           />
         </span>
+        <span class="table">
+          <Drawing
+            src={plant}
+            alt="A leafy plant in a pink pot, trailing over a side table with books on its shelf."
+            sizes="104px"
+            widths={[110, 220, 330]}
+          />
+          <svg viewBox="0 0 100 104" aria-hidden="true">
+            <path class="wood" d="M13 8h6v95h-6zM81 8h6v95h-6z"></path>
+            <path class="a" d="M25 46h10v29H25z"></path>
+            <path class="b" d="M35 40h8v35h-8z"></path>
+            <path class="c" d="M43 49h11v26H43z"></path>
+            <path class="d" d="m56.5 46.5 8-2.500 8.500 28.500-8 2.500z"></path>
+            <path class="wood" d="M13 75h74v6H13z"></path>
+            <path class="wood" d="M4 2h92v8H4z"></path>
+          </svg>
+        </span>
       </div>
     </div>
   </div>
@@ -95,15 +108,13 @@ import View from "./View.astro";
 
 <style>
   .room {
-    /* One size drives the doorway and all that is in it. */
-    --m: min(8.75rem, 37vw);
     --floor: 1.25rem;
     --ledge: calc(2rem + 2px);
     grid-column: full;
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) clamp(4rem, 36vw - 3rem, 6.5rem);
     column-gap: 0.75rem;
     padding-inline: var(--pad);
   }
@@ -113,20 +124,18 @@ import View from "./View.astro";
     padding-block: 1.75rem 1.25rem;
   }
   .frames {
-    --gap: 0.75rem;
-    --list: 0.75rem;
-    --row: 1.3em;
+    --gap: 0.625rem;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap);
     align-self: start;
     font-size: var(--text-0);
-    /* Room for the four names under the frames, clear of the baseboard. */
-    padding-bottom: calc(
-      var(--list) + 4 * var(--row) + var(--ledge) + 0.625rem
-    );
+    padding-bottom: calc(var(--ledge) + 1.25rem);
   }
   .frame {
+    --label: max(22cqw, 1.5rem);
+    --letter: 54cqw;
+    container-type: inline-size;
     position: relative;
     display: block;
     text-decoration: none;
@@ -151,18 +160,16 @@ import View from "./View.astro";
   [data-waiting] .frame:nth-child(3) :global(.print) {
     rotate: 5deg;
   }
-  /* Each value's name, set like its name up close, which is what it grows into (zoom.ts).
-     The frames are too narrow for a name on a phone, so there the four are a list under
-     them, each one still part of its own link. */
+  /* Each value's name, on the mat under its letter. It is set like its name up close, which
+     is what it grows into (zoom.ts), and is as wide as its word. */
   .word {
     position: absolute;
-    top: calc(
-      (2 - var(--r)) * 100% + (1 - var(--r)) * var(--gap) + var(--list) +
-        var(--i) * var(--row)
-    );
-    left: calc(var(--c) * (-100% - var(--gap)));
+    bottom: calc(3px + var(--label) / 2);
+    left: 50%;
+    translate: -50% 50%;
     width: max-content;
     font-family: var(--font-display);
+    font-size: min(max(1em, 12.5cqw), 15cqw);
     line-height: 1.1;
     letter-spacing: -0.015em;
     white-space: nowrap;
@@ -170,29 +177,51 @@ import View from "./View.astro";
   }
 
   .door {
-    align-self: end;
-    width: calc(var(--m) * 1.36);
-    height: calc(var(--m) * 2.05);
     margin-bottom: var(--floor);
-    padding: calc(var(--m) * 0.075) calc(var(--m) * 0.075) 0;
-    border: solid var(--on-field);
-    border-width: 2.5px 2.5px 0;
-    background: var(--unfurl-cream);
   }
   .next-room {
     position: relative;
     height: 100%;
-    overflow: hidden;
-    border: solid var(--on-field);
-    border-width: 2.5px 2.5px 0;
-    background: linear-gradient(
-      to top,
-      var(--wood) 13%,
-      var(--on-field) 0 calc(13% + 2px),
-      var(--field-dev) 0
-    );
+  }
+  .table {
+    position: absolute;
+    inset: auto 0 0;
+  }
+  /* The pot stands on the table, and the leaves hang over its edge. */
+  .table :global(picture) {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-bottom: -9%;
+  }
+  .table :global(img) {
+    width: 100%;
+  }
+  .table svg {
+    width: 100%;
+  }
+  .table path {
+    stroke: var(--on-field);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .wood {
+    fill: var(--wood);
+  }
+  .a {
+    fill: var(--field-dev);
+  }
+  .b {
+    fill: var(--on-field-paper);
+  }
+  .c {
+    fill: var(--field-lead);
+  }
+  .d {
+    fill: var(--field-product);
   }
   .john {
+    display: none;
     position: absolute;
     bottom: 3%;
     left: -5%;
@@ -202,12 +231,11 @@ import View from "./View.astro";
     width: 100%;
   }
   .window {
+    --mat: 0.25rem;
     position: absolute;
-    top: 8%;
-    left: 10%;
-    width: 80%;
-    aspect-ratio: 900 / 660;
-    padding: calc(var(--m) * 0.03);
+    inset: 0 0 auto;
+    aspect-ratio: 5 / 6;
+    padding: var(--mat);
     border: 2.5px solid var(--on-field);
     background: var(--unfurl-cream);
   }
@@ -220,22 +248,78 @@ import View from "./View.astro";
     background: var(--unfurl-cream);
   }
   .window::before {
-    inset-block: calc(var(--m) * 0.03);
-    left: 28%;
-    width: max(0.4375rem, var(--m) * 0.04);
+    inset-block: var(--mat);
+    left: 50%;
+    width: 0.4375rem;
     border-width: 0 2px;
     translate: -50%;
   }
   .window::after {
     inset-inline: -5%;
     top: 100%;
-    height: calc(var(--m) * 0.045);
+    height: 0.5rem;
     border-width: 2.5px;
   }
 
+  /* A phone with its text doubled: the frames need all of it. */
+  @media (max-width: 19.99rem) {
+    .room {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .door {
+      display: none;
+    }
+  }
+
+  /* Room for the doorway, with John in it. */
+  @media (min-width: 30rem) {
+    .room {
+      /* One size drives the doorway and all that is in it. */
+      --m: 8.75rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .door {
+      align-self: end;
+      width: calc(var(--m) * 1.36);
+      height: calc(var(--m) * 2.05);
+      padding: calc(var(--m) * 0.075) calc(var(--m) * 0.075) 0;
+      border: solid var(--on-field);
+      border-width: 2.5px 2.5px 0;
+      background: var(--unfurl-cream);
+    }
+    .next-room {
+      overflow: hidden;
+      border: solid var(--on-field);
+      border-width: 2.5px 2.5px 0;
+      background: linear-gradient(
+        to top,
+        var(--wood) 13%,
+        var(--on-field) 0 calc(13% + 2px),
+        var(--field-dev) 0
+      );
+    }
+    .table {
+      display: none;
+    }
+    .john {
+      display: block;
+    }
+    .window {
+      --mat: calc(var(--m) * 0.03);
+      inset: 8% 10% auto;
+      aspect-ratio: 900 / 660;
+    }
+    .window::before {
+      left: 28%;
+      width: max(0.4375rem, var(--m) * 0.04);
+    }
+    .window::after {
+      height: calc(var(--m) * 0.045);
+    }
+  }
   @media (min-width: 48rem) {
     .room {
-      --m: clamp(11rem, 21vw, 17.5rem);
+      --m: clamp(10rem, 21vw, 17.5rem);
       --in: clamp(1.25rem, 4vw, 3.5rem);
       grid-template-rows: auto 1fr;
       grid-column: main;
@@ -251,15 +335,11 @@ import View from "./View.astro";
     .frames {
       grid-area: 2 / 1;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      --gap: 1rem;
+      --gap: 0.625rem;
       max-width: calc(var(--m) * 3.4);
       margin-top: calc(var(--m) * 0.22);
       padding-bottom: 0;
       font-size: clamp(1rem, var(--m) * 0.085, 1.375rem);
-    }
-    .word {
-      top: calc(100% + 0.625rem);
-      left: 0;
     }
     .door {
       grid-area: 1 / 2 / 3;

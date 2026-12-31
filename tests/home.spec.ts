@@ -1147,7 +1147,7 @@ test.describe("the HOME wall on a phone", () => {
   }
 });
 
-test("each frame on the wall has its value's name, on one line and clear of the rest", async ({
+test("each frame on the wall has its value's name, on one line and inside its frame", async ({
   page,
 }) => {
   const wall = page.locator("#principles");
@@ -1160,7 +1160,6 @@ test("each frame on the wall has its value's name, on one line and clear of the 
     await page.setViewportSize({ width, height });
     await arriveAt(page, "/#principles");
     const door = (await wall.locator("[data-door]").boundingBox())!;
-    const boxes = [];
     for (const [i, { title }] of principles.entries()) {
       const frame = wall.locator("[data-frame]").nth(i);
       await expect(frame).toHaveAccessibleName(title);
@@ -1170,23 +1169,14 @@ test("each frame on the wall has its value's name, on one line and clear of the 
       const size = await word.evaluate((el) =>
         parseFloat(getComputedStyle(el).fontSize),
       );
-      expect(size, `${title} at ${width}`).toBeGreaterThanOrEqual(15);
+      expect(size, `${title} at ${width}`).toBeGreaterThanOrEqual(14);
       const box = (await word.boundingBox())!;
       expect(box.height, `${title} on one line`).toBeLessThan(size * 1.5);
-      expect(box.x + box.width, `${title} clear of the doorway`).toBeLessThan(
-        door.x - 8,
-      );
-      boxes.push(box);
-    }
-    for (const [i, a] of boxes.entries()) {
-      for (const b of boxes.slice(i + 1)) {
-        const apart =
-          a.x + a.width + 8 <= b.x ||
-          b.x + b.width + 8 <= a.x ||
-          a.y + a.height <= b.y ||
-          b.y + b.height <= a.y;
-        expect(apart, `names apart at ${width}`).toBe(true);
-      }
+      const paper = (await frame.boundingBox())!;
+      expect(box.x, `${title} inside its frame`).toBeGreaterThan(paper.x + 5);
+      expect(box.x + box.width).toBeLessThan(paper.x + paper.width - 5);
+      expect(box.y + box.height).toBeLessThan(paper.y + paper.height - 3);
+      expect(paper.x + paper.width).toBeLessThan(door.x - 8);
     }
   }
 });

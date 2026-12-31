@@ -45,6 +45,15 @@ const edge = (print: Element, scale = 1): Keyframe => ({
   borderWidth: px(parseFloat(getComputedStyle(print).borderTopWidth) / scale),
 });
 
+/** The color and the letter inside a print, for when it is drawn `scale` times as big. */
+const inside = (print: Element, scale = 1): Keyframe => {
+  const { bottom, fontSize } = getComputedStyle(print.firstElementChild!);
+  return {
+    bottom: px(parseFloat(bottom) / scale),
+    fontSize: px(parseFloat(fontSize) / scale),
+  };
+};
+
 export function startZoom(section: HTMLElement) {
   const find = (selector: string) =>
     section.querySelector<HTMLElement>(selector)!;
@@ -113,13 +122,15 @@ export function startZoom(section: HTMLElement) {
     add(small.wall, sides(small.wall), sides(big.wall));
 
     // The doorway leaves past the right side, standing on the floor all the way.
+    // It isn't there on a phone with its text doubled.
     const door = boxOf(small.door);
     const doorSeen = seen(door);
     const wall = boxOf(big.wall);
     const floor = getComputedStyle(big.wall).getPropertyValue("--floor");
     doorSeen.x = Math.max(doorSeen.x, innerWidth + 16);
     doorSeen.y = wall.y + wall.h - parseFloat(floor) - doorSeen.h;
-    add(small.door, { transform: STAY }, { transform: onto(door, doorSeen) });
+    if (door.w)
+      add(small.door, { transform: STAY }, { transform: onto(door, doorSeen) });
 
     const fade = (el: Element) =>
       add(
@@ -166,6 +177,12 @@ export function startZoom(section: HTMLElement) {
             ...edge(small, letters[i].w / box.w),
           },
           { transform: STAY, ...edge(print) },
+        );
+        // Up close its name is beside it, so the mat evens out and the letter grows.
+        add(
+          print.firstElementChild!,
+          inside(small, letters[i].w / box.w),
+          inside(print),
         );
         // Its name too, and then the lines under it.
         const name = big.names[i];
