@@ -776,27 +776,27 @@ async function expectTab(tabs: Locator, at: number) {
   }
 }
 
-test("the real run goes one step at a time, both ways, and holds its size", async ({
-  page,
-}) => {
-  const demo = page.locator("conductor-demo");
-  const next = demo.locator("[data-main]");
-  const back = demo.getByRole("button", { name: "Back" });
-  const steps = Object.values(run.steps);
-  const expectStep = async (at: number) => {
-    await expect(demo.locator("[data-step]:visible")).toHaveCount(1);
-    await expect(
-      demo.getByRole("heading", { name: steps[at].name }),
-    ).toBeVisible();
-    await expect(next).toHaveAccessibleName(steps[at].next);
-  };
+for (const [width, height] of [
+  [1440, 900],
+  [1024, 768],
+  [390, 844],
+  [320, 568],
+]) {
+  test(`the real run goes one step at a time, both ways, and holds its size, ${width} wide`, async ({
+    page,
+  }) => {
+    const demo = page.locator("conductor-demo");
+    const next = demo.locator("[data-main]");
+    const back = demo.getByRole("button", { name: "Back" });
+    const steps = Object.values(run.steps);
+    const expectStep = async (at: number) => {
+      await expect(demo.locator("[data-step]:visible")).toHaveCount(1);
+      await expect(
+        demo.getByRole("heading", { name: steps[at].name }),
+      ).toBeVisible();
+      await expect(next).toHaveAccessibleName(steps[at].next);
+    };
 
-  for (const [width, height] of [
-    [1440, 900],
-    [1024, 768],
-    [390, 844],
-    [320, 568],
-  ]) {
     await page.setViewportSize({ width, height });
     await arriveAt(page, "/#ai-more");
     await expectStep(0);
@@ -842,8 +842,8 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
     await next.click();
     await next.click();
     await expectStep(0);
-  }
-});
+  });
+}
 
 test("the way back stays whole while a slow phone is still on the way", async ({
   page,
