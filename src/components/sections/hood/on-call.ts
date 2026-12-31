@@ -5,8 +5,7 @@ import { reducedMotion } from "../../../lib/motion";
 /* Where the step button leads. From staging on, only prod is left. */
 const NEXT: Partial<Record<CallStep, CallStep>> = {
   alert: "checked",
-  checked: "dry",
-  dry: "local",
+  checked: "local",
   local: "staging",
   resent: "alert",
   done: "alert",

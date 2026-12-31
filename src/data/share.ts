@@ -96,7 +96,7 @@ const cards: readonly ShareCard[] = [
     words: [["puzzle maker", "puzzle"]],
     field: "#f1e7d0",
     claim: "I made unfurl. There's a new puzzle every day.",
-    proof: "A daily puzzle with 3.83 quadrillion possible boards.",
+    proof: "A daily puzzle with 3.83 quadrillion different boards.",
     alt: "John laughing, holding out his phone with unfurl on it.",
     to: "/?t=puzzle",
   },

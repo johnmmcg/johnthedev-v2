@@ -34,7 +34,9 @@ class SimplifyDemo extends HTMLElement {
         return {
           tally: `5 screens, ${details.length + count} questions`,
           key: count,
-          label: count ? "Drop a repeat" : "Fill it in for them",
+          label: count
+            ? `Drop the repeat${count > 1 ? "s" : ""}`
+            : "Fill it in for them",
         };
       }
       const label = {
@@ -133,15 +135,16 @@ class SimplifyDemo extends HTMLElement {
           closing.cancel();
         };
       }
-      show();
     };
 
     const nextForm = () => {
       if (form === "repeats") {
-        const [repeat] = left();
-        if (repeat) return drop(repeat);
-        aim();
-        form = "check";
+        const repeating = left();
+        if (repeating.length) repeating.forEach(drop);
+        else {
+          aim();
+          form = "check";
+        }
       } else if (form === "check") form = "card";
       else if (form === "card") form = "enrolled";
       else {
@@ -157,7 +160,10 @@ class SimplifyDemo extends HTMLElement {
 
     go.addEventListener("click", nextForm);
     for (const repeat of repeats)
-      repeat.addEventListener("click", () => drop(repeat));
+      repeat.addEventListener("click", () => {
+        drop(repeat);
+        show();
+      });
     fix.addEventListener("click", () => {
       if (form !== "check") return;
       go.focus({ preventScroll: true });

@@ -27,7 +27,7 @@ export const details: Detail[] = [
 
 /* The line under the picture, by step. The numbers are how many repeats are left. */
 export const says = {
-  4: "Four questions are asked twice. Tap each red one to drop it.",
+  4: "Four questions are asked twice. Drop them all, or tap one at a time.",
   3: "Three questions are still asked twice.",
   2: "Two questions are still asked twice.",
   1: "One question is still asked twice.",

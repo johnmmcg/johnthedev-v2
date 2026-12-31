@@ -1210,7 +1210,14 @@ test("a name on the wall grows into its name up close, and back", async ({
       const frame = wall.locator("[data-frame]").nth(i);
       const small = frame.locator("[data-word]");
       const big = dialog.getByRole("heading", { name: title });
-      const from = await place(small);
+      // Playwright may scroll the page to make its click, so measure as it lands.
+      await small.evaluate((el) => {
+        const note = () => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          Object.assign(window, { from: [x, y, width, height] });
+        };
+        window.addEventListener("click", note, { capture: true, once: true });
+      });
       // Hold the move at its first moment, however slow the machine.
       await page.evaluate(() => {
         const animate = Element.prototype.animate;
@@ -1227,6 +1234,9 @@ test("a name on the wall grows into its name up close, and back", async ({
       await expect(wall).toHaveAttribute("data-moving", "");
       // One name is drawn, where the small one was.
       await expect(small).toBeHidden();
+      const from = await page.evaluate(
+        () => (window as unknown as { from: number[] }).from,
+      );
       const start = await place(big);
       for (const [at, value] of from.entries()) {
         expect(start[at], `${title} at ${width}`).toBeCloseTo(value, 0);
@@ -1274,4 +1284,55 @@ test("say hi is in the page, and the footer comes after it", async ({
   await page.goto("/");
   await expect(page.locator("main #hi")).toHaveCount(1);
   await expect(page.locator("footer #hi")).toHaveCount(0);
+});
+
+test("On call and Simplify it each take four presses", async ({ page }) => {
+  await arriveAt(page, "/#model-on-call");
+  const call = page.locator("on-call-model");
+  for (const name of ["Check each one", "Run it in local", "Run in staging"])
+    await call.getByRole("button", { name }).click();
+  await call.getByRole("button", { name: "Resend in prod" }).click();
+  await expect(call.locator("[data-say]")).toContainText(
+    "Resent the 3 emails that still apply.",
+  );
+
+  await arriveAt(page, "/#design-more");
+  const form = page.locator("simplify-demo");
+  const go = form.locator("[data-go]");
+  for (const name of [
+    "Drop the repeats",
+    "Fill it in for them",
+    "Fix the date",
+    "Add a card",
+  ]) {
+    await expect(go).toHaveAccessibleName(name);
+    await go.click();
+  }
+  await expect(form.locator("[data-status]")).toContainText(
+    "Enrolled in one step instead of five.",
+  );
+});
+
+test("the repeats can still go one at a time", async ({ page }) => {
+  await arriveAt(page, "/#design-more");
+  const form = page.locator("simplify-demo");
+  const go = form.locator("[data-go]");
+  for (const left of [3, 2, 1]) {
+    await form.locator("[data-repeat]:not([inert]) button").first().click();
+    await expect(form.locator("[data-tally]")).toContainText(
+      `${7 + left} questions`,
+    );
+  }
+  await expect(go).toHaveAccessibleName("Drop the repeat");
+});
+
+test("a link above the real run opens what John turned down", async ({
+  page,
+}) => {
+  await arriveAt(page, "/#ai-more");
+  await page.getByRole("link", { name: "three things I turned down" }).click();
+  await expect(page.locator("#turned-down")).toBeVisible();
+  await expect(page.locator("#turned-down")).toBeInViewport();
+  // It's right below, so nothing offers the way back over the demo's button.
+  await expect(page.locator("[data-way-back]")).toBeHidden();
 });

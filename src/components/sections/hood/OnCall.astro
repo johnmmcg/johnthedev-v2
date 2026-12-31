@@ -210,9 +210,7 @@ const buttons = Object.fromEntries(
     text-decoration: line-through;
   }
   /* A run outside prod only shows where the emails would land. */
-  :is([data-step="dry"], [data-step="local"], [data-step="staging"])
-    .row:not(.held)
-    .to {
+  :is([data-step="local"], [data-step="staging"]) .row:not(.held) .to {
     border-color: var(--on-field);
     background: repeating-linear-gradient(
       -45deg,

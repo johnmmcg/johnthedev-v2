@@ -18,7 +18,7 @@ export const processes: Record<string, string> = {
   "Anaerobic Slow Dry":
     "The Lamastus family ferments the whole cherries in a sealed tank with no air, then dries them slowly over several weeks.",
   "Double Fermentation Thermal Shock":
-    "Diego and the team at Finca el Paraiso worked this one out. They ferment it twice, then rinse it with hot water and right after with cold.",
+    "Diego and the team at Finca El Paraíso worked this one out. They ferment it twice, then rinse it with hot water and right after with cold.",
   "Ma Family Special Natural":
     "The Ma family’s own version of a natural. They dry the whole cherry with the bean still inside.",
 };
@@ -48,7 +48,7 @@ export const varieties: Record<string, string> = {
   "Bourbon and Caturra":
     "Bourbon goes back to farmers in Yemen. Caturra is a shorter Bourbon, first found in Minas Gerais, Brazil, around 1915.",
   "Caturra, Catuai, Bourbon":
-    "Bourbon goes back to farmers in Yemen. Caturra is a shorter Bourbon first found in Brazil, where the country’s own researchers bred Catuai from it in 1949.",
+    "Bourbon goes back to farmers in Yemen. Caturra is a shorter Bourbon first found in Brazil, where the country’s own researchers crossed it with Mundo Novo in 1949 to make Catuai.",
   Catimor:
     "Caturra, from Brazil, crossed with a hardy coffee from the island of Timor. It stands up to leaf rust, a disease that can wipe out a farm.",
 };

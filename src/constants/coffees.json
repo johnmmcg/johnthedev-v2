@@ -46,7 +46,7 @@
     "farm": "Finca el Paredón",
     "region": "Huitzilan de Serdán, Puebla",
     "roaster": {
-      "name": "Cafe Estelar",
+      "name": "Café Estelar",
       "location": "Guadalajara, Mexico",
       "url": "https://www.estelar.coffee/"
     },
@@ -61,7 +61,7 @@
     "name": "Sakai Geisha",
     "notes": ["Rose", "Black Cherry", "Musk"],
     "process": "Natural",
-    "producer": "Rodrigo Alberto Pelaez",
+    "producer": "Rodrigo Alberto Peláez",
     "farm": "Laderas del Tapias",
     "region": "Neira, Caldas",
     "roaster": {
@@ -80,8 +80,8 @@
     "name": "Letty Bermudez",
     "notes": ["Haribo Peach", "Milky Oolong", "Mango"],
     "process": "Double Fermentation Thermal Shock",
-    "producer": "Diego Samuel Bermudez",
-    "farm": "Finca el Paraiso",
+    "producer": "Diego Samuel Bermúdez",
+    "farm": "Finca El Paraíso",
     "region": "Piendamó, Cauca",
     "roaster": {
       "name": "Manhattan Coffee Roasters",
@@ -137,8 +137,8 @@
     "name": "Danche",
     "notes": ["Watermelon", "Peach", "Floral"],
     "process": "Washed",
-    "producer": "Neguesse Debela",
-    "farm": "Danche",
+    "producer": "Farmers of Danche",
+    "farm": "Neguesse Debela’s station",
     "region": "Worka Chelbessa",
     "roaster": {
       "name": "Sey Coffee",
@@ -160,8 +160,8 @@
     "farm": "San Antonio de Esquipulas",
     "region": "Huehuetenango",
     "roaster": {
-      "name": "Reykjavik Roasters",
-      "location": "Reykjavik, Iceland",
+      "name": "Reykjavík Roasters",
+      "location": "Reykjavík, Iceland",
       "url": "https://reykjavikroasters.is/"
     },
     "variety": "Bourbon and Caturra",
@@ -209,8 +209,9 @@
     "country": "Ethiopia",
     "notes": ["Nectarine", "Pink Lemonade", "White Tea", "Sparkling"],
     "process": "Washed",
-    "producer": "Tagel Alemayehu",
-    "region": "Hambela, Guji",
+    "producer": "Farmers of Hambela",
+    "farm": "Tagel Alemayehu’s station",
+    "region": "Guji",
     "roaster": {
       "name": "Tandem Coffee Roasters",
       "location": "Portland, Maine",
@@ -366,8 +367,8 @@
     "notes": ["Peach", "Oolong", "Lemon"],
     "said": "Elegant.",
     "process": "Washed",
-    "producer": "Testi Coffee and Bishan Wate farmers",
-    "farm": "Bishan Wate",
+    "producer": "Farmers of Bishan Wate",
+    "farm": "Testi Coffee",
     "region": "Hambela, Guji",
     "roaster": {
       "name": "Exposure Therapy Coffee",
@@ -401,8 +402,8 @@
     "country": "Ethiopia",
     "notes": ["Honeysuckle", "Lime", "Black Tea"],
     "process": "Washed",
-    "producer": "Ture Waji",
-    "farm": "Tima",
+    "producer": "Farmers of Tima",
+    "farm": "Ture Waji’s Sookoo Coffee",
     "region": "Guji",
     "roaster": {
       "name": "Hex Coffee Roasters",

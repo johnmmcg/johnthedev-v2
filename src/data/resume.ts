@@ -57,14 +57,13 @@ export const stops: Stop[] = [
     year: "Now",
     field: "lead",
     org: "Greenlight Rent",
-    role: "Tech Lead Manager",
+    role: "Technical Lead",
     scope: "Enrollment, Underwriting, and Claims",
     when: "December 2025 to today",
-    note: "Squad lead from December 2025. Tech Lead Manager since July 2026.",
+    note: "Squad lead from December 2025. Tech Lead Manager since November 2026.",
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
-      role: "Technical Lead",
-      when: "Since July 2026. Squad lead from December 2025.",
+      when: "Squad lead from December 2025. Tech Lead Manager since November 2026.",
       line: "Greenlight Rent helps renters move into the home they want. My team of three engineers and a designer works on enrollment, underwriting, and claims.",
     },
     unlocked: [
@@ -121,13 +120,13 @@ export const stops: Stop[] = [
     key: "joined",
     year: "2023",
     field: "dev",
-    org: "Rhino",
+    org: "Rhino, now Greenlight Rent",
+    shortOrg: "Rhino",
     role: "Senior Software Engineer II",
     when: "July 2023 to December 2025",
     note: "Senior until 2024. Rhino rebranded to Greenlight Rent. Same company.",
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
-      org: "Rhino, now Greenlight Rent",
       line: "I was technical lead on new insurance products: renters insurance and the two latest versions of Greenlight Guarantee, all still live today. I also led front-end work on the shared component library.",
     },
     unlocked: [

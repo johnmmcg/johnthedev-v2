@@ -76,6 +76,7 @@ const marks = {
       return (
         <li
           class="step"
+          id={id === "call" ? "turned-down" : undefined}
           data-step={id}
           data-who={act ? act.agent + 1 : "john"}
           data-now={i === 0 || undefined}
@@ -276,6 +277,13 @@ const marks = {
     background: var(--raise);
     visibility: hidden;
     transition: visibility 0s var(--t1);
+  }
+  /* A link here stops with the whole demo in view. */
+  #turned-down {
+    scroll-margin-top: calc(var(--bar-h) + 5rem);
+  }
+  #turned-down:focus {
+    outline: none;
   }
   .step[data-now] {
     z-index: 1;
