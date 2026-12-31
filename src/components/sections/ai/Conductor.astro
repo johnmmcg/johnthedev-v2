@@ -431,10 +431,14 @@ const marks = {
     object-position: var(--keep) 0;
   }
 
-  /* John stands behind the card, so the words get the whole width. */
+  /* John stands behind the card, so the words get the whole width. One of the three is
+     open at a time, or none, so the words stay big enough to read and the frame is no
+     taller than the other steps need. */
   .turned {
-    align-self: center;
-    padding: 0.125rem 0.875rem;
+    align-self: stretch;
+    /* Room for the longest one, so the panel holds its size as they open. */
+    min-height: 26.25rem;
+    padding: 0 0.875rem;
     font-size: 1rem;
     border-radius: 0.75rem;
     background: var(--on-field-paper);
@@ -442,7 +446,7 @@ const marks = {
     line-height: 1.35;
   }
   .turned > li {
-    padding-block: 0.625rem;
+    position: relative;
   }
   .turned > li + li {
     border-top: 1.5px solid color-mix(in srgb, var(--on-field) 18%, transparent);
@@ -451,22 +455,18 @@ const marks = {
     font-weight: 700;
   }
   .aside {
-    margin-bottom: 0.25rem;
+    margin-top: 0.625rem;
     font-size: 0.9375em;
     line-height: inherit;
   }
   .points {
     display: grid;
     gap: 0.25rem;
-    padding-left: 1.1em;
+    padding: 0 0 0.75rem 1.1em;
     list-style: disc;
   }
   .points li::marker {
     font-size: 0.8em;
-  }
-  .turned input,
-  .duck {
-    display: none;
   }
   .turned :global(a) {
     white-space: nowrap;
@@ -491,105 +491,85 @@ const marks = {
     z-index: 1;
     grid-area: 2 / 1 / auto / -1;
   }
-  @media (max-width: 71.99rem) {
-    /* One open at a time or none, so the words stay big enough to read. A wide screen shows all
-       three, and nothing there is a control. */
-    .turned {
-      align-self: stretch;
-      /* Room for the longest one, so the panel holds its size as they open. */
-      min-height: 26.25rem;
-      padding-block: 0;
-    }
-    .turned > li {
-      position: relative;
-      padding-block: 0;
-    }
-    .turned input {
-      display: block;
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .turned label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      min-height: 2.75rem;
-      cursor: pointer;
-    }
-    .turned label::after {
-      content: "";
-      flex: none;
-      width: 0.5rem;
-      height: 0.5rem;
-      margin: -0.25rem 0.25rem 0 0;
-      border: solid currentColor;
-      border-width: 0 2px 2px 0;
-      rotate: 45deg;
-      transition:
-        rotate var(--t3) var(--ease),
-        margin var(--t3) var(--ease);
-    }
-    .turned > li:has(input:checked) label::after {
-      margin-top: 0.25rem;
-      rotate: 225deg;
-    }
-    .turned label:has(input:focus-visible) {
-      outline: 3px solid var(--on-field);
-      outline-offset: -3px;
-      border-radius: 0.5rem;
-    }
-    .points {
-      padding-bottom: 0.75rem;
-    }
-    .aside {
-      margin-block: 0.625rem 0;
-    }
-    /* One closes as another opens, on the same clock, so together they never outgrow
-       the panel. */
-    .fold {
-      display: grid;
-      grid-template-rows: 0fr;
-      overflow: clip;
-      visibility: hidden;
-      transition:
-        grid-template-rows var(--t3) var(--ease),
-        visibility 0s var(--t3);
-    }
-    .fold > div {
-      min-height: 0;
-    }
-    .turned > li:has(input:checked) .fold {
-      grid-template-rows: 1fr;
-      visibility: visible;
-      transition-delay: 0s;
-    }
-    /* With all three closed, John's duck pops up in the room they leave. */
-    .duck {
-      display: grid;
-      place-items: end center;
-      position: absolute;
-      inset: auto 0 0;
-      overflow: clip;
-      padding-top: 1.5rem;
-      border-radius: 0 0 0.75rem 0.75rem;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .duck > :global(button) {
-      width: 9rem;
-      margin-bottom: -0.375rem;
-      translate: 0 105%;
-    }
-    .turned:not(:has(:checked)) + .duck {
-      visibility: visible;
-    }
-    .turned:not(:has(:checked)) + .duck > :global(button) {
-      pointer-events: auto;
-      translate: 0;
-      transition: translate 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 160ms;
-    }
+  .turned input {
+    display: block;
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .turned label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .turned label::after {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0.25rem 0 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition:
+      rotate var(--t3) var(--ease),
+      margin var(--t3) var(--ease);
+  }
+  .turned > li:has(input:checked) label::after {
+    margin-top: 0.25rem;
+    rotate: 225deg;
+  }
+  .turned label:has(input:focus-visible) {
+    outline: 3px solid var(--on-field);
+    outline-offset: -3px;
+    border-radius: 0.5rem;
+  }
+  /* One closes as another opens, on the same clock, so together they never outgrow
+     the panel. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: clip;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--t3) var(--ease),
+      visibility 0s var(--t3);
+  }
+  .fold > div {
+    min-height: 0;
+  }
+  .turned > li:has(input:checked) .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* With all three closed, John's duck pops up in the room they leave. */
+  .duck {
+    display: grid;
+    place-items: end center;
+    position: absolute;
+    inset: auto 0 0;
+    overflow: clip;
+    padding-top: 1.5rem;
+    border-radius: 0 0 0.75rem 0.75rem;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .duck > :global(button) {
+    width: 9rem;
+    margin-bottom: -0.375rem;
+    translate: 0 105%;
+  }
+  .turned:not(:has(:checked)) + .duck {
+    visibility: visible;
+  }
+  .turned:not(:has(:checked)) + .duck > :global(button) {
+    pointer-events: auto;
+    translate: 0;
+    transition: translate 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 160ms;
   }
   /* On a phone its words come first, and the panel takes the room they leave. */
   @media (max-width: 47.99rem) {
@@ -779,7 +759,9 @@ const marks = {
       font-size: var(--text-1);
     }
     [data-who="john"] .stage {
-      grid-template-columns: clamp(14rem, 21vw, 18.5rem) minmax(0, 1fr);
+      grid-template-columns:
+        minmax(0, clamp(14rem, 21vw, 18.5rem))
+        minmax(max-content, 1fr);
       column-gap: 1.5rem;
     }
     .john {
@@ -829,7 +811,7 @@ const marks = {
   }
 
   /* With room beside it, the panel stands to the right of the words. */
-  @media (min-width: 72rem) {
+  @media (min-width: 64rem) {
     .marks {
       padding-bottom: 0.875rem;
     }
@@ -870,9 +852,53 @@ const marks = {
       align-self: end;
       justify-self: start;
     }
+    /* The panel is narrower here, so its longest story runs to more lines. */
+    .turned {
+      min-height: 28.25rem;
+    }
+    .turned > li {
+      padding-block: 0.25rem;
+    }
     :global(html:not([data-js])) .step {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
       grid-template-rows: auto auto 1fr;
+    }
+  }
+  /* Where the panel is narrow and tall, the agents stand at its top and John is as wide
+     as it lets him be. The buttons give up some padding to stay clear of it. */
+  @media (min-width: 64rem) and (max-width: 77.49rem) {
+    .me:has(~ .show > .cast) {
+      align-self: start;
+    }
+    .me ~ .show:has(.cast) {
+      grid-row: 1;
+    }
+    .me ~ .john:has(~ .show > .cast) {
+      grid-column: 1 / -1;
+      width: min(100%, 19rem);
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 71.99rem) {
+    .actions > :global(*) {
+      padding-inline: 0.875rem;
+    }
+    .actions > :global(.main) {
+      min-width: 0;
+    }
+  }
+  @media (min-width: 66rem) {
+    .turned {
+      min-height: 26.875rem;
+    }
+  }
+  @media (min-width: 77.5rem) {
+    .turned {
+      min-height: 24rem;
+    }
+  }
+  @media (min-width: 81rem) {
+    .turned {
+      min-height: 22.5rem;
     }
   }
 </style>

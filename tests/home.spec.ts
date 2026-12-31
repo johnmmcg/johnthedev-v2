@@ -792,6 +792,7 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
 
   for (const [width, height] of [
     [1440, 900],
+    [1024, 768],
     [390, 844],
     [320, 568],
   ]) {
@@ -814,26 +815,29 @@ test("the real run goes one step at a time, both ways, and holds its size", asyn
     }
     await back.click();
     await expectStep(steps.length - 2);
-    if (width < 1152) {
-      // The first is open. Opening one closes the last, and all of them can be closed.
-      const duck = demo.locator("[data-duck-note]");
-      const [first, ...others] = run.turnedDown;
-      await expect(demo.getByText(first.points[0])).toBeVisible();
-      for (const { what, points } of [...others, first]) {
-        await demo.getByText(what).click();
-        await expect(demo.locator(".points:visible")).toHaveCount(1);
-        await expect(demo.getByText(points[0])).toBeVisible();
-        expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
-      }
+    // The first is open. Opening one closes the last, and all of them can be closed.
+    const [first, ...others] = run.turnedDown;
+    await expect(demo.getByText(first.points[0])).toBeVisible();
+    for (const { what, points } of [...others, first]) {
+      await demo.getByText(what).click();
+      await expect(demo.locator(".points:visible")).toHaveCount(1);
+      await expect(demo.getByText(points[0])).toBeVisible();
+      expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
+    }
+    if (width < 1024) {
       // Its corner of the panel is just above the button.
+      const duck = demo.locator("[data-duck-note]");
       await next.scrollIntoViewIfNeeded();
       await expect(duck).not.toBeInViewport();
       await demo.getByText(first.what).click();
       await expect(demo.locator(".points:visible")).toHaveCount(0);
       await next.scrollIntoViewIfNeeded();
       await expect(duck).toBeInViewport({ ratio: 0.9 });
-      expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
+    } else {
+      await demo.getByText(first.what).click();
+      await expect(demo.locator(".points:visible")).toHaveCount(0);
     }
+    expect((await demo.boundingBox())!.height).toBeCloseTo(size, 0);
     await next.click();
     await next.click();
     await expectStep(0);
