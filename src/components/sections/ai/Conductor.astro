@@ -451,7 +451,7 @@ const marks = {
     contain: size;
   }
   .scenes :global(img) {
-    border-radius: 0.5rem;
+    border-radius: var(--corner-small);
     background: var(--on-field-paper);
     box-shadow: 0 0 0 1.5px var(--on-field);
     object-fit: cover;
@@ -556,7 +556,7 @@ const marks = {
   .turned label:has(input:focus-visible) {
     outline: 3px solid var(--on-field);
     outline-offset: var(--ring-in);
-    border-radius: 0.5rem;
+    border-radius: var(--corner-small);
   }
   /* One closes as another opens, on the same clock, so together they never outgrow
      the panel. */
@@ -837,7 +837,7 @@ const marks = {
       font-variant-numeric: lining-nums;
       font-weight: 400;
       line-height: 1.2;
-      letter-spacing: -0.012em;
+      letter-spacing: var(--track-big);
     }
     .source {
       font-size: var(--text-1);

@@ -42,7 +42,7 @@ const { src, label, note = 0, sizes, widths } = Astro.props;
     cursor: pointer;
   }
   button:focus-visible {
-    border-radius: 0.5rem;
+    border-radius: var(--corner-small);
     outline-offset: var(--ring-out);
   }
   button :global(img) {

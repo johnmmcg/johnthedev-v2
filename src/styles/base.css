@@ -170,7 +170,7 @@ a[data-found="on"]:not([data-stamp], .stamp) {
   font-family: var(--font-display);
   font-size: var(--text-4);
   line-height: 1.12;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-big);
 }
 /* A box that opens over the page: the menu, and what a word or a mark means. */
 .pop {
@@ -193,7 +193,7 @@ a[data-found="on"]:not([data-stamp], .stamp) {
   font-size: var(--text-5);
   font-variant-numeric: lining-nums;
   line-height: 1.1;
-  letter-spacing: -0.018em;
+  letter-spacing: var(--track-big);
   text-wrap: balance;
 }
 .proof {

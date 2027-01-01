@@ -142,7 +142,7 @@ const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
     font-family: var(--font-display);
     font-size: clamp(1.375rem, 1.2rem + 0.8vw, 2rem);
     line-height: 1.1;
-    letter-spacing: -0.018em;
+    letter-spacing: var(--track-big);
   }
   .top p {
     flex: 1 0 100%;
@@ -187,6 +187,9 @@ const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
     .views [aria-pressed="false"]:hover {
       background: color-mix(in srgb, var(--ink) 10%, transparent);
     }
+  }
+  .views [aria-pressed="false"]:active {
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
   }
   .views [aria-pressed="true"] {
     background: var(--ink);

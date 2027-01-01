@@ -85,6 +85,8 @@ const onChip = (section: SectionInfo) =>
     }
     a {
       gap: 0.625rem;
+      margin-inline: -0.5rem;
+      padding-inline: 0.5rem;
     }
     .up svg {
       flex: none;
@@ -113,6 +115,10 @@ const onChip = (section: SectionInfo) =>
     a:focus-visible {
       border-radius: 4px;
       outline-offset: var(--ring-in);
+    }
+    a:active {
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--ink) 20%, transparent);
     }
     .mark {
       display: none;
@@ -167,7 +173,7 @@ const onChip = (section: SectionInfo) =>
       color: var(--on-chip);
     }
     a:focus-visible {
-      border-radius: 0.5rem;
+      border-radius: var(--corner-small);
       outline-offset: var(--ring-in);
     }
     /* A stamp pressed in where you are, and a wash of its color where you reach. */
@@ -176,7 +182,7 @@ const onChip = (section: SectionInfo) =>
       position: absolute;
       top: 0.3125rem;
       height: 2rem;
-      border-radius: 0.5rem;
+      border-radius: var(--corner-small);
       pointer-events: none;
     }
     a::after {
@@ -184,7 +190,11 @@ const onChip = (section: SectionInfo) =>
       right: 0;
       left: 0;
       z-index: -1;
-      background: color-mix(in srgb, var(--chip) 36%, transparent);
+      background: color-mix(
+        in srgb,
+        var(--chip) calc(36% + var(--press) * 24%),
+        transparent
+      );
       opacity: var(--on);
       transition: opacity var(--t1) var(--ease);
     }

@@ -166,6 +166,9 @@ const { pages, letters, one, controls, class: className } = Astro.props;
       background: var(--c-stamp);
     }
   }
+  .dots button:not([aria-current]):active :is(i, b) {
+    background: color-mix(in srgb, var(--c-ink) 20%, var(--c-stamp));
+  }
   .turn[aria-disabled="true"] {
     color: var(--c-off);
   }

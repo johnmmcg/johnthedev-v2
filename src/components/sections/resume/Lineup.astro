@@ -473,7 +473,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
       outline: none;
     }
     h3 button:focus-visible::after {
-      border-radius: 0.5rem;
+      border-radius: var(--corner-small);
       outline: 3px solid var(--on-stop);
       outline-offset: var(--ring-in);
     }
