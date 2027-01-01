@@ -147,6 +147,10 @@ export const shareCard = (id: ShareId): ShareCard =>
 export const shareTitle = (card: ShareCard) =>
   `${card.lead} ${card.words.map(([word]) => word).join(" ")}`;
 
+/** What Share says to a screen reader: "Share the résumé". */
+export const shareLabel = (card: ShareCard) =>
+  `Share ${shareTitle(card).replace(/^The /, "the ")}`;
+
 /* The short address. A card prints it without the www, which is easier to read and sends
    on to the same page. The code and Copy link carry the whole address, the site's own
    (`site` in astro.config.mjs), so nothing has to be sent on before the picture shows. */

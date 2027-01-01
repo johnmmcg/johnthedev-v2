@@ -85,8 +85,8 @@ export const parts: {
     facts: [
       "I looked at everything the page was asking for, and found it was making some requests twice. I cut the repeats.",
       "Then I made sure it asks only for what it needs, when it needs it.",
-      "Removed scripts that blocked the page.",
-      "Cached and compressed assets, and added loading states that don’t jump. Now the page does less work before it appears.",
+      "I removed scripts that blocked the page.",
+      "I cached and compressed assets, and added loading states that don’t jump. Now the page does less work before it appears.",
     ],
     tools: "Datadog, Ruby on Rails, Hotwire",
   },

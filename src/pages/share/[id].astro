@@ -5,6 +5,7 @@ import {
   shareCard,
   shareIds,
   sharePicture,
+  shareLabel,
   shareTitle,
   shareUrl,
   type ShareId,
@@ -23,7 +24,11 @@ const title = shareTitle(shareCard(id));
 const hasCard = id !== "coffee";
 ---
 
-<dialog class="share-sheet" aria-label={`Share ${title}`} data-share-sheet={id}>
+<dialog
+  class="share-sheet"
+  aria-label={shareLabel(shareCard(id))}
+  data-share-sheet={id}
+>
   <div class="ss-panel" tabindex="-1" autofocus data-share-panel>
     <span class="ss-grab" aria-hidden="true"></span>
     <button class="ss-close" type="button" aria-label="Close" data-share-close>

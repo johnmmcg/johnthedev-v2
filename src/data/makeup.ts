@@ -27,7 +27,7 @@ const kenyans =
   "SL28 and SL34 were picked in the 1930s, under British rule, from trees already growing in East Africa. Ruiru 11 and Batian came later, from Kenya’s own coffee researchers, to stand up to disease.";
 export const varieties: Record<string, string> = {
   Gesha:
-    "From the forests around Gesha, in southwest Ethiopia, home of the Meanit people. Gesha Village, a farm there, grows it where it began. Often smells like jasmine and peach. Also spelled Geisha.",
+    "From the forests around Gesha, in southwest Ethiopia, home of the Meanit people. Often smells like jasmine and peach. Also spelled Geisha.",
   Mejorado:
     "Farmers in Ecuador made its name. It’s Spanish for “improved,” and tests point to Ethiopian roots, crossed with Bourbon.",
   "Ethiopian Landrace":

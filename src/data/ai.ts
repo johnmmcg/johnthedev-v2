@@ -58,8 +58,8 @@ export const run = {
       note: "And here's another example from my daily puzzle, unfurl:",
       what: "A longer timeout for slow scores",
       points: [
-        "Scores took a while to load, so agents raised a timeout instead of tackling the long wait.",
-        "I turned that down, and instructed the agents to fix the root causes: cold starts and queued requests.",
+        "Scores took a while to load, so an agent raised a timeout instead of tackling the long wait.",
+        "I turned that down, approved a fix for the cold starts, and asked for one request instead of several in a row.",
         "Performance tests proved it. Load times fell 72% for returning players, and follow-up fixes cut first visits on slow phones by 47%.",
         `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
       ],

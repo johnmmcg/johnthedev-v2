@@ -1,6 +1,6 @@
 ---
 import type { ShareId } from "../../data/share";
-import { shareCard, shareTitle } from "../../data/share";
+import { shareCard, shareLabel } from "../../data/share";
 import Button from "../ui/Button.astro";
 
 /* The button that opens a share card. `card` is which one, and "title" is the first
@@ -14,7 +14,7 @@ interface Props {
   class?: string;
 }
 const { card, look = "button", class: className } = Astro.props;
-const title = shareTitle(shareCard(card === "title" ? "dev" : card));
+const label = shareLabel(shareCard(card === "title" ? "dev" : card));
 ---
 
 <Button
@@ -25,7 +25,7 @@ const title = shareTitle(shareCard(card === "title" ? "dev" : card));
   ]}
   look="quiet"
   small
-  aria-label={`Share ${title}`}
+  aria-label={label}
   aria-haspopup="dialog"
   data-share={card}
 >

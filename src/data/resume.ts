@@ -156,7 +156,7 @@ export const stops: Stop[] = [
     year: "2023",
     field: "designer",
     org: "Five months to go deep",
-    shortOrg: "Self study",
+    shortOrg: "Self-study",
     role: "System design and full stack",
     when: "February to July 2023",
     note: "After a layoff at Spotify.",

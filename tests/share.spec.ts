@@ -3,6 +3,7 @@ import {
   shareCard,
   shareIds,
   sharePicture,
+  shareLabel,
   shareTitle,
   shareUrl,
   type ShareId,
@@ -26,9 +27,7 @@ async function open(page: Page, button: Locator, id: ShareId) {
     await expect(sheet(page)).toBeVisible({ timeout: 1000 });
   }).toPass();
   await expect(sheet(page)).toHaveAttribute("data-share-sheet", id);
-  await expect(sheet(page)).toHaveAccessibleName(
-    `Share ${shareTitle(shareCard(id))}`,
-  );
+  await expect(sheet(page)).toHaveAccessibleName(shareLabel(shareCard(id)));
 }
 
 async function expectClosed(page: Page, opener: Locator) {

@@ -10,7 +10,7 @@
     "region": "Kayanza",
     "roaster": {
       "name": "Passenger Coffee Roasters",
-      "location": "Lancaster, Pennsylvania, USA",
+      "location": "Lancaster, Pennsylvania",
       "url": "https://www.passengercoffee.com/"
     },
     "variety": "Red Bourbon, Mibirizi",
@@ -123,7 +123,7 @@
     "region": "Boquete",
     "roaster": {
       "name": "Blendin Coffee Club",
-      "location": "Sugar Land, Texas, USA",
+      "location": "Sugar Land, Texas",
       "url": "https://blendincoffeeclub.com/"
     },
     "variety": "Gesha",
@@ -142,7 +142,7 @@
     "region": "Worka Chelbessa",
     "roaster": {
       "name": "Sey Coffee",
-      "location": "Brooklyn, New York, USA",
+      "location": "Brooklyn, New York",
       "url": "https://www.seycoffee.com/"
     },
     "variety": "Ethiopian Landrace",

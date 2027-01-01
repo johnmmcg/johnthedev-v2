@@ -1,7 +1,7 @@
 import coffees from "./coffee";
 import { inSentence } from "./notes";
 
-/* His three favorites: Letty Bermudez, El Burro and Danche. */
+/* The three coffees the home page features: Letty Bermudez, El Burro and Danche. */
 export const favorites = [5, 8, 9].map((id) => {
   const coffee = coffees.find((coffee) => coffee.id === id)!;
   const words = coffee.notes.map(inSentence);
