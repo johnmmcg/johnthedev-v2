@@ -511,11 +511,11 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
   ]);
   await expect(lines(1)).toHaveText([
     "On the bag: Letty Bermudez",
-    /^\s*Process:\s+Double Fermentation Thermal Shock\s+Variety:\s+Gesha\s*$/,
+    /^\s*Process:\s+Double\s+Fermentation\s+Thermal\s+Shock\s+Variety:\s+Gesha\s*$/,
     "Roasted by Manhattan Coffee Roasters",
   ]);
   await expect(lines(2)).toHaveText([
-    /^\s*Process:\s+Nebula Washed\s+Variety:\s+Mejorado\s*$/,
+    /^\s*Process:\s+Nebula\s+Washed\s+Variety:\s+Mejorado\s*$/,
     "Roasted by Thankfully Coffee",
   ]);
   for (const { roaster } of favorites) {

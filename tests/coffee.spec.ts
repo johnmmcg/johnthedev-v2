@@ -181,7 +181,13 @@ test("six tasting notes fill even rows, and the dial holds still under them", as
     expect(rows, `${width}`).toEqual(even);
     expect(clipped, `${width}`).toEqual([]);
 
-    const top = async () => (await page.locator(".scale").boundingBox())!.y;
+    /* From the top of the page, since a click can scroll it. */
+    const top = () =>
+      page
+        .locator(".scale")
+        .evaluate((el) =>
+          Math.round(el.getBoundingClientRect().top + window.scrollY),
+        );
     const before = await top();
     await button(page, next).click();
     expect(await top(), `${width}`).toBe(before);
