@@ -215,10 +215,13 @@ test("the search takes any words, in any order, without accents", async ({
     ["kenyan", (c) => c.country === "Kenya"],
     [
       "colombian washed",
-      (c) => c.country === "Colombia" && c.process === "Washed",
+      (c) => c.country === "Colombia" && /\bwashed\b/i.test(c.process),
     ],
     ["geisha honduras", (c) => c.country === "Honduras"],
     ["violet", (c) => c.notes.includes("Violet")],
+    ["yeast", (c) => c.process === "Washed with Yeast"],
+    ["kumquat", (c) => c.notes.includes("Kumquat")],
+    ["chiriqui", (c) => c.region.includes("Chiriquí")],
     ["thankfully", (c) => c.roaster.name.startsWith("Thankfully")],
   ] as [string, (coffee: (typeof coffees)[number]) => boolean][]) {
     await search(page).fill(words);

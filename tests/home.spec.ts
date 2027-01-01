@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { run } from "../src/data/ai";
+import { favorites } from "../src/data/favorites";
 import { principles } from "../src/data/principles";
 import { titleIds, titleNames, type TitleId } from "../src/data/site";
 import { arriveAt, expect, folds, openerOf, seeAll, test } from "./site";
@@ -454,6 +455,9 @@ test("the i in the coffee scene opens a link to each roaster", async ({
   await expect(sey).toBeHidden();
 
   await info.click();
+  await expect(
+    page.getByText("Featured roasters", { exact: true }),
+  ).toBeVisible();
   const roasters = page.locator("details", { has: info }).getByRole("link");
   await expect(roasters).toHaveText([
     "Ilse Coffee",
@@ -481,6 +485,61 @@ test("the i in the coffee scene opens a link to each roaster", async ({
   await radio(page, "coffee").click();
   await expect(info).toBeVisible();
   await expect(sey).toBeHidden();
+});
+
+test("each featured favorite says who grew it, how it was made, and who roasted it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await arriveAt(page, "/#coffee");
+  const heading = page.getByRole("heading", {
+    name: "Some featured favorites",
+  });
+  const list = heading.locator("~ ul");
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+  const lines = (index: number) =>
+    list.getByRole("listitem").nth(index).locator("p");
+  await expect(list.locator("b")).toHaveText([
+    "Acacia Hills",
+    "Diego Bermúdez",
+    "Pepe Jijón",
+  ]);
+  /* Only the one whose bag has a name of its own says so. */
+  await expect(lines(0)).toHaveText([
+    /^\s*Process:\s+Washed\s+Variety:\s+Gesha\s*$/,
+    "Roasted by Homeground Coffee Roasters",
+  ]);
+  await expect(lines(1)).toHaveText([
+    "On the bag: Letty Bermudez",
+    /^\s*Process:\s+Double Fermentation Thermal Shock\s+Variety:\s+Gesha\s*$/,
+    "Roasted by Manhattan Coffee Roasters",
+  ]);
+  await expect(lines(2)).toHaveText([
+    /^\s*Process:\s+Nebula Washed\s+Variety:\s+Mejorado\s*$/,
+    "Roasted by Thankfully Coffee",
+  ]);
+  for (const { roaster } of favorites) {
+    await expect(
+      list.getByRole("link", { name: roaster.name }),
+    ).toHaveAttribute("href", roaster.url!);
+  }
+
+  /* On a phone every line stays one line, and all of it fits on the screen. */
+  const tall = await list
+    .locator("p")
+    .evaluateAll((all) =>
+      all.map(
+        (line) =>
+          line.clientHeight / parseFloat(getComputedStyle(line).lineHeight),
+      ),
+    );
+  for (const count of tall) expect(count).toBeLessThan(1.5);
+  const top = (await heading.boundingBox())!;
+  const end = (await page
+    .getByRole("link", { name: /^All .* coffees/ })
+    .boundingBox())!;
+  const bar = (await page.getByRole("banner").boundingBox())!;
+  expect(end.y + end.height - top.y).toBeLessThan(844 - bar.height);
 });
 
 test("the commit graph lights up under the mouse and goes dark after", async ({

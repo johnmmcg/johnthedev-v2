@@ -16,22 +16,37 @@ const tilts = [-28, 52, 8];
   <div>
     <h4>Some featured favorites</h4>
     <ul role="list">
-      {favorites.map(({ producer, country, roaster }, i) => (
-        <li>
-          <svg viewBox="-15 -15 30 30" aria-hidden="true">
-            <g transform={`rotate(${tilts[i]})`}>
-              <ellipse rx="12.4" ry="9" />
-              <path d="M-12.2 -1.4C-6 4.6 -3.4 1.6 0 0S6.6 -4.4 12.2 1.2" />
-            </g>
-          </svg>
-          <div>
-            <b>{producer}</b> {country}
-            <p class="by">
-              Roasted by <a href={roaster.url}>{roaster.name}</a>
-            </p>
-          </div>
-        </li>
-      ))}
+      {favorites.map(
+        ({ producer, country, name, process, variety, roaster }, i) => (
+          <li>
+            <svg viewBox="-15 -15 30 30" aria-hidden="true">
+              <g transform={`rotate(${tilts[i]})`}>
+                <ellipse rx="12.4" ry="9" />
+                <path d="M-12.2 -1.4C-6 4.6 -3.4 1.6 0 0S6.6 -4.4 12.2 1.2" />
+              </g>
+            </svg>
+            <div>
+              <b>{producer}</b> {country}
+              <div class="more">
+                {name && <p>On the bag: {name}</p>}
+                <p>
+                  <span class="process">
+                    <span class="sr-only">Process: </span>
+                    {process}
+                  </span>
+                  <span>
+                    <span class="sr-only">Variety: </span>
+                    {variety}
+                  </span>
+                </p>
+                <p>
+                  Roasted by <a href={roaster.url}>{roaster.name}</a>
+                </p>
+              </div>
+            </div>
+          </li>
+        ),
+      )}
     </ul>
     <TextLink href="/coffee" arrow="right">
       All {count} coffees
@@ -75,9 +90,15 @@ const tilts = [-28, 52, 8];
   svg path {
     fill: none;
   }
-  .two .by {
-    font-size: var(--text-0);
+  /* Small enough that Diego's process and variety are one line on most phones. */
+  .two .more p {
+    font-size: 0.875rem;
     line-height: 1.5;
+    text-wrap: balance;
+  }
+  /* With the space between the words, as far apart as on the coffee page. */
+  .process {
+    margin-right: 0.3125rem;
   }
   a {
     font-weight: 600;
