@@ -29,18 +29,7 @@ const tilts = [-28, 52, 8];
               <b>{producer}</b> {country}
               <div class="more">
                 {name && <p>On the bag: {name}</p>}
-                <p>
-                  <span class="process">
-                    <span class="sr-only">Process: </span>
-                    {process}
-                  </span>
-                  {variety && (
-                    <span>
-                      <span class="sr-only">Variety: </span>
-                      {variety}
-                    </span>
-                  )}
-                </p>
+                <p>{[process, variety].filter(Boolean).join(", ")}</p>
                 <p>
                   Roasted by <a href={roaster.url}>{roaster.name}</a>
                 </p>
@@ -97,10 +86,6 @@ const tilts = [-28, 52, 8];
     font-size: 0.875rem;
     line-height: 1.5;
     text-wrap: balance;
-  }
-  /* With the space between the words, as far apart as on the coffee page. */
-  .process {
-    margin-right: 0.3125rem;
   }
   a {
     font-weight: 600;
