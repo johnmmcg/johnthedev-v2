@@ -1555,3 +1555,29 @@ test("the browser's Back returns to a link that opened something above it", asyn
   await page.waitForTimeout(500);
   expect(Math.abs((await top()) - own)).toBeLessThan(3);
 });
+
+for (const width of [1440, 390]) {
+  test(`the speech bubbles pop in when you reach them, and when Now opens again, ${width} wide`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const talk = page.locator("#resume .talk:visible");
+    const bubbles = talk.locator(".say");
+    const expectAll = async (opacity: string) => {
+      for (const bubble of await bubbles.all())
+        await expect(bubble).toHaveCSS("opacity", opacity);
+    };
+    await expect(bubbles).toHaveCount(4);
+    await expect(talk).toHaveAttribute("data-waiting");
+    await expectAll("0");
+    await talk.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await expectAll("1");
+
+    const jobs = page.locator("#resume li button");
+    await jobs.first().click();
+    await expectAll("0");
+    await jobs.last().click();
+    await expectAll("1");
+  });
+}

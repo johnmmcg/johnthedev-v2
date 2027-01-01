@@ -49,7 +49,8 @@ const typing =
     [-38, 0, 38].map((x) => dot(x * scale, 0, 11 * scale, off)).join("");
 
 /** The bubbles: on both sides of him, in a row, or stacked for the narrow space over him in
-    the homepage's résumé. */
+    the homepage's résumé. There each one pops in from the tip of its tail, `--tail` along,
+    in the order they are written here. */
 export function leadTalk(as: "sides" | "row" | "stack", tone: Tone) {
   const say = (
     x: number,
@@ -64,14 +65,16 @@ export function leadTalk(as: "sides" | "row" | "stack", tone: Tone) {
       x,
       y,
       scale,
-      bubble(size, tail, side, tone.on) +
-        at(size[0] / 2, size[1] / 2, 1, piece(tone)),
+      `<g class="say" style="--tail:${Math.round(((tail + 34 * side) / size[0]) * 100)}%">` +
+        bubble(size, tail, side, tone.on) +
+        at(size[0] / 2, size[1] / 2, 1, piece(tone)) +
+        "</g>",
     );
   if (as === "sides")
     return (
+      say(56, 716, 1, [172, 124], 74, -1, typing(1.1)) +
       say(38, 440, 1, [272, 216], 186, 1, list) +
       say(690, 440, 1, [272, 216], 86, -1, rocket) +
-      say(56, 716, 1, [172, 124], 74, -1, typing(1.1)) +
       say(772, 716, 1, [172, 124], 98, 1, code)
     );
   if (as === "stack")
