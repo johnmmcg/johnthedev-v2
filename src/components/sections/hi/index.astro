@@ -126,10 +126,11 @@ const { resume = true } = Astro.props;
     gap: 0.5rem 1rem;
     margin-top: 1rem;
   }
+  /* Small enough to leave Copy some room: Android draws letters a little wider. */
   .mail :global(.address) {
     position: relative;
     isolation: isolate;
-    font-size: clamp(0.9375rem, 4.35vw, 1.5rem);
+    font-size: clamp(0.875rem, 4.05vw, 1.5rem);
     letter-spacing: -0.01em;
     transition: color var(--t2) var(--ease);
   }
