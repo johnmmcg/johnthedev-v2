@@ -21,7 +21,12 @@ const steps = [
   <div class="band on-band">
     <div class="in">
       <div class="map">
-        <div class="stage" data-stage aria-hidden="true">
+        <div
+          class="stage"
+          data-stage
+          role="img"
+          aria-label="A globe with a pin on each place the coffee was grown."
+        >
           <canvas></canvas>
           {route.map((coffee) => (
             <i

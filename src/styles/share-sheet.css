@@ -182,6 +182,45 @@
     border-radius: 1.375rem;
   }
 }
+/* A phone on its side: the card on the left, and what to do with it beside it. */
+@media (min-width: 40rem) and (max-height: 32.99rem) {
+  .ss-panel {
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.5rem;
+    width: min(100% - 2rem, 38rem);
+    padding: 0.75rem;
+  }
+  .ss-hold,
+  .ss-picture {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-self: center;
+    margin: 0;
+  }
+  /* As tall as the screen lets it be. */
+  .ss-hold {
+    width: calc((100svh - 3.5rem) * 63 / 88);
+    max-width: 17.5rem;
+  }
+  .ss-picture {
+    width: 20rem;
+  }
+  .ss-close {
+    grid-row: 1;
+    grid-column: 2;
+    margin-right: 0;
+  }
+  .ss-turn {
+    grid-row: 2;
+    grid-column: 2;
+    margin-top: 0;
+  }
+  .ss-acts {
+    grid-row: 3;
+    grid-column: 2;
+  }
+}
 @media (min-width: 40rem) and (min-height: 46rem) {
   .ss-hold {
     width: 20rem;

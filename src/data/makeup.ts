@@ -62,7 +62,7 @@ export const varieties: Record<string, string> = {
   "Caturra, Catuai, Bourbon":
     "Bourbon goes back to farmers in Yemen. Caturra is a shorter Bourbon first found in Brazil, where the country’s own researchers crossed it with Mundo Novo in 1949 to make Catuai.",
   "Field Blend":
-    "A mix of varieties that grew on the same farms and were picked together.",
+    "The bag doesn’t name a variety, so I call it a field blend: coffee from many small farms, mixed together.",
   Catimor:
     "Caturra, from Brazil, crossed with a hardy coffee from the island of Timor. It stands up to leaf rust, a disease that can wipe out a farm.",
 };

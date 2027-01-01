@@ -1,6 +1,6 @@
 /* Plays the line of music over John's head. Each note bounces as it is heard: the sound's
    own clock moves the picture, so the two can't drift apart. */
-import { play, type Note, type Playing } from "../../../lib/imprint";
+import { play, warm, type Note, type Playing } from "../../../lib/imprint";
 
 /** Seconds a beat lasts. */
 const BEAT = 0.3;
@@ -65,6 +65,8 @@ function start(scene: HTMLElement) {
     void music?.pause();
   }
 
+  for (const type of ["pointerenter", "pointerdown", "focus"])
+    button.addEventListener(type, warm, { once: true });
   button.addEventListener("click", () => (playing ? pause() : void go()));
   new IntersectionObserver((entries) => {
     if (playing && !entries.at(-1)!.isIntersecting) pause();

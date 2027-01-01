@@ -504,13 +504,11 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
     "Diego Bermúdez",
     "Pepe Jijón",
   ]);
-  /* Only the one whose bag has a name of its own says so. */
   await expect(lines(0)).toHaveText([
     /^\s*Washed,\s+Gesha\s*$/,
     "Roasted by Homeground Coffee Roasters",
   ]);
   await expect(lines(1)).toHaveText([
-    "On the bag: Letty Bermudez",
     /^\s*Double\s+Fermentation\s+Thermal\s+Shock,\s+Gesha\s*$/,
     "Roasted by Manhattan Coffee Roasters",
   ]);
@@ -1660,3 +1658,60 @@ for (const [width, height] of [
     for (const gap of gaps.gaps) expect(gap).toBeLessThanOrEqual(0.5);
     expect(gaps.jump).toBeLessThan(2);
   });
+
+test("a reload opens what you were reading again, at the same line", async ({
+  page,
+}) => {
+  await arriveAt(page, "/");
+  const fold = page.locator("#ai-more");
+  await (await openerOf(fold)).click();
+  await expect(fold).toBeVisible();
+  await fold.evaluate((room) =>
+    Promise.allSettled(room.getAnimations().map((move) => move.finished)),
+  );
+  await fold.evaluate((room) =>
+    window.scrollTo({
+      top: window.scrollY + room.getBoundingClientRect().top + 900,
+      behavior: "instant",
+    }),
+  );
+  const top = () => fold.evaluate((room) => room.getBoundingClientRect().top);
+  const before = await top();
+  await page.reload();
+  await expect(fold).toBeVisible();
+  await expect
+    .poll(async () => Math.abs((await top()) - before))
+    .toBeLessThan(2);
+});
+
+test("on a phone a pressed résumé row stays under the finger", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await arriveAt(page, "/#resume");
+  const rows = page.locator("plan-lineup li button");
+  // The open row is under the first one pressed, and above the second.
+  for (const at of [2, 6]) {
+    const row = rows.nth(at);
+    await row.evaluate((button) => {
+      const { top } = button.getBoundingClientRect();
+      window.scrollBy({ top: top - 400, behavior: "instant" });
+    });
+    const before = (await row.boundingBox())!.y;
+    await row.click();
+    await expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(Math.abs((await row.boundingBox())!.y - before)).toBeLessThan(2);
+    // One that is still opening pushes the rows under it down, before the next press.
+    await rows.first().evaluate((button) =>
+      Promise.allSettled(
+        button
+          .closest("ol")!
+          .getAnimations({ subtree: true })
+          .filter(
+            (move) => move.effect?.getComputedTiming().endTime !== Infinity,
+          )
+          .map((move) => move.finished),
+      ),
+    );
+  }
+});

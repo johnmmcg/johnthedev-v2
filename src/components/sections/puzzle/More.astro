@@ -44,6 +44,15 @@ import { links } from "../../../data/site";
     width: 8.2rem;
     height: auto;
   }
+  /* High contrast mode may put its dark letters on black. */
+  @media (forced-colors: active) {
+    img {
+      box-sizing: content-box;
+      padding: 0.5rem 0.75rem;
+      background: var(--on-field-paper);
+      forced-color-adjust: none;
+    }
+  }
   .line {
     margin-top: 0.75rem;
   }

@@ -24,6 +24,7 @@ const cards: {
   title: TitleId;
   line: string;
   art: ImageMetadata;
+  alt: string;
   /** How wide the drawing is in its card, and how far it moves, so the subject is in the
       middle and its screen, if it has one, shows whole. */
   fit: string;
@@ -34,6 +35,7 @@ const cards: {
     title: "product",
     line: "I ask why before anything gets built.",
     art: listening,
+    alt: "A drawing of John listening, arms folded on the table, with a small smile.",
     fit: "--wide: 92%",
     More: ProductMore,
   },
@@ -42,6 +44,7 @@ const cards: {
     title: "designer",
     line: "The best form is already filled in.",
     art: laptop,
+    alt: "A drawing of John's hands typing on a laptop. On its screen, a form turns into one that's done.",
     fit: "--wide: 132%",
     More: DesignMore,
   },
@@ -50,6 +53,7 @@ const cards: {
     title: "puzzle",
     line: "A daily puzzle with 3.83 quadrillion different boards.",
     art: phone,
+    alt: "A drawing of John's hand holding up a phone, with a board of yellow, red, and blue circles on it.",
     fit: "--wide: 118%; --move: -11.9%",
     More: PuzzleMore,
   },
@@ -58,10 +62,16 @@ const cards: {
     title: "coffee",
     line: "One cup in 2014 and I was hooked.",
     art: smell,
+    alt: "A drawing of John in headphones, eyes closed, smelling a steaming cup of coffee.",
     fit: "--wide: 92%",
     More: CoffeeMore,
   },
 ];
+/* A yellow underline doesn't show on the two yellow cards, so theirs is blue. */
+const stampOf = (title: TitleId) =>
+  title === "product" || title === "puzzle"
+    ? "--c-stamp: var(--field-dev); "
+    : "";
 /* The puzzle's sixteen nodes: yellow, red and blue. */
 const nodes = [..."yyyrybyybybryryb"];
 ---
@@ -71,12 +81,12 @@ const nodes = [..."yyyrybyybybryryb"];
     Also John
   </h2>
   <also-cards>
-    {cards.map(({ id, title, line, art, fit, More }) => (
+    {cards.map(({ id, title, line, art, alt, fit, More }) => (
       <Fragment>
         <div
           id={id}
           class="card on-field"
-          style={`--field: var(--field-${title}); ${fit}`}
+          style={`--field: var(--field-${title}); ${stampOf(title)}${fit}`}
           data-card={id}
           data-stamp
         >
@@ -84,7 +94,7 @@ const nodes = [..."yyyrybyybybryryb"];
             <div class="picture">
               <Drawing
                 src={art}
-                alt=""
+                alt={alt}
                 sizes="(min-width: 60rem) 380px, 200px"
                 widths={[200, 420, 600, 900]}
               />
@@ -149,7 +159,7 @@ const nodes = [..."yyyrybyybybryryb"];
           id={`${id}-more`}
           role="region"
           aria-label={`John the ${titleNames[title]}`}
-          style={`--field: var(--field-${title}); --card-accent: var(--accent-${title})${title === "product" || title === "puzzle" ? "; --c-stamp: var(--field-dev)" : ""}`}
+          style={`--field: var(--field-${title}); ${stampOf(title)}--card-accent: var(--accent-${title})`}
           data-room={id}
           data-back-to={`John the ${titleNames[title]}`}
         >
@@ -329,6 +339,15 @@ const nodes = [..."yyyrybyybybryryb"];
   }
   h3 button {
     text-align: left;
+  }
+  /* Where the longest title needs a second line, all four break in the same place. */
+  .words {
+    container-type: inline-size;
+  }
+  @container (max-width: 13.5rem) {
+    .name {
+      display: block;
+    }
   }
   /* The name stays together: Safari broke "UX designer" in two. A phone with large text
      (tokens.css) may need to. */

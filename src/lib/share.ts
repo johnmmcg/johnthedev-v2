@@ -3,6 +3,7 @@
 
    A button names its card in data-share. The one on the first screen says "title", and
    shares whichever John is picked. */
+import { sharePath, type ShareId } from "../data/share";
 import { titleNames } from "../data/site";
 import { currentTitle } from "./title";
 
@@ -14,7 +15,16 @@ export function startShare() {
     if (!button) return;
     const { share } = button.dataset;
     const id = share === "title" ? currentTitle() : share!;
-    import("./share-dialog").then(({ openShare }) => openShare(id, button));
+    import("./share-dialog").then(
+      ({ openShare }) => openShare(id, button),
+      // A page left open through an update asks for a script that is gone. The phone's own
+      // share sheet still works, and a fresh copy of the page has the new one.
+      () => {
+        const url = new URL(sharePath(id as ShareId), location.origin).href;
+        if (navigator.share) return navigator.share({ url }).catch(() => {});
+        if (navigator.onLine) location.reload();
+      },
+    );
   });
 
   const following =

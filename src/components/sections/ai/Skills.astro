@@ -24,10 +24,22 @@ const colors: Record<string, { tile: string; mark: string }> = {
   "character-art": { tile: "dev", mark: "product" },
 };
 const faces = [
-  { src: spotify, field: "designer" },
-  { src: grin, field: "lead" },
-  { src: laugh, field: "product" },
-  { src: peace, field: "dev" },
+  {
+    src: spotify,
+    alt: "John in 2022, in large headphones and a striped rugby shirt.",
+    field: "designer",
+  },
+  { src: grin, alt: "John grinning.", field: "lead" },
+  {
+    src: laugh,
+    alt: "John laughing, arms crossed.",
+    field: "product",
+  },
+  {
+    src: peace,
+    alt: "John holding up a peace sign.",
+    field: "dev",
+  },
 ];
 ---
 
@@ -304,11 +316,11 @@ const faces = [
               <Turn who="claude">
                 <p>Here's 2022 you, next to a few from the same set:</p>
                 <div class="faces">
-                  {faces.map(({ src, field }) => (
+                  {faces.map(({ src, alt, field }) => (
                     <span style={`background: var(--field-${field})`}>
                       <Drawing
                         src={src}
-                        alt=""
+                        alt={alt}
                         sizes="(min-width: 60rem) 170px, 130px"
                         widths={[170, 260, 340]}
                       />

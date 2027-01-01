@@ -191,33 +191,77 @@ function arrive() {
   if (type !== "back_forward" || !leftHere()) return;
   const link = linksTo(left.to)[left.nth];
   if (!link) return;
-  const place = () => {
-    link.dispatchEvent(
-      new CustomEvent("reveal", { bubbles: true, detail: { open: true } }),
-    );
+  afterLoad(() => {
+    reveal(link);
     link.focus({ preventScroll: true });
     markFound(link);
-    // On a slow load the browser can still scroll to the address's own spot after this, so
-    // the link is held there for a moment. A scroll of your own always wins.
-    const until = performance.now() + HOLD;
-    const yours = new AbortController();
-    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
-      window.addEventListener(type, () => yours.abort(), {
-        passive: true,
-        signal: yours.signal,
-      });
-    const hold = () => {
-      if (yours.signal.aborted) return;
-      const off = link.getBoundingClientRect().top - left.top;
-      if (Math.abs(off) >= 1)
-        window.scrollBy({ top: off, behavior: "instant" });
-      if (performance.now() < until) requestAnimationFrame(hold);
-      else yours.abort();
-    };
-    hold();
+    holdAt(link, left.top);
+  });
+}
+
+const reveal = (el: Element) =>
+  el.dispatchEvent(
+    new CustomEvent("reveal", { bubbles: true, detail: { open: true } }),
+  );
+
+function afterLoad(run: () => void) {
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", () => setTimeout(run), { once: true });
+}
+
+/** On a slow load the browser can still scroll to the address's own spot, so this holds the
+    page for a moment. A scroll of your own always wins. */
+function holdAt(el: Element, top: number) {
+  const until = performance.now() + HOLD;
+  const yours = new AbortController();
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"])
+    window.addEventListener(type, () => yours.abort(), {
+      passive: true,
+      signal: yours.signal,
+    });
+  const hold = () => {
+    if (yours.signal.aborted) return;
+    const off = el.getBoundingClientRect().top - top;
+    if (Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: "instant" });
+    if (performance.now() < until) requestAnimationFrame(hold);
+    else yours.abort();
   };
-  if (document.readyState === "complete") place();
-  else window.addEventListener("load", () => setTimeout(place), { once: true });
+  hold();
+}
+
+// ---------- the same page again ----------
+/* A reload closes everything. The one you were reading opens again, at the same line. */
+const READING = "reading";
+const ROOMS = "main [role=region][id]";
+
+function rememberReading() {
+  const middle = window.innerHeight / 2;
+  const room = [...document.querySelectorAll(ROOMS)].find((el) => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return top < middle && bottom > middle;
+  });
+  if (!room) return drop(READING);
+  const { top } = room.getBoundingClientRect();
+  const { pathname: page } = location;
+  keep(READING, JSON.stringify({ page, id: room.id, top }));
+}
+
+function readOn() {
+  const was = JSON.parse(kept(READING) ?? "null") as {
+    page: string;
+    id: string;
+    top: number;
+  } | null;
+  drop(READING);
+  const [entry] = performance.getEntriesByType("navigation");
+  if ((entry as PerformanceNavigationTiming).type !== "reload") return;
+  const room =
+    was?.page === location.pathname && document.getElementById(was.id);
+  if (!room) return;
+  afterLoad(() => {
+    reveal(room);
+    holdAt(room, was.top);
+  });
 }
 
 export function startWayBack() {
@@ -254,4 +298,6 @@ export function startWayBack() {
   });
   document.addEventListener("click", remember);
   arrive();
+  window.addEventListener("pagehide", rememberReading);
+  readOn();
 }

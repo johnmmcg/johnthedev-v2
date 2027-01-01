@@ -131,7 +131,7 @@ test("a coffee with no variety on its bag is a field blend, on the globe and in 
   page,
 }) => {
   const { id, producer } = coffees.find((coffee) => !("variety" in coffee))!;
-  const says = "A mix of varieties that grew on the same farms";
+  const says = "coffee from many small farms, mixed together";
   await page.goto(`/coffee#c${id}`);
   await expect(on(page)).toHaveText(producer);
   const brew = page

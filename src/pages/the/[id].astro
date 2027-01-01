@@ -23,7 +23,9 @@ export const getStaticPaths = () => shareIds.map((id) => ({ params: { id } }));
 const id = Astro.params.id as ShareId;
 const card = shareCard(id);
 const title = `${shareTitle(card)} | ${name}`;
-const description = `${card.claim} ${card.proof}`.replace(/[^.]$/, "$&.");
+const description = (card.link ?? `${card.claim} ${card.proof}`)
+  .replace(/[^.]$/, "$&.")
+  .replaceAll("'", "\u2019");
 const url = new URL(sharePath(id), Astro.site);
 const picture = new URL(sharePicture(id), Astro.site);
 const alt = `${shareTitle(card)}. ${card.alt}`;

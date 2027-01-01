@@ -344,6 +344,29 @@ const title = "The math, on seven cards";
   .sheet .beside {
     padding: 0;
   }
+  /* A phone on its side: the card on the left, its buttons beside it. */
+  @media (min-width: 35rem) and (max-height: 32.99rem) {
+    :global(html[data-js]) .sheet > .panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    }
+    .sheet .cards {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      padding-block: 0.75rem;
+    }
+    .sheet .nav,
+    .sheet .beside {
+      grid-column: 2;
+    }
+    .sheet .beside {
+      align-content: center;
+      overflow: hidden auto;
+      padding-right: 1rem;
+    }
+  }
   .sheet .links {
     display: none;
   }
