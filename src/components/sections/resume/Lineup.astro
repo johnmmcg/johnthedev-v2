@@ -83,7 +83,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
           )}
           <Drawing
             src={portraitOf(stop)}
-            alt=""
+            alt={stop.alt}
             sizes="(min-width: 60rem) min(25vw, 380px), 144px"
             widths={[144, 288, 432, 760]}
           />
@@ -116,6 +116,21 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
 
       const open = (chosen: HTMLElement) => {
         window.clearTimeout(hover);
+        if (chosen.hasAttribute("data-open")) return;
+        /* In the list, one that closes above the pressed row would pull it up the screen,
+           so it closes at once and the row stays under the finger. */
+        const at = stops.indexOf(chosen);
+        const over = wide.matches
+          ? undefined
+          : stops.find((stop, i) => i < at && stop.hasAttribute("data-open"));
+        const { top } = chosen.getBoundingClientRect();
+        over?.setAttribute("data-at-once", "");
+        over?.removeAttribute("data-open");
+        if (over) {
+          const moved = chosen.getBoundingClientRect().top - top;
+          window.scrollBy({ top: moved, behavior: "instant" });
+          requestAnimationFrame(() => over.removeAttribute("data-at-once"));
+        }
         stops.forEach((stop, i) => {
           stop.toggleAttribute("data-open", stop === chosen);
           buttons[i].ariaExpanded = String(stop === chosen);
@@ -231,9 +246,13 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     transform-origin: 50% 100%;
     transition: transform var(--grow);
   }
-  .stop[data-open] :global(picture),
-  :global(html:not([data-js])) .stop :global(picture) {
+  .stop[data-open] :global(picture) {
     transform: none;
+  }
+  @media (max-width: 59.99rem) {
+    :global(html:not([data-js])) .stop :global(picture) {
+      transform: none;
+    }
   }
   .stop :global(img) {
     width: 100%;
@@ -311,6 +330,9 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     grid-template-rows: 1fr;
     visibility: visible;
     transition-delay: 0s;
+  }
+  .stop[data-at-once] :is(.fold, .talk :global(.say), :global(picture)) {
+    transition: none;
   }
   .open {
     display: grid;

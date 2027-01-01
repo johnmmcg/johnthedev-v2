@@ -48,12 +48,20 @@ const poses: Partial<Record<Name, { src: ImageMetadata; alt: string }>> = {
 };
 /** Each scene, and the part of it to keep in a narrow frame. */
 const scenes = [
-  { src: dev },
-  { src: lead },
-  { src: product },
-  { src: designer, keep: "12%" },
-  { src: puzzle, keep: "68%" },
-  { src: coffee },
+  { src: dev, alt: "The dev scene: John typing on a blue laptop." },
+  { src: lead, alt: "The lead scene: John mid-sentence, both hands open." },
+  { src: product, alt: "The product scene: John, hand on his chin." },
+  {
+    src: designer,
+    alt: "The designer scene: John at a standing desk.",
+    keep: "12%",
+  },
+  {
+    src: puzzle,
+    alt: "The puzzle scene: John holding his phone out.",
+    keep: "68%",
+  },
+  { src: coffee, alt: "The coffee scene: John pouring from a copper kettle." },
 ];
 const marks = {
   tick: "M3 8.5l3.2 3.2L13 4.8",
@@ -134,11 +142,11 @@ const marks = {
               {id === "fix" && <Flight how="flies" />}
               {id === "scenes" && (
                 <div class="scenes">
-                  {scenes.map(({ src, keep = "50%" }) => (
+                  {scenes.map(({ src, alt, keep = "50%" }) => (
                     <div style={`--keep: ${keep}`}>
                       <Drawing
                         src={src}
-                        alt=""
+                        alt={alt}
                         sizes="(min-width: 48rem) 250px, 130px"
                         widths={[180, 270, 500]}
                       />
@@ -429,6 +437,11 @@ const marks = {
     display: grid;
     grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
     gap: 0.375rem;
+  }
+  @media (max-width: 47.99rem) {
+    .scenes {
+      grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    }
   }
   .scenes > div,
   .scenes :global(:is(picture, img)) {

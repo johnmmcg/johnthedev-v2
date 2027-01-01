@@ -26,12 +26,7 @@
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Built files have a hash of their contents in the name, so a changed file gets a new name
-# and browsers can keep the old one for good.
-[[headers]]
-  for = "/_astro/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+# How long browsers keep the built files is in dist/_headers, written by astro.config.mjs.
 
 # The link pictures and icons keep their names, so browsers check them again after a day.
 [[headers]]

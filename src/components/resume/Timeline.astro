@@ -637,4 +637,33 @@ import Skills from "./Skills.astro";
       font-size: 1.375rem;
     }
   }
+  /* Shorter than the column, as a phone on its side is: nothing sticks. Each stop has its
+     own portrait and skills beside it, and they scroll with it. */
+  @media screen and (min-width: 48rem) and (max-height: 39.99rem) {
+    :global(html[data-js]) .timeline {
+      --face-top: 1.75rem;
+    }
+    :global(html[data-js]) .rail {
+      display: none;
+    }
+    :global(html[data-js]) .stop:nth-child(n) .face,
+    :global(html[data-js]) .stop:nth-child(n) .skills {
+      position: relative;
+      top: 0;
+      grid-row: calc(var(--i) * 3 + 2) / span 3;
+      margin-bottom: 0;
+      opacity: 1;
+      visibility: visible;
+    }
+    :global(html[data-js]) .stop:nth-child(n) .face {
+      margin-top: var(--face-top);
+    }
+    :global(html[data-js]) .stop:nth-child(n) .skills {
+      margin-top: var(--skills-top);
+    }
+    :global(html[data-js]) .stop:first-child {
+      --face-top: 0.5rem;
+      --skills-top: calc(var(--face-top) + var(--shot) + 0.75rem);
+    }
+  }
 </style>

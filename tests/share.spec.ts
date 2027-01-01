@@ -381,8 +381,9 @@ test.describe("a card's short address", () => {
         await expect(page).toHaveTitle(`${shareTitle(card)} | John McGuinness`);
         expect(await meta("og:title")).toBe(await page.title());
         expect(await meta("og:url")).toBe(shareUrl(id));
-        expect(await meta("og:description")).toContain(card.claim);
-        expect(await meta("description")).toContain(card.claim);
+        const says = (card.link ?? card.claim).replaceAll("'", "\u2019");
+        expect(await meta("og:description")).toContain(says);
+        expect(await meta("description")).toContain(says);
         expect(await meta("og:image")).toBe(picture);
         expect(await meta("twitter:image")).toBe(picture);
         expect(await meta("twitter:card")).toBe("summary_large_image");

@@ -14,6 +14,8 @@ const SOUTH = -30;
 const RAD = Math.PI / 180;
 /* How far from a pin a tap still counts, in pixels. */
 const REACH = 26;
+/** How many degrees a flick of the wrist can add. */
+const FARTHEST = 30;
 
 const wrap = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
 
@@ -335,8 +337,9 @@ export function makeGlobe(
     delete stage.dataset.dragging;
     if (!on) return;
     if (event.type === "pointercancel" || event.timeStamp - t > 90) speed = 0;
-    // It settles on the nearest coffee, a little ahead if it was thrown.
-    onPick(nearest(spots, lon + speed * 0.22));
+    // It settles on the nearest coffee, a little ahead if it was thrown, but never far.
+    const ahead = Math.max(-FARTHEST, Math.min(FARTHEST, speed * 0.22));
+    onPick(nearest(spots, lon + ahead));
   };
   stage.addEventListener("pointerup", release);
   stage.addEventListener("pointercancel", release);

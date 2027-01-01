@@ -124,10 +124,11 @@ export const stops: Stop[] = [
     shortOrg: "Rhino",
     role: "Senior Software Engineer II",
     when: "July 2023 to December 2025",
-    note: "Senior until 2024. Rhino rebranded to Greenlight Rent. Same company.",
+    note: "Senior from July 2023. Senior II from August 2024. Rhino rebranded to Greenlight Rent. Same company.",
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
-      line: "I was technical lead on new insurance products: renters insurance and the two latest versions of Greenlight Guarantee, all still live today. I also led front-end work on the shared component library.",
+      when: "Senior from July 2023. Senior II from August 2024.",
+      line: "I was technical lead on new insurance products: renters insurance and the two latest versions of Greenlight Guarantee, all still live today. I also led front-end work on a shared component library.",
     },
     unlocked: [
       "Technical lead on product launches",
@@ -145,7 +146,7 @@ export const stops: Stop[] = [
     professional: [
       "Brought five years of front-end work back to Rails.",
       "Technical lead on renters insurance in 2024 and the two latest versions of Greenlight Guarantee, all still live today.",
-      "Lead front-end engineer on the org's shared component library.",
+      "Lead front-end engineer on the org's shared component library, separate from today's design system.",
       "Held its components to accessibility and design standards.",
       "Worked with design, product, and compliance on what shipped.",
     ],

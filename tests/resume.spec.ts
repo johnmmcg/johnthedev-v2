@@ -116,3 +116,16 @@ test("printed from dark mode, it is still dark ink on white", async ({
   expect(ink).toBe("rgb(0, 0, 0)");
   expect(paper).toBe("rgb(255, 255, 255)");
 });
+
+test("on a phone on its side every job shows all of its skills", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/resume");
+  for (const skills of await page.locator("[data-stop] .skills").all()) {
+    await skills.evaluate((box) => box.scrollIntoView({ block: "end" }));
+    await expect(skills).toBeVisible();
+    const { y, height } = (await skills.boundingBox())!;
+    expect(y + height).toBeLessThanOrEqual(391);
+  }
+});

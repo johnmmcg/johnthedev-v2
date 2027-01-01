@@ -35,6 +35,8 @@ export type ShareCard = {
   /** The two lines on the back. */
   claim: string;
   proof: string;
+  /** What a pasted link says under the title, where the two lines would repeat. */
+  link?: string;
   /** What the drawing shows. */
   alt: string;
   /** Where the short address sends you. */
@@ -97,6 +99,7 @@ const cards: readonly ShareCard[] = [
     field: "#f1e7d0",
     claim: "I made unfurl. There's a new puzzle every day.",
     proof: "A daily puzzle with 3.83 quadrillion different boards.",
+    link: "I made unfurl, a daily puzzle with 3.83 quadrillion different boards.",
     alt: "John laughing, holding out his phone with unfurl on it.",
     to: "/?t=puzzle",
   },
@@ -132,7 +135,7 @@ const cards: readonly ShareCard[] = [
     claim: "I plan the work, then conduct the agents.",
     proof:
       "I write custom skills and invent collaborative workflows for people and agents. I\u00a0wrote my department's Human in the Loop standard.",
-    alt: "John conducting with a baton, eyes closed and smiling, beside three small agents standing in a row on a music staff.",
+    alt: "John conducting with a baton, eyes closed and smiling, with the marks of Claude, OpenAI, and Gemini on a music staff.",
     to: "/#ai",
   },
 ];

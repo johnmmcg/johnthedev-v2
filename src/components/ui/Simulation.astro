@@ -33,4 +33,13 @@ const { label = "Simulation", class: className, ...rest } = Astro.props;
     color: var(--c-ink);
     font-weight: 650;
   }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .simulation {
+      flex-wrap: wrap;
+    }
+    b {
+      flex: initial;
+    }
+  }
 </style>

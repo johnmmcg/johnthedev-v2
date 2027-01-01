@@ -20,7 +20,7 @@
   {
     "id": 2,
     "country": "Ethiopia",
-    "name": "Alaka Okologisk",
+    "name": "Alaka Økologisk",
     "notes": ["Peach", "Orange", "Bergamot", "Creamy"],
     "process": "Washed",
     "producer": "Adinew family and Alaka farmers",
@@ -66,7 +66,7 @@
     "region": "Neira, Caldas",
     "roaster": {
       "name": "Cantook Micro Torréfacteur",
-      "location": "Montreal, Canada",
+      "location": "Québec City, Canada",
       "url": "https://cantookcafe.com/"
     },
     "variety": "Gesha",
@@ -77,7 +77,6 @@
   {
     "id": 5,
     "country": "Colombia",
-    "name": "Letty Bermudez",
     "notes": ["Haribo Peach", "Milky Oolong", "Mango"],
     "process": "Double Fermentation Thermal Shock",
     "producer": "Diego Bermúdez",
@@ -104,7 +103,7 @@
     "region": "Chiang Rai",
     "roaster": {
       "name": "Rogue Wave Coffee Roasters",
-      "location": "Edmonton, Alberta, Canada",
+      "location": "Edmonton, Canada",
       "url": "https://www.roguewavecoffee.ca/"
     },
     "variety": "Catimor",
@@ -197,7 +196,7 @@
     "region": "Kirinyaga",
     "roaster": {
       "name": "Walnuts Coffee",
-      "location": "Tokyo",
+      "location": "Tokyo, Japan",
       "url": "https://walnutscoffee.com"
     },
     "variety": "SL28, SL34, Batian, Ruiru 11",
@@ -326,7 +325,7 @@
     "region": "Concordia, Antioquia",
     "roaster": {
       "name": "Desarrolladores de Café",
-      "location": "Medellín",
+      "location": "Medellín, Colombia",
       "url": "https://www.desarrolladores.cafe"
     },
     "variety": "Gesha",
@@ -362,7 +361,7 @@
     "region": "Guji",
     "roaster": {
       "name": "Datura",
-      "location": "Paris",
+      "location": "Paris, France",
       "url": "https://daturacoffee.com"
     },
     "variety": "Ethiopian Landrace",
@@ -482,7 +481,7 @@
     "region": "Quindío",
     "roaster": {
       "name": "Preface Coffee",
-      "location": "New York"
+      "location": "New York, New York"
     },
     "variety": "Gesha",
     "lat": 4.5,
@@ -498,7 +497,7 @@
     "region": "Trujillo, Valle del Cauca",
     "roaster": {
       "name": "Leaves Coffee Roasters",
-      "location": "Tokyo",
+      "location": "Tokyo, Japan",
       "url": "https://leavescoffee.jp"
     },
     "variety": "Gesha",
@@ -603,7 +602,7 @@
     "region": "Acevedo, Huila",
     "roaster": {
       "name": "Glitch Coffee & Roasters",
-      "location": "Tokyo",
+      "location": "Tokyo, Japan",
       "url": "https://shop.glitchcoffee.com"
     },
     "variety": "Purple Caturra",

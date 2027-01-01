@@ -48,6 +48,10 @@ function mixer() {
   return (mix = { context, into, hiss });
 }
 
+/** Setting up the sound holds the page for a tenth of a second the first time, so it happens
+    once someone reaches for the button, before anything is moving. */
+export const warm = () => void mixer();
+
 /** Starts the notes, and waits a moment first so wireless headphones are awake for them.
     Call it inside a click: a browser starts sound for nothing less. */
 export async function play(notes: Note[]) {

@@ -104,6 +104,9 @@ const alone = !titleNames[title].includes(" ");
     height: 0.1em;
   }
   .say {
+    /* Over the title's box, which high contrast mode fills in. */
+    position: relative;
+    z-index: 1;
     margin-top: 1.875rem;
   }
   [data-scene="product"] .say {
