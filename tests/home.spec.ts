@@ -1581,3 +1581,82 @@ for (const width of [1440, 390]) {
     await expectAll("1");
   });
 }
+
+for (const width of [375, 393])
+  test(`at ${width}px each small button shares a row with what it goes with`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const box = async (selector: string) => {
+      const { x, y, width, height } = (await page
+        .locator(selector)
+        .boundingBox())!;
+      return { left: x, right: x + width, middle: y + height / 2 };
+    };
+    const address = await box("#hi [data-email]");
+    const copy = await box("#hi [data-copy-email]");
+    expect(Math.abs(copy.middle - address.middle)).toBeLessThan(4);
+    expect(copy.left).toBeGreaterThan(address.right);
+    const github = await box("#hi a[href*='github.com']");
+    const resume = await box("#hi a[href='/resume']");
+    expect(Math.abs(resume.middle - github.middle)).toBeLessThan(4);
+    expect(resume.left).toBeGreaterThan(github.right);
+    const up = await box("footer a[href='#top']");
+    const words = await box("footer p");
+    expect(Math.abs(up.right - words.right)).toBeLessThan(2);
+  });
+
+for (const [width, height] of [
+  [393, 852],
+  [820, 1100],
+  [1440, 900],
+])
+  test(`at ${width}px a card and its story stay one shape while it closes`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await arriveAt(page, "/#product");
+    const gaps = await page.evaluate(async () => {
+      const card = document.querySelector<HTMLElement>("#product")!;
+      const story = document.querySelector<HTMLElement>("#product-more")!;
+      const next = document.querySelector<HTMLElement>("#hi")!;
+      card.querySelector("button")!.click();
+      void story.offsetHeight;
+      const moves = document
+        .getAnimations()
+        .filter(({ effect }) =>
+          [card, story].includes(
+            (effect as KeyframeEffect).target as HTMLElement,
+          ),
+        );
+      moves.forEach((move) => move.pause());
+      const at = (time: number) => {
+        for (const move of moves)
+          move.currentTime = Math.min(
+            time,
+            Number(move.effect!.getComputedTiming().endTime) - 0.01,
+          );
+        const end = card.getBoundingClientRect().bottom;
+        const top = story.getBoundingClientRect().top;
+        const strip = getComputedStyle(card, "::after");
+        const reach =
+          strip.content === "none"
+            ? end
+            : end -
+              parseFloat(getComputedStyle(card).borderBottomLeftRadius) +
+              parseFloat(strip.height);
+        return top - reach;
+      };
+      const gaps = [50, 150, 300, 599].map(at);
+      // What's below is already where it will be once the story is gone.
+      const before = next.getBoundingClientRect().top + window.scrollY;
+      moves.forEach((move) => move.finish());
+      await new Promise((done) => setTimeout(done, 100));
+      const after = next.getBoundingClientRect().top + window.scrollY;
+      return { gaps, jump: Math.abs(after - before), moves: moves.length };
+    });
+    expect(gaps.moves).toBeGreaterThan(0);
+    for (const gap of gaps.gaps) expect(gap).toBeLessThanOrEqual(0.5);
+    expect(gaps.jump).toBeLessThan(2);
+  });

@@ -33,26 +33,28 @@ const { resume = true } = Astro.props;
               <svg viewBox="-7 -7 14 14">
                 <path d="M-4.6 .4L-1.4 3.6 4.8 -3.4"></path>
               </svg>
-              Copied
+              <span class="word">Copied</span>
             </span>
           </span>
         </Button>
       </span>
       <span class="sr-only" role="status" data-copy-status></span>
     </div>
-    <ul role="list">
-      <li>
-        <TextLink href={links.linkedin}>LinkedIn</TextLink>
-      </li>
-      <li>
-        <TextLink href={links.github}>GitHub</TextLink>
-      </li>
-    </ul>
-    {resume && (
-      <Button class="resume" href={links.resume} node>
-        See the full résumé
-      </Button>
-    )}
+    <div class="links">
+      <ul role="list">
+        <li>
+          <TextLink href={links.linkedin}>LinkedIn</TextLink>
+        </li>
+        <li>
+          <TextLink href={links.github}>GitHub</TextLink>
+        </li>
+      </ul>
+      {resume && (
+        <Button class="resume" href={links.resume} node>
+          See the full résumé
+        </Button>
+      )}
+    </div>
   </div>
   <div class="call">
     <div class="view">
@@ -194,20 +196,56 @@ const { resume = true } = Astro.props;
     stroke-linejoin: round;
   }
 
+  .links,
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.75rem;
-    margin-top: 0.5rem;
+    align-items: center;
+    gap: 0.5rem 1.75rem;
   }
-
-  .words :global(.resume) {
-    margin-top: 1rem;
+  .links {
+    margin-top: 0.75rem;
+  }
+  /* On a phone each button shares a row with what it goes with. */
+  @media (max-width: 47.99rem) {
+    .mail {
+      column-gap: 0.625rem;
+    }
+    .copy :global(.button) {
+      min-height: 2.25rem;
+      padding-inline: 0.5625rem;
+    }
+    .word {
+      display: none;
+    }
+    .links,
+    ul {
+      column-gap: 1rem;
+    }
+    .links :global(.resume) {
+      gap: 0.375rem;
+      min-height: 2.5rem;
+      padding: 0 0.375rem 0 0.75rem;
+      font-size: var(--text-0);
+    }
+    .links :global(.resume [data-node]) {
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+  }
+  /* A narrower one has no room for its arrow. */
+  @media (max-width: 23.99rem) {
+    .links :global(.resume) {
+      padding-right: 0.75rem;
+    }
+    .links :global(.resume [data-node]) {
+      display: none;
+    }
   }
 
   .call {
     max-width: 26rem;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     padding: 0.5rem;
     border-radius: 1.375rem;
     background: var(--raise);

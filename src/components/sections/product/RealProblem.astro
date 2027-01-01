@@ -168,16 +168,25 @@ const title = "Find the real problem";
     line-height: 1.4;
   }
 
+  /* The second row is one button, until there is something to take back. */
   .actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-stamp);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    gap: var(--gap-stamp) 0;
+    transition:
+      grid-template-columns var(--t2) var(--ease),
+      column-gap var(--t2) var(--ease);
+  }
+  .actions:has(> :global(.reset:not([aria-disabled="true"]))) {
+    column-gap: var(--gap-stamp);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .actions :global(.go) {
     grid-column: 1 / -1;
   }
-  /* There once there is something to take back. Its room is always kept. */
   .actions :global(.reset) {
+    min-width: 0;
+    padding-inline: 0;
     transition:
       var(--stamp-moves),
       opacity var(--t2) var(--ease),
@@ -185,6 +194,8 @@ const title = "Find the real problem";
   }
   .actions :global(.reset[aria-disabled="true"]) {
     visibility: hidden;
+    overflow: hidden;
+    border-width: 0;
     opacity: 0;
     transition-delay: 0s, 0s, 0s, 0s, 0s, var(--t2);
   }
