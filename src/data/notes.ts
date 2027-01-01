@@ -113,6 +113,9 @@ const compote =
 const teapot =
   '<path d="M-7.4 -4.4H5.4C8.2 -2.2 9 .6 9 3.2C9 8.6 5 11.8 -1 11.8S-11 8.6 -11 3.2C-11 .6 -10.2 -2.2 -7.4 -4.4ZM-6.6 -4.4C-6 -7.4 4 -7.4 4.6 -4.4M8.8 1.4C11.4 1 11.4 -3.6 14.2 -4.2M8.4 6.8C12.6 6 12.6 .4 14.2 -4.2M-10.6 0C-15.6 -2.2 -15.6 8.4 -9.8 7.6M-1 8.6V3.4M-1 6C-5 6 -6.6 3.6 -6.6 1C-3.4 1 -1.2 3 -1 6C-.8 3 1.4 1 4.6 1C4.6 3.6 3 6 -1 6M-1 3.4C-2.4 1.6 -2.2 -.6 -1 -2C.2 -.6 .4 1.6 -1 3.4"/><circle cx="-1" cy="-8.8" r="1.7"/>';
 
+const sugarCubes =
+  '<path d="M-13 2.6L-9.4 -3.4L-2.6 -4.6L1.4 .6L.6 9.4L-4 12.6L-11.4 11ZM1.4 .6L3 -1.4L9.6 -2.2L13.4 3L12.4 10.4L6.6 12.8L.6 9.4M-5.8 -4L-4.4 -10.4L1.6 -13L7.4 -9.8L7.8 -2M-13 2.6L-5.4 3.4L-2.6 -4.6M-5.4 3.4L-4 12.6M-5.4 3.4L1.4 .6M3 -1.4L6.4 4.4L13.4 3M6.4 4.4L6.6 12.8M-4.4 -10.4L1.4 -7.4L7.4 -9.8M1.4 -7.4L3 -1.4"/>';
+
 const drawings: Record<string, string> = {
   Apricot:
     '<path d="M0 -8C7.4 -8 11 -3 11 2.4C11 8.6 6 13 0 13S-11 8.6 -11 2.4C-11 -3 -7.4 -8 0 -8ZM0 -8C4 -4 4.6 5 .6 9.6M0 -8V-12.6"/><path d="M0 -10C-2.8 -13.8 -7 -13.6 -9.2 -11.6C-6.8 -8.8 -3 -8.2 0 -10"/>',
@@ -205,6 +208,7 @@ const drawings: Record<string, string> = {
   "Fingerling Lime": fingerLime,
   "Peach Compote": compote,
   Darjeeling: teapot,
+  "Demerara Sugar": sugarCubes,
 };
 /* Close relatives share a drawing, each in its own colors. */
 drawings["Blood Orange"] = drawings.Orange;
@@ -258,7 +262,9 @@ export const noteId = (note: string) =>
 /** "Milky Oolong" reads "milky oolong" in a sentence. The names of a brand or a place keep
     their capitals. */
 export const inSentence = (note: string) =>
-  note.replace(/\b(?!Haribo|Darjeeling)\w+/g, (word) => word.toLowerCase());
+  note.replace(/\b(?!Haribo|Darjeeling|Demerara)\w+/g, (word) =>
+    word.toLowerCase(),
+  );
 
 const missing = allNotes.filter((note) => !drawings[note] || !(note in paint));
 if (missing.length) throw new Error(`No drawing for ${missing.join(", ")}`);

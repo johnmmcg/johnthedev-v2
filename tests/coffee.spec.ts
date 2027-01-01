@@ -150,6 +150,47 @@ test("a coffee with no variety on its bag leaves it out, on the globe and in the
   await expect(rows(page)).toHaveCount(0);
 });
 
+test("six tasting notes fill even rows, and the dial holds still under them", async ({
+  page,
+}) => {
+  const { id } = coffees.find(({ notes }) => notes.length === 6)!;
+  for (const [width, even] of [
+    [320, [3, 3]],
+    [390, [3, 3]],
+    [768, [6]],
+    [1024, [3, 3]],
+    [1280, [6]],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await arriveAt(page, `/coffee#c${id}`);
+    const tiles = page.locator("[data-name][data-on] .tastes li");
+    await expect(tiles).toHaveCount(6);
+    const { rows, clipped } = await tiles.evaluateAll((all) => {
+      const tops = all.map((tile) =>
+        Math.round(tile.getBoundingClientRect().top),
+      );
+      return {
+        rows: [...new Set(tops)].map(
+          (top) => tops.filter((other) => other === top).length,
+        ),
+        clipped: all
+          .filter((tile) => tile.scrollWidth > tile.clientWidth)
+          .map((tile) => tile.textContent!.trim()),
+      };
+    });
+    expect(rows, `${width}`).toEqual(even);
+    expect(clipped, `${width}`).toEqual([]);
+
+    const top = async () => (await page.locator(".scale").boundingBox())!.y;
+    const before = await top();
+    await button(page, next).click();
+    expect(await top(), `${width}`).toBe(before);
+    await button(page, previous).click();
+    await button(page, previous).click();
+    expect(await top(), `${width}`).toBe(before);
+  }
+});
+
 test("tasting notes say they are flavors it reminded John of, with sources", async ({
   page,
 }) => {
@@ -243,6 +284,7 @@ test("the search takes any words, in any order, without accents", async ({
     ["geisha honduras", (c) => c.country === "Honduras"],
     ["violet", (c) => c.notes.includes("Violet")],
     ["yeast", (c) => c.process === "Washed with Yeast"],
+    ["demerara", (c) => c.notes.includes("Demerara Sugar")],
     ["kumquat", (c) => c.notes.includes("Kumquat")],
     ["darjeeling", (c) => c.notes.includes("Darjeeling")],
     ["chiyu", (c) => c.name === "Chiyu"],

@@ -276,7 +276,14 @@
   {
     "id": 17,
     "country": "Tanzania",
-    "notes": ["Sugarcane", "Peach Candy", "Tangerine", "Jasmine", "White Tea"],
+    "notes": [
+      "Sugarcane",
+      "Peach Candy",
+      "Tangerine",
+      "Jasmine",
+      "White Tea",
+      "Demerara Sugar"
+    ],
     "said": "Cherished every sip.",
     "process": "Washed",
     "producer": "Acacia Hills",
