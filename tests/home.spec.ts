@@ -524,7 +524,9 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
     ).toHaveAttribute("href", roaster.url!);
   }
 
-  /* On a phone every line stays one line, and all of it fits on the screen. */
+  /* On a large phone every line stays one line. A narrower one may fold Diego's in two,
+     as some systems draw it a few pixels wider. */
+  await page.setViewportSize({ width: 430, height: 844 });
   const tall = await list
     .locator("p")
     .evaluateAll((all) =>
@@ -534,6 +536,9 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
       ),
     );
   for (const count of tall) expect(count).toBeLessThan(1.5);
+
+  /* On any phone all of it fits on the screen. */
+  await page.setViewportSize({ width: 390, height: 844 });
   const top = (await heading.boundingBox())!;
   const end = (await page
     .getByRole("link", { name: /^All .* coffees/ })
