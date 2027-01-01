@@ -1,5 +1,5 @@
 import type { TestArrival, TestStep } from "../../../data/hood";
-import { reducedMotion } from "../../../lib/motion";
+import { EASE, reducedMotion } from "../../../lib/motion";
 import { blocked, ready } from "./staging-words";
 
 class StagingModel extends HTMLElement {
@@ -33,7 +33,7 @@ class StagingModel extends HTMLElement {
     for (const running of this.#lock.getAnimations()) running.cancel();
     this.#lock.animate(
       { translate: ["0", "-4px", "3px", "-1.5px", "0"] },
-      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      { duration: 420, easing: EASE },
     );
   }
 }

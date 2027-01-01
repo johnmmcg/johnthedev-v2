@@ -15,13 +15,17 @@ const { href, label } = Astro.props;
     position: fixed;
     top: -5rem;
     left: 1rem;
-    z-index: 40;
+    z-index: var(--layer-skip);
     padding: 0.75rem 1rem;
+    border-radius: var(--corner-control);
     background: var(--ink);
     color: var(--paper);
     font-weight: 650;
   }
+  /* It can land on any color, so its ring is inside it. */
   .skip:focus {
     top: 1rem;
+    outline-color: var(--paper);
+    outline-offset: var(--ring-in);
   }
 </style>

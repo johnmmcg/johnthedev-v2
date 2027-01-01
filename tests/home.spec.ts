@@ -1715,3 +1715,24 @@ test("on a phone a pressed résumé row stays under the finger", async ({
     );
   }
 });
+
+test("a link in a step that is hidden can't take focus", async ({ page }) => {
+  await arriveAt(page, "/#ai-more");
+  const demo = page.locator("conductor-demo");
+  /* A part that says "visible" shows through a parent that is hidden. */
+  const through = () =>
+    demo.evaluate(
+      (el) =>
+        [...el.querySelectorAll("a, button, input")].filter(
+          (part) =>
+            getComputedStyle(part).visibility === "visible" &&
+            getComputedStyle(part.closest("[data-step]") ?? el).visibility ===
+              "hidden",
+        ).length,
+    );
+  const steps = await demo.locator("[data-step]").count();
+  for (let step = 1; step <= steps; step++) {
+    await expect.poll(through, `step ${step}`).toBe(0);
+    if (step < steps) await demo.locator("[data-main]").click();
+  }
+});

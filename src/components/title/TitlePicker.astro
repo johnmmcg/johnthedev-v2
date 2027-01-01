@@ -112,7 +112,7 @@ import { titleIds, titleNames } from "../../data/site";
     min-height: 2.75rem;
     padding: 0 0.25rem;
     border: 2px solid var(--ink);
-    border-radius: 0.625rem;
+    border-radius: var(--corner-control);
     background-clip: padding-box;
     font-size: var(--text-0);
     font-weight: 600;
@@ -156,7 +156,7 @@ import { titleIds, titleNames } from "../../data/site";
   }
   input:focus-visible + .card {
     outline: 3px solid var(--ink);
-    outline-offset: 3px;
+    outline-offset: var(--ring-out);
   }
   .marker {
     position: absolute;
@@ -164,7 +164,7 @@ import { titleIds, titleNames } from "../../data/site";
     left: 0;
     visibility: hidden;
     translate: 3px 3px;
-    border-radius: 0.625rem;
+    border-radius: var(--corner-control);
     background: var(--title-field);
     transition:
       transform var(--t3) var(--ease-wipe),

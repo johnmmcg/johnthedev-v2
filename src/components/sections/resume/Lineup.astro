@@ -153,6 +153,10 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
 </script>
 
 <style>
+  /* The next section is a color field, so this ends like one. */
+  .resume {
+    padding-bottom: calc(var(--section-y) / 2);
+  }
   /* Share, and then the way on, its arrow at the right edge of the page. */
   .next {
     display: flex;
@@ -216,11 +220,11 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
   }
   h3 button:focus-visible {
     outline: 3px solid var(--on-stop);
-    outline-offset: -5px;
+    outline-offset: var(--ring-in);
   }
   .year {
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: var(--text-2);
     font-variant-numeric: lining-nums;
     line-height: 1;
     letter-spacing: -0.02em;
@@ -258,7 +262,7 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
     width: 100%;
   }
   .talk {
-    --talk: color-mix(in srgb, var(--stop), #1c1814 14%);
+    --talk: color-mix(in srgb, var(--stop), var(--on-field) 14%);
     position: absolute;
     pointer-events: none;
   }
@@ -469,9 +473,9 @@ const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
       outline: none;
     }
     h3 button:focus-visible::after {
-      border-radius: 0.5rem;
+      border-radius: var(--corner-small);
       outline: 3px solid var(--on-stop);
-      outline-offset: -6px;
+      outline-offset: var(--ring-in);
     }
     [data-open] h3 button {
       cursor: default;

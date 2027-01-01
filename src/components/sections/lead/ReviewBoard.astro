@@ -263,7 +263,7 @@ const after: Shape[][] = [
     min-width: 0;
     scroll-margin-top: calc(var(--bar-h) + 1rem);
     border: var(--line);
-    border-radius: 1.375rem;
+    border-radius: var(--corner-card);
     background: var(--raise);
     color: var(--ink);
     overflow: hidden;
@@ -317,7 +317,7 @@ const after: Shape[][] = [
     align-items: center;
     padding: 0.625rem 1rem 0.625rem 0.75rem;
     border: var(--line);
-    border-radius: 0.875rem;
+    border-radius: var(--corner-inset);
     background: color-mix(in srgb, var(--tint) var(--much, 42%), var(--raise));
   }
   .shoot {
@@ -500,7 +500,7 @@ const after: Shape[][] = [
   .pin i::after {
     content: "";
     height: 3cqi;
-    border-radius: 99px;
+    border-radius: var(--corner-pill);
     background: color-mix(in srgb, var(--ink) 40%, transparent);
   }
   .ok {
@@ -582,7 +582,7 @@ const after: Shape[][] = [
       scrollbar-width: none;
     }
     ol:focus-visible {
-      outline-offset: -3px;
+      outline-offset: var(--ring-in);
     }
     li {
       grid-template-columns: auto minmax(0, 1fr);

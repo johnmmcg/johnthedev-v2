@@ -39,12 +39,12 @@ const carries = (line: string) => /^[+=]/.test(line);
   }
   @media (max-width: 22.49rem) {
     p > :global(math) {
-      font-size: 0.875rem;
+      font-size: var(--text-small);
     }
   }
   .key {
     color: var(--text);
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     line-height: 1.25rem;
     text-wrap: balance;
   }

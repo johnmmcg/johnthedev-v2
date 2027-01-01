@@ -60,7 +60,7 @@ const pixels = [...word].flatMap((letter, i) =>
 <style>
   /* One panel in the job's own color, with stepped pixel corners. */
   .unlocked {
-    --edge-ink: #1c1814;
+    --edge-ink: var(--ink);
     max-width: 24rem;
     margin: 3px;
     background: var(--stop);
@@ -70,9 +70,6 @@ const pixels = [...word].flatMap((letter, i) =>
       -3px 0 0 var(--edge-ink),
       3px 0 0 var(--edge-ink);
     color: var(--on-stop);
-  }
-  :global([data-theme="dark"]) .unlocked {
-    --edge-ink: #efe9dd;
   }
   .unlocked h3 {
     padding: 0.5rem 0.75rem;

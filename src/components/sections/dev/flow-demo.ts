@@ -1,5 +1,5 @@
 import { showLabel } from "../../../lib/demo";
-import { reducedMotion } from "../../../lib/motion";
+import { EASE, reducedMotion } from "../../../lib/motion";
 
 /** What the button does next. These are the names of its labels too. */
 type Step = "change" | "fold" | "save" | "done";
@@ -143,7 +143,7 @@ class FlowDemo extends HTMLElement {
         {
           duration: 520,
           delay: i * 45,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          easing: EASE,
           fill: "both",
         },
       );

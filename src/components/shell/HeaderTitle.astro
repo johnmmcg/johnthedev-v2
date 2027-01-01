@@ -40,9 +40,9 @@ const capital = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
     position: relative;
     display: grid;
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: var(--text-2);
     line-height: 1.4;
-    letter-spacing: -0.012em;
+    letter-spacing: var(--track-small);
     white-space: nowrap;
   }
   /* All in one place, so one that isn't showing can be measured (lib/title-flight.ts). */

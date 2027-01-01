@@ -129,3 +129,15 @@ test("on a phone on its side every job shows all of its skills", async ({
     expect(y + height).toBeLessThanOrEqual(391);
   }
 });
+
+test("the rest of a long list opens and closes under its own words", async ({
+  page,
+}) => {
+  await page.goto("/resume");
+  const more = page.locator("more-duties").first();
+  await expect(more.locator("li").first()).toBeHidden();
+  await more.getByRole("button", { name: /^Show \w+ more$/ }).click();
+  await expect(more.locator("li").last()).toBeVisible();
+  await more.getByRole("button", { name: "Show fewer" }).click();
+  await expect(more.locator("li").first()).toBeHidden();
+});

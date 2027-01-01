@@ -42,8 +42,8 @@ const { src, label, note = 0, sizes, widths } = Astro.props;
     cursor: pointer;
   }
   button:focus-visible {
-    border-radius: 0.5rem;
-    outline-offset: 2px;
+    border-radius: var(--corner-small);
+    outline-offset: var(--ring-out);
   }
   button :global(img) {
     display: block;
@@ -62,11 +62,6 @@ const { src, label, note = 0, sizes, widths } = Astro.props;
     }
     72% {
       transform: scale(1.02, 0.98);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    button[data-squeezed] :global(img) {
-      animation: none;
     }
   }
   :global(html:not([data-js])) button {

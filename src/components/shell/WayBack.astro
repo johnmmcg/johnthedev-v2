@@ -28,7 +28,7 @@
 <style>
   .way-back {
     position: fixed;
-    z-index: 19;
+    z-index: var(--layer-way-back);
     right: calc(max(1rem, env(safe-area-inset-right)) + 4px);
     bottom: calc(1rem + 4px + env(safe-area-inset-bottom));
     pointer-events: none;
@@ -54,11 +54,7 @@
     align-items: center;
     height: 2.75rem;
     padding-inline: 0.625rem 0.875rem;
-    color: color-mix(
-      in srgb,
-      var(--on-field) calc(var(--on) * 100%),
-      var(--ink)
-    );
+    color: var(--c-words);
     font-size: var(--text-0);
     line-height: 1;
     white-space: nowrap;
@@ -67,7 +63,7 @@
       padding var(--t2) var(--ease);
   }
   b {
-    font-weight: 750;
+    font-weight: 700;
   }
   /* The words fold away sideways. */
   .words {

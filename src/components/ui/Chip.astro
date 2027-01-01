@@ -28,11 +28,7 @@ const { class: className, ...input } = Astro.props;
     justify-content: center;
     min-height: 2.75rem;
     padding: 0.25rem 1rem;
-    color: color-mix(
-      in srgb,
-      var(--on-field) calc(var(--on) * 100%),
-      var(--c-ink)
-    );
+    color: var(--c-words);
     font-size: var(--text-0);
     font-weight: 600;
     line-height: 1.2;

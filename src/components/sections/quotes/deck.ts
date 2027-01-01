@@ -1,5 +1,6 @@
 /* Turns the quotes into pages, and opens one to its full length. "quote:change" fires on
    document each time a page turns or a quote opens. */
+import { EASE } from "../../../lib/motion";
 import { startPager } from "../../../lib/pager";
 
 declare global {
@@ -83,7 +84,7 @@ class QuoteDeck extends HTMLElement {
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
           words.animate(
             { height: [`${from}px`, `${words.offsetHeight}px`] },
-            { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+            { duration: 340, easing: EASE },
           );
         // From the keyboard, the button has to stay where you can see it's in focus.
         if (!event.detail)

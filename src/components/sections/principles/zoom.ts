@@ -13,11 +13,10 @@
    The address is /principles#ownership while zoomed in. Back, Escape and "Homepage" all go
    through the browser's history, and `popstate` does the moving. */
 import { principlesTitle } from "../../../data/site";
-import { reducedMotion } from "../../../lib/motion";
+import { EASE, reducedMotion } from "../../../lib/motion";
 import { startPages } from "./pages";
 
 const ZOOM = { start: 0, length: 680, easing: "cubic-bezier(0.6, 0, 0.12, 1)" };
-const FILL = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 type Part = { start: number; length: number; easing?: string };
 type Piece = {
@@ -153,7 +152,7 @@ export function startZoom(section: HTMLElement) {
         { opacity: 0, transform },
         { opacity: 1, transform: "none" },
         {
-          in: { start, length: 380, easing: FILL },
+          in: { start, length: 380, easing: EASE },
           out: { start: 0, length: 160 },
         },
       );

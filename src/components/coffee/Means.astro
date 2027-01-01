@@ -28,7 +28,7 @@ const { parts } = Astro.props;
     ))}
   </p>
   {parts.map(({ key, label, name, words }) => (
-    <div class="means on-raise" id={key} hidden>
+    <div class="means pop on-raise" id={key} hidden>
       <strong>{label ? `${label}: ${name}` : name}</strong>
       <p>
         {words} <slot />
@@ -110,6 +110,9 @@ const { parts } = Astro.props;
       color: var(--term-on, var(--field-product));
     }
   }
+  button:active .word {
+    text-decoration-thickness: 3px;
+  }
   button:focus-visible {
     border-radius: 0.25rem;
   }
@@ -120,12 +123,8 @@ const { parts } = Astro.props;
     left: 0;
     width: min(26rem, 100%);
     padding: 0.75rem 0.875rem;
-    border: 2px solid var(--ink);
-    border-radius: 0.875rem;
-    background: var(--raise);
     font-size: var(--text-0);
     line-height: 1.4;
-    animation: means var(--t1) var(--ease);
   }
   .means[hidden] {
     display: none;
@@ -133,10 +132,5 @@ const { parts } = Astro.props;
   .means p {
     margin: 0.125rem 0 0;
     font-weight: 400;
-  }
-  @keyframes means {
-    from {
-      opacity: 0;
-    }
   }
 </style>

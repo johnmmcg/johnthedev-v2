@@ -88,11 +88,7 @@ const Tag = href ? "a" : "button";
   }
   .quiet {
     --face: var(--c-paper);
-    color: color-mix(
-      in srgb,
-      var(--on-field) calc(var(--on) * 100%),
-      var(--c-ink)
-    );
+    color: var(--c-words);
   }
   .solid :global([data-node]) {
     background: var(--on-field);

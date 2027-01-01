@@ -165,7 +165,7 @@ const settings = [
   .box {
     height: 17.625rem;
     padding: 0.75rem;
-    border-radius: 0.9375rem;
+    border-radius: var(--corner-inset);
     background: var(--box-field);
     color: var(--box-label);
     transition: background-color var(--t2) var(--ease);
@@ -202,7 +202,7 @@ const settings = [
   }
   .field input:focus-visible {
     outline-color: var(--box-label);
-    outline-offset: 2px;
+    outline-offset: var(--ring-out);
   }
   .spinner {
     position: absolute;

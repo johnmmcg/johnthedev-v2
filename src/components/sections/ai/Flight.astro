@@ -42,7 +42,7 @@ const { how } = Astro.props;
     position: relative;
     overflow: hidden;
     height: 100%;
-    border-radius: 0.75rem;
+    border-radius: var(--corner-inset);
     background: var(--on-field-paper);
     box-shadow: 0 0 0 1.5px var(--on-field);
     color: var(--on-field);
@@ -67,7 +67,7 @@ const { how } = Astro.props;
     position: absolute;
     inset: calc(var(--top) + var(--big) * 1.6) 0.75rem auto;
     height: 30rem;
-    border-radius: 0.5rem;
+    border-radius: var(--corner-small);
     background: color-mix(in srgb, var(--on-field) 9%, transparent);
     transform: translateY(var(--scroll));
   }
@@ -198,6 +198,7 @@ const { how } = Astro.props;
     60% {
       opacity: 1;
       transform: var(--start);
+      /* --ease-wipe, typed out: browsers ignore a variable here. */
       animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
     }
     21%,

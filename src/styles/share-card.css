@@ -82,6 +82,9 @@
   justify-items: center;
 }
 .sc-john {
+  /* Above the word, whose box reaches up over it in high contrast mode. */
+  position: relative;
+  z-index: 1;
   display: block;
   font: 400 var(--sc-john) / 1 var(--font-text);
   letter-spacing: -0.015em;

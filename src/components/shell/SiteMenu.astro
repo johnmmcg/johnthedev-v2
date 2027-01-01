@@ -7,7 +7,7 @@ import { email, links } from "../../data/site";
 ---
 
 <details class="menu" data-menu-button>
-  <summary class="button">
+  <summary class="button icon-button">
     <span class="sr-only">Menu</span>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M3 7h18"></path>
@@ -15,7 +15,7 @@ import { email, links } from "../../data/site";
       <path d="M3 17h18"></path>
     </svg>
   </summary>
-  <ul class="list" role="list">
+  <ul class="list pop" role="list">
     <li>
       <a class="row" href={`mailto:${email}`}>
         Email
@@ -56,7 +56,7 @@ import { email, links } from "../../data/site";
     top: 0.375rem;
     /* The icon, not its round hit area, lines up with the page margin. */
     right: calc(var(--side) - 0.625rem);
-    z-index: 30;
+    z-index: var(--layer-menu);
     color: var(--menu-ink, var(--ink));
     /* Holds still while the page fades, and stays above the header. */
     view-transition-name: menu;
@@ -65,24 +65,10 @@ import { email, links } from "../../data/site";
       visibility var(--t2);
   }
   .button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
     list-style: none;
-    cursor: pointer;
-    transition: background-color var(--t1) var(--ease);
   }
   .button::-webkit-details-marker {
     display: none;
-  }
-  .button:hover {
-    background: color-mix(in srgb, currentColor 12%, transparent);
-  }
-  .button:focus-visible {
-    outline-color: currentColor;
-    outline-offset: -2px;
   }
   svg {
     width: 1.5rem;
@@ -112,18 +98,8 @@ import { email, links } from "../../data/site";
     position: absolute;
     top: calc(100% + 0.25rem);
     right: 0;
-    width: 13rem;
+    width: min(13rem, 100vw - 1rem);
     padding: 0.375rem;
-    border: 1.5px solid var(--ink);
-    border-radius: 0.875rem;
-    background: var(--raise);
-    color: var(--ink);
-    animation: open var(--t1) var(--ease);
-  }
-  @keyframes open {
-    from {
-      opacity: 0;
-    }
   }
   .row {
     display: flex;
@@ -132,15 +108,20 @@ import { email, links } from "../../data/site";
     width: 100%;
     min-height: 2.75rem;
     padding: 0 0.75rem;
-    border-radius: 0.5rem;
+    border-radius: var(--corner-small);
     font-weight: 600;
     text-decoration: none;
   }
-  .row:hover {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  @media (hover: hover) {
+    .row:hover {
+      background: color-mix(in srgb, var(--ink) 12%, transparent);
+    }
+  }
+  .row:active {
+    background: color-mix(in srgb, var(--ink) 20%, transparent);
   }
   .row:focus-visible {
-    outline-offset: -2px;
+    outline-offset: var(--ring-in);
   }
   .state {
     color: var(--mute);

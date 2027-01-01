@@ -1,7 +1,7 @@
 ---
-import Button from "../ui/Button.astro";
+import OpenCue from "../ui/OpenCue.astro";
 
-/* The rest of a long list, and the button under it that opens it. On paper and without
+/* The rest of a long list, and the words under it that open it. On paper and without
    script it is simply there. */
 interface Props {
   id: string;
@@ -18,15 +18,9 @@ const label = `Show ${words[count - 2]} more`;
       <slot />
     </div>
   </div>
-  <Button
-    look="quiet"
-    small
-    aria-expanded="false"
-    aria-controls={id}
-    data-more={label}
-  >
-    {label}
-  </Button>
+  <button type="button" aria-expanded="false" aria-controls={id} data-stamp>
+    <OpenCue words={label} opened="Show fewer" small />
+  </button>
 </more-duties>
 
 <script>
@@ -44,7 +38,6 @@ const label = `Show ${words[count - 2]} more`;
         // Closing keeps the button where the finger is.
         const { top } = button.getBoundingClientRect();
         fold.set(open, !open);
-        button.textContent = open ? "Show fewer" : button.dataset.more!;
         if (open) return;
         window.scrollBy({
           top: button.getBoundingClientRect().top - top,
@@ -63,8 +56,14 @@ const label = `Show ${words[count - 2]} more`;
   .clip {
     padding-top: 0.375rem;
   }
-  more-duties :global(.button) {
-    margin-top: 0.875rem;
+  button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+  }
+  button:focus-visible {
+    border-radius: 4px;
   }
   @media screen {
     :global(html[data-js]) .room {
@@ -88,14 +87,14 @@ const label = `Show ${words[count - 2]} more`;
       min-height: 0;
     }
   }
-  :global(html:not([data-js])) more-duties :global(.button) {
+  :global(html:not([data-js])) button {
     display: none;
   }
   @media print {
     .clip {
       padding: 0;
     }
-    more-duties :global(.button) {
+    button {
       display: none;
     }
   }

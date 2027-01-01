@@ -44,7 +44,9 @@ const faces = [
 ---
 
 <skill-chats>
-  <h3 id="skills-heading">Workflows I built</h3>
+  <h3 class="topic" id="skills-heading">
+    Workflows I built
+  </h3>
   <p class="intro">
     A skill is a file of instructions an agent loads when the job calls for it.
     Pick one to see how a chat with it goes.
@@ -56,7 +58,7 @@ const faces = [
       </Tab>
     ))}
   </div>
-  <div class="window on-raise">
+  <div class="window raised on-raise">
     {workflows.map(({ id, claim, skills }, i) => (
       <div
         class="workflow"
@@ -380,12 +382,6 @@ const faces = [
   skill-chats {
     display: block;
   }
-  h3 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-  }
   .intro {
     max-width: 42rem;
     margin-top: 0.5rem;
@@ -410,14 +406,11 @@ const faces = [
   .window {
     display: grid;
     padding: 1.25rem;
-    border-radius: 1.375rem;
-    background: var(--raise);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
   /* The ring goes around the whole window, so it never crowds the words. */
   .window:has(> .workflow:focus-visible) {
-    outline: 3px solid var(--ink);
-    outline-offset: 3px;
+    outline: 3px solid var(--on-field);
+    outline-offset: var(--ring-out);
   }
   .workflow:focus-visible {
     outline: none;
@@ -454,7 +447,7 @@ const faces = [
     align-self: start;
     aspect-ratio: 1;
     padding: 0.5rem;
-    border-radius: 0.875rem;
+    border-radius: var(--corner-inset);
   }
   h5 {
     font-size: 1em;
@@ -498,7 +491,7 @@ const faces = [
     grid-template-columns: 0.875rem minmax(0, 1fr);
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
+    border-radius: var(--corner-inset);
     box-shadow: inset 0 0 0 1px var(--rule);
   }
   .answers .pick {
@@ -525,7 +518,7 @@ const faces = [
   .shots li,
   .ideas li {
     padding: 0.5rem;
-    border-radius: 0.75rem;
+    border-radius: var(--corner-inset);
     box-shadow: inset 0 0 0 1px var(--edge);
     font-size: var(--text-0);
     line-height: 1.25;
@@ -637,7 +630,7 @@ const faces = [
     align-items: end;
     aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 0.875rem;
+    border-radius: var(--corner-inset);
   }
   .faces :global(img) {
     display: block;

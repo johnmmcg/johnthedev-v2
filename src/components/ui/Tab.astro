@@ -32,11 +32,7 @@ const { id, controls, selected = false } = Astro.props;
     gap: 0.5em;
     min-height: 2.75rem;
     padding: 0.375rem 1.03125rem 0.375rem 0.90625rem;
-    color: color-mix(
-      in srgb,
-      var(--on-field) calc(var(--on) * 100%),
-      var(--c-ink)
-    );
+    color: var(--c-words);
     font-size: var(--text-0);
     font-weight: 600;
     line-height: 1.15;
@@ -56,13 +52,5 @@ const { id, controls, selected = false } = Astro.props;
   }
   .tab[aria-selected="true"]::before {
     box-shadow: inset 0 0 0 0.3125rem currentColor;
-  }
-  /* High contrast mode paints over the fill and the dot. */
-  @media (forced-colors: active) {
-    .tab[aria-selected="true"] {
-      forced-color-adjust: none;
-      background: Highlight;
-      color: HighlightText;
-    }
   }
 </style>
