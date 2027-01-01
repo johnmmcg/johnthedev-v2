@@ -1,0 +1,268 @@
+---
+import dev from "../../../assets/drawings/title/dev.webp";
+import Drawing from "../../ui/Drawing.astro";
+import SceneFigure from "../SceneFigure.astro";
+import TitleScene from "../TitleScene.astro";
+
+/* The wall behind him is a commit graph. It is a fixed sample, one digit per square for
+   how dark it is, top to bottom and then left to right. Squares glow softly at random,
+   a few at a time. A pointer over it lights the squares around itself, and the mark on
+   the laptop glows along. */
+const shades =
+  "23241032132230122332222223232423322344334441221211011111221341234432344322111101223111341224312";
+---
+
+<TitleScene
+  title="dev"
+  line={"I build products end\u00a0to\u00a0end, and I ship every day."}
+  link={{ href: "#dev", label: "The dev work" }}
+>
+  <SceneFigure class="wide" ratio={1.0861} ledge={{ at: 0.1048, line: 0.0035 }}>
+    <div class="graph" slot="behind" aria-hidden="true" data-graph>
+      {[...shades].map((shade) => (
+        <i data-shade={shade} />
+      ))}
+    </div>
+    <Drawing
+      src={dev}
+      alt="A drawing of John at a desk, smiling at the reader, typing on a blue laptop. The Quatrefoil Studio mark is on its lid."
+      sizes="(min-width: 56rem) 52vw, 100vw"
+      priority
+    />
+    {["lid glow", "lid"].map((which) => (
+      <svg class={which} viewBox="2 2 44 44" aria-hidden="true">
+        <path d="M33.742 14.258A10 10 0 1 1 33.742 33.742A10 10 0 1 1 14.258 33.742A10 10 0 1 1 14.258 14.258A10 10 0 1 1 33.742 14.258Z"></path>
+      </svg>
+    ))}
+    <script is:inline>
+      /* The mark would float on its own while the drawing is on its way. */
+      (() => {
+        const figure = document.currentScript.parentElement;
+        const drawing = figure.querySelector("img");
+        if (drawing.complete) return;
+        figure.dataset.late = "";
+        drawing.addEventListener("load", () => delete figure.dataset.late);
+      })();
+    </script>
+  </SceneFigure>
+</TitleScene>
+
+<script>
+  import { registerScene } from "../../../lib/scenes";
+
+  /** How far the light reaches, in squares. */
+  const REACH = 2.6;
+  /** How long a tap stays lit. */
+  const TAP_MS = 900;
+  /** A square starts to glow this often, and takes this long to come and go. */
+  const GLOW_EVERY_MS = 420;
+  const GLOW_MS = { least: 3200, most: 5200 };
+
+  registerScene("dev", (scene) => {
+    const graph = scene.querySelector<HTMLElement>("[data-graph]")!;
+    const squares = [...graph.children] as HTMLElement[];
+    let timer = 0;
+    let frame = 0;
+
+    function light(x: number, y: number) {
+      const box = graph.getBoundingClientRect();
+      const inside =
+        x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      if (!inside) return dark();
+      scene.setAttribute("data-lit", "");
+      const { offsetWidth: size } = squares[0];
+      const reach = REACH * size * 1.24;
+      for (const square of squares) {
+        const far = Math.hypot(
+          box.left + square.offsetLeft + size / 2 - x,
+          box.top + square.offsetTop + size / 2 - y,
+        );
+        const near = Math.max(0, 1 - far / reach);
+        square.style.setProperty(
+          "--near",
+          (near * near * (3 - 2 * near)).toFixed(3),
+        );
+      }
+    }
+    function dark() {
+      window.cancelAnimationFrame(frame);
+      if (!scene.hasAttribute("data-lit")) return;
+      scene.removeAttribute("data-lit");
+      for (const square of squares) square.style.removeProperty("--near");
+    }
+    function follow({ clientX, clientY }: PointerEvent) {
+      window.clearTimeout(timer);
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => light(clientX, clientY));
+    }
+
+    let glowing = 0;
+    const glows = new Map<HTMLElement, Animation>();
+    function glow() {
+      if (document.hidden || scene.closest("[data-paused]")) return;
+      const square = squares[Math.floor(Math.random() * squares.length)];
+      if (glows.has(square)) return;
+      const { least, most } = GLOW_MS;
+      const animation = square.animate(
+        { opacity: [0, 0.45 + Math.random() * 0.35, 0] },
+        {
+          pseudoElement: "::after",
+          duration: least + Math.random() * (most - least),
+          easing: "ease-in-out",
+        },
+      );
+      glows.set(square, animation);
+      animation.onfinish = () => glows.delete(square);
+    }
+
+    scene.addEventListener("pointermove", follow);
+    scene.addEventListener("pointerdown", follow);
+    scene.addEventListener("pointerleave", ({ pointerType }) => {
+      if (pointerType === "mouse") dark();
+    });
+    // A finger leaves its light on for a moment.
+    for (const type of ["pointerup", "pointercancel"] as const) {
+      scene.addEventListener(type, ({ pointerType }) => {
+        if (pointerType === "mouse") return;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(dark, TAP_MS);
+      });
+    }
+    return {
+      enter({ reduced }) {
+        if (!reduced) glowing = window.setInterval(glow, GLOW_EVERY_MS);
+      },
+      leave() {
+        window.clearInterval(glowing);
+        for (const animation of glows.values()) animation.cancel();
+        glows.clear();
+        window.clearTimeout(timer);
+        dark();
+      },
+    };
+  });
+</script>
+
+<style>
+  .graph,
+  .glow {
+    --light: #fffaeb;
+  }
+  /* From the table up to --clear below the top of the art space. 95 squares make 10
+     columns of 9 and a week that is half done. Where the space is wider than tall they
+     make 13 columns of 7 and the same. --tall is the height of the graph and the gap
+     under it, counted in squares. */
+  .graph {
+    --clear: 0.25rem;
+    --rows: 9;
+    --tall: 11.22;
+    --widest: 7.1cqw;
+    --table: calc(var(--figure-width) / var(--ratio) * var(--ledge-at));
+    --cell: min(
+      var(--widest),
+      (100cqh - var(--table) - var(--clear)) / var(--tall)
+    );
+    --gap: calc(var(--cell) * 0.24);
+    position: absolute;
+    bottom: calc(var(--table) + 1.25 * var(--gap));
+    left: 50%;
+    display: grid;
+    grid-template-rows: repeat(var(--rows), var(--cell));
+    grid-auto-columns: var(--cell);
+    grid-auto-flow: column;
+    gap: var(--gap);
+    translate: -50% 0;
+  }
+  @container art (min-aspect-ratio: 5 / 4) {
+    .graph {
+      --rows: 7;
+      --tall: 8.74;
+      --widest: 5.6cqw;
+    }
+  }
+  .graph i {
+    --shade: 4%;
+    border-radius: 22%;
+    background: color-mix(
+      in srgb,
+      var(--light) calc(var(--near, 0) * 100%),
+      color-mix(in srgb, #1d3a63 var(--shade), transparent)
+    );
+    box-shadow: 0 0 calc(var(--near, 0) * var(--cell) * 0.7)
+      rgb(255 250 235 / calc(var(--near, 0) * 0.85));
+    /* Lights up at once and dims slowly, so a quick pointer leaves a trail. */
+    transition-property: background-color, box-shadow;
+    transition-duration: max(80ms, 1200ms - var(--near, 0) * 1600ms);
+    transition-timing-function: ease-out;
+  }
+  .graph i::after {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    /* Whiter than the pointer's light, which turns gray on this blue at half strength. */
+    background: #f1f7ff;
+    box-shadow: 0 0 calc(var(--cell) * 0.35) rgb(241 247 255 / 0.7);
+    opacity: 0;
+  }
+  .graph [data-shade="1"] {
+    --shade: 7%;
+  }
+  .graph [data-shade="2"] {
+    --shade: 11%;
+  }
+  .graph [data-shade="3"] {
+    --shade: 16%;
+  }
+  .graph [data-shade="4"] {
+    --shade: 22%;
+  }
+  @container stage (min-width: 56rem) {
+    .wide {
+      --figure-width: min(84cqh * var(--ratio), 92cqw);
+    }
+    .graph {
+      /* Clear of the menu. */
+      --clear: 4.5rem;
+    }
+  }
+  .lid {
+    position: absolute;
+    top: 81.29%;
+    left: 49.89%;
+    width: 8.2%;
+    translate: -50% -50%;
+    overflow: visible;
+    fill: var(--unfurl-cream);
+  }
+  :global([data-late]) > .lid {
+    visibility: hidden;
+  }
+  /* The blur is on the whole picture because Safari skips it on a part of one. */
+  .glow {
+    fill: var(--light);
+    opacity: 0;
+    filter: blur(calc(var(--figure-width) * 0.019));
+    transition: opacity 700ms var(--ease);
+  }
+  .glow path {
+    transform-origin: 50% 50%;
+    animation: glow 1.1s ease-in-out infinite alternate paused;
+  }
+  :global([data-lit]) .glow {
+    opacity: 0.6;
+  }
+  :global([data-lit]) .glow path {
+    animation-play-state: running;
+  }
+  @keyframes glow {
+    from {
+      transform: scale(1.35);
+      opacity: 0.65;
+    }
+    to {
+      transform: scale(1.55);
+      opacity: 0.85;
+    }
+  }
+</style>

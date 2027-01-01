@@ -1,0 +1,99 @@
+---
+import Base, { type Props as BaseProps } from "./Base.astro";
+import SiteFooter from "../components/shell/SiteFooter.astro";
+import SiteMenu from "../components/shell/SiteMenu.astro";
+import WayBack from "../components/shell/WayBack.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import { titleNames } from "../data/site";
+
+/* Every page except the homepage: a bar with a way back and the menu, one column, and
+   the footer. Headings, lists and paragraphs in the slot are styled here. Add `wide` for
+   a grid of cards, or `bare` for a page that brings its own columns and headings. */
+interface Props extends BaseProps {
+  back?: { href: string; label: string };
+  wide?: boolean;
+  bare?: boolean;
+}
+
+const {
+  back = { href: "/", label: `John the ${titleNames.dev}` },
+  wide = false,
+  bare = false,
+  ...base
+} = Astro.props;
+---
+
+<Base {...base}>
+  <header class="bar" data-up>
+    <TextLink href={back.href} arrow="back">
+      {back.label}
+    </TextLink>
+  </header>
+  <SiteMenu />
+  <main id="content" class:list={{ page: !bare, wide }}>
+    <slot />
+  </main>
+  <SiteFooter />
+  <WayBack />
+</Base>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    min-height: var(--bar-h);
+    padding-inline: var(--side);
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .page {
+    box-sizing: content-box;
+    max-width: 44rem;
+    min-height: 50svh;
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 4.5rem) var(--pad);
+  }
+  .wide {
+    max-width: 64rem;
+  }
+
+  .page :global(h1) {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.4rem + 2.9vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+  .page :global(:is(h2, h3)) {
+    margin-top: 2.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-3);
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+  }
+  .page :global(h2 + h3) {
+    margin-top: 1.25rem;
+  }
+  .page :global(h3) {
+    font-size: var(--text-2);
+  }
+  .page :global(:is(h4, h5, h6)) {
+    margin-top: 0.5rem;
+    font-weight: 650;
+  }
+  .page :global(p) {
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+  .page :global(iframe) {
+    margin-top: 1rem;
+  }
+  /* A phone with large text (tokens.css): the way back stops short of the menu. */
+  @media (max-width: 19.99rem) {
+    .bar {
+      padding-right: calc(var(--side) + 2.75rem);
+    }
+  }
+</style>

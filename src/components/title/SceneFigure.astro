@@ -1,0 +1,71 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/* The box a scene's drawing sits in: on the floor of the art space, and as large as
+   --figure-width says. Everything drawn over the picture goes in here too, placed in
+   percent. Inside, 1cqw is one percent of the drawing's width.
+
+     ratio   the drawing's width divided by its height
+     ledge   for a drawing on a table: the table edge runs on past it, across the field.
+             `at` is how far up the drawing the edge is and `line` how thick, both as a
+             part of its height.
+
+   Set these on a class of your own, in the units of the art space:
+     --figure-width   100cqh * var(--ratio) is as tall as the space
+     --figure-left    centered unless you say */
+interface Props extends Omit<HTMLAttributes<"div">, "style"> {
+  ratio: number;
+  ledge?: { at: number; line: number };
+}
+const { ratio, ledge, class: className, ...rest } = Astro.props;
+---
+
+<div
+  class:list={["scene-figure", className]}
+  style={
+    `--ratio: ${ratio}` +
+    (ledge ? `; --ledge-at: ${ledge.at}; --ledge-line: ${ledge.line}` : "")
+  }
+  {...rest}
+>
+  <slot name="behind" />
+  {ledge && <span class="ledge" />}
+  <div class="figure" data-figure>
+    <slot />
+  </div>
+</div>
+
+<style>
+  :where(.scene-figure) {
+    --figure-width: min(100cqh * var(--ratio), 100cqw);
+    position: absolute;
+    inset: 0;
+  }
+  .figure {
+    position: absolute;
+    bottom: 0;
+    left: var(--figure-left, calc(50cqw - var(--figure-width) / 2));
+    width: var(--figure-width);
+    aspect-ratio: var(--ratio);
+    container: figure / inline-size;
+  }
+  .figure > :global(picture) {
+    position: absolute;
+    inset: 0;
+  }
+  .figure > :global(picture img) {
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+  .ledge {
+    --tall: calc(var(--figure-width) / var(--ratio));
+    --thick: max(1.5px, var(--tall) * var(--ledge-line));
+    position: absolute;
+    right: -100vw;
+    bottom: calc(var(--tall) * var(--ledge-at) - var(--thick) / 2);
+    left: var(--ledge-left, -100vw);
+    height: var(--thick);
+    background: #0c0a08;
+  }
+</style>

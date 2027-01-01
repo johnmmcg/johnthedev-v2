@@ -1,0 +1,121 @@
+---
+import Drawings from "../../coffee/Drawings.astro";
+import Tastes from "../../coffee/Tastes.astro";
+import TextLink from "../../ui/TextLink.astro";
+import { coffeeCount, favorites } from "../../../data/favorites";
+
+const numbers = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"];
+const count = numbers[coffeeCount - 10] ?? coffeeCount;
+const drawn = [...new Set(favorites.flatMap(({ notes }) => notes))];
+/* Each bean lies its own way. */
+const tilts = [-28, 52, 8];
+---
+
+<div class="two">
+  <p>
+    That cup was an Ethiopian pour-over, and it tasted like blueberries and
+    lavender.
+  </p>
+  <div>
+    <Drawings notes={drawn} flags={{}} />
+    <h4>Some featured favorites</h4>
+    <ul role="list">
+      {favorites.map(
+        ({ producer, country, name, process, variety, notes, roaster }, i) => (
+          <li>
+            <svg viewBox="-15 -15 30 30" aria-hidden="true">
+              <g transform={`rotate(${tilts[i]})`}>
+                <ellipse rx="12.4" ry="9" />
+                <path d="M-12.2 -1.4C-6 4.6 -3.4 1.6 0 0S6.6 -4.4 12.2 1.2" />
+              </g>
+            </svg>
+            <div>
+              <b>{producer}</b> {country}
+              <div class="more">
+                {name && <p>On the bag: {name}</p>}
+                <p>
+                  {process}, {variety}
+                </p>
+                <p>
+                  Roasted by <a href={roaster.url}>{roaster.name}</a>
+                </p>
+              </div>
+            </div>
+            <div class="tastes">
+              <Tastes notes={notes} small />
+            </div>
+          </li>
+        ),
+      )}
+    </ul>
+    <TextLink href="/coffee" arrow="right">
+      All {count} coffees
+    </TextLink>
+  </div>
+</div>
+
+<style>
+  .two {
+    display: grid;
+    gap: 1rem;
+    line-height: 1.5;
+  }
+  h4 {
+    font-weight: 700;
+  }
+  b {
+    font-weight: 600;
+  }
+  p {
+    max-width: 33rem;
+  }
+  ul {
+    margin-block: 0.25rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+    padding-block: 0.5rem;
+  }
+  svg {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: #85532c;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  svg path {
+    fill: none;
+  }
+  /* Small enough that Diego's process and variety are one line on most phones. */
+  .two .more p {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .tastes {
+    grid-column: 1 / -1;
+  }
+  a {
+    font-weight: 600;
+  }
+  @media (min-width: 60rem) {
+    .two {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+    /* So the whole card fits a laptop's window. */
+    li {
+      padding-block: 0.375rem;
+    }
+    p {
+      font-size: var(--text-2);
+      line-height: 1.35;
+    }
+  }
+</style>

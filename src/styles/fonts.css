@@ -1,0 +1,24 @@
+/* Latin subsets. The license for each font is next to its file. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../assets/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Young Serif has one weight. It is set at 93% so it matches the text font. */
+@font-face {
+  font-family: "Young Serif";
+  src: url("../assets/fonts/young-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  size-adjust: 93%;
+  font-display: swap;
+}
+/* Dev Mono is IBM Plex Mono SemiBold cut down to the letters of "dev", and a 0 so that
+   1ch is one cell. Renamed because its license keeps "Plex" for the full font. It is
+   small enough that the build puts it in the stylesheet. */
+@font-face {
+  font-family: "Dev Mono";
+  src: url("../assets/fonts/dev-mono.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}

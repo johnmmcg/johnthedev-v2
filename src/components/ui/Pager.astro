@@ -1,0 +1,203 @@
+---
+import Arrow from "./Arrow.astro";
+
+/* The one way to turn pages on this site: a circle for each page on the left, which can be
+   pressed, and a pair of arrows on the right. It stops at both ends. Run it with startPager()
+   in lib/pager.ts. The coffee page's dial is for more pages than a row of circles can hold.
+
+   Everything is in steps of 1rem, so on a dotted board it sits on the dots. */
+interface Props {
+  /** What each circle is called. */
+  pages: string[];
+  /** A letter for each page, in place of its circle, and the color it fills with. */
+  letters?: { letter: string; color: string }[];
+  /** What one page is called, as in "Next card". */
+  one: string;
+  /** The id of what turns. */
+  controls?: string;
+  class?: string;
+}
+const { pages, letters, one, controls, class: className } = Astro.props;
+---
+
+<div class:list={["pager", className]} data-pager>
+  <div class="dots">
+    {pages.map((name, i) => (
+      <button
+        type="button"
+        aria-label={name}
+        aria-controls={controls}
+        aria-current={i === 0 ? "true" : undefined}
+        data-dot
+      >
+        {letters ? (
+          <b style={`--print: ${letters[i].color}`}>{letters[i].letter}</b>
+        ) : (
+          <i />
+        )}
+      </button>
+    ))}
+  </div>
+  <button
+    class="turn"
+    type="button"
+    aria-label={`Previous ${one}`}
+    aria-controls={controls}
+    aria-disabled="true"
+    data-previous
+  >
+    <Arrow to="left" />
+  </button>
+  <button
+    class="turn"
+    type="button"
+    aria-label={`Next ${one}`}
+    aria-controls={controls}
+    data-next
+  >
+    <Arrow />
+  </button>
+</div>
+
+<style>
+  .pager {
+    --edge: 1.5px solid var(--c-ink);
+    display: flex;
+    align-items: center;
+    height: 3rem;
+  }
+  :global(html:not([data-js])) .pager {
+    display: none;
+  }
+  .dots {
+    flex: 1 1 auto;
+    display: flex;
+    min-width: 0;
+    /* The first circle lines up with what is above it. */
+    margin-left: -0.5rem;
+  }
+  .dots button {
+    position: relative;
+    flex: 0 1 2rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+  }
+  .dots button:focus-visible {
+    outline-offset: -3px;
+  }
+  /* The first and the last have nothing beside them, so a finger gets 44px there. */
+  .dots button:not(:has(b)):is(:first-child, :last-child)::after {
+    content: "";
+    position: absolute;
+    inset: 0 var(--right, 0) 0 var(--left, 0);
+  }
+  .dots button:first-child {
+    --left: -0.75rem;
+  }
+  .dots button:last-child {
+    --right: -0.75rem;
+  }
+  .dots i {
+    width: 1rem;
+    height: 1rem;
+    border: var(--edge);
+    border-radius: 50%;
+    background: var(--c-paper);
+    transition: background-color var(--t2) var(--ease);
+  }
+  .dots [aria-current] i {
+    background: var(--c-ink);
+  }
+  /* The letters are small framed prints. */
+  .dots:has(b) {
+    margin-left: -0.4375rem;
+  }
+  .dots button:has(b) {
+    flex-basis: 2.75rem;
+  }
+  .dots b {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 2.4375rem;
+    border: 2px solid var(--c-ink);
+    background: var(--on-field-paper);
+    box-shadow: inset 0 0 0 0.1875rem var(--on-field-paper);
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 400;
+    line-height: 1;
+    transition: background-color var(--t2) var(--ease);
+  }
+  .dots [aria-current] b {
+    background: var(--print);
+  }
+  /* High contrast mode paints over the fill. */
+  @media (forced-colors: active) {
+    .dots [aria-current] :is(i, b) {
+      forced-color-adjust: none;
+      background: Highlight;
+      box-shadow: none;
+      color: HighlightText;
+    }
+  }
+  .turn {
+    /* On top, where the last circle's room would reach it. */
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--turn, 3rem);
+    height: var(--turn, 3rem);
+    border: var(--edge);
+    border-radius: 0.875rem;
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-size: 1.375rem;
+    transition: background-color var(--t1) var(--ease);
+  }
+  .turn[data-next] {
+    margin-left: var(--turn-gap, 1rem);
+  }
+  @media (hover: hover) {
+    .turn:not([aria-disabled="true"]):hover {
+      background: var(--c-stamp);
+      color: var(--on-field);
+    }
+    .dots button:not([aria-current]):hover i {
+      background: var(--c-stamp);
+    }
+  }
+  .turn[aria-disabled="true"] {
+    cursor: default;
+    border-color: var(--c-off);
+    color: var(--c-off);
+  }
+  /* A phone with large text (tokens.css): the arrows are still a finger wide, and the
+     circles share what they leave. */
+  @media (max-width: 19.99rem) {
+    .dots button {
+      min-width: 0;
+    }
+    .dots i {
+      width: min(1rem, 70%);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .dots b {
+      width: min(1.875rem, 90%);
+      height: auto;
+      aspect-ratio: 10 / 13;
+    }
+    .turn {
+      width: max(44px, 2rem);
+      height: max(44px, 2rem);
+    }
+    .turn[data-next] {
+      margin-left: 0.5rem;
+    }
+  }
+</style>

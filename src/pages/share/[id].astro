@@ -1,0 +1,85 @@
+---
+import Card from "../../components/share/Card.astro";
+import Button from "../../components/ui/Button.astro";
+import {
+  shareCard,
+  shareIds,
+  sharePicture,
+  shareLabel,
+  shareTitle,
+  shareUrl,
+  type ShareId,
+} from "../../data/share";
+
+/* The share dialog for one card, or for the coffee nerd, who has no card: his link picture
+   stands where one would, with the same buttons under it. It is not a page:
+   lib/share-dialog.ts fetches it the first time someone presses Share, so none of it loads with the homepage. Its styles are
+   plain files that load with that script (a partial can't carry scoped styles), and the
+   buttons are styled by the page it lands in. */
+export const partial = true;
+export const getStaticPaths = () => shareIds.map((id) => ({ params: { id } }));
+
+const id = Astro.params.id as ShareId;
+const title = shareTitle(shareCard(id));
+const hasCard = id !== "coffee";
+---
+
+<dialog
+  class="share-sheet"
+  aria-label={shareLabel(shareCard(id))}
+  data-share-sheet={id}
+>
+  <div class="ss-panel" tabindex="-1" autofocus data-share-panel>
+    <span class="ss-grab" aria-hidden="true"></span>
+    <button class="ss-close" type="button" aria-label="Close" data-share-close>
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M3 3l12 12M15 3L3 15"></path>
+      </svg>
+    </button>
+    {hasCard ? (
+      <>
+        <div class="ss-hold">
+          <Card id={id} />
+        </div>
+        <button class="ss-turn" type="button" data-stamp data-share-turn>
+          <span class="stamp-line" data-share-turn-words>
+            Turn it over
+          </span>
+        </button>
+      </>
+    ) : (
+      <img
+        class="ss-picture"
+        src={sharePicture(id)}
+        width="1200"
+        height="630"
+        alt={`${title}. ${shareCard(id).alt}`}
+        data-share-picture
+      />
+    )}
+    <div class="ss-acts">
+      <Button class="ss-copy" data-share-copy={shareUrl(id)}>
+        <span class="ss-swap">
+          <span>Copy link</span>
+          <span data-share-copy-result>Copied</span>
+        </span>
+      </Button>
+      <Button
+        look="quiet"
+        data-share-send={shareUrl(id)}
+        data-share-title={title}
+        hidden
+      >
+        Share
+      </Button>
+      <Button
+        look="quiet"
+        href={sharePicture(id)}
+        download={`${title.toLowerCase().replaceAll(" ", "-")}.png`}
+      >
+        Save picture
+      </Button>
+    </div>
+    <p class="sr-only" role="status" data-share-status></p>
+  </div>
+</dialog>

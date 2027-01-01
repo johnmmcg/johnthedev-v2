@@ -1,0 +1,22 @@
+---
+import { titleNames, type TitleId } from "../../data/site";
+
+/* The part after "John the", with its mark. In a scene each word stands alone, so a
+   two-word title is two marks (`split`). In the header it is one. */
+interface Props {
+  title: TitleId;
+  split?: boolean;
+}
+const { title, split = false } = Astro.props;
+const name = titleNames[title];
+const words = split ? name.split(" ") : [name];
+---
+
+{words.map((word, i) => (
+  <Fragment>
+    {i > 0 && " "}
+    <span class="title-mark" data-mark={title}>
+      {word}
+    </span>
+  </Fragment>
+))}

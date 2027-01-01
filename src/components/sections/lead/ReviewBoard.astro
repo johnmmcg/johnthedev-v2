@@ -1,0 +1,629 @@
+---
+import john from "../../../assets/drawings/title/lead-john.webp";
+import { team } from "../../../data/team";
+import TeamAvatar from "../../title/scenes/TeamAvatar.astro";
+import Arrow from "../../ui/Arrow.astro";
+import Drawing from "../../ui/Drawing.astro";
+import Figma from "../../ui/Figma.astro";
+import Pager from "../../ui/Pager.astro";
+import Agent from "../ai/Agent.astro";
+
+/* One pass of the figjam-review skill, as the board it happens on: the same three screens in
+   four steps, from the first screenshots to the last look. On a phone the steps are pages you
+   swipe through. */
+const [engineer, designer, secondEngineer, otherEngineer] = team;
+const steps = [
+  {
+    kind: "shoot",
+    name: "I build a feature",
+    how: "Then I trigger the agent skill, which posts screenshots of each change to a FigJam board.",
+  },
+  {
+    kind: "comment",
+    name: "We comment in FigJam",
+    how: "The designer and I decide what still needs tweaking.",
+  },
+  {
+    kind: "fix",
+    name: "I send in agents",
+    how: "They read our comments, update the code, verify it all works, and update the FigJam board with fresh screenshots.",
+  },
+  {
+    kind: "approve",
+    name: "We approve the design",
+    how: "The designer and I do a final review of the fresh screenshots.",
+  },
+];
+
+/* The screens before the comments and after them, in a 120 by 74 box. `dim` is a line of
+   text, `tint` a blue block and `dark` whatever stands out. */
+type Shape = [
+  kind: "dim" | "tint" | "dark" | "pick" | "light",
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+];
+const before: Shape[][] = [
+  [
+    ["dim", 14, 12, 40, 6, 3],
+    ["dim", 14, 23, 90, 4, 2],
+    ["dim", 14, 31, 84, 4, 2],
+    ["dim", 14, 39, 92, 4, 2],
+    ["tint", 14, 50, 92, 11, 4],
+  ],
+  [
+    ["dim", 14, 12, 60, 6, 3],
+    ["tint", 14, 25, 45, 24, 4],
+    ["tint", 61, 25, 45, 24, 4],
+    ["dim", 14, 54, 92, 7, 3],
+  ],
+  [
+    ["dim", 14, 12, 60, 6, 3],
+    ["dim", 14, 25, 92, 5, 2.5],
+    ["dim", 14, 35, 76, 5, 2.5],
+    ["dim", 14, 51, 34, 9, 4],
+  ],
+];
+const after: Shape[][] = [
+  [
+    ["dark", 14, 12, 78, 11, 4],
+    ["dim", 14, 31, 70, 5, 2.5],
+    ["tint", 14, 45, 92, 16, 5],
+  ],
+  [
+    ["dark", 14, 12, 60, 8, 4],
+    ["tint", 14, 27, 42, 34, 6],
+    ["pick", 65, 28, 40, 32, 6],
+  ],
+  [
+    ["dark", 14, 12, 60, 8, 4],
+    ["dim", 14, 27, 80, 5, 2.5],
+    ["dark", 14, 42, 92, 20, 7],
+    ["light", 34, 50, 52, 4.5, 2.25],
+  ],
+];
+---
+
+<figure class="on-raise" id="design-review" data-review-board>
+  <figcaption>
+    <b>
+      <Figma />
+      Design review
+    </b>
+    <span>/figjam-review flow</span>
+  </figcaption>
+  <ol
+    role="list"
+    aria-label="How a design review goes"
+    data-steps
+    id="review-steps"
+  >
+    {steps.map(({ kind, name, how }, i) => (
+      <li class={kind}>
+        <span class="count" aria-hidden="true">
+          {i + 1}
+        </span>
+        <div class="words">
+          <b>{name}</b>
+          <p>{how}</p>
+        </div>
+        <div class="flow" aria-hidden="true">
+          {(i < 2 ? before : after).map((shapes, n) => (
+            <>
+              {n > 0 && (
+                <svg class="then" viewBox="0 0 20 20">
+                  <path d="M3 10h13M11.5 5l5 5-5 5" />
+                </svg>
+              )}
+              <div class="screen">
+                <svg class="in-light" viewBox="0 0 120 80">
+                  <rect
+                    class="page"
+                    x="1"
+                    y="1"
+                    width="118"
+                    height="78"
+                    rx="9"
+                  />
+                  <g transform="translate(0 3)">
+                    {shapes.map(([shape, x, y, width, height, rx]) => (
+                      <rect class={shape} {...{ x, y, width, height, rx }} />
+                    ))}
+                  </g>
+                </svg>
+                {kind === "shoot" && (
+                  <svg class="camera" viewBox="0 0 32 32">
+                    <circle cx="16" cy="16" r="15" />
+                    <path d="M8 12.5h3.5L13 10h6l1.5 2.5H24V22H8z" />
+                    <circle class="lens" cx="16" cy="17" r="2.7" />
+                  </svg>
+                )}
+                {kind === "fix" && (
+                  <span class="agent-here">
+                    <Agent />
+                  </span>
+                )}
+                {(kind === "comment" || kind === "approve") &&
+                  ["designer", "me"].map((who) => (
+                    <span class:list={["pin", who]}>
+                      <span class="face">
+                        {who === "me" ? (
+                          <Drawing
+                            src={john}
+                            alt=""
+                            sizes="40px"
+                            widths={[40, 80, 120]}
+                          />
+                        ) : (
+                          <TeamAvatar {...designer.avatar} />
+                        )}
+                      </span>
+                      {kind === "comment" ? (
+                        <i />
+                      ) : (
+                        <svg class="ok" viewBox="0 0 20 20">
+                          <circle cx="10" cy="10" r="9" />
+                          <path d="M6 10.4l2.7 2.7L14 7.5" />
+                        </svg>
+                      )}
+                    </span>
+                  ))}
+              </div>
+            </>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div class="pages on-raise">
+    <Pager
+      pages={steps.map(({ name }, i) => `Step ${i + 1}, ${name}`)}
+      one="step"
+      controls="review-steps"
+    />
+    <span class="sr-only" role="status" data-said></span>
+  </div>
+  <p class="next">
+    <span class="reviewers" aria-hidden="true">
+      <span class="face">
+        <Agent />
+      </span>
+      <span class="face">
+        <TeamAvatar {...engineer.avatar} />
+      </span>
+      <span class="face">
+        <TeamAvatar {...secondEngineer.avatar} />
+      </span>
+      <span class="face">
+        <TeamAvatar {...otherEngineer.avatar} />
+      </span>
+    </span>
+    <span class="after">
+      Before it ships, agents and engineers review the code too.
+    </span>
+    <a href="/#about-figjam-review">More about the skill</a>
+  </p>
+</figure>
+
+<script>
+  import { reducedMotion } from "../../../lib/motion";
+  import { startPager } from "../../../lib/pager";
+
+  for (const board of document.querySelectorAll<HTMLElement>(
+    "[data-review-board]",
+  )) {
+    const steps = board.querySelector<HTMLElement>("[data-steps]")!;
+    const said = board.querySelector("[data-said]")!;
+    const last = steps.children.length - 1;
+    const most = () => steps.scrollWidth - steps.clientWidth;
+    /** Where a press is scrolling to. The steps it passes don't count. */
+    let target: number | null = null;
+    let still: ReturnType<typeof setTimeout>;
+
+    const pager = startPager(board, (to) => {
+      const name = steps.children[to].querySelector("b")!.textContent;
+      said.textContent = `Step ${to + 1} of ${last + 1}, ${name}`;
+      target = to;
+      pager.mark(to);
+      steps.scrollTo({
+        left: (most() * to) / last,
+        behavior: reducedMotion() ? "instant" : "smooth",
+      });
+    });
+    const read = () => {
+      const pages = most() > 1;
+      if (pages) steps.tabIndex = 0;
+      else steps.removeAttribute("tabindex");
+      if (target === null)
+        pager.mark(pages ? Math.round((steps.scrollLeft / most()) * last) : 0);
+    };
+    const settle = () => {
+      target = null;
+      read();
+    };
+    steps.addEventListener(
+      "scroll",
+      () => {
+        read();
+        clearTimeout(still);
+        still = setTimeout(settle, 150);
+      },
+      { passive: true },
+    );
+    steps.addEventListener("pointerdown", () => (target = null));
+    new ResizeObserver(read).observe(steps);
+  }
+</script>
+
+<style>
+  figure {
+    --line: 1.5px solid var(--ink);
+    min-width: 0;
+    scroll-margin-top: calc(var(--bar-h) + 1rem);
+    border: var(--line);
+    border-radius: 1.375rem;
+    background: var(--raise);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: var(--line);
+  }
+  figcaption b {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-1);
+    font-weight: 400;
+    line-height: 1.25;
+  }
+  figcaption :global(.figma) {
+    height: 1.25rem;
+  }
+  figcaption span {
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+
+  /* The dots of a FigJam board. */
+  ol,
+  .pages {
+    background: color-mix(in srgb, var(--ink) 5%, var(--raise))
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--ink) 16%, transparent) 1px,
+        transparent 1.4px
+      )
+      0 0 / 1rem 1rem;
+  }
+  ol {
+    display: grid;
+    gap: 0.625rem;
+    padding: 0.875rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 0.84fr) minmax(0, 1.16fr);
+    gap: 0 0.625rem;
+    align-items: center;
+    padding: 0.625rem 1rem 0.625rem 0.75rem;
+    border: var(--line);
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--tint) var(--much, 42%), var(--raise));
+  }
+  .shoot {
+    --tint: var(--field-dev);
+  }
+  .comment {
+    --tint: var(--field-designer);
+  }
+  .fix {
+    --tint: var(--field-puzzle);
+  }
+  .approve {
+    --tint: var(--field-lead);
+    --much: 60%;
+  }
+  :global(:root[data-theme="dark"]) .fix {
+    --much: 36%;
+  }
+  :global(:root[data-theme="dark"]) .approve {
+    --much: 48%;
+  }
+  .count {
+    display: grid;
+    align-self: start;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--raise);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .words {
+    align-self: start;
+  }
+  .words b {
+    display: block;
+    font-weight: 700;
+    line-height: 1.5rem;
+  }
+  .words p {
+    font-size: var(--text-0);
+    line-height: 1.35;
+  }
+
+  /* ---------- the screens ---------- */
+  .flow {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) 1.125rem minmax(0, 1fr)
+      1.125rem minmax(0, 1fr);
+    align-items: center;
+    margin-left: 0.375rem;
+  }
+  .screen {
+    position: relative;
+    container-type: inline-size;
+  }
+  .screen > svg:first-child {
+    display: block;
+    width: 100%;
+  }
+  .page {
+    fill: var(--raise);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .dim {
+    fill: color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  .tint {
+    fill: var(--field-dev);
+  }
+  .dark {
+    fill: var(--ink);
+  }
+  .light {
+    fill: var(--raise);
+  }
+  .pick {
+    fill: var(--field-product);
+    stroke: var(--on-field);
+    stroke-width: 2;
+  }
+  .then {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .screen svg {
+    overflow: visible;
+  }
+  .then path,
+  .camera path,
+  .lens,
+  .ok path {
+    fill: none;
+    stroke: var(--on-field);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .then path {
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+  .camera {
+    position: absolute;
+    right: -5%;
+    bottom: -8%;
+    width: 25%;
+    stroke-width: 2;
+  }
+  .camera circle:first-child {
+    fill: var(--field-dev);
+    stroke: var(--on-field);
+  }
+  .camera path {
+    fill: var(--on-field-paper);
+  }
+  .agent-here {
+    position: absolute;
+    right: -6%;
+    bottom: -8%;
+    width: 27%;
+  }
+
+  /* ---------- a comment, and then an OK ---------- */
+  .face {
+    position: relative;
+    display: block;
+    flex: none;
+    border-radius: 50%;
+    background: var(--field-product);
+    overflow: hidden;
+  }
+  .face :global(svg.avatar) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    translate: none;
+  }
+  .face :global(img) {
+    position: absolute;
+    top: 2%;
+    left: 50%;
+    width: 150%;
+    max-width: none;
+    translate: -52% 0;
+  }
+  .pin {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+    padding: 1.5cqi 4cqi 1.5cqi 1.5cqi;
+    border: var(--line);
+    border-radius: 1rem 1rem 1rem 0.1875rem;
+    background: var(--raise);
+  }
+  .pin.designer {
+    top: -6cqi;
+    right: -5cqi;
+  }
+  .pin.me {
+    bottom: -4cqi;
+    left: -5cqi;
+  }
+  .pin .face {
+    width: 20cqi;
+    height: 20cqi;
+  }
+  .pin i {
+    display: grid;
+    gap: 3cqi;
+    width: 17cqi;
+  }
+  .pin i::before,
+  .pin i::after {
+    content: "";
+    height: 3cqi;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 40%, transparent);
+  }
+  .ok {
+    width: 16cqi;
+    height: 16cqi;
+  }
+  .ok circle {
+    fill: var(--field-lead);
+    stroke: var(--on-field);
+    stroke-width: 1.6;
+  }
+  .ok path {
+    stroke-width: 2.2;
+  }
+
+  /* ---------- what comes after ---------- */
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    padding: 0.625rem 1rem;
+    border-top: var(--line);
+    font-size: var(--text-0);
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .after {
+    flex: 1 1 11rem;
+    min-width: 0;
+  }
+  /* Room for a finger, down to the frame, which would cut off any more. */
+  .next a {
+    position: relative;
+  }
+  .next a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.625rem;
+    height: 2.75rem;
+  }
+  .reviewers {
+    display: flex;
+    flex: none;
+  }
+  .reviewers .face {
+    width: 2rem;
+    height: 2rem;
+    border: var(--line);
+  }
+  .reviewers .face + .face {
+    margin-left: -0.4375rem;
+  }
+  .reviewers .face:first-child {
+    display: grid;
+    place-items: center;
+    background: var(--field-puzzle);
+  }
+  .reviewers :global(.agent) {
+    width: 1.375rem;
+    translate: 0 0.0625rem;
+  }
+
+  /* ---------- on a phone, one step at a time ---------- */
+  .pages {
+    display: none;
+  }
+  @media (max-width: 43.99rem) {
+    ol {
+      grid-auto-flow: column;
+      grid-auto-columns: calc(100% - 0.625rem);
+      gap: 0.75rem;
+      padding: 0.75rem 1rem 1rem;
+      overflow: auto hidden;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: 1rem;
+      background-position: 0 100%;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    ol:focus-visible {
+      outline-offset: -3px;
+    }
+    li {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
+      gap: 0.75rem 0.5rem;
+      padding: 0.75rem;
+      scroll-snap-align: start;
+    }
+    li:last-child {
+      scroll-snap-align: end;
+    }
+    .flow {
+      grid-column: 1 / -1;
+      margin: 0 0.25rem 0.375rem;
+    }
+    :global(html[data-js]) .pages {
+      display: block;
+      padding: 0 0 1rem 1rem;
+    }
+    /* The board's dots are 1rem apart, in the middle of their squares. As wide as a whole
+       number of squares, every circle and arrow sits on one. */
+    .pages :global([data-pager]) {
+      width: calc(round(100% + 1rem, 1rem) - 2rem);
+    }
+  }
+  @media (max-width: 22.99rem) {
+    figcaption {
+      padding-inline: 0.75rem;
+    }
+    .reviewers .face {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+    .reviewers :global(.agent) {
+      width: 1.125rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .dots [aria-current] i {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+</style>

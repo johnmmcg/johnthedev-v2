@@ -1,0 +1,20 @@
+---
+import { flagId } from "../../data/flags";
+
+/* A country's flag, from the drawings in Drawings.astro. Set its width with --flag. */
+interface Props {
+  country: string;
+}
+---
+
+<svg class="flag" viewBox="0 0 30 22" aria-hidden="true">
+  <use href={`#${flagId(Astro.props.country)}`}></use>
+</svg>
+
+<style>
+  .flag {
+    width: var(--flag, 1.5rem);
+    height: auto;
+    stroke: currentColor;
+  }
+</style>

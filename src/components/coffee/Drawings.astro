@@ -1,0 +1,37 @@
+---
+import allFlags, { flagId } from "../../data/flags";
+import { allNotes, noteArt, noteId } from "../../data/notes";
+
+/* The tasting notes' drawings and the flags, once. Tastes.astro and Flag.astro point at
+   them. A page with only some of them says which. */
+interface Props {
+  notes?: string[];
+  flags?: Record<string, string>;
+}
+const { notes = allNotes, flags = allFlags } = Astro.props;
+---
+
+<svg class="sr-only" aria-hidden="true">
+  {notes.map((note) => (
+    <symbol id={noteId(note)} viewBox="-16 -16 32 32">
+      <Fragment set:html={noteArt(note)} />
+    </symbol>
+  ))}
+  <clipPath id="flag-shape">
+    <rect x="1" y="1" width="28" height="20" rx="4.5"></rect>
+  </clipPath>
+  {Object.entries(flags).map(([country, art]) => (
+    <symbol id={flagId(country)} viewBox="0 0 30 22">
+      <g clip-path="url(#flag-shape)" stroke="none" set:html={art} />
+      <rect
+        x="1"
+        y="1"
+        width="28"
+        height="20"
+        rx="4.5"
+        fill="none"
+        stroke-width="1.75"
+      />
+    </symbol>
+  ))}
+</svg>

@@ -1,0 +1,226 @@
+---
+import { titleIds, titleNames } from "../../data/site";
+
+/* The six titles as radio buttons. Choosing one is selectTitle() in lib/title.ts. The
+   fill is one marker that slides between them. Without script each button fills itself. */
+---
+
+<fieldset class="picker" data-title-picker>
+  <legend class="sr-only">Which John are you here for?</legend>
+  <div class="options">
+    <span class="marker" aria-hidden="true" data-marker></span>
+    {titleIds.map((title) => (
+      <label
+        class="option"
+        data-title={title}
+        data-stamp
+        style={`--reach: var(--field-${title})`}
+      >
+        <input
+          type="radio"
+          name="title"
+          id={`pick-${title}`}
+          value={title}
+          checked={title === "dev"}
+          autocomplete="off"
+        />
+        <span class="card">
+          <span class="sr-only">John the </span>
+          {titleNames[title]}
+        </span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+{/* A link to /?t=lead has lead picked before the page's own scripts arrive. */}
+<script is:inline>
+  document.getElementById(
+    "pick-" + document.documentElement.dataset.title,
+  ).checked = true;
+</script>
+
+<script>
+  import { isTitleId, type TitleId } from "../../data/site";
+  import { currentTitle, selectTitle } from "../../lib/title";
+
+  const picker = document.querySelector<HTMLElement>("[data-title-picker]")!;
+  const marker = picker.querySelector<HTMLElement>("[data-marker]")!;
+
+  function show(title: TitleId) {
+    const option = picker.querySelector<HTMLElement>(
+      `[data-title="${title}"]`,
+    )!;
+    option.querySelector("input")!.checked = true;
+    marker.style.width = `${option.offsetWidth}px`;
+    marker.style.height = `${option.offsetHeight}px`;
+    marker.style.transform = `translate(${option.offsetLeft}px, ${option.offsetTop}px)`;
+  }
+
+  // Resizes and late fonts move the options. The marker follows without a slide.
+  new ResizeObserver(() => {
+    marker.style.transition = "none";
+    show(currentTitle());
+    marker.offsetWidth;
+    marker.style.transition = "";
+    marker.dataset.placed = "";
+  }).observe(marker.parentElement!);
+
+  picker.addEventListener("change", (event) => {
+    const { value } = event.target as HTMLInputElement;
+    if (isTitleId(value)) selectTitle(value);
+  });
+  document.addEventListener("title:change", (event) =>
+    show(event.detail.title),
+  );
+
+  // One picked on a slow line, before this was listening.
+  const { value } = picker.querySelector<HTMLInputElement>("input:checked")!;
+  if (isTitleId(value) && value !== currentTitle()) selectTitle(value);
+</script>
+
+<style>
+  .picker {
+    min-width: 0;
+    padding: 0.625rem var(--pad) 0;
+  }
+  .options {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .option {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.625rem;
+    background-clip: padding-box;
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    --d: calc(3px + var(--on) * 2px - var(--press) * 5px);
+    translate: calc(3px - var(--d)) calc(3px - var(--d));
+    box-shadow:
+      var(--d) var(--d) 0 var(--ink),
+      var(--d) var(--d) 0 -1px var(--ink),
+      var(--d) var(--d) 0 -1px var(--ink);
+    transition:
+      translate var(--t1) var(--ease),
+      box-shadow var(--t1) var(--ease),
+      background-color var(--t1) var(--ease),
+      color var(--t3) var(--ease);
+  }
+  /* Reaching for one shows its own color. */
+  input:not(:checked) + .card {
+    background-color: color-mix(
+      in srgb,
+      var(--reach) calc(var(--on) * 100%),
+      transparent
+    );
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--ink)
+    );
+  }
+  .option:active {
+    --press: 1;
+  }
+  /* The picked one stays pressed in, and the marker under it lines up with that. */
+  input:checked + .card {
+    --d: 0px;
+    background-color: var(--title-field);
+    color: var(--on-field);
+  }
+  input:focus-visible + .card {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    translate: 3px 3px;
+    border-radius: 0.625rem;
+    background: var(--title-field);
+    transition:
+      transform var(--t3) var(--ease-wipe),
+      width var(--t3) var(--ease-wipe),
+      background-color var(--t3) var(--ease-wipe);
+  }
+  .marker[data-placed] {
+    visibility: visible;
+  }
+  .marker[data-placed] ~ .option input:checked + .card {
+    background: none;
+  }
+  /* High contrast mode paints over the fill. */
+  @media (forced-colors: active) {
+    .marker[data-placed] ~ .option input:checked + .card {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  @media (max-width: 22.49rem) {
+    .picker {
+      padding-inline: 0.5rem;
+    }
+  }
+  @media (min-width: 52rem) {
+    .options {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .card {
+      font-size: var(--text-1);
+    }
+  }
+  @media (min-width: 60rem) {
+    .picker {
+      padding-top: 0.875rem;
+    }
+    .options {
+      grid-template-columns: repeat(6, auto);
+      justify-content: start;
+    }
+    .card {
+      min-height: 3rem;
+      padding: 0 1.125rem;
+    }
+  }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .card {
+      text-align: center;
+      white-space: normal;
+    }
+  }
+</style>

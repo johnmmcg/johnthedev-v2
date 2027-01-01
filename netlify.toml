@@ -1,8 +1,44 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
-  # custom build command that install bun and run build
-  command = "./scripts/build.sh"
+  command = "bun run build"
   publish = "dist"
 
 [build.environment]
-   # disable NPM install
-   NPM_FLAGS = "--version"
+  NODE_VERSION = "24"
+
+# The old blog and music posts are gone. Each rule covers the list and every post in it.
+[[redirects]]
+  from = "/blog/*"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/music/*"
+  to = "/"
+  status = 301
+
+# Browsers take each file as the kind it says it is, and no other site can put this one in
+# a frame.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Built files have a hash of their contents in the name, so a changed file gets a new name
+# and browsers can keep the old one for good.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The link pictures and icons keep their names, so browsers check them again after a day.
+[[headers]]
+  for = "/the/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

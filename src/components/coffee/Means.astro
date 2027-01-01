@@ -1,0 +1,142 @@
+---
+/* Words with a dashed underline. Press one and a note under the line says what it means. One
+   is open at a time. What's in the slot goes at the end of every note. The words turn yellow
+   for the dark band. Set --term-on for another color. */
+interface Props {
+  parts: {
+    key: string;
+    name: string;
+    words: string;
+    /** Read out before the name, and said at the top of the note. */
+    label?: string;
+    star?: boolean;
+  }[];
+}
+const { parts } = Astro.props;
+---
+
+<div class="terms" data-means>
+  <p>
+    {parts.map(({ key, label, name, star }) => (
+      <Fragment>
+        <button type="button" aria-expanded="false" aria-controls={key}>
+          {label && <span class="sr-only">{label}: </span>}
+          <span class="word">{name}</span>
+          {star && <span aria-hidden="true">*</span>}
+        </button>{" "}
+      </Fragment>
+    ))}
+  </p>
+  {parts.map(({ key, label, name, words }) => (
+    <div class="means on-raise" id={key} hidden>
+      <strong>{label ? `${label}: ${name}` : name}</strong>
+      <p>
+        {words} <slot />
+      </p>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { dismissable } from "../../lib/dismiss";
+
+  for (const terms of document.querySelectorAll<HTMLElement>("[data-means]")) {
+    const buttons = [...terms.querySelectorAll("button")];
+    const open = (which?: HTMLButtonElement) => {
+      for (const button of buttons) {
+        const on = button === which;
+        button.setAttribute("aria-expanded", String(on));
+        document.getElementById(button.getAttribute("aria-controls")!)!.hidden =
+          !on;
+      }
+    };
+    const isOpen = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-expanded") === "true";
+    for (const button of buttons) {
+      button.addEventListener("click", () =>
+        open(isOpen(button) ? undefined : button),
+      );
+    }
+    dismissable(terms, {
+      isOpen: () => buttons.some(isOpen),
+      close: () => open(),
+      get opener() {
+        return buttons.find(isOpen) ?? buttons[0];
+      },
+    });
+  }
+</script>
+
+<style>
+  .terms {
+    position: relative;
+  }
+  /* On two lines they are far enough apart for a finger. */
+  .terms > p {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 1.25rem;
+  }
+  button {
+    position: relative;
+    max-width: 100%;
+    margin-right: 0.5625rem;
+    font: inherit;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* Room for a finger around small words. */
+  button::after {
+    content: "";
+    position: absolute;
+    inset: var(--term-reach, -0.625rem -0.25rem);
+  }
+  .word {
+    text-decoration: underline dashed 1.5px;
+    text-underline-offset: 0.3em;
+    text-decoration-skip-ink: none;
+    transition: color var(--t1) var(--ease);
+  }
+  :global(html:not([data-js])) .word {
+    text-decoration: none;
+  }
+  [aria-expanded="true"] .word {
+    color: var(--term-on, var(--field-product));
+    text-decoration-style: solid;
+  }
+  @media (hover: hover) {
+    button:hover .word {
+      color: var(--term-on, var(--field-product));
+    }
+  }
+  button:focus-visible {
+    border-radius: 0.25rem;
+  }
+  .means {
+    position: absolute;
+    z-index: 4;
+    top: calc(100% + 0.625rem);
+    left: 0;
+    width: min(26rem, 100%);
+    padding: 0.75rem 0.875rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.875rem;
+    background: var(--raise);
+    font-size: var(--text-0);
+    line-height: 1.4;
+    animation: means var(--t1) var(--ease);
+  }
+  .means[hidden] {
+    display: none;
+  }
+  .means p {
+    margin: 0.125rem 0 0;
+    font-weight: 400;
+  }
+  @keyframes means {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,154 @@
+---
+import { noteId } from "../../data/notes";
+
+/* A coffee's tasting notes, each with its drawing. On a color they are white tiles, two to
+   six of them always filling their rows. With `row`, for the dark band, they are the next
+   row of the ruled box over them, drawn in cream. With `small`, on the home page's coffee
+   card, they are nothing but the drawing and its name, three across or six. */
+interface Props {
+  notes: string[];
+  row?: boolean;
+  small?: boolean;
+}
+const { notes, row, small } = Astro.props;
+
+/* The one word wider than a small phone's tile says where it may break. */
+const soft = (note: string) => note.replace("santh", "san\u00adth");
+---
+
+<ul
+  class:list={["tastes", { row, small }]}
+  style={row && `--n: ${notes.length}`}
+  role="list"
+  aria-label={small ? "Tasting notes" : undefined}
+  data-n={notes.length}
+>
+  {notes.map((note) => (
+    <li>
+      <svg aria-hidden="true">
+        <use href={`#${noteId(note)}`}></use>
+      </svg>
+      {soft(note)}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tastes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--tile-gap, 0.75rem);
+  }
+  li {
+    display: grid;
+    grid-column: span 2;
+    justify-items: center;
+    align-content: start;
+    gap: 0.375rem;
+    padding: var(--tile-pad, 0.875rem 0.375rem 0.75rem);
+    border-radius: 1rem;
+    background: var(--on-field-paper);
+    box-shadow: inset 0 0 0 1.5px var(--on-field);
+    color: var(--on-field);
+    font-size: var(--tile-text, 1em);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  [data-n="2"] li,
+  [data-n="4"] li,
+  [data-n="5"] li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .tastes.row {
+    /* What is white in a drawing is a hole in it. */
+    --hole: var(--unfurl-ink);
+    gap: 0;
+  }
+  .tastes.row li {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+  }
+  .tastes.small {
+    --hole: var(--field-coffee);
+    --drawing: 2rem;
+    --tile-pad: 0;
+    --tile-text: 0.8125rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem 0.25rem;
+  }
+  .tastes.small li {
+    grid-column: auto;
+    gap: 0.125rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  @media (min-width: 75rem) {
+    .tastes.small {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 23rem) {
+    .tastes.row {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
+    .tastes.row li {
+      grid-column: auto;
+    }
+    .row[data-n="5"] {
+      --tile-text: 0.75rem;
+    }
+  }
+  /* Six are two rows of three until there is room for one. They are small enough that the
+     two rows take little more height than one, as every coffee on the globe leaves room for
+     them. */
+  .row[data-n="6"] {
+    --drawing: 2rem;
+    --tile-pad: 0.375rem 0.125rem 0.25rem;
+  }
+  @media (max-width: 39.99rem), (min-width: 60rem) and (max-width: 74.99rem) {
+    .tastes.row[data-n="6"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding-top: 0.375rem;
+    }
+    .tastes.row[data-n="6"] li {
+      grid-column: auto;
+      gap: 0.25rem;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 59.99rem) {
+    .row[data-n="6"] {
+      --drawing: 2.5rem;
+      --tile-pad: 0.75rem 0.125rem 0.5rem;
+    }
+  }
+  @media (min-width: 75rem) {
+    .row[data-n="6"] {
+      --drawing: 3.5rem;
+      --tile-pad: 1rem 0.125rem 0.5rem;
+      --tile-text: 0.8125rem;
+    }
+  }
+  /* High contrast takes the shadow that draws a tile's edge. */
+  @media (forced-colors: active) {
+    .tastes:not(.row, .small) li {
+      border: 1.5px solid;
+    }
+    .tastes.small {
+      --hole: Canvas;
+    }
+  }
+  svg {
+    width: var(--drawing, 4rem);
+    height: var(--drawing, 4rem);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

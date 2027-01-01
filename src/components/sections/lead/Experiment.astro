@@ -1,0 +1,133 @@
+---
+import SignOff from "./SignOff.astro";
+
+/* How John runs an experiment, beside the document his team agrees on first. */
+const steps = [
+  {
+    name: "Get grilled",
+    how: "The skill, experiment-sign-off, interviews whoever is running the test until it has all the context it needs. It can start from a Linear ticket, or create one along the way.",
+  },
+  {
+    name: "Find the right numbers",
+    how: "It searches for what to measure and where to get it: one number the test should move, a few that explain why, and the ones that can't get worse.",
+  },
+  {
+    name: "Sign off",
+    how: "The skill writes it all up as a document in Linear, attached to the ticket, and people make the final calls. My team agrees on what counts as a win before the test starts.",
+  },
+  {
+    name: "Build it from the document",
+    how: "Through PostHog's MCP, the skill sets the test up in staging first, then in production, and checks it against the sign-off before launch. My team almost never has to open PostHog.",
+  },
+  {
+    name: "Watch it, then make the call",
+    how: "PostHog posts a report to Slack every day. A winner goes to everyone. If the original wins, the test gets switched off.",
+  },
+];
+---
+
+<div class="experiment">
+  <div>
+    <h3>How I run an experiment</h3>
+    <p class="intro">
+      My team and I own experimentation at Greenlight Rent. I wrote the agent
+      skill behind it, shared the first sign-off document and the process, and
+      shipped the first experiment. Then I handed the skill to my team, and
+      they've used it for every experiment since.
+    </p>
+    <ol class="steps" role="list">
+      {steps.map(({ name, how }, i) => (
+        <li>
+          <span class="count" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h4>{name}</h4>
+            <p>{how}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <SignOff />
+</div>
+
+<style>
+  .experiment {
+    display: grid;
+    gap: 1.5rem;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    margin-top: 0.5rem;
+  }
+  p {
+    line-height: 1.4;
+  }
+  .steps {
+    display: grid;
+    margin-top: 1.25rem;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    padding-bottom: 1rem;
+  }
+  .steps li:last-child {
+    padding-bottom: 0;
+  }
+  /* One line runs through all five. */
+  .steps li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    bottom: 0;
+    left: calc(1rem - 1px);
+    width: 2px;
+    background: var(--on-field);
+  }
+  .count {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--on-field);
+    color: var(--on-field-paper);
+    font-size: var(--text-0);
+    font-weight: 700;
+    line-height: 1;
+  }
+  h4 {
+    font-weight: 700;
+    line-height: 2rem;
+  }
+  h4 + p {
+    margin-top: -0.25rem;
+  }
+  @media (min-width: 60rem) {
+    .experiment {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+  }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    h4 {
+      padding-top: 0.25rem;
+      line-height: 1.3;
+    }
+    h4 + p {
+      margin-top: 0;
+    }
+  }
+</style>

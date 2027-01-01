@@ -1,0 +1,203 @@
+---
+import joy from "../../../assets/drawings/ai/joy.webp";
+import { longScore, SCORE } from "../../share/score";
+import Drawing from "../../ui/Drawing.astro";
+
+/* John conducting, under a line of music whose notes are, here and there, the agents he
+   works with (share/score.ts). The staff comes in from the edge of the band, or beside the
+   words on a laptop, and stops at its final bar line. All four bars show at once, on a phone too.
+
+   It plays (conducting.ts), and each note bounces as it sounds. */
+---
+
+<div class="scene" data-conducting>
+  <div class="score">
+    <svg
+      viewBox={`0 0 ${SCORE.wide} ${SCORE.tall}`}
+      aria-hidden="true"
+      set:html={longScore()}
+    />
+  </div>
+  <div class="john">
+    <Drawing
+      src={joy}
+      alt="A drawing of John conducting with a baton, eyes closed and smiling. Over his head runs a line of sheet music, and some of its notes are the marks of Claude, OpenAI, and Gemini."
+      sizes="(min-width: 60rem) 440px, 300px"
+      widths={[300, 440, 600, 840]}
+    />
+  </div>
+  <button
+    class="stamp play"
+    type="button"
+    aria-label="Play the music"
+    data-play
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path class="go" d="M5 3.2v9.6L12.8 8z"></path>
+      <path class="halt" d="M4.5 3.5h2v9h-2zM9.5 3.5h2v9h-2z"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import "./conducting";
+</script>
+
+<style>
+  .scene {
+    position: relative;
+  }
+  .score {
+    margin-left: calc(-1 * var(--in));
+    overflow: clip;
+  }
+  .score svg {
+    display: block;
+    width: 100%;
+  }
+  /* The staff is small on a phone, so the hop is a bigger part of it. */
+  @media (max-width: 47.99rem) {
+    .score {
+      --hop: -24px;
+      --tip: 18.7deg;
+    }
+  }
+  /* A note as it sounds: a small hop that lands with a little give. */
+  @media (prefers-reduced-motion: no-preference) {
+    .score :global([data-note][data-lit]) {
+      animation: bounce 380ms both;
+    }
+    /* Two under a beam keep their stems on it: the note hops, its head alone grows, and
+       that end of the beam goes up with it. */
+    .score :global([data-pair][data-lit]) {
+      animation-name: note-hop;
+    }
+    .score :global([data-pair][data-lit] > g) {
+      animation: note-swell 380ms both;
+    }
+    .score :global([data-pair][data-lit]:first-child ~ [data-tip]) {
+      animation: note-tip 380ms both;
+    }
+    .score :global([data-pair][data-lit] + [data-tip] > g) {
+      --way: -1;
+      animation: note-tip 380ms both;
+    }
+  }
+  @keyframes bounce {
+    30% {
+      transform: translateY(var(--hop, -13px)) scale(1.2);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: translateY(2px) scale(1.05, 0.93);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  /* The same hop in parts. The notes of a pair are 71 apart, so the beam's turn is the hop
+     over 71. */
+  @keyframes note-hop {
+    30% {
+      transform: translateY(var(--hop, -13px));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: translateY(2px);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes note-swell {
+    30% {
+      transform: scale(1.2);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: scale(1.05, 0.93);
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes note-tip {
+    30% {
+      transform: skewY(calc(var(--way, 1) * var(--tip, 10.4deg)));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.5);
+    }
+    68% {
+      transform: skewY(calc(var(--way, 1) * -1.6deg));
+      animation-timing-function: ease-out;
+    }
+    100% {
+      transform: none;
+    }
+  }
+  /* Without motion it only grows while it sounds. */
+  @media (prefers-reduced-motion: reduce) {
+    .score :global([data-note]:not([data-pair])[data-lit]),
+    .score :global([data-pair][data-lit] > g) {
+      transform: scale(1.2);
+    }
+  }
+
+  /* In the open beside him, well under the notes. */
+  .play {
+    --face: var(--on-field-paper);
+    --reach: var(--c-stamp);
+    --edge-ink: var(--on-field);
+    position: absolute;
+    right: 0;
+    bottom: 32%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--on-field);
+  }
+  .play svg {
+    width: 1.375rem;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+  .halt,
+  [data-playing] .go {
+    display: none;
+  }
+  [data-playing] .halt {
+    display: block;
+  }
+  :global(html:not([data-js])) .play {
+    display: none;
+  }
+
+  /* The baton's tip reaches the staff. */
+  .john {
+    position: relative;
+    width: min(80%, 19rem);
+    margin: -2.25rem auto 0;
+    pointer-events: none;
+  }
+  .john :global(img) {
+    width: 100%;
+  }
+
+  @media (min-width: 60rem) {
+    .score {
+      margin-left: 0;
+    }
+    .play {
+      bottom: 52%;
+    }
+    .john {
+      width: min(80%, 27.5rem);
+      margin-top: -3.5rem;
+    }
+  }
+</style>

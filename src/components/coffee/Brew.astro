@@ -1,0 +1,31 @@
+---
+import type { Coffee } from "../../data/coffee";
+import { processes, varieties } from "../../data/makeup";
+import Means from "./Means.astro";
+
+/* How the fruit was handled and what the plant is, said the way you would order it: "Washed
+   Gesha". Each says what it means when you press it. */
+interface Props {
+  coffee: Coffee;
+  /** Goes before its ids: the globe and the index both have every coffee. */
+  on?: string;
+}
+const { coffee, on = "" } = Astro.props;
+const { id, process, variety } = coffee;
+const parts = [
+  {
+    key: `${on}p${id}`,
+    label: "Process",
+    name: process,
+    words: processes[process],
+  },
+  {
+    key: `${on}v${id}`,
+    label: "Variety",
+    name: variety,
+    words: varieties[variety],
+  },
+];
+---
+
+<Means parts={parts} />

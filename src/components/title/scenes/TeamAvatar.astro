@@ -1,0 +1,52 @@
+---
+/* A teammate on the call: a shirt, some hair and no face. `back` is hair that goes behind
+   the shoulders. Both are SVG in a 48 by 48 box. */
+export interface Props {
+  field: string;
+  shirt: string;
+  hair: string;
+  back?: string;
+}
+const { field, shirt, hair, back = "" } = Astro.props;
+---
+
+<svg class="avatar" viewBox="0 0 48 48" aria-hidden="true">
+  <path fill={field} d="M0 0h48v48H0z"></path>
+  <g
+    stroke="#1c1814"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+  >
+    <Fragment set:html={back} />
+    <path
+      fill={shirt}
+      d="M6 50c0-9 6-13.5 13-14.5h10c7 1 13 5.5 13 14.5z"
+    ></path>
+    <path fill="#fffdf8" d="M20 29v7c1 3 7 3 8 0v-7"></path>
+    <ellipse fill="#fffdf8" cx="24" cy="22" rx="8.5" ry="10"></ellipse>
+    <Fragment set:html={hair} />
+  </g>
+</svg>
+
+<style>
+  .avatar {
+    height: 56%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: 0 -9%;
+    transition: scale var(--t1) var(--ease);
+  }
+  @media (hover: hover) {
+    :global(button:hover) > .avatar {
+      scale: 1.08;
+    }
+  }
+  /* The tiles are too small for names here, so the picture gets their room. */
+  @container figure (max-width: 58rem) {
+    .avatar {
+      height: 70%;
+      translate: none;
+    }
+  }
+</style>

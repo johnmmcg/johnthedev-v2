@@ -1,0 +1,205 @@
+---
+import { cards, says, type CardId } from "../../../../data/mathematics";
+import Button from "../../../ui/Button.astro";
+import Chip from "../../../ui/Chip.astro";
+import Swap from "../../../ui/Swap.astro";
+import Say from "../Say.astro";
+
+/* What goes with one card: a count, a line that says what is happening, and buttons.
+   toys.ts runs them, and deck.ts turns the card over. Every card fits in the same few rows,
+   so the ones with less don't leave a hole. On a phone they are under the card, along the
+   bottom of the screen (index.astro), so there they take as little height as they can. */
+interface Props {
+  id: CardId;
+  current: boolean;
+}
+const { id, current } = Astro.props;
+
+const count: Partial<Record<CardId, string>> = {
+  how: "Taps",
+  chain: "Turns",
+  spread: "Taps",
+  detour: "Taps",
+  loop: "Taps",
+  hardest: "Taps",
+};
+const buttons: Partial<Record<CardId, Record<string, string>>> = {
+  how: { play: "Play one tap" },
+  chain: { play: "Play the chain" },
+  detour: { short: "Play the 3", long: "Play the 5" },
+  hardest: { show: "Show the 6" },
+};
+const resets = id === "spread" || id === "loop" || id === "hardest";
+const longest = Object.values(says[id]).map((line) =>
+  typeof line === "string" ? line : line(1, 99, false),
+);
+---
+
+<div
+  class="controls"
+  role="group"
+  aria-label={cards[id].name}
+  data-for={id}
+  data-current={current ? "" : undefined}
+>
+  <div class="count">
+    {count[id] ? (
+      <p>
+        {count[id]} <b data-count>0</b>
+      </p>
+    ) : (
+      <p>
+        Boards <b class="exact">3,834,163,577,244,032</b>
+      </p>
+    )}
+    {resets && (
+      <Button look="quiet" small data-press="reset">
+        Start over
+      </Button>
+    )}
+  </div>
+  <Say start={says[id].start} longest={longest} />
+  {id === "hardest" && (
+    <div
+      class="row"
+      role="radiogroup"
+      aria-label="Which way a tap turns a node"
+    >
+      <Chip name="math-way" value="-1" autocomplete="off">
+        Turn left
+      </Chip>
+      <Chip name="math-way" value="1" checked autocomplete="off">
+        Turn right
+      </Chip>
+    </div>
+  )}
+  <div class="row">
+    {Object.entries(buttons[id] ?? {}).map(([name, label]) => (
+      <Button small data-press={name}>
+        {label}
+      </Button>
+    ))}
+    {id === "how" ? (
+      <Button look="quiet" small data-onward>
+        See the math
+      </Button>
+    ) : (
+      <Button look="quiet" small data-turn>
+        <Swap labels={{ why: "Why it's true", back: "Turn it back" }} />
+      </Button>
+    )}
+  </div>
+</div>
+
+<style>
+  .controls {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: space-between;
+    gap: 0.75rem;
+  }
+  /* The label on a Swap would show through on its own. */
+  .controls:not([data-current]),
+  .controls:not([data-current]) :global(.swap > [data-shown]) {
+    visibility: hidden;
+  }
+  .count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+  }
+  .count p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    margin-inline: 0.375rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .count b {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 400;
+  }
+  .count .exact {
+    font-size: min(1.375rem, 8.5cqi);
+    font-variant-numeric: lining-nums;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-stamp);
+  }
+  .row > :global(*) {
+    flex: 1 1 0;
+    padding-inline: 0.625rem;
+    white-space: nowrap;
+  }
+  .row > :global(:nth-child(3)) {
+    flex-basis: 100%;
+  }
+  @container deck (max-width: 37.99rem) {
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-self: end;
+      gap: var(--gap-stamp);
+      padding: 0.25rem 1rem 0.875rem;
+    }
+    /* The count and what is happening, then a choice if there is one, then every button. */
+    .count {
+      display: contents;
+    }
+    .count p {
+      margin: 0;
+      font-size: var(--text-0);
+    }
+    .count b {
+      min-width: 2ch;
+      font-size: 1.75rem;
+    }
+    .count .exact {
+      font-size: 1.25rem;
+    }
+    .controls > :global(.room) {
+      flex: 1 1 60%;
+      margin: 0;
+      font-size: var(--text-0);
+      line-height: 1.25;
+    }
+    .controls:has(.exact) > :global(.room) {
+      flex-basis: 100%;
+    }
+    .row[role="radiogroup"] {
+      flex-basis: 100%;
+    }
+    .row:last-child {
+      flex: 1 1 auto;
+    }
+    .row:last-child > :global(*) {
+      flex-basis: auto;
+    }
+    .count > :global(.button) {
+      flex: 1 1 auto;
+      order: 1;
+    }
+    :is(.row, .count) > :global(.button) {
+      padding-inline: 0.5rem;
+      font-size: var(--text-0);
+    }
+    /* Three buttons still share a row on the smallest phone. */
+    @media (max-width: 22.49rem) {
+      :is(.row, .count) > :global(.button) {
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
+      }
+      .controls {
+        gap: 0.5rem;
+      }
+    }
+  }
+</style>

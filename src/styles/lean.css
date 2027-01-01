@@ -1,0 +1,23 @@
+/* A card that leans. lib/lean.ts sets the numbers and data-lean. Layers on the card that
+   move with it use var(--lean-time), and light that trails behind uses var(--light-time). */
+.lean {
+  --lean-x: 0;
+  --lean-y: 0;
+  --light: 0;
+  --lean-most: 7deg;
+  --lean-time: 160ms ease-out;
+  --light-time: 420ms ease-out;
+  transform: perspective(68rem)
+    rotateX(calc(var(--lean-y) * -1 * var(--lean-most)))
+    rotateY(calc(var(--lean-x) * var(--lean-most)));
+  transition: transform var(--lean-time);
+}
+/* Under a finger everything moves at once. */
+.lean[data-lean="held"] {
+  --lean-time: 0s linear;
+  --light-time: 0s linear;
+}
+.lean[data-lean="settle"] {
+  --lean-time: 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  --light-time: var(--lean-time);
+}

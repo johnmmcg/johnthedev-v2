@@ -1,0 +1,552 @@
+---
+import { fieldStyle, portraitOf, stops } from "../../../data/resume";
+import { links } from "../../../data/site";
+import { leadTalk } from "../../share/lead";
+import ShareButton from "../../share/ShareButton.astro";
+import Button from "../../ui/Button.astro";
+import Drawing from "../../ui/Drawing.astro";
+import Kicker from "../../ui/Kicker.astro";
+import Section from "../../ui/Section.astro";
+
+/* The nine stops, oldest first, one open at a time. On a laptop they stand in a row, as
+   they do today. Below that they are a list that fits a phone's screen: the year, the
+   place, the job and his face for all nine, and he grows with the one that opens. In the
+   row a closed stop has its place under the year. The last
+   one has the lead card's speech bubbles over him. */
+const lineup = stops.toReversed();
+/* The bubbles' colors, from the styles below, so they follow the theme. */
+const TALK = { on: "var(--talk)", off: "var(--stop)" };
+const short: Record<string, string> = {
+  gap: "System design, full stack",
+  comcast: "Software Engineer",
+  temple: "Media and music tech",
+};
+/* MacGuyverTech is wider than its column, so it may break where its name does. */
+const places: Record<string, string> = {
+  gap: "Self-study, 5\u00a0months",
+  agency: "MacGuyver<wbr>Tech",
+  temple: "Temple",
+};
+const placeOf = ({ key, org, lineup }: (typeof stops)[number]) =>
+  places[key] ?? lineup.org ?? org;
+---
+
+<Section id="resume" class="resume">
+  <div class="words">
+    <Kicker id="resume">
+      The <b>résumé</b>
+    </Kicker>
+    <p class="claim">From music tech to Technical Lead.</p>
+  </div>
+
+  <plan-lineup class="row">
+    <ol role="list">
+      {lineup.map((stop) => (
+        <li
+          class="stop"
+          style={fieldStyle(stop.field)}
+          data-open={stop.key === "now" ? "" : undefined}
+        >
+          <h3>
+            <button type="button" aria-expanded={stop.key === "now"} data-loose>
+              <span class="year">{stop.year}</span>
+              <span class="place">
+                <span class="sr-only">, </span>
+                <b set:html={placeOf(stop)} />
+                <span class="sr-only">, </span>
+                <span>{short[stop.key] ?? stop.lineup.role ?? stop.role}</span>
+              </span>
+            </button>
+          </h3>
+          <div class="fold">
+            <div class="open">
+              <div class="about">
+                <p class="org">{stop.lineup.org ?? stop.org}</p>
+                <p class="role">{stop.lineup.role ?? stop.role}</p>
+                <p class="when">{stop.lineup.when ?? stop.when}</p>
+                <p class="line">{stop.lineup.line}</p>
+              </div>
+            </div>
+          </div>
+          {stop.key === "now" && (
+            <>
+              <div class="talk phone" aria-hidden="true">
+                <svg viewBox="0 0 540 520" set:html={leadTalk("stack", TALK)} />
+              </div>
+              <div class="talk laptop" aria-hidden="true">
+                <svg
+                  viewBox="0 420 1000 440"
+                  set:html={leadTalk("sides", TALK)}
+                />
+              </div>
+            </>
+          )}
+          <Drawing
+            src={portraitOf(stop)}
+            alt=""
+            sizes="(min-width: 60rem) min(25vw, 380px), 144px"
+            widths={[144, 288, 432, 760]}
+          />
+        </li>
+      ))}
+    </ol>
+  </plan-lineup>
+  <div class="next">
+    <ShareButton card="resume" look="icon" class="share" />
+    <Button class="full" href={links.resume} node>
+      See the full résumé
+    </Button>
+  </div>
+</Section>
+
+<script>
+  import { arrive } from "../../../lib/arrive";
+
+  /* One stop is open at a time: press it, or on a wide screen move the mouse onto it. */
+  const HOVER_MS = 25;
+
+  class PlanLineup extends HTMLElement {
+    connectedCallback() {
+      const stops = [...this.querySelectorAll<HTMLElement>("li")];
+      const buttons = stops.map((stop) => stop.querySelector("button")!);
+      const wide = window.matchMedia("(min-width: 60rem)");
+      let hover = 0;
+      for (const talk of this.querySelectorAll<HTMLElement>(".talk"))
+        arrive(talk, { share: 0.6 });
+
+      const open = (chosen: HTMLElement) => {
+        window.clearTimeout(hover);
+        stops.forEach((stop, i) => {
+          stop.toggleAttribute("data-open", stop === chosen);
+          buttons[i].ariaExpanded = String(stop === chosen);
+        });
+      };
+      stops.forEach((stop, i) => {
+        buttons[i].addEventListener("click", () => open(stop));
+        // Moving, not entering: the page scrolling under a still mouse opens nothing.
+        stop.addEventListener("pointermove", (event) => {
+          if (event.pointerType !== "mouse" || !wide.matches) return;
+          if (stop.hasAttribute("data-open")) return;
+          window.clearTimeout(hover);
+          hover = window.setTimeout(open, HOVER_MS, stop);
+        });
+        stop.addEventListener("pointerleave", () => window.clearTimeout(hover));
+      });
+    }
+  }
+  customElements.define("plan-lineup", PlanLineup);
+</script>
+
+<style>
+  /* Share, and then the way on, its arrow at the right edge of the page. */
+  .next {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+  .next :global(.button) {
+    min-height: 3.25rem;
+    font-size: 1.125rem;
+  }
+  .full {
+    flex: 1;
+    justify-content: space-between;
+    padding: 0 0.75rem 0 1.5rem;
+  }
+  .next :global(.share) {
+    flex: none;
+    width: 3.25rem;
+    /* Halfway between the edge of the screen and the button. */
+    margin-left: calc(0.75rem - var(--side));
+  }
+  @media (min-width: 37.5rem) {
+    .full {
+      flex: 0 1 22rem;
+    }
+    .next :global(.share) {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .next :global(.button) {
+      font-size: 1rem;
+    }
+    .full {
+      gap: 0.5rem;
+      padding: 0 0.5rem 0 0.875rem;
+    }
+  }
+  .row {
+    grid-column: full;
+    display: block;
+    margin-top: 1.25rem;
+  }
+  .stop {
+    position: relative;
+    overflow: hidden;
+    background: var(--stop);
+    color: var(--on-stop);
+    --c-ink: var(--on-stop);
+  }
+  h3 button {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 4.5rem;
+    align-items: center;
+    width: 100%;
+    min-height: 4.5rem;
+    padding: 0 var(--side);
+    text-align: left;
+  }
+  h3 button:focus-visible {
+    outline: 3px solid var(--on-stop);
+    outline-offset: -5px;
+  }
+  .year {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .place {
+    display: grid;
+    padding-block: 0.375rem;
+    line-height: 1.25;
+  }
+  /* One drawing, standing on the row's bottom edge. In a closed row it is small, and the
+     edge cuts it at the collar. As the row opens he grows to his full size with it. */
+  .stop {
+    --him: 9rem;
+    --grow: 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .stop :global(picture) {
+    position: absolute;
+    right: calc(var(--side) - 0.5rem);
+    bottom: 0;
+    width: var(--him);
+    pointer-events: none;
+    transform: translate(1.75rem, 1rem) scale(0.64);
+    transform-origin: 50% 100%;
+    transition: transform var(--grow);
+  }
+  .stop[data-open] :global(picture),
+  :global(html:not([data-js])) .stop :global(picture) {
+    transform: none;
+  }
+  .stop :global(img) {
+    width: 100%;
+  }
+  .talk {
+    --talk: color-mix(in srgb, var(--stop), #1c1814 14%);
+    position: absolute;
+    pointer-events: none;
+  }
+  /* The bubbles pop in one at a time, each from the tip of its tail, as his panel opens and
+     the first time you scroll to them. They leave the other way around, and sooner. */
+  .talk svg {
+    /* Room for the bounce. */
+    overflow: visible;
+  }
+  .talk :global(svg > g) {
+    --nth: 0;
+  }
+  .talk :global(svg > g:nth-child(2)) {
+    --nth: 1;
+  }
+  .talk :global(svg > g:nth-child(3)) {
+    --nth: 2;
+  }
+  .talk :global(svg > g:nth-child(4)) {
+    --nth: 3;
+  }
+  .talk :global(.say) {
+    opacity: 0;
+    transform: scale(0.3);
+    transform-box: fill-box;
+    transform-origin: var(--tail) 100%;
+    transition:
+      opacity 120ms linear,
+      transform 160ms ease-in;
+    transition-delay: calc((3 - var(--nth)) * 35ms);
+  }
+  [data-open] .talk:not([data-waiting]) :global(.say),
+  :global(html:not([data-js])) .talk :global(.say) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 120ms linear,
+      transform 460ms cubic-bezier(0.34, 1.5, 0.5, 1);
+    transition-delay: calc(200ms + var(--nth) * 150ms);
+  }
+  .talk[data-waiting] :global(.say) {
+    transition: none;
+  }
+  .talk.phone {
+    right: calc(var(--side) - 0.5rem);
+    bottom: 8.25rem;
+    width: 9rem;
+  }
+  .talk.laptop {
+    display: none;
+  }
+  .place b {
+    font-weight: 700;
+  }
+  .place > span:last-of-type {
+    font-size: var(--text-0);
+  }
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: clip;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--grow),
+      visibility 0s linear 360ms;
+  }
+  [data-open] .fold,
+  :global(html:not([data-js])) .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .open {
+    display: grid;
+    min-height: 0;
+    padding-inline: var(--side) calc(var(--side) + var(--him));
+  }
+  .about {
+    padding-block: 0.125rem 0.875rem;
+    line-height: 1.4;
+  }
+  .when {
+    font-size: var(--text-0);
+    text-wrap: balance;
+  }
+  .line {
+    margin-top: 0.375rem;
+  }
+  @media (max-width: 59.99rem) {
+    /* The row above it already says both. */
+    .org,
+    .role {
+      display: none;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .stop {
+      --him: 7.75rem;
+    }
+    .talk.phone {
+      bottom: 7rem;
+      width: var(--him);
+    }
+  }
+
+  /* The bubbles need the height over him. Where the row is wide and short, they stand
+     beside him. */
+  @media (max-width: 37.49rem) {
+    .stop:has(.talk) .about {
+      min-height: 14.5rem;
+    }
+  }
+  @media (min-width: 37.5rem) and (max-width: 59.99rem) {
+    .stop:has(.talk) .open {
+      padding-right: calc(var(--side) + 2 * var(--him) + 1rem);
+    }
+    .talk.phone {
+      right: calc(var(--side) + var(--him));
+      bottom: 0.75rem;
+    }
+  }
+
+  /* A phone with large text (tokens.css): the year goes over the place, and the open stop
+     has him and his bubbles under its words. */
+  @media (max-width: 19.99rem) {
+    .stop {
+      --him: 5.5rem;
+    }
+    h3 button {
+      grid-template-columns: minmax(0, 1fr) 3rem;
+      padding-block: 0.5rem;
+    }
+    .year,
+    .place {
+      grid-column: 1;
+    }
+    .open {
+      padding-right: var(--side);
+    }
+    .about {
+      padding-bottom: calc(var(--him) * 1.4);
+    }
+    .stop:has(.talk) .about {
+      min-height: 0;
+    }
+    .talk.phone {
+      right: calc(var(--side) + var(--him) - 0.5rem);
+      bottom: 0.75rem;
+      width: 4.5rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .row {
+      margin-top: 2rem;
+    }
+    h3 button {
+      grid-template-columns: 6rem minmax(0, 1fr) 4.5rem;
+    }
+  }
+
+  /* The whole section stands in the window under the header, from its title to its
+     buttons. The row is as tall as what they leave. In it, the longest words take
+     `--words`, and he and his bubbles share the `--room` under them. */
+  @media (min-width: 60rem) {
+    .resume {
+      --words: 17rem;
+      --row: clamp(28rem, 100svh - 20rem, 35rem);
+      --room: calc(var(--row) - var(--words));
+      padding-top: 2.5rem;
+    }
+    .claim {
+      max-width: none;
+    }
+    .row {
+      margin-top: 1.5rem;
+    }
+    ol {
+      display: flex;
+      height: var(--row);
+    }
+    .stop {
+      flex: 1 1 0;
+      min-width: 0;
+      transition: flex-grow var(--grow);
+    }
+    .stop[data-open] {
+      flex-grow: 4.4;
+    }
+    h3 {
+      padding: 1.25rem 0 0 0.875rem;
+    }
+    h3 button {
+      display: block;
+      min-height: 0;
+      padding: 0;
+    }
+    /* The whole panel opens it. */
+    h3 button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    h3 button:focus-visible {
+      outline: none;
+    }
+    h3 button:focus-visible::after {
+      border-radius: 0.5rem;
+      outline: 3px solid var(--on-stop);
+      outline-offset: -6px;
+    }
+    [data-open] h3 button {
+      cursor: default;
+    }
+    .year {
+      font-size: clamp(1.5rem, 3vw - 0.3125rem, 3.25rem);
+    }
+    /* As wide as a closed panel, so it never rewraps as its own opens. */
+    .place {
+      position: absolute;
+      width: calc(100vw / 12.4 - 1.125rem);
+      margin-top: 0.5rem;
+      padding: 0;
+      font-size: clamp(0.6875rem, 0.25rem + 0.7vw, 1rem);
+      transition: opacity var(--t2) var(--ease) 120ms;
+    }
+    .place > span:last-of-type {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    [data-open] .place {
+      opacity: 0;
+      transition: opacity 80ms;
+    }
+    .fold,
+    .open {
+      display: block;
+      overflow: visible;
+      padding: 0;
+      visibility: visible;
+    }
+    /* As wide as the open panel from the start, so the words never rewrap on the way. */
+    .about {
+      width: 34vw;
+      max-width: 32rem;
+      padding: 0.5rem 0.75rem 0 0.875rem;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--t1) var(--ease),
+        visibility 0s linear var(--t1);
+    }
+    [data-open] .about {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity var(--t1) var(--ease) 90ms,
+        visibility 0s;
+    }
+    .org {
+      font-size: var(--text-2);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .line {
+      margin-top: 0.625rem;
+    }
+    .stop :global(picture) {
+      right: auto;
+      left: 50%;
+      width: min(19vw, var(--room) * 0.8);
+      transform: translateX(-50%);
+    }
+    .stop[data-open] :global(picture) {
+      transform: translateX(-50%) scale(1.42);
+    }
+    /* Now has the most words, and the bubbles. */
+    .stop[data-open]:has(.talk) :global(picture) {
+      transform: translateX(-50%) scale(1.18);
+    }
+    .talk.phone {
+      display: none;
+    }
+    .talk.laptop {
+      display: block;
+      inset-inline: 0;
+      bottom: calc(var(--room) * 0.25);
+      width: min(100%, var(--room) * 1.55);
+      margin-inline: auto;
+    }
+  }
+  /* A short window gets smaller words, and a narrow one more lines of them. */
+  @media (min-width: 60rem) and (max-height: 52rem) {
+    .resume {
+      --words: 15rem;
+    }
+    .about {
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 60rem) and (max-width: 79.99rem) {
+    .resume {
+      --words: 19rem;
+      --row: clamp(31rem, 100svh - 20rem, 36rem);
+    }
+  }
+</style>

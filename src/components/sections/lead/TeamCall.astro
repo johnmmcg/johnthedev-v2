@@ -1,0 +1,74 @@
+---
+import john from "../../../assets/drawings/lead/thumbs-up.webp";
+import { team } from "../../../data/team";
+import TeamAvatar from "../../title/scenes/TeamAvatar.astro";
+import Drawing from "../../ui/Drawing.astro";
+
+/* The team lined up as they are on the lead title's video call, John in the middle. */
+const [staff, designer, senior, otherSenior] = team;
+---
+
+<div
+  class="call"
+  role="img"
+  aria-label="My team on a video call: a staff engineer, a designer, me in the middle with a thumbs up, and two senior engineers."
+>
+  {[staff, designer].map(({ avatar }) => (
+    <span class="tile">
+      <TeamAvatar {...avatar} />
+    </span>
+  ))}
+  <span class="tile me">
+    <Drawing src={john} alt="" sizes="120px" widths={[120, 240, 360]} />
+  </span>
+  {[senior, otherSenior].map(({ avatar }) => (
+    <span class="tile">
+      <TeamAvatar {...avatar} />
+    </span>
+  ))}
+</div>
+
+<style>
+  .call {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+    max-width: 27rem;
+    margin-top: 1rem;
+    padding: 0.375rem;
+    border-radius: 0.875rem;
+    background: #202124;
+  }
+  .tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 0.5625rem;
+    background: #3c4043;
+    overflow: hidden;
+  }
+  .tile :global(.avatar) {
+    height: 74%;
+    translate: none;
+  }
+  .me {
+    background: var(--field-product);
+  }
+  .me :global(img) {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    width: 112%;
+    max-width: none;
+    translate: -49% 0;
+  }
+  /* The one talking. */
+  .me::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2.5px #1a73e8;
+  }
+</style>

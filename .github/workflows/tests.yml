@@ -1,0 +1,65 @@
+# Checks the site. It never deploys: Netlify builds and publishes on its own.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.x"
+
+      - name: Cache packages and browsers
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.bun/install/cache
+            ~/.cache/ms-playwright
+          key: packages-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+
+      # Astro keeps the resized drawings here. Making them all is most of a cold build.
+      - name: Cache drawings
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.astro/assets
+          key: drawings-${{ runner.os }}-${{ hashFiles('src/assets/**', 'bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            drawings-${{ runner.os }}-${{ hashFiles('src/assets/**', 'bun.lock') }}-
+            drawings-${{ runner.os }}-
+
+      - run: bun run check
+      - run: bun run format:check
+      - run: bun run build
+
+      # Browsers from the cache are kept. The system packages they need never are.
+      - run: bunx playwright install --with-deps --only-shell chromium webkit
+      - run: bun run test
+
+      - name: Keep the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

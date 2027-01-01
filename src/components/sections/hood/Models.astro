@@ -1,0 +1,251 @@
+---
+import Checkout from "./Checkout.astro";
+import Combobox from "./Combobox.astro";
+import Decision from "./Decision.astro";
+import OnCall from "./OnCall.astro";
+import MathDeck from "./math/index.astro";
+import { masks } from "./math/shapes";
+import Tab from "../../ui/Tab.astro";
+import { parts, type PartId } from "../../../data/hood";
+
+/* "Under the hood" for the closer look in dev: his own game, a few models and one
+   decision behind tabs, with a claim each. The tabs stay under the header while you read.
+   Without script they all show, one under another. */
+const models: Partial<Record<PartId, typeof Checkout>> = {
+  analytics: Decision,
+  checkout: Checkout,
+  "on-call": OnCall,
+  "design-system": Combobox,
+  unfurl: MathDeck,
+};
+/* The staging tool isn't ready to show. PUBLIC_STAGING_DEMO=on bun run dev brings it back. */
+if (import.meta.env.PUBLIC_STAGING_DEMO === "on") {
+  models.staging = (await import("./Staging.astro")).default;
+}
+const shown = parts.filter(({ id }) => models[id]);
+---
+
+<dev-models>
+  <span class="over" data-over></span>
+  <div class="strip" data-strip>
+    <div class="tabs" role="tablist" aria-label="Under the hood" data-tabs>
+      {shown.map(({ id, tab, more }, i) => (
+        <Tab id={`model-tab-${id}`} controls={`model-${id}`} selected={i === 0}>
+          <span>
+            {tab}
+            {more && <span class="more">{more}</span>}
+          </span>
+        </Tab>
+      ))}
+    </div>
+  </div>
+  {shown.map(({ id, tone, claim, facts }, i) => {
+    const Model = models[id]!;
+    return (
+      <div
+        class:list={["part", { nodes: id === "unfurl" }]}
+        role="tabpanel"
+        id={`model-${id}`}
+        aria-labelledby={`model-tab-${id}`}
+        data-shown={i === 0 || undefined}
+        style={`--accent: var(--accent-${tone}); --field: var(--field-${tone})`}
+      >
+        <div>
+          <h4>{claim}</h4>
+          <ul role="list" style={id === "unfurl" ? masks : undefined}>
+            {facts.map((fact) => (
+              <li set:html={fact} />
+            ))}
+          </ul>
+        </div>
+        <Model />
+      </div>
+    );
+  })}
+</dev-models>
+
+<script>
+  import { reducedMotion } from "../../../lib/motion";
+  import { startTabs } from "../../../lib/tabs";
+
+  class DevModels extends HTMLElement {
+    connectedCallback() {
+      const strip = this.querySelector<HTMLElement>("[data-strip]")!;
+      const tabs = this.querySelector<HTMLElement>("[data-tabs]")!;
+
+      /** On a phone the tabs run off the side. This brings the chosen one to the middle. */
+      const center = (behavior: ScrollBehavior) => {
+        const tab = tabs.querySelector<HTMLElement>("[aria-selected=true]")!;
+        tabs.scrollTo({
+          left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2,
+          behavior,
+        });
+      };
+      startTabs(this, () => {
+        center(reducedMotion() ? "instant" : "smooth");
+        // Picked from further down, the new part starts at its top, right under the tabs.
+        const part = this.querySelector(":scope > [data-shown]")!;
+        const { height, bottom } = strip.getBoundingClientRect();
+        const gap = parseFloat(getComputedStyle(this).rowGap);
+        const past = part.getBoundingClientRect().top - bottom - gap;
+        if (height && past < -1) {
+          window.scrollBy({ top: past, behavior: "instant" });
+        }
+      });
+      // The line under the tabs is for what scrolls beneath them, so it waits until then.
+      new IntersectionObserver(([{ isIntersecting }]) =>
+        strip.toggleAttribute("data-stuck", !isIntersecting),
+      ).observe(this.querySelector("[data-over]")!);
+      // The tabs have no size until the band they are in opens.
+      new ResizeObserver(() => center("instant")).observe(tabs);
+    }
+  }
+  customElements.define("dev-models", DevModels);
+</script>
+
+<style>
+  dev-models {
+    --strip-h: 4rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  /* A second bar under the site's own, as wide as the band. */
+  .strip {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 5;
+    margin-inline: calc(var(--in) * -1);
+    background: var(--field);
+    box-shadow: 0 1.5px 0 transparent;
+    transition: box-shadow var(--t1) var(--ease);
+  }
+  .strip[data-stuck] {
+    box-shadow: 0 1.5px 0 var(--c-ink);
+  }
+  /* As far over the tabs as the site's bar is tall, so it leaves the screen as they stick. */
+  .over {
+    position: absolute;
+    top: calc(var(--bar-h) * -1);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .tabs {
+    display: flex;
+    gap: var(--gap-stamp);
+    align-items: center;
+    height: var(--strip-h);
+    padding-inline: var(--in);
+    /* Sideways only: left to itself, a finger pulls the row down out of its own strip. */
+    overflow: auto hidden;
+    overscroll-behavior: contain auto;
+    scrollbar-width: none;
+  }
+  .tabs > :global(*) {
+    flex: none;
+    /* These are the bar: focus on one moves nothing. */
+    scroll-margin-top: 0;
+  }
+  :global(html:not([data-js])) .strip {
+    display: none;
+  }
+  .part {
+    /* A link to one lands with the tabs still in view. */
+    scroll-margin-top: calc(var(--bar-h) + var(--strip-h) + 1.25rem);
+    display: grid;
+    gap: 1.125rem;
+    align-items: start;
+  }
+  :global(html[data-js]) .part:not([data-shown]) {
+    display: none;
+  }
+  h4 {
+    font-family: var(--font-display);
+    font-size: clamp(1.4375rem, 1.15rem + 1vw, 1.875rem);
+    font-variant-numeric: lining-nums;
+    line-height: 1.12;
+    letter-spacing: -0.008em;
+  }
+  ul {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+  li {
+    position: relative;
+    padding-left: 1.25rem;
+    line-height: 1.4;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    top: 0.62em;
+    left: 0;
+    width: 0.625rem;
+    height: 2px;
+    background: currentColor;
+  }
+  /* A link in a point takes a whole fingertip, and the lines stay where they are. */
+  li :global(a) {
+    position: relative;
+    white-space: nowrap;
+  }
+  li :global(a)::after {
+    content: "";
+    position: absolute;
+    inset: calc((100% - 2.75rem) / 2) 0;
+  }
+  /* unfurl's points are its own nodes, turned to face the words. */
+  .nodes li {
+    padding-left: 1.75rem;
+  }
+  .nodes li::before,
+  .nodes li::after {
+    top: 0.1em;
+    left: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--fill);
+    mask: var(--shape) center / 100% 100% no-repeat;
+  }
+  .nodes li::after {
+    content: "";
+    position: absolute;
+    background: var(--on-fill);
+    mask: var(--arrow) center / 56% no-repeat;
+    rotate: 90deg;
+  }
+  .nodes li:nth-child(3n + 1) {
+    --shape: var(--circle);
+    --fill: #e43b5e;
+    --on-fill: #fff;
+  }
+  .nodes li:nth-child(3n + 2) {
+    --shape: var(--diamond);
+    --fill: #43679a;
+    --on-fill: #fff;
+  }
+  .nodes li:nth-child(3n) {
+    --shape: var(--octagon);
+    --fill: #ecd263;
+    --on-fill: #221c17;
+  }
+  @media (max-width: 59.99rem) {
+    .more {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (min-width: 60rem) {
+    .part {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      column-gap: 3rem;
+    }
+  }
+</style>

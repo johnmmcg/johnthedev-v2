@@ -1,0 +1,932 @@
+---
+/* A real run from building this site, one step on screen at a time. The panel takes the
+   color of whoever is acting: John is blue, and each agent keeps its own. The script is
+   in conductor.ts, the facts in data/ai.ts. */
+import type { ImageMetadata } from "astro";
+import cue from "../../../assets/drawings/ai/cue.webp";
+import finale from "../../../assets/drawings/ai/finale.webp";
+import hold from "../../../assets/drawings/ai/hold.webp";
+import duck from "../../../assets/drawings/lead/ducks/john.webp";
+import coffee from "../../../assets/drawings/title/coffee.webp";
+import designer from "../../../assets/drawings/title/designer.webp";
+import dev from "../../../assets/drawings/title/dev.webp";
+import lead from "../../../assets/drawings/title/lead-john.webp";
+import product from "../../../assets/drawings/title/product-a.webp";
+import puzzle from "../../../assets/drawings/title/puzzle-night.webp";
+import { run } from "../../../data/ai";
+import Button from "../../ui/Button.astro";
+import Drawing from "../../ui/Drawing.astro";
+import Duck from "../../ui/Duck.astro";
+import Simulation from "../../ui/Simulation.astro";
+import Swap from "../../ui/Swap.astro";
+import TextLink from "../../ui/TextLink.astro";
+import Agent from "./Agent.astro";
+import Flight from "./Flight.astro";
+
+type Name = keyof typeof run.steps;
+interface Step {
+  name: string;
+  line: string;
+  next: string;
+  link?: { text: string; href: string };
+}
+const steps = Object.entries(run.steps) as [Name, Step][];
+
+/** Whose step it is: an agent and how it went, or John and his face. */
+const acts: Partial<
+  Record<Name, { agent: number; state: string; mark: "tick" | "alert" }>
+> = {
+  build: { agent: 0, state: "Built", mark: "tick" },
+  review: { agent: 1, state: "Found 1 problem", mark: "alert" },
+  fix: { agent: 0, state: "Fixed", mark: "tick" },
+  scenes: { agent: 2, state: "Drew all six", mark: "tick" },
+};
+const poses: Partial<Record<Name, { src: ImageMetadata; alt: string }>> = {
+  ask: { src: cue, alt: "John, in drawing form, giving the cue with a baton." },
+  call: { src: hold, alt: "John holds up a hand: wait." },
+  result: { src: finale, alt: "John, beaming, with both arms up." },
+};
+/** Each scene, and the part of it to keep in a narrow frame. */
+const scenes = [
+  { src: dev },
+  { src: lead },
+  { src: product },
+  { src: designer, keep: "12%" },
+  { src: puzzle, keep: "68%" },
+  { src: coffee },
+];
+const marks = {
+  tick: "M3 8.5l3.2 3.2L13 4.8",
+  alert: "M8 2.5v6.700M8 13v.2",
+};
+---
+
+<conductor-demo class="demo on-raise">
+  <Simulation class="tag" label="A real run, from building this site" />
+  <div class="marks" aria-hidden="true">
+    {steps.map((_, i) => (
+      <i data-mark data-reached={i === 0 || undefined} />
+    ))}
+  </div>
+
+  <ol class="steps" role="list">
+    {steps.map(([id, { name, line, link }], i) => {
+      const act = acts[id];
+      const pose = poses[id];
+      return (
+        <li
+          class="step"
+          id={id === "call" ? "turned-down" : undefined}
+          data-step={id}
+          data-who={act ? act.agent + 1 : "john"}
+          data-now={i === 0 || undefined}
+        >
+          <div class="head">
+            <h4 data-say>{name}</h4>
+            <p data-say>
+              <span class="sr-only">Step </span>
+              {i + 1} of {steps.length}
+            </p>
+          </div>
+
+          <div class="stage on-field">
+            {act && (
+              <>
+                <p class="who">
+                  <b>{run.agents[act.agent].name}</b>
+                  <span class="state">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d={marks[act.mark]} />
+                    </svg>
+                    {act.state}
+                  </span>
+                </p>
+                <div class="player">
+                  <Agent
+                    by={run.agents[act.agent].by}
+                    where={id}
+                    player={act.agent}
+                    glad={id === "fix"}
+                    working
+                  />
+                </div>
+              </>
+            )}
+            {pose && (
+              <>
+                <p class="me">
+                  <b>Me</b>
+                </p>
+                <div class="john">
+                  <Drawing
+                    src={pose.src}
+                    alt={pose.alt}
+                    sizes="(min-width: 48rem) 240px, 136px"
+                    widths={[256, 384, 576]}
+                  />
+                </div>
+              </>
+            )}
+
+            <div class="show">
+              {id === "build" && <Flight how="waits" />}
+              {id === "review" && <Flight how="snaps" />}
+              {id === "fix" && <Flight how="flies" />}
+              {id === "scenes" && (
+                <div class="scenes">
+                  {scenes.map(({ src, keep = "50%" }) => (
+                    <div style={`--keep: ${keep}`}>
+                      <Drawing
+                        src={src}
+                        alt=""
+                        sizes="(min-width: 48rem) 250px, 130px"
+                        widths={[180, 270, 500]}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {id === "call" && (
+                <>
+                  <ul class="turned" role="list">
+                    {run.turnedDown.map(({ note, what, points, commit }, i) => (
+                      <li>
+                        {note && <p class="aside">{note}</p>}
+                        <h5>
+                          <label>
+                            <input
+                              type="checkbox"
+                              data-turned
+                              checked={i === 0}
+                            />
+                            {what}
+                          </label>
+                        </h5>
+                        <div class="fold">
+                          <div>
+                            <ul class="points" role="list">
+                              {points.map((point) => (
+                                <li set:html={point} />
+                              ))}
+                              {commit && (
+                                <li class="code">
+                                  <a href={commit}>See the commit on GitHub</a>
+                                </li>
+                              )}
+                            </ul>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="duck">
+                    <Duck
+                      src={duck}
+                      label="Squeeze the duck with John's glasses"
+                      sizes="144px"
+                      widths={[144, 288, 400]}
+                    />
+                  </div>
+                </>
+              )}
+              {(id === "ask" || id === "result") && (
+                <ul class="cast" role="list">
+                  {run.agents.map(({ by, name, job, did }, player) => (
+                    <li data-who={player + 1}>
+                      <Agent {by} where={id} {player} glad={id === "result"} />
+                      <p>
+                        <b>{name}</b> {id === "ask" ? job : did}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <p class="line" data-say>
+            {line}
+          </p>
+          <p class="source">
+            {link && <TextLink href={link.href}>{link.text}</TextLink>}
+          </p>
+        </li>
+      );
+    })}
+  </ol>
+
+  <div class="actions">
+    <Button look="quiet" data-back aria-disabled="true">
+      Back
+    </Button>
+    <Button class="main" data-main>
+      <Swap
+        labels={Object.fromEntries(steps.map(([id, { next }]) => [id, next]))}
+      />
+    </Button>
+  </div>
+  <p class="sr-only" role="status" data-status></p>
+</conductor-demo>
+
+<script>
+  import "./conductor";
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1rem;
+    padding: 0.375rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .demo > :global(.tag) {
+    justify-self: start;
+    padding: 0.5rem 0.5rem 0;
+    font-size: 0.875rem;
+  }
+
+  .marks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: 0.75rem 0.5rem 0;
+  }
+  .marks i {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(var(--ink) 0 0) 0 / 0 100% no-repeat var(--rule);
+    transition: background-size var(--t2) var(--ease);
+  }
+  .marks [data-reached] {
+    background-size: 100% 100%;
+  }
+
+  /* The steps lie on top of each other and share their rows, so the tallest one sets
+     the size and nothing moves between them. The new one fades in over the last. */
+  .steps {
+    display: grid;
+    grid-template: auto 1fr auto auto / minmax(0, 1fr);
+    min-width: 0;
+  }
+  .step {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    isolation: isolate;
+    background: var(--raise);
+    visibility: hidden;
+    transition: visibility 0s var(--t1);
+  }
+  /* A link here stops with the whole demo in view. */
+  #turned-down {
+    scroll-margin-top: calc(var(--bar-h) + 5rem);
+  }
+  #turned-down:focus {
+    outline: none;
+  }
+  .step[data-now] {
+    z-index: 1;
+    visibility: visible;
+    transition: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .step[data-now] {
+      animation: arrive var(--t1) ease-out;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.5rem 0.5rem 0.625rem;
+    line-height: 1.3;
+  }
+  h4 {
+    font-weight: 700;
+  }
+  .head p {
+    color: var(--mute);
+    font-size: var(--text-0);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-who="john"] {
+    --who: var(--field-dev);
+  }
+  [data-who="1"] {
+    --who: var(--field-product);
+  }
+  [data-who="2"] {
+    --who: var(--field-lead);
+  }
+  [data-who="3"] {
+    --who: var(--field-designer);
+  }
+
+  .stage {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 15rem;
+    padding: 0.75rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--who);
+  }
+  .who,
+  .me {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 1.75rem;
+    line-height: 1.2;
+  }
+  .who {
+    grid-column: 1 / -1;
+  }
+  /* A tick or an exclamation mark, and words. Its color never changes. */
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+    border-radius: 99px;
+    background: var(--on-field-paper);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    font-size: var(--text-0);
+    font-weight: 650;
+  }
+  .state svg {
+    width: 0.95em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .player {
+    align-self: end;
+  }
+
+  /* The tiles keep their words on one line, and John gives up the room. */
+  [data-who="john"] .stage {
+    grid-template-columns: minmax(0, 7.5rem) minmax(max-content, 1fr);
+    gap: 0 0.625rem;
+  }
+  .me ~ .show {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+  .john {
+    align-self: end;
+    margin: 0 0 -0.75rem -0.25rem;
+  }
+  .john :global(img) {
+    width: 100%;
+  }
+  .show {
+    display: grid;
+    min-width: 0;
+  }
+
+  .cast {
+    align-self: center;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .cast li {
+    display: grid;
+    grid-template-columns: 2rem auto;
+    justify-content: start;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.75rem;
+    background: var(--who);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    font-size: var(--text-0);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .cast b {
+    display: block;
+  }
+
+  .scenes {
+    display: grid;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .scenes > div,
+  .scenes :global(:is(picture, img)) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  /* They fill the room there is. Firefox would let them ask for more as the steps turn. */
+  :global(html[data-js]) .scenes > div {
+    contain: size;
+  }
+  .scenes :global(img) {
+    border-radius: 0.5rem;
+    background: var(--on-field-paper);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    object-fit: cover;
+    object-position: var(--keep) 0;
+  }
+
+  /* John stands behind the card, so the words get the whole width. One of the three is
+     open at a time, or none, so the words stay big enough to read and the frame is no
+     taller than the other steps need. */
+  .turned {
+    align-self: stretch;
+    /* Room for the longest one, so the panel holds its size as they open. */
+    min-height: 28.125rem;
+    padding: 0 0.875rem;
+    font-size: 1rem;
+    border-radius: 0.75rem;
+    background: var(--on-field-paper);
+    box-shadow: 0 0 0 1.5px var(--on-field);
+    line-height: 1.35;
+  }
+  .turned > li {
+    position: relative;
+  }
+  .turned > li + li {
+    border-top: 1.5px solid color-mix(in srgb, var(--on-field) 18%, transparent);
+  }
+  h5 {
+    font-weight: 700;
+  }
+  .aside {
+    margin-top: 0.625rem;
+    font-size: 0.9375em;
+    line-height: inherit;
+  }
+  .points {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0 0 0.75rem 1.1em;
+    list-style: disc;
+  }
+  .points li::marker {
+    font-size: 0.8em;
+  }
+  .points .code {
+    margin: 0.25rem 0 0 -1.1em;
+    list-style: none;
+  }
+  .turned :global(a) {
+    white-space: nowrap;
+    font-weight: 650;
+  }
+  [data-step="call"] .stage {
+    grid-template: var(--peek) 1fr / minmax(0, 1fr) auto;
+    gap: 0;
+    --peek: 4.5rem;
+  }
+  [data-step="call"] .me {
+    align-self: start;
+  }
+  [data-step="call"] .john {
+    grid-area: 1 / 2;
+    align-self: start;
+    width: calc(var(--peek) * 1.67);
+    margin: 0 0.5rem 0 0;
+  }
+  [data-step="call"] .show {
+    position: relative;
+    z-index: 1;
+    grid-area: 2 / 1 / auto / -1;
+  }
+  .turned input {
+    display: block;
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .turned label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .turned label::after {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0.25rem 0 0;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition:
+      rotate var(--t3) var(--ease),
+      margin var(--t3) var(--ease);
+  }
+  .turned > li:has(input:checked) label::after {
+    margin-top: 0.25rem;
+    rotate: 225deg;
+  }
+  .turned label:has(input:focus-visible) {
+    outline: 3px solid var(--on-field);
+    outline-offset: -3px;
+    border-radius: 0.5rem;
+  }
+  /* One closes as another opens, on the same clock, so together they never outgrow
+     the panel. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: clip;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--t3) var(--ease),
+      visibility 0s var(--t3);
+  }
+  .fold > div {
+    min-height: 0;
+  }
+  .turned > li:has(input:checked) .fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* With all three closed, John's duck pops up in the room they leave. */
+  .duck {
+    display: grid;
+    place-items: end center;
+    position: absolute;
+    inset: auto 0 0;
+    overflow: clip;
+    padding-top: 1.5rem;
+    border-radius: 0 0 0.75rem 0.75rem;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .duck > :global(button) {
+    width: 9rem;
+    margin-bottom: -0.375rem;
+    translate: 0 105%;
+  }
+  .turned:not(:has(:checked)) + .duck {
+    visibility: visible;
+  }
+  .turned:not(:has(:checked)) + .duck > :global(button) {
+    pointer-events: auto;
+    translate: 0;
+    transition: translate 620ms cubic-bezier(0.3, 1.5, 0.5, 1) 160ms;
+  }
+  /* On a phone its words come first, and the panel takes the room they leave. */
+  @media (max-width: 47.99rem) {
+    .step[data-step="call"] {
+      grid-template-rows: auto auto 1fr;
+    }
+    [data-step="call"] .line {
+      grid-row: 2;
+      padding: 0 0.5rem 0.75rem;
+    }
+    [data-step="call"] .source {
+      display: none;
+    }
+    [data-step="call"] .stage {
+      grid-row: 3;
+      min-height: 0;
+    }
+    .turned {
+      min-height: 28.5rem;
+    }
+    .turned label {
+      min-height: 2.5rem;
+    }
+    .points {
+      gap: 0.1875rem;
+      padding-bottom: 0.5rem;
+    }
+  }
+  @media (max-width: 24.99rem) {
+    .turned {
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+  }
+  /* A small phone keeps the words and lets the drawing go. */
+  @media (max-width: 22.49rem), (max-width: 47.99rem) and (max-height: 45rem) {
+    .step[data-step="call"] .stage {
+      grid-template: 1fr / minmax(0, 1fr);
+      padding: 0.375rem;
+    }
+    [data-step="call"] :is(.me, .john) {
+      display: none;
+    }
+    [data-step="call"] .show {
+      grid-area: 1 / 1;
+    }
+    .duck > :global(button) {
+      width: 7rem;
+    }
+    .turned {
+      padding: 0 0.625rem;
+      min-height: 23.1875rem;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+    .aside {
+      margin-top: 0.375rem;
+    }
+    .points {
+      gap: 0.0625rem;
+    }
+    .turned label {
+      min-height: 2.25rem;
+    }
+  }
+  @media (max-width: 22.49rem) {
+    .step[data-step="call"] .stage {
+      padding: 0.125rem;
+    }
+    .turned label {
+      min-height: 2rem;
+    }
+    .turned {
+      min-height: 19.6875rem;
+      font-size: 0.78125rem;
+      line-height: 1.16;
+    }
+    .points .code {
+      margin-top: 0;
+    }
+    .points {
+      padding-bottom: 0.25rem;
+    }
+    [data-step="call"] .line {
+      padding-bottom: 0.25rem;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+  }
+
+  .line {
+    padding: 0.875rem 0.5rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .source {
+    padding-inline: 0.5rem;
+    font-size: var(--text-0);
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--gap-stamp);
+    padding: 0.375rem;
+  }
+  .actions > :global(.main) {
+    flex: 1;
+  }
+
+  @media (max-width: 24.49rem) {
+    .actions > :global(*) {
+      min-width: 0;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  /* Without script every step is there, one under the other. */
+  :global(html:not([data-js])) {
+    .marks,
+    .actions {
+      display: none;
+    }
+    .steps {
+      grid-template-rows: none;
+      gap: 1rem;
+    }
+    .step {
+      grid-row: auto;
+      grid-template-rows: auto;
+      visibility: visible;
+    }
+  }
+
+  @media (max-width: 22.49rem) {
+    .stage {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      min-height: 13rem;
+      padding: 0.625rem;
+    }
+    .marks,
+    .demo > :global(.tag) {
+      padding-top: 0.5rem;
+    }
+    .head {
+      padding-block: 0.375rem 0.5rem;
+    }
+    .john {
+      margin-bottom: -0.625rem;
+    }
+    [data-who="john"] .stage {
+      grid-template-columns: minmax(0, 4.75rem) minmax(max-content, 1fr);
+      gap: 0.5rem;
+    }
+    .cast li {
+      grid-template-columns: 1.625rem auto;
+      gap: 0.5rem;
+      min-height: 3.25rem;
+      padding: 0.375rem 0.5rem;
+      font-size: 0.875rem;
+    }
+    .line {
+      padding-top: 0.625rem;
+      font-size: 1rem;
+    }
+    .actions > :global(*) {
+      padding-inline: 1rem;
+      font-size: var(--text-0);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .demo {
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+    }
+    .demo > :global(.tag) {
+      font-size: var(--text-0);
+    }
+    .marks {
+      gap: 0.5rem;
+      padding-top: 0.875rem;
+    }
+    .stage {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1rem 1.25rem;
+      min-height: 26.25rem;
+      padding: 1.25rem;
+    }
+    .who,
+    .me {
+      min-height: 2rem;
+      font-size: 1.1875rem;
+    }
+    .state {
+      font-size: var(--text-1);
+    }
+    [data-who="john"] .stage {
+      grid-template-columns:
+        minmax(0, clamp(14rem, 21vw, 18.5rem))
+        minmax(max-content, 1fr);
+      column-gap: 1.5rem;
+    }
+    .john {
+      margin-bottom: -1.25rem;
+    }
+    .cast {
+      gap: 0.75rem;
+    }
+    .cast li {
+      grid-template-columns: 2.75rem auto;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: var(--text-1);
+    }
+    [data-step="call"] .stage {
+      --peek: 6.75rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 0;
+    }
+    .turned {
+      padding: 0.25rem 1.125rem;
+    }
+    .turned {
+      font-size: 1.0625rem;
+    }
+    .turned > li {
+      padding-block: 0.625rem;
+    }
+    .line {
+      font-family: var(--font-display);
+      font-size: clamp(1.375rem, 0.8rem + 1.4vw, 1.875rem);
+      font-variant-numeric: lining-nums;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.012em;
+    }
+    .source {
+      font-size: var(--text-1);
+    }
+    .actions {
+      padding: 0.5rem;
+    }
+    .actions > :global(.main) {
+      flex: none;
+      min-width: 13.5rem;
+    }
+  }
+
+  /* With room beside it, the panel stands to the right of the words. */
+  @media (min-width: 64rem) {
+    .marks {
+      padding-bottom: 0.875rem;
+    }
+    .steps,
+    .actions {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .steps {
+      grid-template: auto auto 1fr / minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+    .step {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: 1.5rem;
+    }
+    .head {
+      justify-content: start;
+      gap: 0.75rem;
+      padding: 0.75rem 0.5rem 0;
+    }
+    .head p {
+      font-size: inherit;
+    }
+    .stage {
+      grid-row: 1 / -1;
+      grid-column: 2;
+    }
+    .line {
+      padding-top: 0.75rem;
+    }
+    /* The buttons stand in the room this leaves, in the same place on every step. */
+    .source {
+      padding: 0.5rem 0.5rem 5rem;
+    }
+    .actions {
+      z-index: 2;
+      align-self: end;
+      justify-self: start;
+    }
+    /* The panel is narrower here, so its longest story runs to more lines. */
+    .turned {
+      min-height: 28.25rem;
+    }
+    .turned > li {
+      padding-block: 0.25rem;
+    }
+    :global(html:not([data-js])) .step {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      grid-template-rows: auto auto 1fr;
+    }
+  }
+  /* Where the panel is narrow and tall, the agents stand at its top and John is as wide
+     as it lets him be. The buttons give up some padding to stay clear of it. */
+  @media (min-width: 64rem) and (max-width: 77.49rem) {
+    .me:has(~ .show > .cast) {
+      align-self: start;
+    }
+    .me ~ .show:has(.cast) {
+      grid-row: 1;
+    }
+    .me ~ .john:has(~ .show > .cast) {
+      grid-column: 1 / -1;
+      width: min(100%, 19rem);
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 71.99rem) {
+    .turned {
+      font-size: 1rem;
+    }
+    .actions > :global(*) {
+      padding-inline: 0.875rem;
+    }
+    .actions > :global(.main) {
+      min-width: 0;
+    }
+  }
+  @media (min-width: 66rem) {
+    .turned {
+      min-height: 26.875rem;
+    }
+  }
+  @media (min-width: 77.5rem) {
+    .turned {
+      min-height: 25.9375rem;
+    }
+  }
+</style>

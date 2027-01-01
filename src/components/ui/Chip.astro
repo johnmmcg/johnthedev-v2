@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/* One choice in a set, a real radio button. Put a few with the same `name` in a
+   <fieldset> with a <legend>, or in a role="radiogroup" with a label. Reaching for it
+   fills it, and the chosen one stays filled and pressed in. */
+interface Props extends Omit<HTMLAttributes<"input">, "type"> {
+  name: string;
+  value: string;
+}
+const { class: className, ...input } = Astro.props;
+---
+
+<label class:list={["chip", "stamp", className]}>
+  <input type="radio" {...input} />
+  <span>
+    <slot />
+  </span>
+</label>
+
+<style>
+  .chip {
+    --face: var(--c-paper);
+    --reach: var(--c-stamp);
+    --depth: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.25rem 1rem;
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--c-ink)
+    );
+    font-size: var(--text-0);
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .chip:has(:checked) {
+    --d: 0px;
+    --face: var(--c-stamp);
+    color: var(--on-field);
+  }
+  .chip:has(:disabled) {
+    color: var(--c-off);
+    cursor: default;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+</style>

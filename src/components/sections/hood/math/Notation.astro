@@ -1,0 +1,54 @@
+---
+import { mathml } from "./notation";
+import { withShapes } from "./shapes";
+
+/* A few lines of math and what their letters mean. When one line carries on from another,
+   they all start at the left and that line is set in. */
+interface Props {
+  math: string[];
+  key: string;
+}
+const { math, key: letters } = Astro.props;
+const carries = (line: string) => /^[+=]/.test(line);
+---
+
+<div class:list={["notation", { long: math.some(carries) }]}>
+  {math.map((line) => (
+    <p class:list={[{ on: carries(line) }]} set:html={mathml(line)} />
+  ))}
+  <p class="key" set:html={withShapes(letters)} />
+</div>
+
+<style>
+  .notation {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--strong);
+    line-height: 1.5rem;
+  }
+  .long {
+    text-align: left;
+  }
+  .on {
+    padding-left: 1.5rem;
+  }
+  p > :global(math) {
+    font-family: "STIX Two Math", "Cambria Math", math, serif;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  @media (max-width: 22.49rem) {
+    p > :global(math) {
+      font-size: 0.875rem;
+    }
+  }
+  .key {
+    color: var(--text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-wrap: balance;
+  }
+  .key :global(:is(sub, sup)) {
+    line-height: 0;
+  }
+</style>

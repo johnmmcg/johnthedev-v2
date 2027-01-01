@@ -1,0 +1,77 @@
+---
+import lost from "../assets/drawings/lost.webp";
+import Drawing from "../components/ui/Drawing.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Page not found | John the Dev" bare>
+  <div class="lost on-field">
+    <div>
+      <h1>Page not found</h1>
+      <p>There's nothing at this address, whichever way up I hold the map.</p>
+      <TextLink href="/" arrow="right">
+        Go home
+      </TextLink>
+    </div>
+    <div class="john">
+      <Drawing
+        src={lost}
+        alt="A drawing of John holding a huge map open and looking unsure of it. The signpost beside him points every way at once, and a blue rubber duck sits on top."
+        sizes="(min-width: 60rem) 35rem, 24rem"
+        widths={[360, 540, 780, 1231]}
+        priority
+      />
+    </div>
+  </div>
+</Page>
+
+<style>
+  /* The band fills the first screen, and John stands on its bottom edge. */
+  .lost {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    min-height: calc(100svh - var(--bar-h));
+    padding: clamp(2rem, 6vw, 3rem) var(--side) 0;
+    background: var(--field-dev);
+    color: var(--on-field);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.018em;
+  }
+  p {
+    max-width: 21em;
+    margin-block: 0.75rem 0.5rem;
+    font-size: var(--text-2);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .john {
+    align-self: end;
+    justify-self: center;
+    width: min(100%, 28rem, (100svh - var(--bar-h) - 17rem) * 0.869);
+    min-width: min(100%, 14rem);
+  }
+  .john :global(img) {
+    display: block;
+    width: 100%;
+  }
+  @media (min-width: 60rem) {
+    .lost {
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      align-items: center;
+      min-height: min(100svh - var(--bar-h) - 7rem, 48rem);
+      padding-top: 2rem;
+    }
+    .john {
+      width: min(100%, 36rem, (100svh - var(--bar-h) - 9rem) * 0.869);
+    }
+  }
+</style>

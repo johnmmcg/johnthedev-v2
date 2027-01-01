@@ -1,0 +1,31 @@
+---
+/* The small arrow in links and on nodes, cut from unfurl's mark. */
+interface Props {
+  to?: "right" | "left" | "down" | "up";
+}
+const turns = { right: 0, down: 90, left: 180, up: 270 };
+const { to = "right" } = Astro.props;
+---
+
+<svg
+  class="arrow"
+  viewBox="-7 -7 14 14"
+  aria-hidden="true"
+  style={`rotate: ${turns[to]}deg`}
+>
+  <path d="M-5 0H5M1.2 -4L5 0 1.2 4"></path>
+</svg>
+
+<style>
+  .arrow {
+    flex: none;
+    width: 0.875em;
+    height: 0.875em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

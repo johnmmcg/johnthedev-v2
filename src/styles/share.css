@@ -1,0 +1,8 @@
+/* Everything the share dialog needs, as one file. lib/share-dialog.ts adds it to the page
+   the first time a card opens, so the home page doesn't carry it.
+
+   The third line is the set's look. To change sets, point it at another file. */
+@import "./lean.css";
+@import "./share-card.css";
+@import "./share-color.css";
+@import "./share-sheet.css";

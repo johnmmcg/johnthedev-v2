@@ -1,0 +1,115 @@
+---
+import Card from "../../../components/share/Card.astro";
+import { cardIds, shareIds } from "../../../data/share";
+import "../../../styles/fonts.css";
+import "../../../styles/tokens.css";
+import "../../../styles/base.css";
+import "../../../styles/title.css";
+import "../../../styles/share-card.css";
+import "../../../styles/share-color.css";
+
+/* The share cards laid out to look at. Like the link pictures' page, this is only there
+   while `astro dev` runs, so the built site has none of it.
+     /share/mock/cards      every card, front and back
+     /share/mock/links      every link picture */
+export const getStaticPaths = () =>
+  import.meta.env.DEV
+    ? ["cards", "links"].map((sheet) => ({ params: { sheet } }))
+    : [];
+
+const { sheet } = Astro.params;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Share cards</title>
+  </head>
+  <body data-sheet={sheet}>
+    {sheet === "cards" && (
+      <main class="rows">
+        {(
+          [
+            ["front", 0],
+            ["back", 0],
+            ["front", 4],
+            ["back", 4],
+          ] as const
+        ).map(([side, from]) => (
+          <div class="line">
+            {cardIds.slice(from, from + 4).map((id) => (
+              <div class={`small ${side}`}>
+                <Card id={id} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </main>
+    )}
+    {sheet === "links" && (
+      <main class="pairs">
+        {shareIds.map((id) => (
+          <div class="link">
+            <div class="frame">
+              <iframe src={`/share/picture/${id}`} title={id} />
+            </div>
+          </div>
+        ))}
+      </main>
+    )}
+  </body>
+</html>
+
+<style is:global>
+  body {
+    width: max-content;
+    padding: 36px;
+    background: #f7f4ed;
+    color: #1c1814;
+  }
+  .rows {
+    display: grid;
+    gap: 44px;
+  }
+  .line,
+  .pairs {
+    display: flex;
+    gap: 32px;
+  }
+  .small {
+    width: 300px;
+  }
+  .sc-shade,
+  .sc-glare {
+    display: none;
+  }
+  .back .sc-front {
+    display: none;
+  }
+  .back .sc-back {
+    position: static;
+    visibility: visible;
+    transform: none;
+  }
+  /* A link picture is 1200 by 630, shown smaller. */
+  .frame {
+    --k: 0.5;
+    overflow: hidden;
+    width: calc(1200px * var(--k));
+    height: calc(630px * var(--k));
+  }
+  iframe {
+    width: 1200px;
+    height: 630px;
+    border: 0;
+    transform: scale(var(--k));
+    transform-origin: 0 0;
+  }
+  .pairs {
+    flex-wrap: wrap;
+    width: 1232px;
+  }
+</style>

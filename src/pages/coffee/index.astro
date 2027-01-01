@@ -1,46 +1,265 @@
 ---
-import Layout from "../../components/Layout.astro";
-import CoffeeListItem from "../../components/coffee/CoffeeListItem.astro";
-import CoffeeBeansSvg from "../../svg/coffeeBeans.svg";
-import coffees from "../../constants/coffees.json";
+import Beans from "../../components/coffee/Beans.astro";
+import Drawings from "../../components/coffee/Drawings.astro";
+import Globe from "../../components/coffee/Globe.astro";
+import Index from "../../components/coffee/Index.astro";
+import Page from "../../layouts/Page.astro";
+import { titleNames } from "../../data/site";
+
+const instagram = "https://www.instagram.com/light_roast.heavy_lifts/";
 ---
 
-<Layout title="John the Dev">
-  <main class="flex w-full max-w-4xl flex-col items-center gap-6 p-4">
-    <div class="flex flex-col gap-2">
-      <div
-        class="flex h-28 w-28 rounded-full bg-[#d63031] p-2"
-        transition:name="coffees-icon"
-      >
-        <img
-          src={CoffeeBeansSvg.src}
-          class="m-auto h-full w-full place-self-center"
-        />
-      </div>
-      <h1 class="text-2xl" transition:name="coffees-header">Coffee</h1>
+<Page
+  title="Coffee | John the Dev"
+  description="John McGuinness’s favorite coffees over the years: who grew them, where, and how they taste."
+  picture="coffee"
+  back={{ href: "/#coffee", label: `John the ${titleNames.coffee}` }}
+  bare
+>
+  <Drawings />
+  <div class="top">
+    <div class="title">
+      <Beans />
+      <h1>Coffee</h1>
     </div>
-    <div class="flex max-w-2xl flex-col gap-4">
-      <p class="text-lg">
-        In 2014, I took my first sip of a pourover brewed coffee from Ethiopia.
-        My mind was blown as I tasted sweet and clear notes of blueberries and
-        lavender.
+    <p>My all-time favorites over the years</p>
+    <div class="views" role="group" aria-label="Show the coffees as">
+      <button type="button" data-view-to="globe">
+        <svg viewBox="-9 -9 18 18" aria-hidden="true">
+          <circle r="7.500"></circle>
+          <ellipse rx="3.400" ry="7.500"></ellipse>
+          <path d="M-7.500 0H7.500"></path>
+        </svg>
+        Globe
+      </button>
+      <button type="button" data-view-to="index">
+        <svg viewBox="-9 -9 18 18" aria-hidden="true">
+          <path d="M-7 -5H7M-7 0H7M-7 5H7"></path>
+        </svg>
+        Index
+      </button>
+    </div>
+  </div>
+  {/* Before the page is first drawn: the globe, unless you left it on the index. */}
+  <script is:inline>
+    document.documentElement.dataset.coffee = "globe";
+    try {
+      if (!/^#c\d+$/.test(location.hash))
+        document.documentElement.dataset.coffee =
+          sessionStorage.getItem("coffee-view") || "globe";
+    } catch (e) {}
+  </script>
+  <div data-view="globe">
+    <Globe />
+  </div>
+  <div class="index" data-view="index">
+    <Index />
+  </div>
+  <p class="now">
+    What I'm brewing now is on Instagram,{" "}
+    <a href={instagram}>@light_roast.heavy_lifts</a>.
+  </p>
+</Page>
 
-        <br />
-         I've been hooked ever since!
-      </p>
-      <p class="text-lg">
-        You can check out what I'm currently brewing @<a
-          href="https://www.instagram.com/light_roast.heavy_lifts/"
-          target="_blank"
-          class="underline">light_roast.heavy_lifts</a
-        >.
-      </p>
-      <p class="text-lg">
-        Here's a curated list of my favorite coffees I've ever tasted:
-      </p>
-    </div>
-    <ul class="grid w-full grid-cols-1 gap-2 md:grid-cols-2 xl:gap-4">
-      {coffees.map((coffee) => <CoffeeListItem coffee={coffee} />)}
-    </ul>
-  </main>
-</Layout>
+<script>
+  import { keep } from "../../lib/session";
+
+  const root = document.documentElement;
+  const buttons =
+    document.querySelectorAll<HTMLButtonElement>("[data-view-to]");
+  const index = document.querySelector("[data-view='index']")!;
+
+  function view(name: string) {
+    root.dataset.coffee = name;
+    keep("coffee-view", name);
+    for (const button of buttons) {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.viewTo === name),
+      );
+    }
+  }
+  view(root.dataset.coffee!);
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const name = button.dataset.viewTo!;
+      view(name);
+      /* A coffee in the address opens the globe, so it leaves with the globe and comes
+         back with it. */
+      if (name === "globe") document.dispatchEvent(new Event("globe"));
+      else history.replaceState(null, "", location.pathname + location.search);
+    });
+  }
+
+  /* A row's link goes to its coffee on the globe, and the browser's own way back returns to
+     the row. */
+  index.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLElement>("[data-find]");
+    if (!link) return;
+    event.preventDefault();
+    history.replaceState({ coffeeIndex: window.scrollY }, "");
+    history.pushState(null, "", `#c${link.dataset.find}`);
+    view("globe");
+    document.dispatchEvent(new Event("coffee"));
+    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector<HTMLElement>("[data-globe] input")!.focus({
+      preventScroll: true,
+    });
+  });
+  addEventListener("popstate", ({ state }) => {
+    const y = state?.coffeeIndex;
+    if (y !== undefined) {
+      view("index");
+      window.scrollTo({ top: y, behavior: "instant" });
+    } else if (/^#c\d+$/.test(location.hash)) {
+      view("globe");
+      document.dispatchEvent(new Event("coffee"));
+    }
+  });
+</script>
+
+<style>
+  .top,
+  .index,
+  .now {
+    padding-inline: var(--side);
+  }
+  /* The switch goes under the title when there is no room beside it. */
+  .top {
+    --badge: 1.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    padding-block: 0.75rem;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.2rem + 0.8vw, 2rem);
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+  .top p {
+    flex: 1 0 100%;
+    order: 1;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  /* The one that is on is filled with ink. */
+  .views {
+    display: flex;
+    margin-left: auto;
+    gap: 2px;
+    padding: 2px;
+    border: 2px solid var(--ink);
+    border-radius: 0.625rem;
+    background: var(--raise);
+  }
+  .views button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4375rem;
+    min-width: 3.5rem;
+    min-height: 1.875rem;
+    padding: 0 0.625rem;
+    border-radius: 0.375rem;
+    font-size: var(--text-0);
+    font-weight: 650;
+    line-height: 1;
+    transition:
+      background-color var(--t1) var(--ease),
+      color var(--t1) var(--ease);
+  }
+  /* Room for a finger around small buttons. */
+  .views button::after {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+  .views [aria-pressed="false"]:hover {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .views [aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  @media (forced-colors: active) {
+    .views [aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+  .views button:focus-visible {
+    outline-offset: 5px;
+  }
+  .views svg {
+    display: none;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  /* Without script there is only the index. */
+  :global(html:not([data-coffee])) :is(.views, [data-view="globe"]),
+  :global([data-coffee="globe"]) [data-view="index"],
+  :global([data-coffee="index"]) [data-view="globe"] {
+    display: none;
+  }
+
+  .index {
+    padding-top: 0.5rem;
+  }
+  .now {
+    margin-top: 2rem;
+    padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.6;
+  }
+  .now a {
+    overflow-wrap: anywhere;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+  .now a:hover {
+    text-decoration-thickness: 3px;
+  }
+
+  @media (max-width: 16.99rem) {
+    .views {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 21.99rem) {
+    .title > :global(.beans) {
+      display: none;
+    }
+  }
+  @media (min-width: 30rem) {
+    .views svg {
+      display: block;
+    }
+  }
+  /* One line when there is room for it. */
+  @media (min-width: 48rem) {
+    h1,
+    .top p {
+      position: relative;
+      top: 2px;
+    }
+    .top p {
+      flex: 1;
+      order: 0;
+      padding-left: 0.5rem;
+    }
+  }
+</style>

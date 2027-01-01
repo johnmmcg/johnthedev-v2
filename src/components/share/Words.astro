@@ -1,0 +1,41 @@
+---
+import { name, roles, shareCard, type ShareId } from "../../data/share";
+
+/* The words on the front of a share card and on a link picture: the title on one line,
+   and who this is. The marks are the first screen's (styles/title.css), standing still. */
+interface Props {
+  id: ShareId;
+  part: "title" | "by";
+}
+const { id, part } = Astro.props;
+const card = shareCard(id);
+---
+
+{part === "title" ? (
+  <p class="sc-title">
+    <span class="sc-john">{card.lead}</span>
+    <span class="sc-word">
+      {card.words.map(([word, mark]) =>
+        mark === "none" ? (
+          <span class="sc-plain" data-word={word}>
+            {word}
+          </span>
+        ) : (
+          <span class="title-mark" data-mark={mark} data-word={word}>
+            {word}
+            {mark === "designer" && <i class="sc-line" aria-hidden="true" />}
+          </span>
+        ),
+      )}
+    </span>
+  </p>
+) : (
+  <p class="sc-by">
+    <b>{name}</b>
+    <span class="sc-roles">
+      {roles.map((role) => (
+        <span>{role}</span>
+      ))}
+    </span>
+  </p>
+)}

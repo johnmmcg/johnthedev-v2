@@ -1,0 +1,143 @@
+---
+import bike from "../../../assets/drawings/lead/bike.webp";
+import duck from "../../../assets/drawings/lead/bike-duck.webp";
+import Drawing from "../../ui/Drawing.astro";
+
+/* John's team on a bike for five: he steers, and he pedals too. It coasts the last bit of
+   road when you get to it, and stops. The wheels are drawn here so they can turn, under
+   the drawing, in its own units: 3061 across and 1312 down. */
+const hubs = [242, 2818];
+const spokes = Array.from({ length: 20 }, (_, i) => 9 + 18 * i);
+---
+
+<div class="bike" data-bike>
+  <svg viewBox="0 0 3061 1312" aria-hidden="true">
+    {hubs.map((x) => (
+      <g class="wheel" style={`transform-origin: ${x}px 1069px`}>
+        {spokes.map((turn) => (
+          <path
+            d={`M${x} 1069v-196`}
+            transform={`rotate(${turn} ${x} 1069)`}
+            stroke-width="5.5"
+          />
+        ))}
+        <circle cx={x} cy="1069" r="203" class="rim" stroke-width="16" />
+        <circle cx={x} cy="1069" r="195" stroke-width="6" />
+        <circle cx={x} cy="1069" r="226" stroke-width="34" />
+      </g>
+    ))}
+  </svg>
+  <Drawing
+    src={bike}
+    alt="A drawing of John and four teammates riding one long bike with five seats. John is up front, steering and pedaling, with a blue rubber duck in the basket."
+    sizes="(min-width: 72rem) 680px, (min-width: 60rem) 56vw, 100vw"
+    widths={[400, 680, 800, 1080, 1360, 1600]}
+  />
+  <button
+    type="button"
+    aria-label="Squeeze the duck in the basket"
+    data-bike-duck
+  >
+    <Drawing src={duck} alt="" sizes="37px" widths={[80, 163]} />
+  </button>
+</div>
+
+<script>
+  import { arrive } from "../../../lib/arrive";
+  import { startDuck } from "../../../lib/squeak";
+
+  const bike = document.querySelector<HTMLElement>("[data-bike]")!;
+  const duck = bike.querySelector<HTMLElement>("[data-bike-duck]")!;
+  arrive(bike, { share: 0.6 });
+  startDuck(duck, () => {
+    delete duck.dataset.squeezed;
+    duck.offsetWidth; // so it can start again
+    duck.dataset.squeezed = "";
+  });
+</script>
+
+<style>
+  .bike {
+    /* How far it coasts, as a share of its width. */
+    --coast: 0.1;
+    position: relative;
+    margin-top: 0.5rem;
+    aspect-ratio: 3061 / 1312;
+    transition: translate 1300ms var(--ease);
+  }
+  .bike :global(img) {
+    display: block;
+    width: 100%;
+  }
+  .bike > :global(picture) {
+    position: relative;
+  }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--on-field);
+  }
+  .rim {
+    stroke: #f3ead6;
+  }
+  .wheel {
+    transition: rotate 1300ms var(--ease);
+  }
+  .bike[data-waiting] {
+    translate: calc(var(--coast) * -100%);
+  }
+  /* The same stretch of road, rolled off a wheel 486 across. */
+  .bike[data-waiting] .wheel {
+    rotate: calc(var(--coast) * -3061 / 243 * 1rad);
+  }
+
+  button {
+    position: absolute;
+    top: 42.45%;
+    left: 89.02%;
+    width: 5.33%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  /* A finger's worth of room, however small it is drawn. */
+  button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% -50%;
+  }
+  button:focus-visible {
+    border-radius: 0.375rem;
+    outline-offset: 3px;
+  }
+  button :global(img) {
+    transform-origin: 50% 100%;
+  }
+  button[data-squeezed] :global(img) {
+    animation: squeezed 520ms;
+  }
+  @keyframes squeezed {
+    20% {
+      transform: scale(1.12, 0.78);
+    }
+    48% {
+      transform: scale(0.95, 1.07);
+    }
+    72% {
+      transform: scale(1.02, 0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button[data-squeezed] :global(img) {
+      animation: none;
+    }
+  }
+</style>

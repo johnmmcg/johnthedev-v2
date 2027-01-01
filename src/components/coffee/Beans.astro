@@ -1,0 +1,39 @@
+---
+/* Three coffee beans on a round badge. Set its size with --badge. */
+---
+
+<span class="beans" aria-hidden="true">
+  <svg viewBox="0 0 64 64">
+    {[
+      "translate(31 16.5) rotate(4)",
+      "translate(19.5 40.5) rotate(38)",
+      "translate(45 41) rotate(-80)",
+    ].map((transform) => (
+      <g transform={transform}>
+        <ellipse rx="12.4" ry="9"></ellipse>
+        <path d="M-12.2 -1.4C-6 4.6 -3.4 1.6 0 0S6.6 -4.4 12.2 1.2"></path>
+      </g>
+    ))}
+  </svg>
+</span>
+
+<style>
+  .beans {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--badge);
+    height: var(--badge);
+    border-radius: 50%;
+    background: var(--field-coffee);
+    color: var(--on-field);
+  }
+  svg {
+    width: 74%;
+    height: 74%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+</style>

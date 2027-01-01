@@ -1,0 +1,119 @@
+---
+/* The way back to the link you just followed: "Back to John the lead". It stands in the
+   corner, and once you read on it folds to its arrow, which points toward the place. A tap
+   on that opens it again. lib/way-back.ts runs it. */
+---
+
+<div class="way-back" role="status">
+  <div class="rise" data-way-back>
+    <button type="button" class="stamp" data-go>
+      <svg viewBox="-10 -10 20 20" aria-hidden="true">
+        <path d="M-5 0H5M1.200 -4L5 0 1.200 4"></path>
+      </svg>
+      <span class="words">
+        <span>
+          Back to <b data-place-name></b>
+        </span>
+      </span>
+    </button>
+  </div>
+</div>
+
+<script>
+  import { startWayBack } from "../../lib/way-back";
+
+  startWayBack();
+</script>
+
+<style>
+  .way-back {
+    position: fixed;
+    z-index: 19;
+    right: calc(max(1rem, env(safe-area-inset-right)) + 4px);
+    bottom: calc(1rem + 4px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .rise {
+    visibility: hidden;
+    transform: translateY(calc(100% + 2.5rem));
+    transition:
+      transform var(--t2) var(--ease),
+      visibility 0s var(--t2);
+  }
+  .rise[data-shown] {
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .stamp {
+    --face: var(--raise);
+    --reach: var(--c-stamp);
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 0.625rem 0.875rem;
+    color: color-mix(
+      in srgb,
+      var(--on-field) calc(var(--on) * 100%),
+      var(--ink)
+    );
+    font-size: var(--text-0);
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      var(--stamp-moves),
+      padding var(--t2) var(--ease);
+  }
+  b {
+    font-weight: 750;
+  }
+  /* The words fold away sideways. */
+  .words {
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: clip;
+    transition:
+      grid-template-columns var(--t2) var(--ease),
+      opacity var(--t2) var(--ease);
+  }
+  .words > span {
+    min-width: 0;
+    padding: 0.25rem 0 0.25rem 0.375rem;
+    transition: padding var(--t2) var(--ease);
+  }
+  [data-folded] .stamp {
+    padding-inline: calc((2.75rem - 4px - 1.5rem) / 2);
+  }
+  [data-folded] .words {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+  [data-folded] .words > span {
+    padding-left: 0;
+  }
+  /* Whole again while it's out of sight, so it comes up whole. */
+  .rise:not([data-shown]) :is(.stamp, .words, .words > span) {
+    transition: none;
+  }
+
+  /* Left is back. It leans up or down to a place on this page. */
+  svg {
+    flex: none;
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    rotate: 180deg;
+    transition: rotate var(--t2) var(--ease);
+  }
+  [data-to="up"] svg {
+    rotate: 225deg;
+  }
+  [data-to="down"] svg {
+    rotate: 135deg;
+  }
+</style>

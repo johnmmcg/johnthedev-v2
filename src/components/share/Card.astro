@@ -1,0 +1,170 @@
+---
+import {
+  shareAddress,
+  shareCard,
+  shareUrl,
+  type ShareId,
+} from "../../data/share";
+import { qr } from "../../lib/qr";
+import Art from "./Art.astro";
+import Foil from "./Foil.astro";
+import Words from "./Words.astro";
+import { agents, overHead, QUATREFOIL, staff, type Standing } from "./art";
+import { backBand } from "./back";
+import { backFoil, frontFoil } from "./foil";
+import { motif } from "./front";
+import { drawn } from "./pictures";
+
+/* A share card, 63 by 88, with a front and a back. The front is John on the card's color
+   over a dark band with his name. The back is two lines the site says, one picture, and a
+   code that opens the card's own address. lib/share-dialog.ts leans it, turns it, and
+   grows the code.
+
+   Its styles are styles/share-card.css, and how this set looks is styles/share-color.css.
+   This is a page partial's markup, so nothing here can be a scoped style. */
+interface Props {
+  id: ShareId;
+}
+const { id } = Astro.props;
+const card = shareCard(id);
+
+/* What is drawn with him, in a box 1000 by 1120: the part of the card above his name. */
+const BOX = { w: 1000, h: 1120 };
+/* The agents on the AI card: three in a row on one staff, over his head. */
+const ROW: Standing[] = [
+  ["claude", 195, 580, 262],
+  ["openai", 500, 580, 262],
+  ["gemini", 805, 580, 262],
+];
+const behind =
+  motif(id, "card", card.field) +
+  (id === "resume" ? overHead() : id === "ai" ? staff(476, 26, 0, 1000) : "");
+const shine = frontFoil(id);
+const pictures = await drawn();
+const over = id === "ai" ? agents(ROW, id) : "";
+
+/* The code: round dots, soft-cornered eyes, and the Quatrefoil mark in the middle, where
+   error correction covers for it. */
+const SIZE = 29;
+const modules = qr(shareUrl(id));
+const eye = (r: number, c: number) =>
+  (r < 7 && c < 7) || (r < 7 && c >= SIZE - 7) || (r >= SIZE - 7 && c < 7);
+const middle = (r: number, c: number) =>
+  r >= 12 && r <= 16 && c >= 12 && c <= 16;
+let dots = "";
+modules.forEach((row, r) => {
+  let last: number | null = null;
+  row.forEach((on, c) => {
+    if (!on || eye(r, c) || middle(r, c)) return;
+    dots += last === null ? `M${c + 0.5} ${r + 0.5}h0` : `m${c - last} 0h0`;
+    last = c;
+  });
+});
+const eyes = [
+  [0, 0],
+  [SIZE - 7, 0],
+  [0, SIZE - 7],
+];
+---
+
+<div
+  class="share-card"
+  data-share-card={id}
+  style={`--sc-field: ${card.field}`}
+>
+  <i class="sc-shade" aria-hidden="true" data-share-shade></i>
+  <div class="sc-still">
+    <div class="sc-lean lean" data-share-lean>
+      <div class="sc-flip">
+        <div class="sc-side sc-front" data-share-side="front">
+          <div class="sc-face">
+            <span class="sc-scene">
+              {behind && (
+                <svg
+                  class="sc-layer"
+                  viewBox={`0 0 ${BOX.w} ${BOX.h}`}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  set:html={behind}
+                />
+              )}
+              {shine && <Foil {...shine} />}
+              <Art id={id} sizes="16rem" foil />
+              {id === "resume" && (
+                <>
+                  <span class="sc-year sc-first">2013</span>
+                  <span class="sc-year sc-last">Now</span>
+                </>
+              )}
+              {over && (
+                <svg
+                  class="sc-layer sc-top"
+                  viewBox={`0 0 ${BOX.w} ${BOX.h}`}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  set:html={over}
+                />
+              )}
+            </span>
+            <Words id={id} part="title" />
+            <Words id={id} part="by" />
+            <i class="sc-glare" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="sc-side sc-back" data-share-side="back" inert>
+          <div class="sc-face">
+            <div class="sc-words">
+              <p class="sc-claim">{card.claim}</p>
+              <p class="sc-proof">{card.proof}</p>
+              <svg
+                class="sc-picture"
+                viewBox="0 0 840 386"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+                set:html={backBand(id, card.field, pictures)}
+              />
+              {backFoil(id, pictures).map((layer) => (
+                <Foil {...layer} />
+              ))}
+            </div>
+            <button
+              class="sc-code"
+              type="button"
+              aria-pressed="false"
+              aria-label="Make the code bigger"
+              data-share-code
+            >
+              <svg viewBox="-3.5 -3.5 36 36" aria-hidden="true">
+                <path class="sc-dots" d={dots}></path>
+                {eyes.map(([x, y]) => (
+                  <>
+                    <rect
+                      class="sc-ring"
+                      x={x + 0.5}
+                      y={y + 0.5}
+                      width="6"
+                      height="6"
+                      rx="1.9"
+                    />
+                    <rect x={x + 2} y={y + 2} width="3" height="3" rx="1" />
+                  </>
+                ))}
+                <circle class="sc-disc" cx="14.5" cy="14.5" r="2.7"></circle>
+                <path
+                  transform="translate(14.5 14.5) scale(.098) translate(-24 -24)"
+                  d={QUATREFOIL}
+                ></path>
+              </svg>
+            </button>
+            {/* One address on two lines, the site over the card. */}
+            <p
+              class="sc-address"
+              set:html={shareAddress(id).replace(/^[^/]+/, "<b>$&</b>")}
+            />
+            <i class="sc-glare" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

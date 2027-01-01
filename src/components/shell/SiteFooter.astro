@@ -1,0 +1,96 @@
+---
+import { links } from "../../data/site";
+import Button from "../ui/Button.astro";
+
+/* The end of every page. Its line runs across the window, or with `inset` only as far as
+   the words, for a page whose last section has a line of its own. */
+interface Props {
+  inset?: boolean;
+}
+const { inset = false } = Astro.props;
+const quiet = [
+  { label: "coffee", href: "/coffee" },
+  { label: "unfurl", href: links.unfurl },
+  { label: "source code", href: links.source },
+  { label: "license", href: "/license" },
+];
+---
+
+<footer class:list={{ inset }}>
+  <div class="end">
+    <p>
+      <span>Working remotely from Denver, Colorado&nbsp;🏔️</span>
+      <span>Philadelphian at heart&nbsp;💙</span>
+      <span>My own site and opinions, not my employer's.</span>
+      <span>I made the drawings with Gemini, starting from photos of me.</span>
+    </p>
+    <ul role="list">
+      {quiet.map(({ label, href }) => (
+        <li>
+          <a href={href} data-stamp>
+            <span class="stamp-line">{label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Button href="#top" look="quiet" small>
+      <svg viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M6 11V1.500M1.500 6L6 1.500 10.500 6"></path>
+      </svg>
+      Back to top
+    </Button>
+  </div>
+</footer>
+
+<style>
+  footer:not(.inset),
+  .inset .end {
+    border-top: 1px solid var(--rule);
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    margin-inline: var(--side);
+    padding-block: 0.75rem;
+    color: var(--mute);
+    font-size: var(--text-0);
+  }
+  /* On a phone each half keeps its own line. */
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    padding-block: 0.5rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    /* Above the button under it on a phone, which would take the links' last 2px. */
+    position: relative;
+    z-index: 1;
+  }
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  ul a:hover {
+    color: var(--ink);
+  }
+  svg {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

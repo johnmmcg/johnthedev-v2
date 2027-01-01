@@ -1,0 +1,279 @@
+---
+import Page from "../../layouts/Page.astro";
+import { links } from "../../data/site";
+
+/* How unfurl's slowest requests got faster. The numbers are from December 2026, so the
+   page keeps its date instead of being updated. */
+
+/** What's left after the fix, as a share of what it was. */
+const drops = [
+  { what: "files for a fresh server to read", less: "95% fewer", left: 5 },
+  { what: "time to its first answer", less: "86% less", left: 14 },
+];
+---
+
+<Page
+  title="The slow first request | John the Dev"
+  description="The slowest requests in unfurl, my daily puzzle game, took 5 to 6 seconds. After the fix, the worst in three days took 2.04."
+  back={{ href: "/#model-unfurl", label: "Under the hood" }}
+>
+  <h1>The slow first request</h1>
+  <p class="about">
+    In December 2026, the slowest requests in <a href={links.unfurl}>unfurl</a>,
+    my daily puzzle game, took 5 to 6 seconds. That’s a long time to stare at a
+    missing score. After the fix, the worst one in three days took 2.04.
+  </p>
+
+  <h2>What was slow</h2>
+  <p>
+    When unfurl goes quiet for a while, its server goes to sleep. Whoever shows
+    up next waits for a fresh one to start. If their request needed to know
+    who’s signed in, like loading your scores, it could take 5 to 6 seconds.
+  </p>
+  <p>
+    Most requests never ran into it. A typical one took 0.13 to 0.37 seconds,
+    and fewer than one in ten requests for scores met the slow start. But if you
+    were the unlucky one, you felt it.
+  </p>
+
+  <h2>Who did what</h2>
+  <ul>
+    <li>
+      <b>I noticed it.</b> On December 4, I opened the board and my score was
+      missing. A moment later, it popped in. I can’t leave tiny things like that
+      alone, so I asked the AI agent I work with to fix it.
+    </li>
+    <li>
+      <b>An agent raised the limit.</b> The board gave up on scores after 4
+      seconds, and the server sometimes took 5 to 6. So the first fix let it
+      wait for 8.
+    </li>
+    <li>
+      <b>Another agent dug deeper.</b> It went looking for where those seconds
+      were going, and had the cause and a fix ready that same night.
+    </li>
+    <li>
+      <b>I made the call.</b> The next morning, I turned down the longer wait.
+      That’s just waiting more patiently for something slow. I approved the real
+      fix, and asked for one quick request instead of several in a row.
+    </li>
+    <li>
+      <b>Agents built that too.</b> It was in by the afternoon.
+    </li>
+  </ul>
+
+  <h2>The cause</h2>
+  <p>
+    Two things added up. The first was the cold start. The code for sign-in, the
+    database, and error tracking sat in lots of small, separate files, and a
+    fresh server had to find and read them one by one before it could answer
+    anything. That’s a lot of homework just to say hi.
+  </p>
+  <p>
+    The second was a line. The board asked for the puzzle, waited for it, and
+    only then asked for your scores. Each request in that line was another
+    chance to meet a sleeping server.
+  </p>
+
+  <h2>What it wasn’t</h2>
+  <p>Four fair guesses, and what ruled each one out.</p>
+  <ul>
+    <li>
+      <b>A timeout.</b> That would add the same wait every time. This wait grew
+      with the files. The home page needs about a third as many, and it never
+      took more than 3.7 seconds.
+    </li>
+    <li>
+      <b>The database.</b> A page that doesn’t exist never asks it for anything,
+      and one still took 5.9 seconds.
+    </li>
+    <li>
+      <b>Error tracking.</b> The home page loads all the same error tracking
+      code, and it stayed at 3.7 seconds or less.
+    </li>
+    <li>
+      <b>The size of the server.</b> It’s about 15 MB, small for a function on
+      Netlify.
+    </li>
+  </ul>
+
+  <h2>The fix</h2>
+  <p>
+    <b>Pack the files.</b> The build now packs that code in with the game’s own,
+    so a fresh server has 95% fewer files to read. It also uses a lighter
+    version of the database client.
+  </p>
+  <figure>
+    {drops.map(({ what, less, left }) => (
+      <div>
+        <p>
+          <b>{less}</b> {what}
+        </p>
+        <div class="bar" aria-hidden="true">
+          <span style={`width: ${left}%`} />
+        </div>
+      </div>
+    ))}
+    <figcaption>
+      The solid part is what’s left. Measured on my Mac, and the time is the
+      middle of seven runs before and after.
+    </figcaption>
+  </figure>
+  <p>
+    That took two lines of settings, one changed import, and an update to the
+    script that checks licenses. I love a small change that does a lot. There’s
+    one catch: a package that reads files sitting next to its own code could
+    break once it’s packed. None does today.
+  </p>
+  <p>
+    <b>Ask once.</b> The board now gets your scores in a single request, sent at
+    the same time as the one for the puzzle. On my Mac, with a phone’s delay
+    added, a signed-in board loads in 72% less time, down from 885 milliseconds
+    to 244. If you’ve never played, there are no scores to look up, so it
+    doesn’t ask.
+  </p>
+
+  <h2>Before and after</h2>
+  <p>
+    The slowest requests now take about 60% less time. These numbers cover every
+    route that reads the sign-in session, in production. I wish both had been
+    measured the same way, but they weren’t, so here’s what each one counts.
+  </p>
+  <dl>
+    <div>
+      <dt>Before</dt>
+      <dd>
+        <b>5.44 to 5.71 seconds</b>
+        The 99th percentile, route by route, over the week to December 5. That’s
+        hundreds of requests.
+      </dd>
+    </div>
+    <div>
+      <dt>After</dt>
+      <dd>
+        <b>2.04 seconds</b>
+        The slowest single request in about three days, December 5 to 8. That’s
+        about a thousand requests.
+      </dd>
+    </div>
+  </dl>
+  <p>
+    Now the fine print, because I’d want to know. Most of the requests on both
+    sides are automatic health checks, and the 2.04 was one of them. The slowest
+    on a route players use was 1.80. Three more releases went out in those days,
+    so the after isn’t this fix alone. One request outside this group took 3.32
+    seconds. It was automated, and the server turned it away.
+  </p>
+
+  <h2>What else came out of it</h2>
+  <p>
+    One late score turned out to be a good thread to pull. Following it made
+    other parts of the game faster too.
+  </p>
+  <ul>
+    <li>
+      <b>A first visit is quicker.</b> With the server sorted, I had the agents
+      time what a new player waits for. Five fixes later, the board needs 73%
+      fewer downloads before it can show. On a slow phone connection, that cut
+      the wait by 47%, from 4.3 seconds to 2.3.
+    </li>
+    <li>
+      <b>A missing credit turned up.</b> The updated license check found an open
+      source package I was using and hadn’t listed. It’s listed now.
+    </li>
+  </ul>
+  <p>
+    The first visit times are the middle of seven runs each, on test copies of
+    the site, in a browser set up to act like a phone.
+  </p>
+
+  <h2>What’s left</h2>
+  <p>
+    A fresh start still takes 1.4 to 2 seconds. Most of that is probably Netlify
+    starting the server, but that’s an estimate, because the logs don’t time
+    that part. The packed files and the lighter database client went out
+    together, so I can’t tell you which one deserves more of the credit.
+  </p>
+  <p>
+    I stopped here because it landed in the 1 to 2 seconds I expected, and those
+    first-visit downloads were next in line. Every single new player waits for
+    those.
+  </p>
+  <p>
+    You can’t check this one from the outside. A response doesn’t say whether it
+    met a fresh server, and the logs are private. You’ll have to take my word
+    for it, or <a href={links.unfurl}>play a round</a> and see how it feels.
+  </p>
+</Page>
+
+<style>
+  .about {
+    font-size: var(--text-2);
+    line-height: 1.4;
+  }
+  figure {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.75rem;
+  }
+  figure p {
+    margin: 0;
+    line-height: 1.3;
+  }
+  figure b {
+    font-family: var(--font-display);
+    font-size: var(--text-3);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+  }
+  .bar {
+    height: 0.75rem;
+    margin-top: 0.5rem;
+    background: color-mix(in srgb, var(--accent-dev) 22%, transparent);
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--accent-dev);
+  }
+  figcaption {
+    color: var(--mute);
+    font-size: var(--text-0);
+    line-height: 1.4;
+  }
+  ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-left: 1.25rem;
+    line-height: 1.6;
+  }
+  dl {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    margin-top: 1.25rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--rule);
+  }
+  dt {
+    color: var(--mute);
+  }
+  dd {
+    margin: 0;
+    line-height: 1.5;
+  }
+  dd b {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-3);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    line-height: 1.2;
+  }
+  @media (min-width: 40rem) {
+    dl {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

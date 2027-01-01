@@ -1,0 +1,198 @@
+/* /resume on paper: a plain two-page résumé. Only resume.astro loads this. The rules
+   start with `#content` to win over the components' own scoped ones. */
+.paper-head {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.3in 0.45in;
+  }
+  html:root {
+    --paper: #fff;
+    --ink: #000;
+    --mute: #333;
+    --rule: #bbb;
+    --pad: 0px;
+    --side: 0px;
+    --bar-h: 0px;
+    --text-0: 8.5pt;
+    --text-1: 8.7pt;
+    /* A whole number of pixels, so every browser and system fits the same lines. */
+    --line: 14px;
+  }
+  html body {
+    font-size: 8.7pt;
+    line-height: var(--line);
+    /* Linux rounds each letter's width up at this size, and that adds a page. */
+    text-rendering: geometricPrecision;
+  }
+  html body > *:not(main),
+  html #content > :not(.resume),
+  html #content .screen-head,
+  html #content .threads,
+  html #content .timeline :is(.rail, .face),
+  html #content .timeline .skills .pixels,
+  html #content .timeline .did svg {
+    display: none !important;
+  }
+
+  html #content .paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-bottom: 5pt;
+  }
+  .paper-head b {
+    font: 400 19pt/1.1 var(--font-display);
+  }
+  .paper-head p:last-child {
+    flex-basis: 100%;
+  }
+
+  html #content .resume {
+    display: block;
+    padding: 0;
+  }
+  html #content .timeline {
+    margin: 0;
+  }
+  html #content .timeline .stop :is(h3, p, ul, li, a, b, span) {
+    line-height: var(--line);
+  }
+  html #content .timeline .stop {
+    display: block;
+    padding-block: 3.5pt 4pt;
+    break-inside: avoid;
+  }
+  html #content .timeline .stop header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6pt;
+    break-after: avoid;
+  }
+  html #content .timeline h2 {
+    color: inherit;
+    font-size: 12pt;
+  }
+  html #content .timeline .stop header p {
+    margin: 0;
+    line-height: var(--line);
+  }
+  html #content .timeline .stop header .when {
+    order: 1;
+    margin-left: auto;
+  }
+  html #content .timeline .stop header :is(.note, .scope) {
+    order: 2;
+    flex-basis: 100%;
+  }
+  html #content .timeline .scope .sr-only {
+    position: static;
+    clip-path: none;
+  }
+
+  html #content .timeline .did {
+    margin-top: 2pt;
+  }
+  /* The titles as one line after their heading, first to last. */
+  html #content .timeline .did :is(h3:has(+ .titles), .titles) {
+    display: inline;
+  }
+  html #content .timeline .did h3:has(+ .titles)::after {
+    content: ": ";
+  }
+  html #content .timeline .did .titles li {
+    display: inline-flex;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-weight: 400;
+  }
+  html #content .timeline .did .titles li:not(:last-child)::after {
+    content: ",\00a0then\00a0";
+  }
+  html #content .timeline .did .titles .from::before {
+    content: "\00a0(";
+  }
+  html #content .timeline .did .titles .from::after {
+    content: ")";
+  }
+  html #content .timeline .did h3 {
+    margin: 1.5pt 0 0;
+  }
+  html #content .timeline .did ul {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding-left: 11pt;
+    list-style: disc;
+  }
+  /* Not positioned, so the file reads in the order the page does. */
+  html #content .timeline .did li {
+    position: static;
+    padding: 0;
+    line-height: var(--line);
+    break-inside: avoid;
+  }
+  html #content .timeline .did a::after {
+    content: " (playunfurl.com)";
+  }
+  html #content .timeline .did a[href="/unfurl/cold-start"]::after {
+    content: " (johnthedev.com/unfurl/cold-start)";
+  }
+  html #content .timeline .ai {
+    max-width: none;
+    margin-top: 2pt;
+    padding: 0;
+    box-shadow: none;
+    line-height: var(--line);
+  }
+  html #content .timeline .ai b {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  /* The skills as one line of words, under a name any reader knows. */
+  html #content .timeline .skills {
+    margin-top: 2pt;
+  }
+  html #content .timeline .skills :is(.unlocked, .tools, h3, ul, li) {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    animation: none;
+  }
+  html #content .timeline .skills li {
+    font-weight: 400;
+  }
+  html #content .timeline .skills .unlocked h3 {
+    font-size: 0;
+    line-height: 0;
+  }
+  html #content .timeline .skills .unlocked h3::after {
+    content: "Skills: ";
+    font-size: var(--text-0);
+    line-height: var(--line);
+    font-weight: 700;
+  }
+  html #content .timeline .skills .tools h3::after {
+    content: ": ";
+  }
+  html #content .timeline .unlocked li:not(:last-child)::after {
+    content: ", ";
+  }
+  html #content .timeline .skills li:last-child::after {
+    content: ". ";
+  }
+}

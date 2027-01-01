@@ -1,0 +1,39 @@
+---
+import beanie from "../../../assets/drawings/lead/ducks/beanie.webp";
+import cap from "../../../assets/drawings/lead/ducks/cap.webp";
+import headphones from "../../../assets/drawings/lead/ducks/headphones.webp";
+import john from "../../../assets/drawings/lead/ducks/john.webp";
+import pencil from "../../../assets/drawings/lead/ducks/pencil.webp";
+import Duck from "../../ui/Duck.astro";
+
+/* The team as five rubber ducks, John's in the middle, signing off on an experiment. Each
+   squeaks its own note, low to high, five that sound right in any order. */
+const ducks = [
+  { src: headphones, wears: "headphones", note: -4 },
+  { src: cap, wears: "a cap", note: -2 },
+  { src: john, wears: "John's glasses", note: 0 },
+  { src: beanie, wears: "a beanie", note: 3 },
+  { src: pencil, wears: "a pencil", note: 5 },
+];
+---
+
+<div class="ducks" role="group" aria-label="Five rubber ducks">
+  {ducks.map(({ src, wears, note }) => (
+    <Duck
+      src={src}
+      label={`Squeeze the duck with ${wears}`}
+      note={note}
+      sizes="64px"
+      widths={[64, 128, 192]}
+    />
+  ))}
+</div>
+
+<style>
+  .ducks {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.125rem, 1vw, 0.5rem);
+    align-items: end;
+  }
+</style>

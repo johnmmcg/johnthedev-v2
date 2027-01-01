@@ -1,0 +1,140 @@
+---
+import Threads from "../components/resume/Threads.astro";
+import Timeline from "../components/resume/Timeline.astro";
+import ShareButton from "../components/share/ShareButton.astro";
+import Button from "../components/ui/Button.astro";
+import Hi from "../components/sections/hi/index.astro";
+import Page from "../layouts/Page.astro";
+import { email, links } from "../data/site";
+import "../styles/resume-print.css";
+
+/* On paper it opens with a name and how to reach him instead. */
+const bare = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+const contact: [string, string?][] = [
+  ["Denver, CO (remote)"],
+  [email, `mailto:${email}`],
+  [bare(String(Astro.site)), String(Astro.site)],
+  [bare(links.linkedin), links.linkedin],
+  [bare(links.github), links.github],
+];
+---
+
+<Page
+  title="Résumé | John McGuinness"
+  description="Work history and education for John McGuinness, Technical Lead and full-stack engineer in Denver, Colorado."
+  back={{ href: "/", label: "John McGuinness" }}
+  picture="resume"
+  bare
+>
+  <div class="resume" data-back-to="the résumé">
+    <div class="paper-head">
+      <p>
+        <b>John McGuinness</b>
+      </p>
+      <p>
+        {contact.map(([words, href], i) => (
+          <Fragment>
+            {i > 0 && " | "}
+            {href ? <a href={href}>{words}</a> : words}
+          </Fragment>
+        ))}
+      </p>
+    </div>
+    <div class="screen-head">
+      <div class="top">
+        <h1>
+          The <b>résumé</b>
+        </h1>
+        <Button
+          look="quiet"
+          small
+          href="/John_McGuinness_Resume.pdf"
+          target="_blank"
+          rel="noopener"
+          data-pdf
+        >
+          Download PDF
+        </Button>
+        <ShareButton card="resume" look="icon" />
+      </div>
+      <p class="claim">Nine stops, newest first.</p>
+      <p class="proof short">
+        The short version: I've been building on the web since 2017. Now I lead
+        a staff engineer, two senior engineers, and a designer, and I'm still
+        building. Mostly Rails, React, and TypeScript, from Denver.
+      </p>
+      <p class="proof">
+        Scroll back through each job. Each portrait started from a photo of me
+        at the time.
+      </p>
+    </div>
+    <Timeline />
+    <Threads />
+  </div>
+  <Hi resume={false} />
+</Page>
+
+<script>
+  import { startSettle } from "../lib/settle";
+
+  startSettle();
+</script>
+
+<style>
+  .resume {
+    display: grid;
+    grid-template-columns:
+      [full-start] var(--side) [main-start] minmax(0, 1fr)
+      [main-end] var(--side) [full-end];
+    padding-block: var(--section-y);
+  }
+  .resume > :global(*) {
+    grid-column: main;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-bottom: 0.75rem;
+  }
+  .top :global([data-pdf]) {
+    margin-left: auto;
+    padding-inline: 0.875rem;
+  }
+  h1 {
+    font-size: var(--text-2);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  b {
+    font-weight: 750;
+  }
+  /* A phone with large text (tokens.css). */
+  @media (max-width: 19.99rem) {
+    .top {
+      flex-wrap: wrap;
+    }
+    h1 {
+      flex: 1;
+    }
+    .top :global([data-pdf]) {
+      order: 1;
+      margin-left: 0;
+    }
+  }
+  @media screen and (min-width: 60rem) {
+    /* The same larger reading size the homepage sections have. */
+    .resume {
+      --text-0: 1rem;
+      --text-1: 1.1875rem;
+      font-size: var(--text-1);
+    }
+    h1 {
+      font-size: var(--text-3);
+    }
+    /* Beside the name, not across the page from it. */
+    .top :global([data-pdf]) {
+      margin-left: 1.25rem;
+    }
+  }
+</style>

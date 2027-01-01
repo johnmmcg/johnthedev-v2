@@ -1,0 +1,82 @@
+---
+import type { ImageMetadata } from "astro";
+import joy from "../../assets/drawings/ai/joy.webp";
+import smell from "../../assets/drawings/coffee/smell.webp";
+import now from "../../assets/drawings/resume/now.webp";
+import designer from "../../assets/drawings/share/designer.webp";
+import product from "../../assets/drawings/share/product.webp";
+import dev from "../../assets/drawings/title/dev.webp";
+import lead from "../../assets/drawings/title/lead-john.webp";
+import puzzle from "../../assets/drawings/title/puzzle.webp";
+import { shareCard, type ShareId } from "../../data/share";
+import Drawing from "../ui/Drawing.astro";
+import { QUATREFOIL } from "./art";
+import { lidFoil, phoneFoil } from "./foil";
+import Foil from "./Foil.astro";
+import { board, nameMark, WORDMARK } from "./unfurl";
+
+/* John on a share card or a link picture: the drawing its part of the site uses, with
+   the two things the site draws on top of one. The product mind and the UX designer have
+   drawings of their own here, the same poses with a friendlier face. The dev's laptop gets the mark on
+   its lid, and the phone in the puzzle drawing gets unfurl on its screen. */
+interface Props {
+  id: ShareId;
+  /** How wide it is drawn, as on an <img>. */
+  sizes: string;
+  /** With foil on what he is holding, for a card that leans. */
+  foil?: boolean;
+}
+const { id, sizes, foil } = Astro.props;
+const drawings: Record<ShareId, ImageMetadata> = {
+  dev,
+  lead,
+  product,
+  designer,
+  puzzle,
+  coffee: smell,
+  resume: now,
+  ai: joy,
+};
+const src = drawings[id];
+
+/* The phone's screen, in the units of the drawing (title/scenes/Puzzle.astro has the
+   same box in percent): the wordmark, then the board. */
+const screen = {
+  x: 0.09438 * 1720,
+  y: 0.05565 * 1400,
+  w: 0.28882 * 1720,
+  h: 0.75478 * 1400,
+};
+const size = 0.84 * screen.w;
+const wide = 0.7 * screen.w;
+const word = { w: wide, h: (wide * WORDMARK.h) / WORDMARK.w };
+const top = screen.y + (screen.h - (word.h + 56 + size)) / 2;
+const name = [screen.x + (screen.w - word.w) / 2, top, word.w] as const;
+---
+
+<span
+  class="sc-art"
+  style={`aspect-ratio: ${src.width} / ${src.height}`}
+  data-share-art
+>
+  <Drawing src={src} alt={shareCard(id).alt} sizes={sizes} priority />
+  {id === "dev" && (
+    <svg class="sc-lid" viewBox="2 2 44 44" aria-hidden="true">
+      <path d={QUATREFOIL} />
+    </svg>
+  )}
+  {id === "puzzle" && (
+    <svg class="sc-over" viewBox="0 0 1720 1400" aria-hidden="true">
+      <Fragment
+        set:html={
+          nameMark(...name) +
+          board(screen.x + (screen.w - size) / 2, top + word.h + 56, size)
+        }
+      />
+    </svg>
+  )}
+  {foil && id === "dev" && (
+    <Foil {...lidFoil(src.width, src.height, 0.082 * src.width)} />
+  )}
+  {foil && id === "puzzle" && <Foil {...phoneFoil(1720, 1400, ...name)} />}
+</span>

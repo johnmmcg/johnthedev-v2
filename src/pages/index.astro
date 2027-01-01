@@ -1,8 +1,211 @@
 ---
-import Layout from '../components/Layout.astro';
-import Landing from '../components/Landing.astro';
+import desk from "../assets/drawings/dev/desk.webp";
+import Borrowed from "../components/sections/ai/Borrowed.astro";
+import Conducting from "../components/sections/ai/Conducting.astro";
+import Conductor from "../components/sections/ai/Conductor.astro";
+import Skills from "../components/sections/ai/Skills.astro";
+import Standard from "../components/sections/ai/Standard.astro";
+import Uses from "../components/sections/ai/Uses.astro";
+import Also from "../components/sections/also/index.astro";
+import FlowDemo from "../components/sections/dev/FlowDemo.astro";
+import Models from "../components/sections/hood/Models.astro";
+import Experiment from "../components/sections/lead/Experiment.astro";
+import Growth from "../components/sections/lead/Growth.astro";
+import TeamBike from "../components/sections/lead/TeamBike.astro";
+import LeadWeek from "../components/sections/lead/Week.astro";
+import Principles from "../components/sections/principles/index.astro";
+import Quotes from "../components/sections/quotes/index.astro";
+import Lineup from "../components/sections/resume/Lineup.astro";
+import Band from "../components/ui/Band.astro";
+import Drawing from "../components/ui/Drawing.astro";
+import Steam from "../components/ui/Steam.astro";
+import { skillPage } from "../data/ai";
+import Home from "../layouts/Home.astro";
+
+/* The homepage. Each title is a claim and a picture, and the rest opens in place. */
 ---
 
-<Layout title="John the Dev">
-  <Landing />
-</Layout>
+<Home>
+  <Lineup />
+  <Band
+    id="lead"
+    share="lead"
+    claim="I set direction, coach, and build."
+    proof="I've been leading projects since 2018. Now I lead a team made up of a staff engineer, two senior engineers, and a designer."
+    more="See my week, team, and experiments"
+    flush
+  >
+    <TeamBike slot="side" />
+    <LeadWeek />
+    <Growth />
+    <Experiment />
+  </Band>
+  <Band
+    id="dev"
+    share="dev"
+    claim="From the database to the button."
+    proof="I work on all of it: databases, data models and their relationships, APIs, user interfaces, and the alerts that tell me when something's off. Here's how I go about it."
+    more="See what I build, with demos"
+    flush
+  >
+    <div class="picture" slot="side" data-desk>
+      <Drawing
+        src={desk}
+        alt="A drawing of John from straight behind, sitting square to his monitor, where he is chatting with a coding agent. A laptop on his left shows the code. A mug of coffee sits on his right."
+        sizes="(min-width: 60rem) 620px, 100vw"
+        widths={[400, 620, 780, 1170, 1400]}
+      />
+      <Steam
+        viewBox="0 0 1570 965"
+        from={[
+          [1408, 566],
+          [1434, 560],
+          [1460, 566],
+        ]}
+        size={1.35}
+      />
+    </div>
+    <div class="flow">
+      <div class="work">
+        <dl>
+          <div>
+            <dt>Greenlight Guarantee</dt>
+            <dd>
+              I worked with legal &amp; compliance to launch it. I designed the
+              enrollment side, and built the part that matches each renter to
+              underwriting rules the risk team sets. It's live now, and renters
+              don't need a co-signer to move in.
+            </dd>
+          </div>
+          <div>
+            <dt>Enrollment</dt>
+            <dd>
+              At Greenlight Rent, I folded two ways of sending renters their
+              enrollment link into one. Property managers see nearly the same
+              screens either way, so it's simpler to manage, and to teach.
+            </dd>
+          </div>
+          <div>
+            <dt>Tests</dt>
+            <dd>
+              I cleared out tests that couldn't fail, and upgraded the linter.
+              The more you rely on AI, the more that matters, because an empty
+              test passes just like a real one. Now one that checks nothing gets
+              caught.
+            </dd>
+          </div>
+        </dl>
+        <p>
+          Results from work stay private, so the numbers here come from my own
+          projects.
+        </p>
+      </div>
+      <FlowDemo />
+    </div>
+    <div
+      class="hood"
+      id="hood"
+      data-section="hood"
+      data-menu="dev"
+      data-back-to="John the dev"
+    >
+      <h3>Under the hood</h3>
+      <Models />
+    </div>
+  </Band>
+  <Band
+    id="ai"
+    share="ai"
+    heading="How I work with AI"
+    claim="I plan the work, then conduct the agents."
+    proof="I write custom skills and create collaborative agent workflows. I also authored my department's Human in the Loop standard, to get everyone aligned on where people should stay involved in the SDLC and where AI agents should take over."
+    more="Conduct a real run yourself"
+    flush
+  >
+    <Uses slot="words" />
+    <Conducting slot="side" />
+    <div>
+      <h3 class="sr-only">Conducting the agents</h3>
+      <p class="scope">
+        I scope it first. Then <a href={skillPage("conductor")}>conductor</a>, a
+        skill I wrote for Claude Code, hands each piece to its own agent and
+        brings back only what needs my call. On my own projects, nothing merges
+        or deploys without my yes. See
+        <a href="/#turned-down">three things I turned down</a>.
+      </p>
+      <Conductor />
+      <Standard heading="How the Human in the Loop standard came together" />
+    </div>
+    <Skills />
+    <Borrowed />
+  </Band>
+  <Quotes />
+  <Principles />
+  <Also />
+</Home>
+
+<script>
+  import { whileInView } from "../lib/in-view";
+
+  // Steam.
+  whileInView(document.querySelector<HTMLElement>("[data-desk]")!);
+</script>
+
+<style>
+  .picture {
+    position: relative;
+  }
+  .picture :global(img) {
+    width: 100%;
+  }
+  /* The quotes fill their own band, so the gap before them is all this one's. */
+  :global(#ai.band.band) {
+    padding-bottom: var(--section-y);
+  }
+  :global(#ai .panel.panel) {
+    background: var(--field-puzzle);
+  }
+  .flow {
+    --pad: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    justify-items: center;
+  }
+  .work,
+  dl {
+    display: grid;
+    gap: 0.75rem;
+    justify-self: start;
+    line-height: 1.45;
+  }
+  dt {
+    font-weight: 700;
+  }
+  .hood {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--c-rule);
+    scroll-margin-top: var(--bar-h);
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .scope {
+    max-width: 42rem;
+    line-height: 1.45;
+  }
+  @media (min-width: 60rem) {
+    /* The columns of the models under it. */
+    .flow {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      column-gap: 3rem;
+      align-items: start;
+    }
+  }
+</style>

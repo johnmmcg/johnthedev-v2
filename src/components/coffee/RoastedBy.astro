@@ -1,0 +1,26 @@
+---
+import type { Coffee } from "../../data/coffee";
+
+interface Props {
+  coffee: Coffee;
+}
+const { roaster, name } = Astro.props.coffee;
+---
+
+<p>
+  Roasted by{" "}
+  {roaster.url ? <a href={roaster.url}>{roaster.name}</a> : roaster.name} in{" "}
+  {roaster.location}.{" "}
+  {name && (
+    <span>
+      On the bag: <strong>{name}</strong>.
+    </span>
+  )}
+</p>
+
+<style>
+  /* It starts a new line sooner than it breaks across two. */
+  span {
+    display: inline-block;
+  }
+</style>

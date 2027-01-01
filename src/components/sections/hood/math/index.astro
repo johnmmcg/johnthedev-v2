@@ -1,0 +1,394 @@
+---
+import { cardIds, cards } from "../../../../data/mathematics";
+import { links } from "../../../../data/site";
+import Button from "../../../ui/Button.astro";
+import Pager from "../../../ui/Pager.astro";
+import TextLink from "../../../ui/TextLink.astro";
+import Card from "./Card.astro";
+import Controls from "./Controls.astro";
+import { masks } from "./shapes";
+
+/* unfurl's mathematics cards, the same ones as on its own site: a deck to page through,
+   cards that turn over, and boards to play on. The script loads when the deck is
+   close to being seen.
+
+   Where the controls can't stand beside the card, as on a phone, the page has a cover with
+   three of the cards fanned out, and "Play with the cards" opens the deck over the whole
+   screen: the card, what is happening, and the buttons, all in view at once. The deck is
+   the same one, moved into a <dialog> and back (cover.ts). Without script the fronts are a
+   plain list. */
+const title = "The math, on seven cards";
+---
+
+<math-deck style={masks}>
+  <div class="cover on-raise">
+    <div class="fan" data-fan>
+      <ul role="list" inert data-fanned></ul>
+    </div>
+    <h5>{title}</h5>
+    <p>How unfurl works, then six facts about its boards.</p>
+    <Button data-open>Play with the cards</Button>
+    <p class="links">
+      <TextLink href={`${links.unfurl}/mathematics/`} arrow="right">
+        More math on unfurl
+      </TextLink>
+      <TextLink href={`${links.github}/unfurl-math`} arrow="right">
+        Check the proofs yourself
+      </TextLink>
+    </p>
+  </div>
+  <div class="panel on-raise" tabindex="-1" data-deck>
+    <div class="stage" data-stage>
+      <ul class="cards" role="list" data-cards>
+        {cardIds.map((id, i) => (
+          <Card id={id} current={i === 0} />
+        ))}
+      </ul>
+      <div class="nav">
+        <Pager
+          pages={cardIds.map(
+            (id, i) => `Card ${i + 1} of ${cardIds.length}, ${cards[id].name}`,
+          )}
+          one="card"
+        />
+        <button type="button" class="close" aria-label="Close" data-close>
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M3 3l12 12M15 3L3 15"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="beside">
+      <div class="track">
+        <div class="toys">
+          {cardIds.map((id, i) => (
+            <Controls id={id} current={i === 0} />
+          ))}
+        </div>
+      </div>
+      <p class="links">
+        <TextLink href={`${links.unfurl}/mathematics/`} arrow="right">
+          More math on unfurl
+        </TextLink>
+        <TextLink href={`${links.github}/unfurl-math`} arrow="right">
+          Check the proofs yourself
+        </TextLink>
+      </p>
+    </div>
+    <p class="sr-only" role="status" data-status></p>
+  </div>
+  <dialog class="sheet" aria-label={title} data-sheet></dialog>
+</math-deck>
+
+<script>
+  import { startCover } from "./cover";
+
+  class MathDeck extends HTMLElement {
+    connectedCallback() {
+      const deck = this.querySelector<HTMLElement>("[data-deck]")!;
+      startCover(this, deck);
+      const near = new IntersectionObserver(
+        async (entries) => {
+          if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+          near.disconnect();
+          const { startDeck } = await import("./deck");
+          startDeck(deck);
+        },
+        { rootMargin: "800px" },
+      );
+      near.observe(this);
+    }
+  }
+  customElements.define("math-deck", MathDeck);
+</script>
+
+<style>
+  math-deck {
+    display: block;
+    container: deck / inline-size;
+    min-width: 0;
+  }
+  /* A card on its way under the others runs off the side of the panel. */
+  .panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    overflow-x: clip;
+  }
+  .panel:focus {
+    outline: none;
+  }
+  .stage {
+    display: grid;
+    justify-self: center;
+    gap: 0.25rem;
+    width: min(100%, 22rem);
+    touch-action: pan-y pinch-zoom;
+  }
+  .cards {
+    display: grid;
+    min-width: 0;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+  }
+  .nav :global([data-pager]) {
+    flex: 1;
+    min-width: 0;
+  }
+  .beside {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0 0.375rem 0.375rem;
+  }
+  .toys {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    margin-inline: 0.375rem;
+  }
+  :global(html:not([data-js])) :is(.nav, .toys, .cover) {
+    display: none;
+  }
+  :global(html:not([data-js])) .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :global(html:not([data-js])) .stage {
+    justify-self: stretch;
+    width: auto;
+  }
+
+  /* ---------- the cover ---------- */
+  .cover {
+    padding: 1.25rem 1.125rem 0.75rem;
+    border-radius: 1.375rem;
+    background: var(--raise);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .cover h5 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+  .cover > p {
+    margin-top: 0.375rem;
+    line-height: 1.4;
+  }
+  .cover > :global(.button) {
+    margin-top: 1rem;
+  }
+  .cover > .links {
+    margin: 0.75rem 0 0;
+  }
+  /* Whole cards, drawn small. It's a scale and not a zoom, because Safari on an iPhone
+     zooms only some of the sizes in a card. */
+  .fan {
+    --small: 0.4;
+    --tall: 34rem;
+    display: grid;
+    justify-content: center;
+    height: calc(var(--tall) * var(--small) + 1.25rem);
+    padding-top: 0.25rem;
+    cursor: pointer;
+  }
+  .fan ul {
+    display: grid;
+    grid-template: var(--tall) / 20rem;
+    justify-self: center;
+    width: 20rem;
+    height: var(--tall);
+    scale: var(--small);
+    transform-origin: top;
+  }
+  .fan ul > :global(li) {
+    --way: 0;
+    pointer-events: none;
+    rotate: calc(var(--way) * 9deg);
+    translate: calc(var(--way) * 12.5rem)
+      calc(var(--way) * var(--way) * 1.75rem);
+  }
+  .fan ul > :global(li:nth-child(1)) {
+    --way: -1;
+  }
+  .fan ul > :global(li:nth-child(2)) {
+    --way: 1;
+  }
+  @container deck (max-width: 21rem) {
+    .fan {
+      --small: 0.32;
+    }
+  }
+  @container deck (min-width: 38rem) {
+    .cover {
+      display: none;
+    }
+  }
+  @container deck (max-width: 37.99rem) {
+    :global(html[data-js]) .panel {
+      display: none;
+    }
+  }
+
+  /* ---------- the deck over the whole screen ---------- */
+  .nav .close {
+    display: none;
+  }
+  .sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: none;
+    color: inherit;
+  }
+  .sheet::backdrop {
+    background: rgb(28 24 20 / 0.5);
+    opacity: var(--veil, 1);
+  }
+  @media (hover: hover), (pointer: fine) {
+    :global(html:has([data-sheet][open])) {
+      overflow: hidden;
+    }
+  }
+  :global(html[data-js]) .sheet > .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: 100%;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border-radius: 0;
+    box-shadow: none;
+    /* A finger moving down drags it away. */
+    touch-action: pinch-zoom;
+  }
+  .sheet .stage {
+    display: contents;
+  }
+  .sheet .nav {
+    --turn: 2.75rem;
+    --turn-gap: 0.5rem;
+    order: -1;
+    padding: 0.375rem 0.375rem 0 1rem;
+  }
+  .sheet .nav .close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: 0.5rem;
+    border-radius: 0.75rem;
+  }
+  .close:focus-visible {
+    outline-offset: -3px;
+  }
+  .close svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  /* The card is in the middle of what is left. On the shortest phones it is taller than
+     that, and scrolls. */
+  .sheet .cards {
+    flex: 1 1 0;
+    grid-template-columns: min(100%, 24rem);
+    place-content: safe center center;
+    min-height: 0;
+    padding: 0.25rem 1rem 0.125rem;
+    scrollbar-width: none;
+    /* It can scroll, so it has to say so itself that a finger drags the sheet. */
+    touch-action: pinch-zoom;
+  }
+  .sheet .cards > :global(li) {
+    scale: var(--fit, 1);
+    transform-origin: top;
+    /* The room it no longer needs. */
+    margin-bottom: calc((var(--fit, 1) - 1) * var(--tall, 0px));
+  }
+  /* Only then does it clip, so a card is never cut off as it turns. */
+  .sheet .cards[data-scrolls] {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
+  }
+  @media (max-width: 22.99rem) {
+    .sheet .nav {
+      --turn-gap: 0.25rem;
+      padding-inline: 0.75rem 0.25rem;
+    }
+    .sheet .nav .close {
+      margin-left: 0.25rem;
+    }
+  }
+  .sheet .beside {
+    padding: 0;
+  }
+  .sheet .links {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet[open] {
+      animation: rise 340ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    .sheet[open]::backdrop {
+      animation: veil 340ms ease-out;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes veil {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* The card gives up some width first, so the buttons beside it always fit. */
+  @container deck (min-width: 38rem) {
+    .panel {
+      grid-template-columns: minmax(18rem, 22rem) minmax(17.25rem, 1fr);
+      gap: 1.25rem;
+      padding: 0.75rem;
+    }
+    /* The links line up with the arrows under the card. */
+    .beside {
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0.25rem;
+      padding-block: 0;
+    }
+    /* On a screen shorter than the card, they stay beside the part you can see. The track
+       ends above the links, so they never slide over them. */
+    .track {
+      display: grid;
+    }
+    .toys {
+      position: sticky;
+      top: calc(var(--bar-h) + var(--strip-h, 0px) + 1rem);
+      bottom: 1rem;
+      align-self: center;
+    }
+  }
+</style>
