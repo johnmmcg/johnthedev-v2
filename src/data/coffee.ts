@@ -14,15 +14,18 @@ export type Coffee = {
   region: string;
   /** No url while a roaster's site is closed to visitors. */
   roaster: { location: string; name: string; url?: string };
-  /** Left out when the bag doesn't say. */
-  variety?: string;
+  variety: string;
   elevation?: string;
   /** Where it grew, to its town or its region. */
   lat: number;
   lon: number;
 };
 
-const all = coffees as Coffee[];
+/* When a bag doesn't name a variety, this is what the site calls it. */
+const all: Coffee[] = coffees.map((coffee) => ({
+  variety: "Field Blend",
+  ...coffee,
+}));
 export default all;
 
 /** "Finca Soledad, Intag" */

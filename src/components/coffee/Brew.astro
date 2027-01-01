@@ -19,16 +19,12 @@ const parts = [
     name: process,
     words: processes[process],
   },
-  ...(variety
-    ? [
-        {
-          key: `${on}v${id}`,
-          label: "Variety",
-          name: variety,
-          words: varieties[variety],
-        },
-      ]
-    : []),
+  {
+    key: `${on}v${id}`,
+    label: "Variety",
+    name: variety,
+    words: varieties[variety],
+  },
 ];
 ---
 

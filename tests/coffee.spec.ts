@@ -127,25 +127,27 @@ test("a process and a variety say what they mean, one at a time", async ({
   ).toHaveCount(0);
 });
 
-test("a coffee with no variety on its bag leaves it out, on the globe and in the index", async ({
+test("a coffee with no variety on its bag is a field blend, on the globe and in the index", async ({
   page,
 }) => {
-  const { id, producer } = coffees.find(({ variety }) => !variety)!;
+  const { id, producer } = coffees.find((coffee) => !("variety" in coffee))!;
+  const says = "A mix of varieties that grew on the same farms";
   await page.goto(`/coffee#c${id}`);
   await expect(on(page)).toHaveText(producer);
-  const shown = page.locator("[data-name][data-on]");
-  await expect(
-    shown.locator("[data-means]").first().getByRole("button"),
-  ).toHaveText(["Process: Washed"]);
-  await expect(shown).not.toContainText(/Variety|undefined/);
+  const brew = page
+    .locator("[data-name][data-on] [data-means]")
+    .first()
+    .getByRole("button");
+  await expect(brew).toHaveText(["Process: Washed", "Variety: Field Blend"]);
+  await brew.last().click();
+  await expect(page.getByText(says).locator("visible=true")).toHaveCount(1);
+  await page.keyboard.press("Escape");
 
   await button(page, "Index").click();
-  await search(page).fill("rwandan");
+  await search(page).fill("field blend");
   await expect(rows(page).locator("h3")).toHaveText([producer]);
-  await expect(row(page, id).locator(".brew").getByRole("button")).toHaveText([
-    "Process: Washed",
-  ]);
-  await expect(row(page, id)).not.toContainText(/Variety|undefined/);
+  const inRow = row(page, id).locator(".brew").getByRole("button");
+  await expect(inRow).toHaveText(["Process: Washed", "Variety: Field Blend"]);
   await search(page).fill("undefined");
   await expect(rows(page)).toHaveCount(0);
 });
@@ -291,6 +293,7 @@ test("the search takes any words, in any order, without accents", async ({
     ["violet", (c) => c.notes.includes("Violet")],
     ["yeast", (c) => c.process === "Washed with Yeast"],
     ["demerara", (c) => c.notes.includes("Demerara Sugar")],
+    ["peach jam", (c) => c.notes.includes("Peach Jam")],
     ["kumquat", (c) => c.notes.includes("Kumquat")],
     ["darjeeling", (c) => c.notes.includes("Darjeeling")],
     ["chiyu", (c) => c.name === "Chiyu"],
