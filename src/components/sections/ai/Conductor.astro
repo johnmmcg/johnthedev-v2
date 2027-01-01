@@ -698,6 +698,15 @@ const marks = {
     font-weight: 600;
     line-height: 1.3;
   }
+  /* Room for a finger around one line of words. */
+  .code a {
+    position: relative;
+  }
+  .code a::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.25rem;
+  }
   .source {
     padding-inline: 0.5rem;
     font-size: var(--text-0);
