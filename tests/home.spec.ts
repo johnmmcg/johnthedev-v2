@@ -496,9 +496,9 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
     name: "Some featured favorites",
   });
   const list = heading.locator("~ ul");
-  await expect(list.getByRole("listitem")).toHaveCount(3);
-  const lines = (index: number) =>
-    list.getByRole("listitem").nth(index).locator("p");
+  const cups = list.locator("> li");
+  await expect(cups).toHaveCount(3);
+  const lines = (index: number) => cups.nth(index).locator("p");
   await expect(list.locator("b")).toHaveText([
     "Acacia Hills",
     "Diego Bermúdez",
@@ -524,6 +524,19 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
     ).toHaveAttribute("href", roaster.url!);
   }
 
+  /* What each tastes like, by name and by drawing, and no other drawings come along. */
+  for (const [i, { notes }] of favorites.entries()) {
+    const tastes = cups.nth(i).getByRole("list", { name: "Tasting notes" });
+    await expect(tastes.getByRole("listitem")).toHaveText(notes);
+  }
+  const drawn = await list
+    .locator("use")
+    .evaluateAll((all) => all.map((use) => use.getAttribute("href")!.slice(1)));
+  const here = await page
+    .locator("symbol[id^=note-]")
+    .evaluateAll((all) => all.map(({ id }) => id));
+  expect(here.toSorted()).toEqual([...new Set(drawn)].toSorted());
+
   /* On a large phone every line stays one line. A narrower one may fold Diego's in two,
      as some systems draw it a few pixels wider. */
   await page.setViewportSize({ width: 430, height: 844 });
@@ -545,6 +558,41 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
     .boundingBox())!;
   const bar = (await page.getByRole("banner").boundingBox())!;
   expect(end.y + end.height - top.y).toBeLessThan(844 - bar.height);
+
+  /* The labels are big enough to read and none is cut off, and six sit in even rows. */
+  for (const [width, across] of [
+    [320, 3],
+    [390, 3],
+    [768, 3],
+    [1280, 6],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const labels = await cups
+      .first()
+      .getByRole("listitem")
+      .evaluateAll((all) =>
+        all.map((tile) => ({
+          top: Math.round(tile.getBoundingClientRect().top),
+          size: parseFloat(getComputedStyle(tile).fontSize),
+        })),
+      );
+    const first = labels.filter(({ top }) => top === labels[0]!.top);
+    expect(first, `${width}`).toHaveLength(across);
+    for (const { size } of labels) expect(size).toBeGreaterThanOrEqual(13);
+    const cut = await cups
+      .getByRole("listitem")
+      .evaluateAll((all) =>
+        all
+          .filter((tile) => tile.scrollWidth > tile.clientWidth)
+          .map((tile) => tile.textContent!.trim()),
+      );
+    expect(cut, `${width}`).toEqual([]);
+  }
+
+  /* On a laptop the whole open card fits under the bar. */
+  const card = (await page.locator("#coffee-more").boundingBox())!;
+  const top800 = (await page.getByRole("banner").boundingBox())!.height;
+  expect(card.height).toBeLessThan(800 - top800);
 });
 
 test("the commit graph lights up under the mouse and goes dark after", async ({
