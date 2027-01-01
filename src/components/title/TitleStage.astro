@@ -106,6 +106,13 @@ import Puzzle from "./scenes/Puzzle.astro";
     font-size: var(--text-0);
     line-height: 1.35;
   }
+  /* The share button's box has room of its own around the icon, and the line of places
+     needs the width to stay on one line. */
+  @media (max-width: 37.49rem) {
+    .by {
+      column-gap: 0;
+    }
+  }
   /* The icon's own edge is on the margin, not its box's. */
   .by :global(.share-first) {
     flex: none;

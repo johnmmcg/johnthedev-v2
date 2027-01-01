@@ -33,7 +33,7 @@ const quiet = [
         </li>
       ))}
     </ul>
-    <Button href="#top" look="quiet" small>
+    <Button class="up" href="#top" look="quiet" small>
       <svg viewBox="0 0 12 12" aria-hidden="true">
         <path d="M6 11V1.500M1.500 6L6 1.500 10.500 6"></path>
       </svg>
@@ -69,9 +69,10 @@ const quiet = [
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.25rem;
-    /* Above the button under it on a phone, which would take the links' last 2px. */
-    position: relative;
-    z-index: 1;
+  }
+  /* At the right, on the links' row or under it. */
+  .end :global(.up) {
+    margin: 0.75rem 0 0.5rem auto;
   }
   ul a {
     display: inline-flex;

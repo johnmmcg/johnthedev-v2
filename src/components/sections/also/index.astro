@@ -231,8 +231,13 @@ const nodes = [..."yyyrybyybybryryb"];
     --gap: 0.75rem;
     --round: 1.75rem;
     display: grid;
-    gap: var(--gap);
+    column-gap: var(--gap);
     margin-top: 1.25rem;
+  }
+  /* The space between rows is a margin, so a closing story takes its own with it and
+     nothing jumps when it's gone. */
+  .room + .card {
+    margin-top: var(--gap);
   }
   .card {
     position: relative;
@@ -242,24 +247,25 @@ const nodes = [..."yyyrybyybybryryb"];
     background: var(--field);
     scroll-margin-top: calc(var(--bar-h) + 1rem);
   }
-  /* The open card runs into its story. */
-  .card[data-open]::after {
-    content: "";
-    position: absolute;
-    top: calc(100% - var(--round));
-    right: 0;
-    left: 0;
-    z-index: -1;
-    height: calc(var(--gap) + 2 * var(--round));
-    background: var(--field);
-  }
   also-cards {
     isolation: isolate;
   }
+  /* The drawing is cut by the card's corner only while that corner is there. Open, the
+     corner is further down, at the end of the story, so the cut moves down with it. */
   .art {
     position: relative;
     overflow: hidden;
-    border-radius: var(--round) 0 0 var(--round);
+    clip-path: inset(0 0 0 0 round var(--round) 0 0 var(--round));
+    transition: clip-path 270ms var(--ease) 330ms;
+  }
+  .card[data-open] .art {
+    clip-path: inset(
+      0 0 calc(-1 * var(--round)) 0 round var(--round) 0 0 var(--round)
+    );
+    transition: none;
+  }
+  .card:has(+ .room[data-at-once]) .art {
+    transition: none;
   }
   .picture {
     position: absolute;
@@ -353,11 +359,14 @@ const nodes = [..."yyyrybyybybryryb"];
     margin-top: 0.375rem;
   }
 
+  /* On a phone the top of it is tucked behind the card, which is painted over it. Closed,
+     it's all behind there, so the two are one rounded shape the whole way. */
   .room {
     display: grid;
     grid-template-rows: 0fr;
     overflow: clip;
-    margin-top: calc(-1 * var(--gap));
+    margin-top: calc(-1 * var(--round));
+    padding-top: var(--round);
     border-radius: 0 0 var(--round) var(--round);
     background: var(--field);
     transition: grid-template-rows var(--t3) var(--ease);
@@ -391,11 +400,9 @@ const nodes = [..."yyyrybyybybryryb"];
   }
   /* Under an open card's words, its drawing stands on a line. */
   @media (max-width: 47.99rem) {
-    .room[data-open] {
-      border-top: 1.5px solid var(--on-field);
-    }
     .inside {
       padding-top: 1.125rem;
+      border-top: 1.5px solid var(--on-field);
     }
   }
   /* In a row, all but the tall phone stand on the card's edge. */
@@ -410,9 +417,9 @@ const nodes = [..."yyyrybyybybryryb"];
     #design .picture {
       width: 100%;
     }
-    /* Off the card's left edge, small enough for all of his hair. */
+    /* Clear of the card's round corner, small enough for all of his hair. */
     #coffee .picture {
-      left: 0;
+      left: 0.875rem;
       width: 6.25rem;
       translate: none;
     }
@@ -427,7 +434,10 @@ const nodes = [..."yyyrybyybybryryb"];
       justify-self: center;
       width: 7.5rem;
       height: 7.5rem;
-      border-radius: 0;
+    }
+    .art,
+    .card[data-open] .art {
+      clip-path: none;
     }
     .words {
       min-height: 0;
@@ -446,8 +456,59 @@ const nodes = [..."yyyrybyybybryryb"];
     }
     .room {
       grid-column: 1 / -1;
-      margin-top: 0;
+      margin-top: var(--gap);
+      padding-top: 0;
       border-radius: var(--round);
+    }
+    /* A strip joins the open card to its story across the gap, and closes up with it. The
+       story's corner at that end is square, so the strip stops where the story starts. */
+    .art {
+      transition: clip-path 180ms var(--ease) 200ms;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      top: calc(100% - var(--round));
+      right: 0;
+      left: 0;
+      z-index: -1;
+      height: var(--round);
+      background: var(--field);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        height var(--t3) var(--ease),
+        opacity var(--t1) linear 200ms;
+    }
+    .room {
+      transition:
+        grid-template-rows var(--t3) var(--ease),
+        margin-top var(--t3) var(--ease),
+        opacity var(--t1) linear 200ms;
+    }
+    :global(html[data-js]) .room:not([data-open]) {
+      margin-top: 0;
+      opacity: 0;
+    }
+    .card[data-open]::after {
+      height: calc(var(--round) + var(--gap) + 1px);
+      opacity: 1;
+      transition-delay: 0s;
+      transition-duration: var(--t3), 120ms;
+    }
+    .room[data-open] {
+      transition-delay: 0s;
+      transition-duration: var(--t3), var(--t3), 120ms;
+    }
+    .card:has(+ .room[data-at-once])::after,
+    .room[data-at-once] {
+      transition: none;
+    }
+    #product-more {
+      border-top-left-radius: 0;
+    }
+    #coffee-more {
+      border-top-right-radius: 0;
     }
     .inside {
       --card-in: clamp(1.5rem, 4vw, 3.5rem);
@@ -464,7 +525,40 @@ const nodes = [..."yyyrybyybybryryb"];
       order: 3;
     }
   }
+  /* Two rows of two. */
+  @media (min-width: 48rem) and (max-width: 59.99rem) {
+    #design {
+      margin-top: 0;
+    }
+    #puzzle-more {
+      border-top-left-radius: 0;
+    }
+    #design-more {
+      border-top-right-radius: 0;
+    }
+    /* Open, the card runs on past the drawing, so it stands on a line here too. */
+    .card::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 1.5px;
+      background: var(--on-field);
+      opacity: 0;
+      transition: opacity var(--t1) linear;
+    }
+    .card[data-open]::before {
+      opacity: 1;
+    }
+    .card:has(+ .room[data-at-once])::before {
+      transition: none;
+    }
+  }
   @media (min-width: 60rem) {
+    .room + .card {
+      margin-top: 0;
+    }
     also-cards {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       margin-top: 2rem;
@@ -481,8 +575,29 @@ const nodes = [..."yyyrybyybybryryb"];
       padding-top: 1.25rem;
       border-radius: var(--round) var(--round) 0 0;
     }
+    .art,
+    .card[data-open] .art {
+      clip-path: none;
+    }
+    /* Each drawing stands on a line, over the words. */
+    .art {
+      border-bottom: 1.5px solid var(--on-field);
+    }
     .picture {
       top: 1.25rem;
+    }
+    /* All of his arms. */
+    #product .picture {
+      top: auto;
+      bottom: 0;
+      width: min(var(--wide), 15.75rem);
+    }
+    /* In a narrow card, still big enough to reach the line. */
+    #coffee .picture {
+      min-width: 12.5rem;
+    }
+    #design .picture {
+      min-width: 19.5rem;
     }
     .words {
       grid-template-rows: auto auto 1fr;

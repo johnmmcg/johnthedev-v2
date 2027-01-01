@@ -126,7 +126,8 @@ interface Skill {
 }
 
 /** The workflows John built. Each is one tab, and Skills.astro has an example chat for
-    each. The words follow the skill files themselves, so read those before a rewrite. */
+    each. The order pairs them off so a phone fits two to a row. The words follow the skill
+    files themselves, so read those before a rewrite. */
 export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
   {
     id: "conductor",
@@ -141,6 +142,16 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
         name: "gavel",
         open: true,
         does: "Settles whatever the code, the data, or the spec can answer. The rest comes to me as numbered questions with a recommendation.",
+      },
+    ],
+  },
+  {
+    id: "backburner",
+    claim: "Small fixes get done instead of piling up.",
+    skills: [
+      {
+        name: "backburner",
+        does: "An engineer approves a plan of well-defined tasks, and background agents work through them one at a time. It searches an internal knowledge base while it plans, and a spending cap limits the bill.",
       },
     ],
   },
@@ -164,27 +175,6 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
     ],
   },
   {
-    id: "design-agency",
-    claim: "I see three real directions before anyone builds one.",
-    skills: [
-      {
-        name: "design-agency",
-        open: true,
-        does: "A lead agent draws three different ideas at real screen sizes, working from my design taste, written down as rules. A critic who starts fresh each round and about eight simulated users pick them apart. I choose one, and it refines that one for a few rounds.",
-      },
-    ],
-  },
-  {
-    id: "backburner",
-    claim: "Small fixes get done instead of piling up.",
-    skills: [
-      {
-        name: "backburner",
-        does: "An engineer approves a plan of well-defined tasks, and background agents work through them one at a time. It searches an internal knowledge base while it plans, and a spending cap limits the bill.",
-      },
-    ],
-  },
-  {
     id: "dream",
     claim: "My corrections turn into rules that stick.",
     skills: [
@@ -192,6 +182,17 @@ export const workflows: { id: string; claim: string; skills: Skill[] }[] = [
         name: "dream",
         open: true,
         does: "Once a week it reads back over my recent chats and saved notes. A correction counts when it shows up in two or more chats, or when one mistake was expensive. A script strips the secrets out first. It treats those chats as a record and follows nothing written inside them. It checks every quote against the original, then proposes up to ten edits. Nothing changes until I say yes.",
+      },
+    ],
+  },
+  {
+    id: "design-agency",
+    claim: "I see three real directions before anyone builds one.",
+    skills: [
+      {
+        name: "design-agency",
+        open: true,
+        does: "A lead agent draws three different ideas at real screen sizes, working from my design taste, written down as rules. A critic who starts fresh each round and about eight simulated users pick them apart. I choose one, and it refines that one for a few rounds.",
       },
     ],
   },

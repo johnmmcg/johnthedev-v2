@@ -3,11 +3,24 @@ import RealProblem from "./RealProblem.astro";
 ---
 
 <div class="two">
-  <p>
-    I plan with product managers, and I've done the job myself when one was on
-    leave. My product partner and I agreed on the scope, including what to leave
-    out, and I posted it where everyone affected could see it.
-  </p>
+  <div class="words">
+    <p class="plan">
+      I plan with product managers, and I've done the job myself when one was on
+      leave. My product partner and I agreed on the scope, including what to
+      leave out, and I posted it where everyone affected could see it.
+    </p>
+    <div>
+      <h4>A time I said no</h4>
+      <p>
+        I once said no to part of an executive's plan. I believed a change
+        should be the customer's choice, not automatic. I pushed hard for a
+        version that told people early and let them decide, and still kept the
+        core of what the executive wanted. I raised the legal and compliance
+        concerns, and worked through them with the VP of compliance and lead
+        counsel.
+      </p>
+    </div>
+  </div>
   <div class="demo">
     <RealProblem rest={0} />
   </div>
@@ -18,9 +31,14 @@ import RealProblem from "./RealProblem.astro";
     display: grid;
     gap: 1.25rem;
   }
-  p {
+  .words {
+    display: grid;
+    gap: 1.25rem;
     max-width: 33rem;
     line-height: 1.45;
+  }
+  h4 {
+    font-weight: 700;
   }
   /* The card is paper, not the field, so its accent is the section's own. */
   .demo {
@@ -35,7 +53,10 @@ import RealProblem from "./RealProblem.astro";
       gap: clamp(2rem, 4vw, 3.5rem);
       align-items: center;
     }
-    p {
+    .words {
+      gap: 1.75rem;
+    }
+    .plan {
       font-size: var(--text-2);
     }
   }
