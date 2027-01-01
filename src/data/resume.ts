@@ -128,7 +128,7 @@ export const stops: Stop[] = [
     alt: "John drawn with a neat dark quiff, thin gold glasses, and a pale grey sweatshirt, smiling.",
     lineup: {
       when: "Senior from July 2023. Senior II from August 2024.",
-      line: "I was technical lead on new insurance products: renters insurance and the two latest versions of Greenlight Guarantee, all still live today. I also led front-end work on a shared component library.",
+      line: "I was technical lead on new insurance products: renters insurance and the previous version of Greenlight Guarantee, both still live today. I also led front-end work on a shared component library.",
     },
     unlocked: [
       "Technical lead on product launches",
@@ -145,7 +145,7 @@ export const stops: Stop[] = [
     ],
     professional: [
       "Brought five years of front-end work back to Rails.",
-      "Technical lead on renters insurance in 2024 and the two latest versions of Greenlight Guarantee, all still live today.",
+      "Technical lead on renters insurance in 2024 and the previous version of Greenlight Guarantee, both still live today.",
       "Lead front-end engineer on the org's shared component library, separate from today's design system.",
       "Held its components to accessibility and design standards.",
       "Worked with design, product, and compliance on what shipped.",
