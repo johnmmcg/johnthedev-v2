@@ -11,6 +11,12 @@ export const processes: Record<string, string> = {
     "The oldest way, used in Ethiopia and Yemen for centuries. The producer dries the whole cherry, turning it for weeks. Often sweet and fruity.",
   "Natural and Honey":
     "Celia and Carlos dried some of it inside the whole cherry, and some with just the sticky layer of fruit left on. Both add sweetness.",
+  "Hybrid Washed":
+    "Granja La Esperanza ferments the whole cherries first, then takes the skins off and ferments the beans again before washing and drying them.",
+  "Washed with Yeast":
+    "Washed, with a yeast picked ahead of time stirred in to ferment it. It helps the producer steer which flavors come through.",
+  Culturing:
+    "Rodrigo grows a culture from the yeast and bacteria that live on his own coffee cherries, then uses it to ferment the next batch.",
   "White Honey":
     "Sebastián takes the skin off and leaves a thin layer of sticky fruit on while it dries. Close to washed, a little sweeter.",
   "Nebula Washed":
@@ -39,6 +45,12 @@ export const varieties: Record<string, string> = {
   "SL28, SL34, Batian, Ruiru 11": kenyans,
   "SL28, SL34, Ruiru 11, Batian": kenyans,
   SL34: "Picked in Kenya in the 1930s, under British rule, from a tree already growing there. It’s rare outside Kenya, and U Kway Sein grows it in Myanmar.",
+  "Ruiru 11":
+    "Kenya’s own coffee researchers bred it in the town of Ruiru and released it in 1985, to stand up to disease.",
+  "74158":
+    "Ethiopia’s own coffee researchers in Jimma picked it from a forest tree in 1974, for standing up to disease. That’s the 74.",
+  "Purple Caturra":
+    "A Caturra with fruit that ripens to purple, and more sugar in it than the red kind. Caturra was first found in Minas Gerais, Brazil, around 1915.",
   "Red Bourbon":
     "Farmers in Yemen grew it first. In the 1700s the French took it to Bourbon, an island they had colonized, now Réunion. Red is the color of its ripe fruit.",
   "Red Bourbon, Mibirizi":

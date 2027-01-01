@@ -479,5 +479,112 @@
     "variety": "Gesha",
     "lat": 4.5,
     "lon": -75.65
+  },
+  {
+    "id": 29,
+    "country": "Colombia",
+    "notes": ["Jasmine", "Red Fruits", "Lemongrass"],
+    "process": "Hybrid Washed",
+    "producer": "Granja La Esperanza",
+    "farm": "Cerro Azul",
+    "region": "Trujillo, Valle del Cauca",
+    "roaster": {
+      "name": "Leaves Coffee Roasters",
+      "location": "Tokyo",
+      "url": "https://leavescoffee.jp"
+    },
+    "variety": "Gesha",
+    "elevation": "1,700 - 2,000",
+    "lat": 4.24,
+    "lon": -76.32
+  },
+  {
+    "id": 30,
+    "country": "Panama",
+    "name": "Janson 197",
+    "notes": ["Pineapple", "Blood Orange", "Strawberry"],
+    "process": "Natural",
+    "producer": "Janson family",
+    "region": "Volcán, Chiriquí",
+    "roaster": {
+      "name": "Coffea Circulor",
+      "location": "Arendal, Norway",
+      "url": "https://www.coffeacirculor.com"
+    },
+    "variety": "Gesha",
+    "elevation": "1,350 - 1,700",
+    "lat": 8.77,
+    "lon": -82.64
+  },
+  {
+    "id": 31,
+    "country": "Kenya",
+    "name": "Bishop",
+    "notes": ["Blackberry", "Honey", "Vanilla"],
+    "process": "Washed",
+    "producer": "Coffea Circulor Kenya Estate",
+    "region": "Meru",
+    "roaster": {
+      "name": "Coffea Circulor",
+      "location": "Arendal, Norway",
+      "url": "https://www.coffeacirculor.com"
+    },
+    "variety": "Ruiru 11",
+    "elevation": "1,500",
+    "lat": 0.05,
+    "lon": 37.65
+  },
+  {
+    "id": 33,
+    "country": "Ethiopia",
+    "notes": ["Apricot", "Kumquat", "Lime", "Jasmine"],
+    "process": "Washed with Yeast",
+    "producer": "Basha Bekele",
+    "region": "Bombe, Sidama",
+    "roaster": {
+      "name": "Aviary",
+      "location": "Cleveland, Ohio",
+      "url": "https://aviary.coffee"
+    },
+    "variety": "74158",
+    "elevation": "2,250",
+    "lat": 6.5,
+    "lon": 38.8
+  },
+  {
+    "id": 34,
+    "country": "Ecuador",
+    "notes": ["Rose", "Blood Orange", "Hibiscus"],
+    "process": "Washed",
+    "producer": "Galo Morales",
+    "farm": "Finca Cruz Loma",
+    "region": "San José de Minas, Pichincha",
+    "roaster": {
+      "name": "S&W Craft Roasting",
+      "location": "Coatesville, Indiana",
+      "url": "https://www.swroasting.coffee"
+    },
+    "variety": "Mejorado",
+    "elevation": "1,450",
+    "lat": 0.17,
+    "lon": -78.4
+  },
+  {
+    "id": 35,
+    "country": "Colombia",
+    "notes": ["White Chocolate", "Coconut", "Caramel", "Cantaloupe"],
+    "process": "Culturing",
+    "producer": "Rodrigo Sánchez",
+    "farm": "Finca Monteblanco",
+    "region": "Acevedo, Huila",
+    "roaster": {
+      "name": "Glitch Coffee & Roasters",
+      "location": "Tokyo",
+      "url": "https://shop.glitchcoffee.com"
+    },
+    "variety": "Purple Caturra",
+    "elevation": "1,730",
+    "lat": 1.8,
+    "lon": -75.89
   }
 ]

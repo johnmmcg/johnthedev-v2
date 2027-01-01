@@ -95,6 +95,16 @@ const bottle =
 
 const juniper = `<g transform="rotate(26)"><path d="M0 14V-13M0 -8.4L-4.6 -12.4M0 -8.4L4.6 -12.4M0 -3.4L-5.2 -7.8M0 -3.4L5.2 -7.8M0 1.6L-5.2 -2.8M0 1.6L5.2 -2.8M0 6.6L-5.2 2.2"/>${rounds(3.1, [4.7, 7.8], [-4.7, 11.2])}</g>`;
 
+const kumquat = `<ellipse cx="-6.2" cy="4.4" rx="5.4" ry="7.4" transform="rotate(12 -6.2 4.4)"/><ellipse cx="6.4" cy="5.6" rx="5.4" ry="7.4" transform="rotate(-12 6.4 5.6)"/><path d="M-3.800 -2.800C-3.400 -6 -1.400 -8.400 1.600 -9.400M4.800 -1.600C4.400 -5 3.400 -7.600 1.600 -9.400C4.6 -13.6 9 -13.6 11.4 -11.6C9 -8.6 5 -7.800 1.6 -9.4"/>${dots([-7.4, 3.4], [-4, 7.6], [5, 3], [8, 8])}`;
+
+const coconut =
+  '<path d="M-12.6 -3C-12.6 6.6 -7.4 12.4 0 12.4S12.6 6.6 12.6 -3"/><ellipse cy="-3" rx="12.6" ry="6.4"/><ellipse cy="-2.4" rx="8.4" ry="3.6"/><path d="M-6.6 6.4L-5.2 8.4M-.4 6.800V9.4M6.4 5.800L5 7.800"/>';
+
+const whiteChocolate =
+  '<g transform="rotate(-14)"><rect x="-8.600" y="-12" width="17.200" height="24" rx="2"/><path d="M0 -12V12M-8.600 -4H8.600M-8.600 4H8.600"/></g>';
+
+const vanilla = `<path d="M5.600 .8C10.400 4.400 12.600 8.600 12 13.600C8.200 11.800 5 8 3.200 3.800"/><g transform="translate(-2.400 -3)">${around(5, '<path d="M0 -2C-4 -4 -4 -8.400 0 -10.800C4 -8.400 4 -4 0 -2"/>')}<circle r="2.200"/></g>`;
+
 const drawings: Record<string, string> = {
   Apricot:
     '<path d="M0 -8C7.4 -8 11 -3 11 2.4C11 8.6 6 13 0 13S-11 8.6 -11 2.4C-11 -3 -7.4 -8 0 -8ZM0 -8C4 -4 4.6 5 .6 9.6M0 -8V-12.6"/><path d="M0 -10C-2.8 -13.8 -7 -13.6 -9.2 -11.6C-6.8 -8.8 -3 -8.2 0 -10"/>',
@@ -179,11 +189,19 @@ const drawings: Record<string, string> = {
   "Sugary Fruity Cereal": cereal,
   "Lemon-Lime Gatorade": bottle,
   Juniper: juniper,
+  Kumquat: kumquat,
+  Coconut: coconut,
+  "White Chocolate": whiteChocolate,
+  Vanilla: vanilla,
+  Cantaloupe: melon,
 };
 /* Close relatives share a drawing, each in its own colors. */
 drawings["Blood Orange"] = drawings.Orange;
 drawings["Oolong"] = drawings["Milky Oolong"];
 drawings["Sweet Blackberry"] = drawings.Raspberry;
+drawings.Blackberry = drawings.Raspberry;
+drawings.Strawberry = drawings["Red Fruits"];
+drawings.Caramel = drawings["Dark Caramel"];
 drawings["Peach Candy"] = drawings["Haribo Peach"];
 drawings["Apple Juice"] = drawings["Ripe Red Apples"];
 
