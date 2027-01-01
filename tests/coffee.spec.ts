@@ -127,6 +127,29 @@ test("a process and a variety say what they mean, one at a time", async ({
   ).toHaveCount(0);
 });
 
+test("a coffee with no variety on its bag leaves it out, on the globe and in the index", async ({
+  page,
+}) => {
+  const { id, producer } = coffees.find(({ variety }) => !variety)!;
+  await page.goto(`/coffee#c${id}`);
+  await expect(on(page)).toHaveText(producer);
+  const shown = page.locator("[data-name][data-on]");
+  await expect(
+    shown.locator("[data-means]").first().getByRole("button"),
+  ).toHaveText(["Process: Washed"]);
+  await expect(shown).not.toContainText(/Variety|undefined/);
+
+  await button(page, "Index").click();
+  await search(page).fill("rwandan");
+  await expect(rows(page).locator("h3")).toHaveText([producer]);
+  await expect(row(page, id).locator(".brew").getByRole("button")).toHaveText([
+    "Process: Washed",
+  ]);
+  await expect(row(page, id)).not.toContainText(/Variety|undefined/);
+  await search(page).fill("undefined");
+  await expect(rows(page)).toHaveCount(0);
+});
+
 test("tasting notes say they are flavors it reminded John of, with sources", async ({
   page,
 }) => {
@@ -211,7 +234,7 @@ test("the search takes any words, in any order, without accents", async ({
     ["quindio", (c) => c.region === "Quindío"],
     ["murang'a", (c) => c.region === "Murang’a"],
     ["finca soledad", (c) => c.farm === "Finca Soledad"],
-    ["sl-34", (c) => c.variety.includes("SL34")],
+    ["sl-34", (c) => c.variety?.includes("SL34")],
     ["kenyan", (c) => c.country === "Kenya"],
     [
       "colombian washed",
@@ -221,6 +244,8 @@ test("the search takes any words, in any order, without accents", async ({
     ["violet", (c) => c.notes.includes("Violet")],
     ["yeast", (c) => c.process === "Washed with Yeast"],
     ["kumquat", (c) => c.notes.includes("Kumquat")],
+    ["darjeeling", (c) => c.notes.includes("Darjeeling")],
+    ["chiyu", (c) => c.name === "Chiyu"],
     ["chiriqui", (c) => c.region.includes("Chiriquí")],
     ["thankfully", (c) => c.roaster.name.startsWith("Thankfully")],
   ] as [string, (coffee: (typeof coffees)[number]) => boolean][]) {

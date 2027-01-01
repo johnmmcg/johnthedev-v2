@@ -99,6 +99,15 @@ const flags: Record<string, string> = {
     box(0, 11, 15, 11, blue) +
     star(8, 6.3, 3.2, blue) +
     star(22, 16, 3.2, red),
+  Rwanda:
+    stripes("down", [sky, 2], [yellow, 1], [green, 1]) +
+    Array.from({ length: 8 }, (_, i) => {
+      const turn = (i * Math.PI) / 4;
+      const at = (r: number) =>
+        `${(23 + r * Math.sin(turn)).toFixed(2)} ${(5.8 - r * Math.cos(turn)).toFixed(2)}`;
+      return line(`M${at(2.9)}L${at(4)}`, yellow, 1.2);
+    }).join("") +
+    dot(23, 5.8, 2.2, yellow),
   Tanzania:
     box(0, 0, 30, 22, green) +
     shape("M30 0V22H0z", blue) +

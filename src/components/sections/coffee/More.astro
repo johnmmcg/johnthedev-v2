@@ -34,10 +34,12 @@ const tilts = [-28, 52, 8];
                     <span class="sr-only">Process: </span>
                     {process}
                   </span>
-                  <span>
-                    <span class="sr-only">Variety: </span>
-                    {variety}
-                  </span>
+                  {variety && (
+                    <span>
+                      <span class="sr-only">Variety: </span>
+                      {variety}
+                    </span>
+                  )}
                 </p>
                 <p>
                   Roasted by <a href={roaster.url}>{roaster.name}</a>

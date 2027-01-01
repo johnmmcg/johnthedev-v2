@@ -14,7 +14,8 @@ export type Coffee = {
   region: string;
   /** No url while a roaster's site is closed to visitors. */
   roaster: { location: string; name: string; url?: string };
-  variety: string;
+  /** Left out when the bag doesn't say. */
+  variety?: string;
   elevation?: string;
   /** Where it grew, to its town or its region. */
   lat: number;

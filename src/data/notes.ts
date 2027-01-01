@@ -105,6 +105,14 @@ const whiteChocolate =
 
 const vanilla = `<path d="M5.600 .8C10.400 4.400 12.600 8.600 12 13.600C8.200 11.800 5 8 3.200 3.800"/><g transform="translate(-2.400 -3)">${around(5, '<path d="M0 -2C-4 -4 -4 -8.400 0 -10.800C4 -8.400 4 -4 0 -2"/>')}<circle r="2.200"/></g>`;
 
+const fingerLime = `<g transform="rotate(40) translate(-.6 2.2)"><path d="M7.2 -4.7C2 -5.3 -5 -5 -9.6 -3.4C-12 -2.6 -13.4 -1.4 -14.8 0C-13.4 1.4 -12 2.6 -9.6 3.4C-5 5 2 5.3 7.2 4.7C5 3 5 -3 7.2 -4.7Z"/><ellipse cx="7.2" rx="2.9" ry="4.7"/><path d="M-9 -.6C-6 -1.6 -3 -1.9 0 -1.9"/></g>${rounds(1.9, [12.2, 2.4], [7.8, 12.6], [12.6, 8.4])}`;
+
+const compote =
+  '<path d="M-13 .4H13C13 7.2 8 11 0 11S-13 7.2 -13 .4ZM-5 14H5M-8.4 .4C-12 -6.6 -6.8 -11.2 -1.6 -10.4C-4.6 -7.4 -4.8 -3.4 -3 .4C-5.2 -8 .6 -13.4 6 -12.2C2.6 -8.8 2 -3.6 3.2 .4C2.4 -6.2 7 -10.2 12 -8.4C9.4 -5.8 8.8 -2.6 9.4 .4"/>';
+
+const teapot =
+  '<path d="M-7.4 -4.4H5.4C8.2 -2.2 9 .6 9 3.2C9 8.6 5 11.8 -1 11.8S-11 8.6 -11 3.2C-11 .6 -10.2 -2.2 -7.4 -4.4ZM-6.6 -4.4C-6 -7.4 4 -7.4 4.6 -4.4M8.8 1.4C11.4 1 11.4 -3.6 14.2 -4.2M8.4 6.8C12.6 6 12.6 .4 14.2 -4.2M-10.6 0C-15.6 -2.2 -15.6 8.4 -9.8 7.6M-1 8.6V3.4M-1 6C-5 6 -6.6 3.6 -6.6 1C-3.4 1 -1.2 3 -1 6C-.8 3 1.4 1 4.6 1C4.6 3.6 3 6 -1 6M-1 3.4C-2.4 1.6 -2.2 -.6 -1 -2C.2 -.6 .4 1.6 -1 3.4"/><circle cx="-1" cy="-8.8" r="1.7"/>';
+
 const drawings: Record<string, string> = {
   Apricot:
     '<path d="M0 -8C7.4 -8 11 -3 11 2.4C11 8.6 6 13 0 13S-11 8.6 -11 2.4C-11 -3 -7.4 -8 0 -8ZM0 -8C4 -4 4.6 5 .6 9.6M0 -8V-12.6"/><path d="M0 -10C-2.8 -13.8 -7 -13.6 -9.2 -11.6C-6.8 -8.8 -3 -8.2 0 -10"/>',
@@ -194,6 +202,9 @@ const drawings: Record<string, string> = {
   "White Chocolate": whiteChocolate,
   Vanilla: vanilla,
   Cantaloupe: melon,
+  "Fingerling Lime": fingerLime,
+  "Peach Compote": compote,
+  Darjeeling: teapot,
 };
 /* Close relatives share a drawing, each in its own colors. */
 drawings["Blood Orange"] = drawings.Orange;
@@ -221,6 +232,7 @@ export const countryColors: Record<string, string> = {
   Kenya: field("designer"),
   Tanzania: mix(field("dev"), 62, field("lead")),
   Burundi: mix(field("designer"), 50, field("product")),
+  Rwanda: mix(field("coffee"), 78, RED),
   Colombia: field("lead"),
   Ecuador: field("dev"),
   Panama: mix(field("product"), 55, field("coffee")),
@@ -243,9 +255,10 @@ export const allNotes = [
 export const noteId = (note: string) =>
   `note-${note.toLowerCase().replaceAll(" ", "-")}`;
 
-/** "Milky Oolong" reads "milky oolong" in a sentence. Haribo is a name. */
+/** "Milky Oolong" reads "milky oolong" in a sentence. The names of a brand or a place keep
+    their capitals. */
 export const inSentence = (note: string) =>
-  note.toLowerCase().replace("haribo", "Haribo");
+  note.replace(/\b(?!Haribo|Darjeeling)\w+/g, (word) => word.toLowerCase());
 
 const missing = allNotes.filter((note) => !drawings[note] || !(note in paint));
 if (missing.length) throw new Error(`No drawing for ${missing.join(", ")}`);

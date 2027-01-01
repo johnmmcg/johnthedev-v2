@@ -1,4 +1,4 @@
-import coffees from "../constants/coffees.json";
+import coffees from "./coffee";
 
 /* What each process and variety means, in a line or two. The credit goes to the people and
    places a coffee comes from, not to whoever sold it or carried it off. The varieties are
@@ -84,5 +84,6 @@ export const tasted = {
 
 for (const { process, variety } of coffees) {
   if (!processes[process]) throw new Error(`No words for ${process}`);
-  if (!varieties[variety]) throw new Error(`No words for ${variety}`);
+  if (variety && !varieties[variety])
+    throw new Error(`No words for ${variety}`);
 }

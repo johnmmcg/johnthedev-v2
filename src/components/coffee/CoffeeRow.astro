@@ -25,7 +25,8 @@ const seen = [
   country,
   from(country),
   process,
-  variety,
+  variety ?? "",
+  (variety && alsoCalled[variety]) ?? "",
   ...notes,
 ];
 const inside = [roaster.name, roaster.location, name ?? ""];
@@ -34,7 +35,7 @@ const inside = [roaster.name, roaster.location, name ?? ""];
 <li
   id={`c${id}`}
   data-row
-  data-seen={plain([...seen, alsoCalled[variety] ?? ""].join(" "))}
+  data-seen={plain(seen.join(" "))}
   data-inside={plain(inside.join(" "))}
 >
   <div class="who">

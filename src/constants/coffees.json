@@ -535,6 +535,22 @@
     "lon": 37.65
   },
   {
+    "id": 32,
+    "country": "Rwanda",
+    "name": "Chiyu",
+    "notes": ["Fingerling Lime", "Peach Compote", "Darjeeling"],
+    "process": "Washed",
+    "producer": "Farmers of Nyamasheke",
+    "region": "Western Province",
+    "roaster": {
+      "name": "Persimmon Coffee",
+      "location": "Philadelphia, Pennsylvania",
+      "url": "https://persimmoncoffee.com"
+    },
+    "lat": -2.4,
+    "lon": 29.15
+  },
+  {
     "id": 33,
     "country": "Ethiopia",
     "notes": ["Apricot", "Kumquat", "Lime", "Jasmine"],
