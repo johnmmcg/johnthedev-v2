@@ -500,7 +500,7 @@ test("each featured favorite says who grew it, how it was made, and who roasted 
   await expect(cups).toHaveCount(3);
   const lines = (index: number) => cups.nth(index).locator("p");
   await expect(list.locator("b")).toHaveText([
-    "Acacia Hills",
+    "Leon and Aideen Christianakis",
     "Diego Bermúdez",
     "Pepe Jijón",
   ]);
@@ -1397,6 +1397,7 @@ test("a name on the wall grows into its name up close, and back", async ({
       });
       await expect(wall).not.toHaveAttribute("data-moving");
       await expect(page).toHaveURL(`/principles#${id}`);
+      await expect(page).toHaveTitle(/^My principles/);
       await expect(big).toBeInViewport({ ratio: 1 });
       await expect(big).toBeFocused();
 

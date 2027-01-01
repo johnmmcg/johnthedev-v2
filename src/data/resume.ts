@@ -64,7 +64,7 @@ export const stops: Stop[] = [
     alt: "John today, drawn with a black quiff, thin rose-gold hexagon glasses, and a black tee.",
     lineup: {
       when: "Squad lead from December 2025. Tech Lead Manager since November 2026.",
-      line: "Greenlight Rent helps renters move into the home they want. My team of three engineers and a designer works on enrollment, underwriting, and claims.",
+      line: "Greenlight Rent helps renters move into the home they want. My team works on enrollment, underwriting, and claims.",
     },
     unlocked: [
       "Leading a team",
@@ -97,7 +97,7 @@ export const stops: Stop[] = [
       "Led engineering for the latest version of Greenlight Guarantee, an insurance product that stands in for a guarantor, so renters don't need a co-signer to move in. I designed its enrollment side, and built the part that matches each renter to underwriting rules the risk team sets.",
       "Unified how renters get their enrollment link, after pushing hard for it. Renters invited by hand and renters synced from a property's system became one kind of renter, with nearly the same screens. It made enrollment simpler to manage, and to teach.",
       "Authored my department's Human in the Loop standard, to get everyone aligned on where people should stay involved in the SDLC and where AI agents should take over. The CTO signed off.",
-      "Led a performance project that made a checkout page load much faster on phones, mostly by doing less work before it appears. Also fixed a timing bug that kept a phone wallet from opening, and sped up a slow list page that property managers use.",
+      "Plan and launch major new products with VPs and attorneys outside my department, across legal & compliance and underwriting, from scoping to the staged rollout.",
       "Lead a staff engineer and two senior engineers, and a designer's work with us. In regular 1:1s, I mentor each engineer on their work, their goals, and their career.",
     ],
     more: [
@@ -105,7 +105,7 @@ export const stops: Stop[] = [
       "One of four core members who built the design system Greenlight's apps share, including a Rails wrapper that gives every API response the same shape.",
       "Built a staging tool that lets teammates demo and test the core enrollment flow without affecting real renters.",
       "Lead A/B experiments from the first plan to the final call. I wrote experiment-sign-off, an agent skill that makes the document my team agrees on before a test starts. I shared the first sign-off and shipped the first experiment with it, then handed it to my team, and they've used it for every experiment since.",
-      "Plan and launch major new products with VPs and attorneys outside my department, across legal & compliance and underwriting, from scoping to the staged rollout.",
+      "Led a performance project that made a checkout page load much faster on phones, mostly by doing less work before it appears. Also fixed a timing bug that kept a phone wallet from opening, and sped up a slow list page that property managers use.",
       "The staff engineer oversees claims with my support, while I focus on underwriting and enrollment. I plan features with the two senior engineers, then they own the work with my guidance. The designer ships some changes on their own with AI agents.",
       "Serve on call. I set up health checks for Iterable in Datadog, with a dashboard built to be copied and alerts to the team, then added alerts for more vendors. When emails fail, I resend them with scripts that start with a dry run.",
     ],

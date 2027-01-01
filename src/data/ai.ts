@@ -44,6 +44,7 @@ export const run = {
         `I instructed the agent to tie <a href="/#ai">the notes</a> to the audio clock, and adjust for the headphones’ delay.`,
         "In tests, the gap fell from about 230 milliseconds to 21 at most.",
       ],
+      commit: commit("eef265e"),
     },
     {
       what: "A copy of my game",
@@ -53,6 +54,7 @@ export const run = {
         "I also had them lock down unfurl to allow only johnthedev.com as an approved iframe embedder.",
         "Updates show up here on their own, and 170 KB of game assets stay out of this page’s bundle.",
       ],
+      commit: commit("fbddf3d"),
     },
     {
       note: "And here's another example from my daily puzzle, unfurl:",
@@ -64,7 +66,13 @@ export const run = {
         `In production, the slowest requests took <a href="/unfurl/cold-start">about 60%</a> less time.`,
       ],
     },
-  ] as { note?: string; what: string; points: string[] }[],
+  ] as {
+    note?: string;
+    what: string;
+    points: string[];
+    /** Where the code is public. */
+    commit?: string;
+  }[],
   steps: {
     ask: {
       name: "The ask",

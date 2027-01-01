@@ -1,7 +1,6 @@
 ---
 import Kicker from "./Kicker.astro";
 import Section from "./Section.astro";
-import ShareButton from "../share/ShareButton.astro";
 import type { ShareId } from "../../data/share";
 import Fold from "./Fold.astro";
 
@@ -40,9 +39,8 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
       <div class="side">
         <slot name="side" />
       </div>
-      {share && <ShareButton card={share} look="corner" />}
     </div>
-    <Fold id={`${id}-more`} label={more}>
+    <Fold id={`${id}-more`} label={more} {share}>
       <slot />
     </Fold>
   </div>
@@ -73,12 +71,6 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
   }
   .flush {
     padding-bottom: 0;
-  }
-  @media (max-width: 22.49rem) {
-    /* Clear of the share icon. */
-    .words :global(.claim) {
-      padding-right: 2.25rem;
-    }
   }
   @media (min-width: 48rem) {
     .band {

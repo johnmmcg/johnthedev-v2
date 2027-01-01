@@ -573,3 +573,12 @@ test("on a phone a tap on the mark at either end of the dial goes to that coffee
   }
   await page.close();
 });
+
+test("the way back goes to the coffee card on the homepage", async ({
+  page,
+}) => {
+  await page.goto("/coffee");
+  await page.getByRole("link", { name: "John the coffee nerd" }).click();
+  await expect(page).toHaveURL("/#coffee");
+  await expect(page.locator("#coffee")).toBeInViewport();
+});

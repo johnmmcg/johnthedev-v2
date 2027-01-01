@@ -2,10 +2,11 @@
 import CloseUp from "../components/sections/principles/CloseUp.astro";
 import SiteMenu from "../components/shell/SiteMenu.astro";
 import Base from "../layouts/Base.astro";
+import { principlesTitle } from "../data/site";
 ---
 
 <Base
-  title="My principles | John the Dev"
+  title={principlesTitle}
   description="Honesty, ownership, mindfulness, and eagerness: the principles John McGuinness works by."
 >
   <SiteMenu />

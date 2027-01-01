@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import {
+  cardIds,
   shareCard,
   shareIds,
   sharePicture,
@@ -79,12 +80,10 @@ test.describe("the dialog", () => {
     const first = page.locator("[data-first-screen] [data-share]");
     const places: [ShareId, () => Promise<Locator> | Locator][] = [
       ["dev", () => first],
-      ["lead", () => page.locator("#lead [data-share]")],
-      ["dev", () => page.locator("#dev [data-share]")],
-      ["ai", () => page.locator("#ai [data-share]")],
       ["resume", () => page.locator("#resume [data-share]")],
     ];
-    for (const id of ["product", "designer", "puzzle"] as const) {
+    // The rest have theirs at the end of what they tell.
+    for (const id of cardIds.filter((id) => id !== "resume")) {
       places.push([
         id,
         async () => {
@@ -219,7 +218,8 @@ test.describe("the dialog", () => {
   test("the card turns over, and its code grows and shrinks", async ({
     page,
   }) => {
-    await open(page, page.locator("#lead [data-share]"), "lead");
+    await page.getByRole("radio", { name: titleNames.lead }).click();
+    await open(page, page.locator("[data-first-screen] [data-share]"), "lead");
     const turn = sheet(page).locator("[data-share-turn]");
     const code = sheet(page).getByRole("button", { name: "Make the code" });
     await expect(side(page, "back")).toHaveAttribute("inert");
@@ -285,15 +285,15 @@ test.describe("the dialog", () => {
   });
 
   test("Back closes it and stays on the page", async ({ page }) => {
-    const opener = page.locator("#lead [data-share]");
+    const opener = page.locator("[data-first-screen] [data-share]");
     const before = page.url();
-    await open(page, opener, "lead");
+    await open(page, opener, "dev");
     await page.goBack();
     await expectClosed(page, opener);
     expect(page.url()).toBe(before);
 
     // Closed another way, it leaves nothing for Back to step through.
-    await open(page, opener, "lead");
+    await open(page, opener, "dev");
     await inSheet(page, "Close").click();
     await expectClosed(page, opener);
     await expect
@@ -304,14 +304,14 @@ test.describe("the dialog", () => {
   test("it closes by its button, Escape, and a press outside, and focus goes back", async ({
     page,
   }) => {
-    const opener = page.locator("#lead [data-share]");
+    const opener = page.locator("[data-first-screen] [data-share]");
     const ways = [
       () => inSheet(page, "Close").click(),
       () => page.keyboard.press("Escape"),
       () => page.mouse.click(6, 6),
     ];
     for (const leave of ways) {
-      await open(page, opener, "lead");
+      await open(page, opener, "dev");
       await expect(sheet(page).locator("[data-share-panel]")).toBeFocused();
       await leave();
       await expectClosed(page, opener);
@@ -325,7 +325,8 @@ test.describe("the dialog", () => {
         await page.reload();
       }
       for (const id of ["lead", "ai"] as const) {
-        const opener = page.locator(`#${id} [data-share]`);
+        const opener = page.locator(`[data-share=${id}]`);
+        await (await openerOf(folds(page).filter({ has: opener }))).click();
         await open(page, opener, id);
         await auditSheet(page, `${id}, front`);
         await sheet(page).locator("[data-share-turn]").click();

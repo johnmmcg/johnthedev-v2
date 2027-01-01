@@ -1,5 +1,7 @@
 ---
 import Button from "./Button.astro";
+import ShareButton from "../share/ShareButton.astro";
+import type { ShareId } from "../../data/share";
 import OpenCue from "./OpenCue.astro";
 
 /* The bar along the bottom of a band, and the rest of the story, which opens under it.
@@ -7,8 +9,10 @@ import OpenCue from "./OpenCue.astro";
 interface Props {
   id: string;
   label: string;
+  /** The share card of what it tells about, if it has one. */
+  share?: ShareId;
 }
-const { id, label } = Astro.props;
+const { id, label, share } = Astro.props;
 ---
 
 <band-fold>
@@ -27,6 +31,7 @@ const { id, label } = Astro.props;
       <div class="inside">
         <slot />
         <div class="end">
+          {share && <ShareButton card={share} />}
           <Button look="quiet" small data-leave>
             Close
           </Button>
@@ -110,8 +115,10 @@ const { id, label } = Astro.props;
     padding: 0.75rem var(--in) var(--in);
   }
   .end {
-    display: grid;
-    justify-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
   }
   :global(html:not([data-js])) :is(.bar, .end) {
     display: none;

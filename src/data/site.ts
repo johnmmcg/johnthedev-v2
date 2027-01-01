@@ -80,3 +80,6 @@ export function placeName(id: string): string {
 
 /* The sections the header and its menu list. */
 export const menuOf = () => sections.filter((section) => !section.under);
+
+/** The name of /principles, on its own and when the homepage zooms into it. */
+export const principlesTitle = "My principles | John the Dev";

@@ -6,11 +6,10 @@ import Button from "../ui/Button.astro";
 /* The button that opens a share card. `card` is which one, and "title" is the first
    screen's: it shares whichever John is picked. It needs script, so without script it
    isn't there. The coffee nerd has no card, so while he is picked it opens his link
-   picture. `look` can be the icon alone, or that in the top right corner of the
-   panel it is in. */
+   picture. `look` can be the icon alone. */
 interface Props {
   card: ShareId | "title";
-  look?: "button" | "icon" | "corner";
+  look?: "button" | "icon";
   class?: string;
 }
 const { card, look = "button", class: className } = Astro.props;
@@ -18,11 +17,7 @@ const label = shareLabel(shareCard(card === "title" ? "dev" : card));
 ---
 
 <Button
-  class:list={[
-    "share",
-    { icon: look !== "button", corner: look === "corner" },
-    className,
-  ]}
+  class:list={["share", { icon: look === "icon" }, className]}
   look="quiet"
   small
   aria-label={label}
@@ -73,13 +68,6 @@ const label = shareLabel(shareCard(card === "title" ? "dev" : card));
   }
   .icon span {
     display: none;
-  }
-  .corner.corner {
-    position: absolute;
-    /* Its focus ring reaches out 7px, and has 7px more to both edges. */
-    top: 0.875rem;
-    right: 0.875rem;
-    z-index: 1;
   }
   :global(html:not([data-js])) .share {
     display: none;

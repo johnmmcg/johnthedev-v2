@@ -12,6 +12,7 @@
 
    The address is /principles#ownership while zoomed in. Back, Escape and "Homepage" all go
    through the browser's history, and `popstate` does the moving. */
+import { principlesTitle } from "../../../data/site";
 import { reducedMotion } from "../../../lib/motion";
 import { startPages } from "./pages";
 
@@ -78,6 +79,7 @@ export function startZoom(section: HTMLElement) {
     lines: all("dialog [data-lines]"),
   };
   const pages = startPages(find("dialog [data-close-up]"));
+  const homeTitle = document.title;
 
   let goal: "far" | "near" = "far";
   let moves: Animation[] = [];
@@ -280,6 +282,7 @@ export function startZoom(section: HTMLElement) {
   function move(to: "far" | "near", start: () => void) {
     if (goal === to) return;
     goal = to;
+    document.title = to === "near" ? principlesTitle : homeTitle;
     if (moves.length) {
       // Midway: turn around.
       for (const animation of moves) {
@@ -384,6 +387,7 @@ export function startZoom(section: HTMLElement) {
   dialog.addEventListener("close", () => {
     if (goal === "far" || dialog.open) return;
     goal = "far";
+    document.title = homeTitle;
     arrived();
     leave();
   });

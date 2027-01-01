@@ -149,7 +149,7 @@ const marks = {
               {id === "call" && (
                 <>
                   <ul class="turned" role="list">
-                    {run.turnedDown.map(({ note, what, points }, i) => (
+                    {run.turnedDown.map(({ note, what, points, commit }, i) => (
                       <li>
                         {note && <p class="aside">{note}</p>}
                         <h5>
@@ -168,6 +168,11 @@ const marks = {
                               {points.map((point) => (
                                 <li set:html={point} />
                               ))}
+                              {commit && (
+                                <li class="code">
+                                  <a href={commit}>See the commit on GitHub</a>
+                                </li>
+                              )}
                             </ul>
                           </div>
                         </div>
@@ -449,7 +454,7 @@ const marks = {
   .turned {
     align-self: stretch;
     /* Room for the longest one, so the panel holds its size as they open. */
-    min-height: 26.25rem;
+    min-height: 28.125rem;
     padding: 0 0.875rem;
     font-size: 1rem;
     border-radius: 0.75rem;
@@ -479,6 +484,10 @@ const marks = {
   }
   .points li::marker {
     font-size: 0.8em;
+  }
+  .points .code {
+    margin: 0.25rem 0 0 -1.1em;
+    list-style: none;
   }
   .turned :global(a) {
     white-space: nowrap;
@@ -600,7 +609,7 @@ const marks = {
       min-height: 0;
     }
     .turned {
-      min-height: 28.125rem;
+      min-height: 28.5rem;
     }
     .turned label {
       min-height: 2.5rem;
@@ -658,6 +667,9 @@ const marks = {
       min-height: 19.6875rem;
       font-size: 0.78125rem;
       line-height: 1.16;
+    }
+    .points .code {
+      margin-top: 0;
     }
     .points {
       padding-bottom: 0.25rem;
@@ -914,12 +926,7 @@ const marks = {
   }
   @media (min-width: 77.5rem) {
     .turned {
-      min-height: 24rem;
-    }
-  }
-  @media (min-width: 81rem) {
-    .turned {
-      min-height: 23.9375rem;
+      min-height: 25.9375rem;
     }
   }
 </style>
