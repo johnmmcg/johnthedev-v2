@@ -20,6 +20,8 @@ import { titleNames } from "../../data/site";
    7. Anything you can tap is at least 44 pixels each way.
    8. A sideways swipe changes the title. Put data-no-swipe on anything that is dragged.
 
+   A "corner" slot goes in the scene's top right corner, over everything.
+
    Leave `link` out when the scene places its own link next to the art (SceneLink). */
 interface Props {
   title: TitleId;
@@ -47,6 +49,7 @@ const alone = !titleNames[title].includes(" ");
   <div class="art">
     <slot />
   </div>
+  <slot name="corner" />
 </div>
 
 <style>

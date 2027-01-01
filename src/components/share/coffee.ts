@@ -186,8 +186,9 @@ const queenCity = (w: number) => {
 
 type Coffee = {
   id: string;
-  /** Who roasts it. */
+  /** Who roasts it, the way the bag says it. */
   name: string;
+  roaster: { name: string; url: string };
   /** How wide and tall the whole drawing is, and the drawing, from its top left corner. */
   w: number;
   h: number;
@@ -219,6 +220,7 @@ export const SHELF: readonly Coffee[] = [
   {
     id: "ilse",
     name: "Ilse",
+    roaster: { name: "Ilse Coffee", url: "https://ilsecoffee.com/" },
     ...boxed(
       92,
       124,
@@ -229,6 +231,7 @@ export const SHELF: readonly Coffee[] = [
   {
     id: "persimmon",
     name: "Persimmon",
+    roaster: { name: "Persimmon Coffee", url: "https://persimmoncoffee.com/" },
     w: 112 + DEEP + 4,
     h: 124 + ROLL,
     draw: rolled(
@@ -242,11 +245,19 @@ export const SHELF: readonly Coffee[] = [
   {
     id: "queen-city",
     name: "Queen City",
+    roaster: {
+      name: "Queen City Collective Coffee",
+      url: "https://queencitycollectivecoffee.com/",
+    },
     ...bagged(104, 128, 3, QUEEN_CITY.paper, queenCity(104)),
   },
   {
     id: "tandem",
     name: "Tandem",
+    roaster: {
+      name: "Tandem Coffee Roasters",
+      url: "https://www.tandemcoffee.com/",
+    },
     ...bagged(
       116,
       120,
@@ -260,6 +271,7 @@ export const SHELF: readonly Coffee[] = [
 export const TABLE: Coffee = {
   id: "sey",
   name: "Sey",
+  roaster: { name: "Sey Coffee", url: "https://www.seycoffee.com/" },
   ...boxed(
     104,
     104,

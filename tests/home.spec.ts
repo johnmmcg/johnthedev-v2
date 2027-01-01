@@ -445,6 +445,44 @@ test("swapping the coffee starts the pour again", async ({ page }) => {
   await expect(scene).not.toHaveAttribute("data-fresh", "");
 });
 
+test("the i in the coffee scene opens a link to each roaster", async ({
+  page,
+}) => {
+  await page.goto("/?t=coffee");
+  const info = page.locator("summary", { hasText: "Who roasts these" });
+  const sey = page.getByRole("link", { name: "Sey Coffee", exact: true });
+  await expect(sey).toBeHidden();
+
+  await info.click();
+  const roasters = page.locator("details", { has: info }).getByRole("link");
+  await expect(roasters).toHaveText([
+    "Ilse Coffee",
+    "Persimmon Coffee",
+    "Queen City Collective Coffee",
+    "Tandem Coffee Roasters",
+    "Sey Coffee",
+  ]);
+  for (const roaster of await roasters.all()) {
+    await expect(roaster).toBeInViewport({ ratio: 1 });
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(sey).toBeHidden();
+  await expect(info).toBeFocused();
+
+  await info.click();
+  await expect(sey).toBeVisible();
+  await page.getByText("I brew by hand").click({ position: { x: 4, y: 4 } });
+  await expect(sey).toBeHidden();
+
+  // Another title and back: it starts over, shut.
+  await info.click();
+  await radio(page, "dev").click();
+  await radio(page, "coffee").click();
+  await expect(info).toBeVisible();
+  await expect(sey).toBeHidden();
+});
+
 test("the commit graph lights up under the mouse and goes dark after", async ({
   page,
 }) => {

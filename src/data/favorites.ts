@@ -1,18 +1,9 @@
 import coffees from "./coffee";
-import { inSentence } from "./notes";
 
-/* The three coffees the home page features: Letty Bermudez, El Burro and Danche. */
-export const favorites = [5, 8, 9].map((id) => {
-  const coffee = coffees.find((coffee) => coffee.id === id)!;
-  const words = coffee.notes.map(inSentence);
-  const list = words.join(", ");
-  return {
-    id: String(id),
-    name: coffee.name!,
-    country: coffee.country,
-    words,
-    line: list[0].toUpperCase() + list.slice(1),
-  };
-});
+/* The three the home page features, in John's order: Letty Bermudez, Danche, and
+   El Burro. */
+export const favorites = [5, 9, 8].map((id) =>
+  coffees.find((coffee) => coffee.id === id)!,
+);
 
 export const coffeeCount = coffees.length;
