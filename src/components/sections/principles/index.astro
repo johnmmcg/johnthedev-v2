@@ -132,14 +132,14 @@ import View from "./View.astro";
   }
   .frame:focus-visible {
     outline-color: var(--on-field);
-    outline-offset: 4px;
+    outline-offset: var(--ring-out);
     scale: 1.05;
   }
   .frame:active {
     scale: 0.97;
   }
   .frame :global(.print) {
-    transition: rotate 900ms cubic-bezier(0.3, 1.5, 0.5, 1) 300ms;
+    transition: rotate 900ms var(--ease-spring) 300ms;
   }
   [data-waiting] .frame:nth-child(3) :global(.print) {
     rotate: 5deg;
@@ -267,7 +267,7 @@ import View from "./View.astro";
       padding-inline: var(--in);
     }
     .room > .wall {
-      border-radius: 1.75rem;
+      border-radius: var(--corner-panel);
     }
     .top {
       grid-column: 1;
@@ -342,7 +342,7 @@ import View from "./View.astro";
      and words. */
   .home[data-moving] {
     position: relative;
-    z-index: 19;
+    z-index: var(--layer-way-back);
   }
   [data-moving] dialog {
     overflow: hidden;

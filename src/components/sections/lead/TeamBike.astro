@@ -115,8 +115,8 @@ const spokes = Array.from({ length: 20 }, (_, i) => 9 + 18 * i);
     translate: -50% -50%;
   }
   button:focus-visible {
-    border-radius: 0.375rem;
-    outline-offset: 3px;
+    border-radius: var(--corner-tag);
+    outline-offset: var(--ring-out);
   }
   button :global(img) {
     transform-origin: 50% 100%;
@@ -133,11 +133,6 @@ const spokes = Array.from({ length: 20 }, (_, i) => 9 + 18 * i);
     }
     72% {
       transform: scale(1.02, 0.98);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    button[data-squeezed] :global(img) {
-      animation: none;
     }
   }
 </style>

@@ -57,7 +57,7 @@ const steps = [
               <path d="M12 11v5.500M12 7.500v.01"></path>
             </svg>
           </summary>
-          <p class="on-raise">
+          <p class="pop on-raise">
             The lit band is the coffee belt, where coffee grows. Each mark on
             the dial is a coffee, in its country’s color. Turn the dial or drag
             the globe to go west to east.
@@ -400,7 +400,7 @@ const steps = [
   }
   .step:focus-visible {
     border-radius: 0.5rem;
-    outline-offset: -4px;
+    outline-offset: var(--ring-in);
   }
   .map .step {
     position: absolute;
@@ -461,16 +461,22 @@ const steps = [
     stroke-linecap: round;
     transition: fill var(--t1) var(--ease);
   }
-  summary:hover svg,
   .about[open] svg {
     fill: var(--unfurl-cream);
   }
-  summary:hover path,
   .about[open] path {
     stroke: var(--unfurl-ink);
   }
+  @media (hover: hover) {
+    summary:hover svg {
+      fill: var(--unfurl-cream);
+    }
+    summary:hover path {
+      stroke: var(--unfurl-ink);
+    }
+  }
   summary:focus-visible {
-    outline-offset: -2px;
+    outline-offset: var(--ring-in);
   }
   .about p {
     position: absolute;
@@ -479,12 +485,8 @@ const steps = [
     width: min(17rem, 100vw - 2 * var(--pad));
     margin: 0;
     padding: 0.75rem 0.875rem;
-    border: 2px solid var(--ink);
-    border-radius: 0.875rem;
-    background: var(--raise);
     font-size: var(--text-0);
     line-height: 1.4;
-    animation: about var(--t1) var(--ease);
   }
   @keyframes about {
     from {
@@ -545,7 +547,7 @@ const steps = [
     padding-top: 0.75rem;
     background: linear-gradient(90deg, currentColor 3.5px, transparent 0) 0 0 /
       9px 1.5px repeat-x;
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     line-height: 1.45;
   }
   .names h3 {
@@ -662,7 +664,7 @@ const steps = [
   .scale:has(:focus-visible) {
     border-radius: 0.5rem;
     outline: 3px solid var(--unfurl-cream);
-    outline-offset: 2px;
+    outline-offset: var(--ring-out);
   }
 
   .cup {
@@ -680,7 +682,7 @@ const steps = [
   }
   blockquote {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+    font-size: var(--text-4);
     line-height: 1.2;
     text-wrap: balance;
   }

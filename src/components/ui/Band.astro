@@ -74,12 +74,11 @@ const { id, claim, proof, more, flush = false, heading, share } = Astro.props;
   }
   @media (min-width: 48rem) {
     .band {
-      padding-block: calc(var(--section-y) * 0.5);
     }
     .panel {
       --in: clamp(1.5rem, 4vw, 3.5rem);
       grid-column: main;
-      border-radius: 1.75rem;
+      border-radius: var(--corner-panel);
     }
     .head {
       padding-block: var(--in);

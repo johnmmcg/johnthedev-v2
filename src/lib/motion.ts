@@ -1,3 +1,7 @@
+/** The site's two curves, for script. The same as --ease and --ease-wipe in tokens.css. */
+export const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+export const EASE_WIPE = "cubic-bezier(0.45, 0, 0.15, 1)";
+
 export const motionQuery = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 );

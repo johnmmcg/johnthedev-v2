@@ -1,6 +1,7 @@
 ---
 import { links } from "../../data/site";
 import Button from "../ui/Button.astro";
+import TextLink from "../ui/TextLink.astro";
 
 /* The end of every page. Its line runs across the window, or with `inset` only as far as
    the words, for a page whose last section has a line of its own. */
@@ -27,9 +28,7 @@ const quiet = [
     <ul role="list">
       {quiet.map(({ label, href }) => (
         <li>
-          <a href={href} data-stamp>
-            <span class="stamp-line">{label}</span>
-          </a>
+          <TextLink href={href}>{label}</TextLink>
         </li>
       ))}
     </ul>
@@ -74,15 +73,8 @@ const quiet = [
   .end :global(.up) {
     margin: 0.75rem 0 0.5rem auto;
   }
-  ul a {
-    display: inline-flex;
-    align-items: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    text-decoration: none;
-  }
-  ul a:hover {
-    color: var(--ink);
+  ul :global(.link) {
+    font-weight: 400;
   }
   svg {
     flex: none;

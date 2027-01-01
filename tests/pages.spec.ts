@@ -228,15 +228,38 @@ test("in high contrast what is chosen looks chosen, and the résumé's chart sho
       "[data-pager] .dots button:not([aria-current]) i",
     ],
     [".answers .pick", ".answers li:not(.pick)"],
+    [".chip:has(:checked)", ".chip:not(:has(:checked))"],
+    [".page:has(:checked)", ".page:not(:has(:checked))"],
   ]) {
     expect.soft(await fill(chosen), chosen).not.toBe(await fill(other));
   }
+  // What is off reads as off, and what says it only with a fill keeps its colors.
+  const style = (selector: string, name: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate(
+        (el, name) => getComputedStyle(el).getPropertyValue(name),
+        name,
+      );
+  expect
+    .soft(await style('[data-pager] [aria-disabled="true"]', "color"))
+    .not.toBe(await style("[data-pager] [data-next]", "color"));
+  for (const own of ["[data-board]", ".switch"]) {
+    expect.soft(await style(own, "forced-color-adjust"), own).toBe("none");
+  }
+  // Shadows are dropped here, so a card's edge has to be a border.
+  const edge = await page
+    .locator(".raised")
+    .first()
+    .evaluate((el) => getComputedStyle(el).borderTopWidth);
+  expect(parseFloat(edge), "a card's edge").toBeGreaterThan(0);
   await page.goto("/resume");
   const [paper, dot] = [await fill("body"), await fill(".line span")];
   expect(dot).not.toBe(paper);
 });
 
-test("with large text the principles' title is clear of the way back and the menu", async ({
+test("with large text the title is clear of the way back and the menu, and the menu fits", async ({
   page,
   browserName,
 }) => {
@@ -267,5 +290,11 @@ test("with large text the principles' title is clear of the way back and the men
       b.y + b.height <= a.y;
     expect.soft(apart(title, back), `${width}/${size} way back`).toBe(true);
     expect.soft(apart(title, menu), `${width}/${size} menu`).toBe(true);
+    await page.locator("[data-menu-button] summary").click();
+    const list = await box("[data-menu-button] ul");
+    expect.soft(list.x, `${width}/${size} list`).toBeGreaterThanOrEqual(0);
+    expect
+      .soft(list.x + list.width, `${width}/${size} list`)
+      .toBeLessThanOrEqual(width);
   }
 });

@@ -129,7 +129,7 @@ const buttons = Object.fromEntries(
     display: grid;
     gap: 0.375rem;
     padding: 0.625rem;
-    border-radius: 0.9375rem;
+    border-radius: var(--corner-inset);
     background: var(--field);
     font-size: var(--text-0);
   }
@@ -279,10 +279,10 @@ const buttons = Object.fromEntries(
 
   @media (max-width: 23.99rem) {
     .stages {
-      font-size: 0.875rem;
+      font-size: var(--text-small);
     }
     .follow-up {
-      font-size: 0.875rem;
+      font-size: var(--text-small);
     }
     .email svg {
       display: none;

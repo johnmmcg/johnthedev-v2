@@ -418,8 +418,10 @@ const fields = [
       transform var(--t1) var(--ease),
       background-color var(--t1) var(--ease);
   }
-  .go:hover {
-    background: #3b352d;
+  @media (hover: hover) {
+    .go:hover {
+      background: #3b352d;
+    }
   }
   .go:active {
     transform: scale(0.96);

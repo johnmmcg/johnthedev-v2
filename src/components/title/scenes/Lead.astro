@@ -371,7 +371,7 @@ const mine = "Technical Lead";
   }
   .duck:focus-visible {
     border-radius: 0.5rem;
-    outline-offset: 3px;
+    outline-offset: var(--ring-out);
   }
   .body {
     display: block;
@@ -465,11 +465,13 @@ const mine = "Technical Lead";
     color: #fff;
     overflow: hidden;
   }
-  .tile:hover {
-    background: #4a4e52;
+  @media (hover: hover) {
+    .tile:hover {
+      background: #4a4e52;
+    }
   }
   .tile:focus-visible {
-    outline-offset: -3px;
+    outline-offset: var(--ring-in);
   }
   .tile::after {
     content: "";
@@ -609,14 +611,16 @@ const mine = "Technical Lead";
     position: absolute;
     inset: min(0px, (100% - 2.75rem) / 2) 0;
   }
-  .pass:hover {
-    background: #aecbfa;
+  @media (hover: hover) {
+    .pass:hover {
+      background: #aecbfa;
+    }
   }
   .pass:active {
     transform: scale(0.95);
   }
   .pass:focus-visible {
-    outline-offset: 2px;
+    outline-offset: var(--ring-out);
   }
   .pass[data-pulse] {
     animation: pulse 1.8s var(--ease) 3;

@@ -104,7 +104,7 @@ const words = (steps: FlowStep[]) =>
     width: 100%;
     min-height: 2.75rem;
     padding: 0 0.375rem 0 0.625rem;
-    border-radius: 0.75rem;
+    border-radius: var(--corner-inset);
     font-size: var(--text-0);
     line-height: 1.2;
     text-align: left;
@@ -233,7 +233,7 @@ const words = (steps: FlowStep[]) =>
     scale: 0.4;
     opacity: 0;
     transition:
-      scale var(--t2) cubic-bezier(0.3, 1.5, 0.5, 1),
+      scale var(--t2) var(--ease-spring),
       opacity var(--t1) var(--ease);
   }
   .one[data-done] :global([data-node]) {
@@ -309,7 +309,7 @@ const words = (steps: FlowStep[]) =>
     }
     .row,
     .step[data-flying] {
-      font-size: 0.875rem;
+      font-size: var(--text-small);
     }
     .row {
       padding-inline: 0.375rem 0.25rem;

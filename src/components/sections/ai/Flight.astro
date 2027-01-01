@@ -42,7 +42,7 @@ const { how } = Astro.props;
     position: relative;
     overflow: hidden;
     height: 100%;
-    border-radius: 0.75rem;
+    border-radius: var(--corner-inset);
     background: var(--on-field-paper);
     box-shadow: 0 0 0 1.5px var(--on-field);
     color: var(--on-field);
@@ -198,7 +198,7 @@ const { how } = Astro.props;
     60% {
       opacity: 1;
       transform: var(--start);
-      animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+      animation-timing-function: var(--ease-wipe);
     }
     21%,
     44% {

@@ -2,7 +2,9 @@
    fills with color. Press it and it lands on its own shadow.
 
    .stamp        A control. Set --face to its color at rest and --reach to its color on hover.
-   .stamp-line   The words of a link: a colored underline that fills up behind them.
+   .stamp-line   The words of a link: a colored underline that fills up behind them. Pressed,
+                 its ink line doubles.
+   .icon-button  A round button with only an icon, as in the menu and every X.
 
    Both read --on, which is 1 while the control is hovered, focused or just tapped.
    A finger has no hover, so lib/motion.ts sets data-tapped for a moment. */
@@ -25,7 +27,8 @@
 :is(.stamp, [data-stamp])[data-found="on"] {
   --on: 1;
 }
-.stamp:active {
+.stamp:active,
+[data-stamp]:active {
   --press: 1;
 }
 .stamp:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
@@ -37,6 +40,11 @@
   /* How far it stands off the page. The shadow's far corner never moves. */
   --depth: 4px;
   --edge-ink: var(--c-ink);
+  --c-words: color-mix(
+    in srgb,
+    var(--on-field) calc(var(--on) * 100%),
+    var(--c-ink)
+  );
   --d: calc(
     var(--depth) + var(--on) * 2px - var(--press) * (var(--depth) + 2px)
   );
@@ -44,7 +52,7 @@
   isolation: isolate;
   translate: calc(var(--depth) - var(--d)) calc(var(--depth) - var(--d));
   border: 2px solid var(--edge-ink);
-  border-radius: 0.625rem;
+  border-radius: var(--corner-control);
   background-clip: padding-box;
   background-color: color-mix(
     in srgb,
@@ -93,7 +101,7 @@
   --clear: calc(-4px - var(--ring-edge, 2px));
   --far: calc(var(--clear) - var(--ring-shadow, var(--d)));
   inset: var(--clear) var(--far) var(--far) var(--clear);
-  border-radius: calc(0.625rem + 4px);
+  border-radius: calc(var(--corner-control) + 4px);
   outline: 3px solid var(--c-ink);
 }
 
@@ -103,7 +111,8 @@
   padding: 0 0.12em 2px;
   margin: 0 -0.12em -2px;
   background:
-    linear-gradient(var(--c-ink) 0 0) 0 100% / 100% 2px no-repeat,
+    linear-gradient(var(--c-ink) 0 0) 0 100% / 100%
+      calc(2px + var(--press) * 2px) no-repeat,
     linear-gradient(var(--c-stamp) 0 0) 0 calc(100% - 2px) / 100%
       calc(3px + var(--on) * 100%) no-repeat;
   color: color-mix(
@@ -116,4 +125,41 @@
   transition:
     background-size var(--t1) var(--ease),
     color var(--t1) var(--ease);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color var(--t1) var(--ease);
+}
+@media (hover: hover) {
+  .icon-button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+.icon-button:active {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.icon-button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: var(--ring-in);
+}
+
+/* High contrast mode takes every fill and shadow away, so what is chosen and what is off
+   are said in the system's own colors. A component's own styles outrank these, which is
+   what the !important is for. */
+@media (forced-colors: active) {
+  .stamp:is([aria-selected="true"], [aria-pressed="true"], :has(:checked)) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .stamp:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
+    border-color: GrayText !important;
+    color: GrayText !important;
+  }
 }

@@ -159,7 +159,7 @@ const nodes = [..."yyyrybyybybryryb"];
           id={`${id}-more`}
           role="region"
           aria-label={`John the ${titleNames[title]}`}
-          style={`--field: var(--field-${title}); ${stampOf(title)}--card-accent: var(--accent-${title})`}
+          style={`--field: var(--field-${title}); ${stampOf(title)}`}
           data-room={id}
           data-back-to={`John the ${titleNames[title]}`}
         >
@@ -237,6 +237,10 @@ const nodes = [..."yyyrybyybybryryb"];
 </script>
 
 <style>
+  #also {
+    /* Half a step from the color field above, like the gaps between fields. */
+    padding-top: calc(var(--section-y) / 2);
+  }
   also-cards {
     --gap: 0.75rem;
     --round: 1.75rem;
@@ -372,7 +376,7 @@ const nodes = [..."yyyrybyybybryryb"];
   }
   h3 button:focus-visible::after {
     outline: 3px solid var(--on-field);
-    outline-offset: -5px;
+    outline-offset: var(--ring-in);
   }
   .words :global(.cue) {
     margin-top: 0.375rem;

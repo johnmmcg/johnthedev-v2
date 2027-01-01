@@ -18,7 +18,7 @@ const options = [
 ];
 ---
 
-<div class="decision on-raise">
+<div class="decision raised on-raise">
   <ul role="list">
     {options.map(({ name, why, picked }) => (
       <li class:list={[{ picked, "on-field": picked }]}>
@@ -41,9 +41,6 @@ const options = [
     gap: 0.875rem;
     min-width: 0;
     padding: 0.75rem;
-    border-radius: 1.375rem;
-    background: var(--raise);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
     line-height: 1.4;
   }
   ul {
@@ -52,7 +49,7 @@ const options = [
   }
   li {
     padding: 0.75rem 1rem 0.875rem;
-    border-radius: 0.9375rem;
+    border-radius: var(--corner-inset);
     box-shadow: inset 0 0 0 1.5px var(--edge);
   }
   /* Below a laptop they stack, and the pick comes first. */

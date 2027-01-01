@@ -1,5 +1,5 @@
 import { showOne } from "../../../lib/one-of";
-import { reducedMotion } from "../../../lib/motion";
+import { EASE_WIPE, reducedMotion } from "../../../lib/motion";
 
 /* Where the form is: repeats to drop, details to check, a card to add, enrolled. */
 type Form = "repeats" | "check" | "card" | "enrolled";
@@ -126,7 +126,7 @@ class SimplifyDemo extends HTMLElement {
           ],
           {
             duration: 240,
-            easing: "cubic-bezier(0.45, 0, 0.15, 1)",
+            easing: EASE_WIPE,
             fill: "forwards",
           },
         );

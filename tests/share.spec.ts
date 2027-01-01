@@ -164,6 +164,26 @@ test.describe("the dialog", () => {
     }
   });
 
+  test("a second press while the card turns turns it back", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, page.locator("[data-first-screen] [data-share]"), "dev");
+    await sheet(page).evaluate((dialog) => {
+      const turn = dialog.querySelector<HTMLElement>("[data-share-turn]")!;
+      turn.click();
+      turn.click();
+    });
+    /* Asked with poll(): toHaveJSProperty() here crashes the Firefox that Playwright
+       ships, and a plain question doesn't. */
+    const up = () =>
+      side(page, "front").evaluate((el) =>
+        (el as HTMLElement).inert ? "back" : "front",
+      );
+    expect(await up()).toBe("back");
+    await expect.poll(up).toBe("front");
+  });
+
   test("its foil shows while the card leans, and not at rest", async ({
     page,
   }) => {

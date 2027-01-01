@@ -5,7 +5,7 @@ import DesignWords from "./Words.astro";
 
 <div class="more">
   <div class="words">
-    <h4>Don't ask a renter the same question twice</h4>
+    <h4 class="topic">Don't ask a renter the same question twice</h4>
     <p>
       At Greenlight Rent, product, design, and I simplify how renters enroll. I
       also design on my own, with Claude.
@@ -22,12 +22,6 @@ import DesignWords from "./Words.astro";
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-  }
-  h4 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
   }
   p {
     max-width: 40rem;

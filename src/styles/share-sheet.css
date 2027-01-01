@@ -67,13 +67,8 @@
 }
 .ss-close {
   grid-area: 1 / 1;
-  display: grid;
-  place-items: center;
   justify-self: end;
-  width: 2.75rem;
-  height: 2.75rem;
   margin-right: -0.75rem;
-  border-radius: 50%;
 }
 .ss-close svg {
   width: 1.125rem;

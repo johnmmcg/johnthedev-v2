@@ -164,10 +164,15 @@ const shown = parts.filter(({ id }) => models[id]);
   }
   h4 {
     font-family: var(--font-display);
-    font-size: clamp(1.4375rem, 1.15rem + 1vw, 1.875rem);
+    font-size: var(--text-2);
     font-variant-numeric: lining-nums;
-    line-height: 1.12;
+    line-height: 1.2;
     letter-spacing: -0.008em;
+  }
+  @media (min-width: 60rem) {
+    h4 {
+      font-size: var(--text-3);
+    }
   }
   ul {
     display: grid;
@@ -220,18 +225,18 @@ const shown = parts.filter(({ id }) => models[id]);
   }
   .nodes li:nth-child(3n + 1) {
     --shape: var(--circle);
-    --fill: #e43b5e;
+    --fill: var(--node-red);
     --on-fill: #fff;
   }
   .nodes li:nth-child(3n + 2) {
     --shape: var(--diamond);
-    --fill: #43679a;
+    --fill: var(--node-blue);
     --on-fill: #fff;
   }
   .nodes li:nth-child(3n) {
     --shape: var(--octagon);
-    --fill: #ecd263;
-    --on-fill: #221c17;
+    --fill: var(--node-yellow);
+    --on-fill: var(--node-ink);
   }
   @media (max-width: 59.99rem) {
     .more {

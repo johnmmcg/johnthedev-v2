@@ -84,7 +84,7 @@ const { id, label, share } = Astro.props;
     transition: background-color var(--t1) var(--ease);
   }
   .bar:focus-visible {
-    outline-offset: -5px;
+    outline-offset: var(--ring-in);
   }
   .room {
     /* The clip is here and not on what's inside: part way, the row is shorter than the

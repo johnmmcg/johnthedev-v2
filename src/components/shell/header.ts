@@ -1,14 +1,13 @@
 /* Keeps the header's title, its section list and the first screen in step. */
 import { cards, sections } from "../../data/site";
 import { dismissable } from "../../lib/dismiss";
-import { reducedMotion } from "../../lib/motion";
+import { EASE, reducedMotion } from "../../lib/motion";
 import { currentSection } from "../../lib/sections";
 import { currentTitle } from "../../lib/title";
 import { startFlight } from "../../lib/title-flight";
 
 const OUT_MS = 180;
 const IN_MS = 340;
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** Shows the name for `id`. The old one slides up and out, and the new one follows it.
     Between two "John the" names only the words after it move. */

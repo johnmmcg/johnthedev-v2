@@ -11,7 +11,7 @@ interface Props {
 const { note, class: className } = Astro.props;
 ---
 
-<figure class:list={["model", "on-raise", className]}>
+<figure class:list={["model", "raised", "on-raise", className]}>
   <slot />
   <figcaption>
     <Example label="Example">{note}</Example>
@@ -24,9 +24,6 @@ const { note, class: className } = Astro.props;
     gap: 0.625rem;
     min-width: 0;
     padding: 0.5rem;
-    border-radius: 1.375rem;
-    background: var(--raise);
-    box-shadow: inset 0 0 0 1.5px var(--ink);
   }
   figcaption {
     margin: 0 0.375rem 0.375rem;

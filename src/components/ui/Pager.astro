@@ -39,7 +39,7 @@ const { pages, letters, one, controls, class: className } = Astro.props;
     ))}
   </div>
   <button
-    class="turn"
+    class="turn stamp"
     type="button"
     aria-label={`Previous ${one}`}
     aria-controls={controls}
@@ -49,7 +49,7 @@ const { pages, letters, one, controls, class: className } = Astro.props;
     <Arrow to="left" />
   </button>
   <button
-    class="turn"
+    class="turn stamp"
     type="button"
     aria-label={`Next ${one}`}
     aria-controls={controls}
@@ -86,7 +86,7 @@ const { pages, letters, one, controls, class: className } = Astro.props;
     border-radius: 0.75rem;
   }
   .dots button:focus-visible {
-    outline-offset: -3px;
+    outline-offset: var(--ring-in);
   }
   /* The first and the last have nothing beside them, so a finger gets 44px there. */
   .dots button:not(:has(b)):is(:first-child, :last-child)::after {
@@ -145,35 +145,28 @@ const { pages, letters, one, controls, class: className } = Astro.props;
     }
   }
   .turn {
-    /* On top, where the last circle's room would reach it. */
-    position: relative;
+    /* With its shadow it is 3rem square, so on a dotted board it still sits on the dots. */
+    --depth: var(--turn-depth, 4px);
+    --face: var(--c-paper);
+    --reach: var(--c-stamp);
     flex: none;
     display: grid;
     place-items: center;
-    width: var(--turn, 3rem);
-    height: var(--turn, 3rem);
-    border: var(--edge);
-    border-radius: 0.875rem;
-    background: var(--c-paper);
-    color: var(--c-ink);
-    font-size: 1.375rem;
-    transition: background-color var(--t1) var(--ease);
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 var(--depth) var(--depth) 0;
+    color: var(--c-words);
+    font-size: 1.25rem;
   }
   .turn[data-next] {
     margin-left: var(--turn-gap, 1rem);
   }
   @media (hover: hover) {
-    .turn:not([aria-disabled="true"]):hover {
-      background: var(--c-stamp);
-      color: var(--on-field);
-    }
     .dots button:not([aria-current]):hover i {
       background: var(--c-stamp);
     }
   }
   .turn[aria-disabled="true"] {
-    cursor: default;
-    border-color: var(--c-off);
     color: var(--c-off);
   }
   /* A phone with large text (tokens.css): the arrows are still a finger wide, and the

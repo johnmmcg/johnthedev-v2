@@ -65,12 +65,12 @@ const face = {
 </TitleScene>
 
 <script>
-  import { reducedMotion } from "../../../lib/motion";
+  import { EASE_WIPE, reducedMotion } from "../../../lib/motion";
   import { registerScene } from "../../../lib/scenes";
 
   const MOVE: KeyframeAnimationOptions = {
     duration: 600,
-    easing: "cubic-bezier(0.45, 0, 0.15, 1)",
+    easing: EASE_WIPE,
   };
 
   registerScene("product", (scene) => {
@@ -310,9 +310,17 @@ const face = {
     background: var(--on-field);
     color: var(--on-field-paper);
   }
+  /* High contrast mode paints over the fill. */
+  @media (forced-colors: active) {
+    .page:has(:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
   .page:has(:focus-visible) {
     outline: 3px solid var(--on-field);
-    outline-offset: 3px;
+    outline-offset: var(--ring-out);
   }
   input {
     position: absolute;

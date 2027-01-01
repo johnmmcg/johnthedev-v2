@@ -109,7 +109,7 @@ const inside = [roaster.name, roaster.location, name ?? ""];
   }
   button:focus-visible {
     border-radius: 0.25rem;
-    outline-offset: 2px;
+    outline-offset: var(--ring-out);
   }
   /* The name is what opens the row, so it is the cue's words. */
   button > :global(.cue) {

@@ -91,6 +91,8 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
   const code = find("[data-share-code]");
   const turnButton = find("[data-share-turn]");
   let turning = false;
+  /* A press while it turns is kept, and it turns again once it lands. */
+  let again = false;
 
   const lean = startLean(find("[data-share-lean]"), { may: () => !turning });
 
@@ -113,7 +115,10 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
     words.textContent = toBack ? "Back to the front" : "Turn it over";
   }
   function turnOver() {
-    if (turning) return;
+    if (turning) {
+      again = !again;
+      return;
+    }
     lean.stop();
     const toBack = back.inert;
     grow(false);
@@ -126,9 +131,12 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
       ...turnSides(leaving, arriving, { back: !toBack }),
       shade.animate({ scale: ["1 1", "0.16 1", "1 1"] }, TURN),
     ];
-    Promise.all(moves.map((move) => move.finished.catch(() => {}))).then(
-      () => (turning = false),
-    );
+    Promise.all(moves.map((move) => move.finished.catch(() => {}))).then(() => {
+      turning = false;
+      if (!again) return;
+      again = false;
+      turnOver();
+    });
   }
 
   let from = [0, 0];
@@ -154,6 +162,7 @@ function wireCard(sheet: HTMLDialogElement, card: HTMLElement) {
       part.getAnimations().forEach((move) => move.cancel());
     }
     turning = false;
+    again = false;
     grow(false);
     show("front");
   };

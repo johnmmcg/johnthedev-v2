@@ -1,5 +1,6 @@
 /* Turns the quotes into pages, and opens one to its full length. "quote:change" fires on
    document each time a page turns or a quote opens. */
+import { EASE } from "../../../lib/motion";
 import { startPager } from "../../../lib/pager";
 
 declare global {
